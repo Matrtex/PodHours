@@ -221,3 +221,17 @@
 "暂无数据" = "No data";
 "重试" = "Retry";
 "分享排名" = "Share rank";
+"榜单周期" = "Leaderboard period";
+"周榜" = "Weekly";
+"月榜" = "Monthly";
+"年榜" = "Yearly";
+"暂无参榜记录" = "No entries yet";
+"公开聆听时长？" = "Make your listening time public?";
+"将公开昵称「%@」和周、月、年实测聆听汇总。" = "Your nickname “%@” and measured weekly, monthly and yearly listening totals will be public.";
+"公开昵称和当前各周期的实测汇总分钟数。" = "Your nickname and the measured totals for each current period are public.";
+"当前数据源暂无可提交的聆听时长。" = "This data source has no listening time to submit.";
+"自动同步" = "Automatic sync";
+"开启自动同步？" = "Enable automatic sync?";
+"开启自动同步" = "Enable automatic sync";
+"每次完成全部 Apple 健康记录刷新后，自动更新公开榜单。" = "Update the public leaderboard after each complete Apple Health refresh.";
+"当年排行榜名次" = "Current yearly rank";

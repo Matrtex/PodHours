@@ -17,10 +17,54 @@ private struct LeaderboardMembership: Decodable {
     let entry: LeaderboardEntry?
 }
 
-private struct LeaderboardSubmission: Encodable {
+private struct LeaderboardResult: Encodable, Equatable {
     let period: String
-    let nickname: String
     let minutes: Int
+}
+
+private struct LeaderboardSubmission: Encodable, Equatable {
+    let nickname: String
+    let results: [String: LeaderboardResult]
+
+    init(nickname: String, stats: DeviceStats, now: Date = Date()) {
+        self.nickname = nickname
+        let engine = StatsEngine(timeZone: TimeZone(secondsFromGMT: 0)!)
+        results = Dictionary(uniqueKeysWithValues: LeaderboardScope.allCases.map { scope in
+            let (period, start) = scope.period(now: now, engine: engine)
+            let seconds = engine.seconds(for: stats, in: start..<now, includeGaps: false)
+            return (scope.rawValue, LeaderboardResult(period: period, minutes: Int(seconds / 60)))
+        })
+    }
+}
+
+private enum LeaderboardScope: String, CaseIterable, Identifiable {
+    case week, month, year
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .week: return L10n.text("周榜")
+        case .month: return L10n.text("月榜")
+        case .year: return L10n.text("年榜")
+        }
+    }
+
+    func period(now: Date, engine: StatsEngine) -> (String, Date) {
+        switch self {
+        case .week:
+            var calendar = Calendar(identifier: .iso8601)
+            calendar.timeZone = engine.calendar.timeZone
+            let parts = calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: now)
+            return (String(format: "%04d-W%02d", parts.yearForWeekOfYear!, parts.weekOfYear!),
+                    calendar.dateInterval(of: .weekOfYear, for: now)!.start)
+        case .month:
+            let start = engine.calendar.dateInterval(of: .month, for: now)!.start
+            return (String(engine.dayKey(start).prefix(7)), start)
+        case .year:
+            let start = engine.calendar.dateInterval(of: .year, for: now)!.start
+            return (String(engine.dayKey(start).prefix(4)), start)
+        }
+    }
 }
 
 private enum LeaderboardError: LocalizedError {
@@ -74,7 +118,8 @@ private enum LeaderboardKeychain {
 }
 
 private enum LeaderboardAPI {
-    private static let base = URL(string: "https://baidu.daipai.dev/podhours/api/v1/")!
+    private static let base = URL(string: "https://baidu.daipai.dev/podhours/api/v2/")!
+    private struct Response: Decodable { let status: String }
     private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 12
@@ -82,25 +127,25 @@ private enum LeaderboardAPI {
         return URLSession(configuration: config)
     }()
 
-    static func board() async throws -> LeaderboardBoard {
-        try await request("board")
+    static func board(_ scope: LeaderboardScope) async throws -> LeaderboardBoard {
+        try await request("board/\(scope.rawValue)")
     }
 
-    static func membership(token: String) async throws -> LeaderboardMembership {
-        try await request("entry", token: token)
+    static func membership(_ scope: LeaderboardScope, token: String) async throws -> LeaderboardMembership {
+        try await request("entry/\(scope.rawValue)", token: token)
     }
 
-    static func submit(_ submission: LeaderboardSubmission, token: String) async throws -> LeaderboardMembership {
-        try await request("entry", method: "PUT", token: token, body: JSONEncoder().encode(submission))
+    static func submit(_ submission: LeaderboardSubmission, token: String) async throws {
+        let _: Response = try await request("entry", method: "PUT", token: token, body: JSONEncoder().encode(submission))
     }
 
-    static func leave(token: String) async throws -> LeaderboardMembership {
-        try await request("entry", method: "DELETE", token: token)
+    static func leave(token: String) async throws {
+        let _: Response = try await request("entry", method: "DELETE", token: token)
     }
 
     private static func request<Response: Decodable>(_ endpoint: String, method: String = "GET",
                                                       token: String? = nil, body: Data? = nil) async throws -> Response {
-        let url = base.appendingPathComponent(endpoint)
+        let url = endpoint.split(separator: "/").reduce(base) { $0.appendingPathComponent(String($1)) }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.httpBody = body
@@ -119,8 +164,66 @@ private enum LeaderboardAPI {
     }
 }
 
+@MainActor
+enum LeaderboardSync {
+    nonisolated static let enabledKey = "leaderboard.automaticallySync"
+    private static let nicknameKey = "leaderboard.confirmedNickname"
+    private static var pending: Task<Void, Never>?
+    private static var previous: LeaderboardSubmission?
+    private static var manualUpdate = false
+
+    static var hasConsent: Bool { UserDefaults.standard.string(forKey: nicknameKey) != nil }
+
+    static func publish(_ stats: DeviceStats) {
+        guard !manualUpdate, pending == nil, UserDefaults.standard.bool(forKey: enabledKey),
+              let nickname = UserDefaults.standard.string(forKey: nicknameKey) else { return }
+        let submission = LeaderboardSubmission(nickname: nickname, stats: stats)
+        guard submission != previous, submission.results.values.contains(where: { $0.minutes > 0 }) else { return }
+        pending = Task {
+            defer { pending = nil }
+            do {
+                guard let token = try LeaderboardKeychain.token() else { return }
+                try await LeaderboardAPI.submit(submission, token: token)
+                previous = submission
+            } catch {
+                // 自动同步失败保留上次结果，下次完整健康刷新时重试。
+                print("Leaderboard sync: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    fileprivate static func submit(_ submission: LeaderboardSubmission, token: String) async throws {
+        manualUpdate = true
+        defer { manualUpdate = false }
+        await pending?.value
+        try await LeaderboardAPI.submit(submission, token: token)
+        UserDefaults.standard.set(submission.nickname, forKey: nicknameKey)
+        previous = submission
+    }
+
+    fileprivate static func stop() async {
+        UserDefaults.standard.set(false, forKey: enabledKey)
+        await pending?.value
+    }
+
+    fileprivate static func clearConsent() {
+        UserDefaults.standard.removeObject(forKey: nicknameKey)
+        previous = nil
+    }
+
+    static func annualRank(year: Int) async throws -> Int? {
+        let now = Date()
+        let engine = StatsEngine(timeZone: TimeZone(secondsFromGMT: 0)!)
+        guard engine.calendar.component(.year, from: now) == year,
+              let token = try LeaderboardKeychain.token() else { return nil }
+        return try await LeaderboardAPI.membership(.year, token: token).entry?.rank
+    }
+}
+
 struct LeaderboardView: View {
     let combined: DeviceStats?
+    @AppStorage(LeaderboardSync.enabledKey) private var automaticallySync = false
+    @State private var scope = LeaderboardScope.month
     @State private var board: LeaderboardBoard?
     @State private var entry: LeaderboardEntry?
     @State private var hasToken = false
@@ -131,26 +234,25 @@ struct LeaderboardView: View {
     @State private var submission: LeaderboardSubmission?
     @State private var confirmShare = false
     @State private var confirmLeave = false
+    @State private var confirmSync = false
     @State private var rankPoster: ReportImage?
 
     private var trimmedNickname: String { nickname.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var currentSubmission: LeaderboardSubmission? {
-        guard let board, let combined else { return nil }
-        let utc = StatsEngine(timeZone: TimeZone(secondsFromGMT: 0)!)
-        let now = Date()
-        guard let interval = utc.calendar.dateInterval(of: .month, for: now) else { return nil }
-        // 客户端按 UTC 裁剪去重后的时间轴，与服务端月份一致。
-        let period = String(utc.dayKey(interval.start).prefix(7))
-        guard board.period == period else { return nil }
-        let minutes = Int(utc.seconds(for: combined, in: interval.start..<now, includeGaps: false) / 60)
-        return LeaderboardSubmission(period: period, nickname: trimmedNickname, minutes: minutes)
+        guard let combined else { return nil }
+        return LeaderboardSubmission(nickname: trimmedNickname, stats: combined)
     }
 
     var body: some View {
         ListeningPage(onRefresh: refresh) {
+            Picker(L10n.text("榜单周期"), selection: $scope) {
+                ForEach(LeaderboardScope.allCases) { value in Text(value.title).tag(value) }
+            }
+            .pickerStyle(.segmented)
+            .disabled(working)
             if let board {
-                ListeningHeading(title: L10n.text("月度排行榜"), subtitle: "\(board.period) · UTC")
+                ListeningHeading(title: scope.title, subtitle: "\(board.period) · UTC")
                 if let entry {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(L10n.text("我的排名")).font(.headline)
@@ -169,7 +271,7 @@ struct LeaderboardView: View {
                 }
                 enrollment
                 if board.entries.isEmpty {
-                    ListeningEmptyState(title: L10n.text("本月暂无参榜记录"), symbol: "trophy")
+                    ListeningEmptyState(title: L10n.text("暂无参榜记录"), symbol: "trophy")
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(board.entries.enumerated()), id: \.offset) { index, value in
@@ -194,31 +296,41 @@ struct LeaderboardView: View {
         .navigationTitle(L10n.text("排行榜"))
         .navigationBarTitleDisplayMode(.inline)
         .listeningBarBackground(for: .navigationBar)
-        .task { await refresh() }
-        .confirmationDialog(L10n.text("公开本月聆听时长？"), isPresented: $confirmShare, titleVisibility: .visible) {
+        .task(id: scope) {
+            board = nil
+            entry = nil
+            rankPoster = nil
+            await refresh()
+        }
+        .confirmationDialog(L10n.text("公开聆听时长？"), isPresented: $confirmShare, titleVisibility: .visible) {
             Button(L10n.text("确认公开")) {
                 if let submission { Task { await submit(submission) } }
             }
         } message: {
             if let submission {
-                Text(L10n.format("将公开昵称「%@」和 %@ 的汇总时长 %@。", submission.nickname, submission.period,
-                                 Fmt.hm(Double(submission.minutes) * 60)))
+                Text(L10n.format("将公开昵称「%@」和周、月、年实测聆听汇总。", submission.nickname))
             }
         }
         .confirmationDialog(L10n.text("从排行榜删除条目？"), isPresented: $confirmLeave, titleVisibility: .visible) {
             Button(L10n.text("退出并删除"), role: .destructive) { Task { await leave() } }
+        }
+        .confirmationDialog(L10n.text("开启自动同步？"), isPresented: $confirmSync, titleVisibility: .visible) {
+            Button(L10n.text("开启自动同步")) { automaticallySync = true }
+        } message: {
+            Text(L10n.text("每次完成全部 Apple 健康记录刷新后，自动更新公开榜单。"))
         }
     }
 
     private var enrollment: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.text(entry == nil ? "加入榜单" : "更新我的条目")).font(.headline)
-            if let currentSubmission, currentSubmission.minutes > 0 {
+            if let currentSubmission, currentSubmission.results.values.contains(where: { $0.minutes > 0 }) {
                 TextField(L10n.text("公开昵称"), text: $nickname)
                     .textFieldStyle(.roundedBorder)
                     .disabled(working)
-                Text(Fmt.hm(Double(currentSubmission.minutes) * 60))
-                    .monospacedDigit().foregroundStyle(ListeningTheme.secondary)
+                ListeningMetrics(values: LeaderboardScope.allCases.compactMap { period in
+                    currentSubmission.results[period.rawValue].map { (period.title, Fmt.hm(Double($0.minutes) * 60)) }
+                })
                 Button {
                     submission = currentSubmission
                     confirmShare = true
@@ -227,13 +339,20 @@ struct LeaderboardView: View {
                 }
                 .listeningActionStyle(prominent: true)
                 .disabled(trimmedNickname.isEmpty || trimmedNickname.unicodeScalars.count > 24 || working)
-                Text(L10n.text("仅公开昵称和当月汇总分钟数。"))
+                Text(L10n.text("公开昵称和当前各周期的实测汇总分钟数。"))
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
             } else {
-                Text(L10n.text("当前数据源本月暂无可提交的聆听时长。"))
+                Text(L10n.text("当前数据源暂无可提交的聆听时长。"))
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
             }
             if hasToken {
+                if LeaderboardSync.hasConsent {
+                    Toggle(L10n.text("自动同步"), isOn: Binding(
+                        get: { automaticallySync },
+                        set: { if $0 { confirmSync = true } else { automaticallySync = false } }
+                    ))
+                    .disabled(working)
+                }
                 Button(L10n.text("退出并删除"), role: .destructive) { confirmLeave = true }
                     .disabled(working)
             }
@@ -258,7 +377,7 @@ struct LeaderboardView: View {
         let card = VStack(alignment: .leading, spacing: 12) {
             Label("PodsStats", systemImage: "headphones").font(.headline)
             Spacer()
-            Text(L10n.text("月度排行榜")).font(.title2)
+            Text(scope.title).font(.title2)
             Text("#\(value.rank)").font(.system(size: 78, weight: .bold, design: .rounded)).monospacedDigit()
             Text(value.nickname).font(.title3).lineLimit(2)
             Text(Fmt.hm(Double(value.minutes) * 60)).font(.title2.monospacedDigit())
@@ -281,11 +400,11 @@ struct LeaderboardView: View {
         await perform {
             let token = try LeaderboardKeychain.token()
             hasToken = token != nil
-            let updatedBoard = try await LeaderboardAPI.board()
+            let updatedBoard = try await LeaderboardAPI.board(scope)
             if board?.period != updatedBoard.period || token == nil { entry = nil }
             board = updatedBoard
             guard let token else { return }
-            let membership = try await LeaderboardAPI.membership(token: token)
+            let membership = try await LeaderboardAPI.membership(scope, token: token)
             guard membership.period == updatedBoard.period else { throw LeaderboardError.periodChanged }
             entry = membership.entry
             if let entry, nickname.isEmpty || nickname == UserDefaults.standard.string(forKey: "preferences.nickname") {
@@ -298,25 +417,29 @@ struct LeaderboardView: View {
         await perform {
             let token = try LeaderboardKeychain.tokenForSubmission()
             hasToken = true
-            entry = try await LeaderboardAPI.submit(submission, token: token).entry
+            try await LeaderboardSync.submit(submission, token: token)
+            let membership = try await LeaderboardAPI.membership(scope, token: token)
+            entry = membership.entry
             notice = L10n.text("榜单条目已保存。")
-            let updatedBoard = try await LeaderboardAPI.board()
-            if board?.period != updatedBoard.period { entry = nil }
+            let updatedBoard = try await LeaderboardAPI.board(scope)
+            if membership.period != updatedBoard.period { entry = nil }
             board = updatedBoard
         }
     }
 
     private func leave() async {
         await perform {
+            await LeaderboardSync.stop()
             if let token = try LeaderboardKeychain.token() {
-                _ = try await LeaderboardAPI.leave(token: token)
+                try await LeaderboardAPI.leave(token: token)
                 try LeaderboardKeychain.clear()
             }
+            LeaderboardSync.clearConsent()
             entry = nil
             hasToken = false
             nickname = ""
             notice = L10n.text("榜单条目已删除。")
-            board = try await LeaderboardAPI.board()
+            board = try await LeaderboardAPI.board(scope)
         }
     }
 

@@ -143,6 +143,7 @@ struct AnnualReportView: View {
     @EnvironmentObject private var preferences: Preferences
     @State private var year: Int
     @State private var sharing = false
+    @State private var rank: Int?
     private let engine = StatsEngine()
 
     init(combined: DeviceStats, devices: [DeviceStats]) {
@@ -174,6 +175,10 @@ struct AnnualReportView: View {
                 (L10n.text("佩戴次数"), "\(report.sessionCount)")
             ])
             .listeningPanel()
+            if let rank {
+                LabeledContent(L10n.text("当年排行榜名次"), value: "#\(rank)")
+                    .listeningPanel()
+            }
             VStack(alignment: .leading, spacing: 9) {
                 Text(L10n.text("每月时长")).font(.headline)
                 let monthly = Dictionary(uniqueKeysWithValues: report.monthly.map { ($0.month, $0.seconds) })
@@ -204,6 +209,15 @@ struct AnnualReportView: View {
         .sheet(isPresented: $sharing) {
             ShareReportView(report: report, title: top.first.map { preferences.name(for: $0.0) } ?? String(year),
                             lifetime: report, heading: "年度报告")
+        }
+        .task(id: year) {
+            rank = nil
+            do {
+                let value = try await LeaderboardSync.annualRank(year: year)
+                if !Task.isCancelled { rank = value }
+            } catch {
+                if !Task.isCancelled { print("Annual rank: \(error.localizedDescription)") }
+            }
         }
     }
 }

@@ -202,6 +202,7 @@ struct ContentView: View {
                 StatsEngine().compute(samples: rows, countedGap: gap)
             }.value
             health = result
+            if days == 0 && source == .health { LeaderboardSync.publish(result.combined) }
             refreshSnapshot()
             lastUpdated = Date()
             errorText = nil

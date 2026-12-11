@@ -6,7 +6,7 @@ import re
 import sqlite3
 import unicodedata
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 
@@ -14,6 +14,7 @@ from pathlib import Path
 DATABASE = Path(os.environ.get("PODHOURS_DB", "leaderboard.sqlite3"))
 TOKEN = re.compile(r"[A-Za-z0-9-]{64,88}", re.ASCII)
 MAX_BODY = 1024
+SCOPES = {"week": "周榜", "month": "月榜", "year": "年榜"}
 
 
 class APIError(Exception):
@@ -42,6 +43,22 @@ def initialize():
         database.execute(
             "CREATE INDEX IF NOT EXISTS board_order ON entries(period, minutes DESC, owner)"
         )
+        # 月榜保留既有表和接口，旧版和新版读取同一份数据。
+        database.execute(
+            """CREATE TABLE IF NOT EXISTS period_entries (
+                owner TEXT NOT NULL, scope TEXT NOT NULL, period TEXT NOT NULL,
+                nickname TEXT NOT NULL, minutes INTEGER NOT NULL CHECK(minutes > 0),
+                PRIMARY KEY (owner, scope)
+            )"""
+        )
+        database.execute(
+            "CREATE INDEX IF NOT EXISTS period_order ON period_entries(scope, period, minutes DESC, owner)"
+        )
+        database.execute(
+            """CREATE VIEW IF NOT EXISTS all_entries AS
+               SELECT owner, 'month' AS scope, period, nickname, minutes FROM entries
+               UNION ALL SELECT owner, scope, period, nickname, minutes FROM period_entries"""
+        )
 
 
 def owner_id(environ):
@@ -51,7 +68,7 @@ def owner_id(environ):
     return hashlib.sha256(token.encode("ascii")).hexdigest()
 
 
-def submission(environ, period, now):
+def read_json(environ):
     if environ.get("CONTENT_TYPE", "").partition(";")[0].strip().lower() != "application/json":
         raise APIError(415, "json_required")
     try:
@@ -61,54 +78,95 @@ def submission(environ, period, now):
     if not 0 < size <= MAX_BODY:
         raise APIError(413 if size > MAX_BODY else 400, "invalid_body_length")
     try:
-        value = json.loads(environ["wsgi.input"].read(size))
+        return json.loads(environ["wsgi.input"].read(size))
     except (ValueError, UnicodeError, RecursionError):
         raise APIError(400, "invalid_body") from None
-    if not isinstance(value, dict) or set(value) != {"period", "nickname", "minutes"}:
-        raise APIError(400, "invalid_body")
-    if value["period"] != period:
-        raise APIError(409, "period_changed")
-    nickname = value["nickname"]
+
+
+def checked_nickname(nickname):
     if not isinstance(nickname, str):
         raise APIError(400, "invalid_nickname")
     nickname = unicodedata.normalize("NFC", nickname).strip()
     if not 1 <= len(nickname) <= 24 or any(unicodedata.category(char) in {"Cc", "Cf", "Cs"} for char in nickname):
         raise APIError(400, "invalid_nickname")
-    elapsed = int((now - now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)).total_seconds() // 60)
-    minutes = value["minutes"]
-    if type(minutes) is not int or not 1 <= minutes <= elapsed:
+    return nickname
+
+
+def periods(now):
+    day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week = day.isocalendar()
+    return {
+        "week": (f"{week.year:04d}-W{week.week:02d}", day - timedelta(days=day.weekday())),
+        "month": (now.strftime("%Y-%m"), day.replace(day=1)),
+        "year": (now.strftime("%Y"), day.replace(month=1, day=1)),
+    }
+
+
+def checked_minutes(result, period, start, now, minimum):
+    if not isinstance(result, dict) or set(result) != {"period", "minutes"}:
+        raise APIError(400, "invalid_body")
+    if result["period"] != period:
+        raise APIError(409, "period_changed")
+    elapsed = int((now - start).total_seconds() // 60)
+    minutes = result["minutes"]
+    if type(minutes) is not int or not minimum <= minutes <= elapsed:
         raise APIError(400, "invalid_minutes")
-    return nickname, minutes
+    return minutes
 
 
-def board(database, period):
+def board(database, period, scope):
     rows = database.execute(
         """SELECT RANK() OVER (ORDER BY minutes DESC) AS rank, nickname, minutes
-           FROM entries WHERE period = ? ORDER BY minutes DESC, owner LIMIT 100""",
-        (period,),
+           FROM all_entries WHERE scope = ? AND period = ? ORDER BY minutes DESC, owner LIMIT 100""",
+        (scope, period),
     )
     return {"period": period, "entries": [dict(row) for row in rows]}
 
 
-def member(database, owner, period):
+def member(database, owner, period, scope):
     row = database.execute(
         """SELECT nickname, minutes,
-           (SELECT COUNT(*) + 1 FROM entries AS others
-            WHERE others.period = current.period AND others.minutes > current.minutes) AS rank
-           FROM entries AS current WHERE owner = ? AND period = ?""",
-        (owner, period),
+           (SELECT COUNT(*) + 1 FROM all_entries AS others WHERE others.scope = current.scope
+            AND others.period = current.period AND others.minutes > current.minutes) AS rank
+           FROM all_entries AS current WHERE owner = ? AND scope = ? AND period = ?""",
+        (owner, scope, period),
     ).fetchone()
     return {"period": period, "entry": dict(row) if row else None}
 
 
-def board_page(data):
+def save_result(database, scope, period, owner, nickname, minutes):
+    if scope == "month":
+        database.execute("DELETE FROM entries WHERE period < ? OR (owner = ? AND ? = 0)", (period, owner, minutes))
+        if minutes:
+            database.execute(
+                """INSERT INTO entries(owner, period, nickname, minutes) VALUES (?, ?, ?, ?)
+                   ON CONFLICT(owner) DO UPDATE SET period=excluded.period,
+                   nickname=excluded.nickname, minutes=excluded.minutes""",
+                (owner, period, nickname, minutes),
+            )
+        return
+    database.execute(
+        "DELETE FROM period_entries WHERE scope = ? AND (period < ? OR (owner = ? AND ? = 0))",
+        (scope, period, owner, minutes),
+    )
+    if minutes:
+        database.execute(
+            """INSERT INTO period_entries(owner, scope, period, nickname, minutes) VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(owner, scope) DO UPDATE SET period=excluded.period,
+               nickname=excluded.nickname, minutes=excluded.minutes""",
+            (owner, scope, period, nickname, minutes),
+        )
+
+
+def board_page(data, scope):
     rows = "".join(
         f'<tr><td>{row["rank"]}</td><td>{html.escape(row["nickname"])}</td>'
         f'<td>{row["minutes"] // 60} h {row["minutes"] % 60} min</td></tr>'
         for row in data["entries"]
     )
     if not rows:
-        rows = '<tr><td colspan="3" class="empty">本月暂无参榜记录</td></tr>'
+        rows = '<tr><td colspan="3" class="empty">暂无参榜记录</td></tr>'
+    navigation = " · ".join(f'<a href="?{key}">{label}</a>' for key, label in SCOPES.items())
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -118,13 +176,15 @@ body{{font:16px system-ui,sans-serif;line-height:1.5;margin:0;color:#17212e;back
 main{{max-width:740px;margin:auto;padding:40px 20px}}
 h1{{font-size:1.9rem;margin:0 0 5px}}
 p{{margin:0 0 22px;color:#4a586b}}
+nav{{margin-bottom:18px}}a{{color:#166a56}}
 table{{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff}}
 th,td{{padding:12px 10px;text-align:left;border-bottom:1px solid #e1e6ed;overflow-wrap:anywhere}}
 th{{font-size:.88rem;color:#3d5068;background:#eaf0f8}}
 th:first-child{{width:15%}}th:last-child{{width:29%}}td:last-child{{font-variant-numeric:tabular-nums}}
 .empty{{color:#4a586b;text-align:center;padding:26px 10px}}
 </style></head><body><main><h1>PodHours 聆听排行榜</h1>
-<p>{data["period"]} · UTC 月榜 · 由参与者自报</p>
+<p>{data["period"]} · UTC {SCOPES[scope]} · 由参与者自报</p>
+<nav aria-label="榜单周期">{navigation}</nav>
 <table><thead><tr><th scope="col">排名</th><th scope="col">昵称</th><th scope="col">聆听时长</th></tr></thead>
 <tbody>{rows}</tbody></table></main></body></html>"""
 
@@ -133,36 +193,63 @@ def route(environ):
     method = environ["REQUEST_METHOD"]
     path = environ["PATH_INFO"]
     now = datetime.now(UTC)
-    period = now.strftime("%Y-%m")
-    if path not in {"/", "/healthz", "/api/v1/board", "/api/v1/entry"}:
+    all_periods = periods(now)
+    scope = "month"
+    endpoint = path
+    for prefix in ("/api/v2/board/", "/api/v2/entry/"):
+        if path.startswith(prefix):
+            endpoint, scope = prefix, path[len(prefix):]
+            break
+    if path == "/":
+        query = environ.get("QUERY_STRING", "")
+        scope = query if query in SCOPES else "month"
+    read_only = {"/", "/healthz", "/api/v1/board", "/api/v2/board/", "/api/v2/entry/"}
+    write_methods = {"/api/v1/entry": {"GET", "PUT", "DELETE"}, "/api/v2/entry": {"PUT", "DELETE"}}
+    if (endpoint not in read_only and endpoint not in write_methods) or scope not in SCOPES:
         raise APIError(404, "not_found")
-    if method not in ({"GET", "PUT", "DELETE"} if path == "/api/v1/entry" else {"GET", "HEAD"}):
+    if method not in write_methods.get(endpoint, {"GET", "HEAD"}):
         raise APIError(405, "method_not_allowed")
+    period, start = all_periods[scope]
     with closing(connect()) as database:
         if path == "/healthz":
-            database.execute("SELECT 1 FROM entries LIMIT 1").fetchone()
+            database.execute("SELECT 1 FROM all_entries LIMIT 1").fetchone()
             return {"status": "ok"}, "application/json"
-        if path in {"/", "/api/v1/board"}:
-            data = board(database, period)
+        if endpoint in {"/", "/api/v1/board", "/api/v2/board/"}:
+            data = board(database, period, scope)
             if path == "/":
-                return board_page(data), "text/html"
+                return board_page(data, scope), "text/html"
             return data, "application/json"
         owner = owner_id(environ)
         if method == "PUT":
-            nickname, minutes = submission(environ, period, now)
+            value = read_json(environ)
+            if endpoint == "/api/v1/entry":
+                if not isinstance(value, dict) or set(value) != {"period", "nickname", "minutes"}:
+                    raise APIError(400, "invalid_body")
+                nickname = checked_nickname(value.pop("nickname"))
+                minutes = checked_minutes(value, period, start, now, minimum=1)
+                with database:
+                    save_result(database, scope, period, owner, nickname, minutes)
+                    return member(database, owner, period, scope), "application/json"
+            if not isinstance(value, dict) or set(value) != {"nickname", "results"}:
+                raise APIError(400, "invalid_body")
+            nickname = checked_nickname(value["nickname"])
+            results = value["results"]
+            if not isinstance(results, dict) or set(results) != set(SCOPES):
+                raise APIError(400, "invalid_body")
+            minutes = {key: checked_minutes(results[key], p, s, now, minimum=0) for key, (p, s) in all_periods.items()}
+            if not any(minutes.values()):
+                raise APIError(400, "invalid_minutes")
             with database:
-                database.execute("DELETE FROM entries WHERE period < ?", (period,))
-                database.execute(
-                    """INSERT INTO entries(owner, period, nickname, minutes) VALUES (?, ?, ?, ?)
-                       ON CONFLICT(owner) DO UPDATE SET
-                       period=excluded.period, nickname=excluded.nickname, minutes=excluded.minutes""",
-                    (owner, period, nickname, minutes),
-                )
-                return member(database, owner, period), "application/json"
+                for key, (key_period, _) in all_periods.items():
+                    save_result(database, key, key_period, owner, nickname, minutes[key])
+            return {"status": "saved"}, "application/json"
         if method == "DELETE":
             with database:
                 database.execute("DELETE FROM entries WHERE owner = ?", (owner,))
-        return member(database, owner, period), "application/json"
+                database.execute("DELETE FROM period_entries WHERE owner = ?", (owner,))
+            if endpoint == "/api/v2/entry":
+                return {"status": "deleted"}, "application/json"
+        return member(database, owner, period, scope), "application/json"
 
 
 def application(environ, start_response):
