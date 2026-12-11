@@ -3,20 +3,32 @@ import UniformTypeIdentifiers
 
 enum L10n {
     static let languageKey = "preferences.language"
+    static let languages: [(code: String, label: String)] = [
+        ("zh-Hans", "简体中文"), ("zh-Hant", "繁體中文"), ("en", "English"),
+        ("ja", "日本語"), ("ko", "한국어"), ("de", "Deutsch"), ("fr", "Français"),
+        ("es", "Español"), ("pt-BR", "Português (Brasil)"), ("it", "Italiano")
+    ]
+    private static let bundles: [String: Bundle] = Dictionary(uniqueKeysWithValues: languages.compactMap { language in
+        Bundle.main.path(forResource: language.code, ofType: "lproj").flatMap(Bundle.init(path:))
+            .map { (language.code, $0) }
+    })
 
     static var language: String {
         if let stored = UserDefaults.standard.string(forKey: languageKey) { return stored }
         let preferred = Locale.preferredLanguages.first ?? "en"
         if preferred.hasPrefix("zh-Hant") || ["zh-TW", "zh-HK", "zh-MO"].contains(preferred) { return "zh-Hant" }
-        return preferred.hasPrefix("zh") ? "zh-Hans" : "en"
+        if preferred.hasPrefix("zh") { return "zh-Hans" }
+        let code = preferred.split(separator: "-").first.map(String.init) ?? "en"
+        if code == "pt" { return "pt-BR" }
+        return languages.contains { $0.code == code } ? code : "en"
     }
 
     static var locale: Locale { Locale(identifier: language) }
 
     static func text(_ key: String, language: String = L10n.language) -> String {
-        guard language != "zh-Hans", let url = Bundle.main.url(forResource: language, withExtension: "lproj"),
-              let bundle = Bundle(url: url) else { return key }
-        return bundle.localizedString(forKey: key, value: key, table: nil)
+        guard language != "zh-Hans" else { return key }
+        let fallback = bundles["en"]?.localizedString(forKey: key, value: key, table: nil) ?? key
+        return bundles[language]?.localizedString(forKey: key, value: fallback, table: nil) ?? fallback
     }
 
     static func format(_ key: String, _ values: CVarArg...) -> String {
@@ -61,6 +73,7 @@ final class Preferences: ObservableObject {
     @Published private var models = UserDefaults.standard.dictionary(forKey: "preferences.models") as? [String: String] ?? [:]
     @Published private var names = UserDefaults.standard.dictionary(forKey: "preferences.deviceNames") as? [String: String] ?? [:]
     @Published private var colors = UserDefaults.standard.dictionary(forKey: "preferences.deviceColors") as? [String: String] ?? [:]
+    @Published private var collections = UserDefaults.standard.dictionary(forKey: "preferences.deviceCollections") as? [String: String] ?? [:]
     @Published private(set) var groups = UserDefaults.standard.dictionary(forKey: "preferences.deviceGroups") as? [String: String] ?? [:]
     @Published private(set) var hidden = Set(UserDefaults.standard.stringArray(forKey: "preferences.hiddenDevices") ?? [])
 
@@ -72,6 +85,16 @@ final class Preferences: ObservableObject {
 
     func appearance(_ device: DeviceStats) -> DeviceColor {
         DeviceColor(rawValue: colors[device.id] ?? "") ?? .automatic
+    }
+
+    func collection(_ device: DeviceStats) -> String {
+        collections[device.id, default: ""]
+    }
+
+    func setCollection(_ name: String, device: DeviceStats) {
+        let cleaned = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        collections[device.id] = cleaned.isEmpty ? nil : cleaned
+        UserDefaults.standard.set(collections, forKey: "preferences.deviceCollections")
     }
 
     func setAppearance(_ appearance: DeviceColor, device: DeviceStats) {
@@ -97,10 +120,6 @@ final class Preferences: ObservableObject {
 
     func model(for device: DeviceStats) -> String? {
         models[device.id] ?? HeadphoneModel.identify(device.model) ?? HeadphoneModel.identify(device.displayName)
-    }
-
-    func override(for device: DeviceStats) -> String {
-        models[device.id, default: ""]
     }
 
     func setModel(_ name: String, for device: DeviceStats) {
@@ -160,13 +179,15 @@ enum HeadphoneModel {
         ("AirPods 3", ["A2565", "A2564", "0x2013"]),
         ("AirPods 4", ["A3053", "A3050", "A3054", "0x2019"]),
         ("AirPods 4 (ANC)", ["A3056", "A3055", "A3057", "0x201b"]),
+        ("AirPods 5", ["A3531", "A3532", "A3533"]),
+        ("AirPods 5 with Wireless Charging Case", ["A3439", "A3440", "A3441"]),
         ("AirPods Pro 1", ["A2084", "A2083", "0x200e"]),
         ("AirPods Pro 2 (Lightning)", ["A2931", "A2699", "A2698", "0x2014"]),
         ("AirPods Pro 2 (USB-C)", ["A3047", "A3048", "A3049", "0x2024"]),
         ("AirPods Pro 3", ["A3063", "A3064", "A3065", "0x2027"]),
         ("AirPods Max (Lightning)", ["A2096", "0x200a"]),
         ("AirPods Max (USB-C)", ["A3184", "0x201f"]),
-        ("AirPods Max 2", ["0x202d"]),
+        ("AirPods Max 2", ["A3454", "0x202d"]),
         ("Powerbeats 3", ["0x2003"]),
         ("Powerbeats Pro", ["0x200b"]),
         ("Powerbeats 4", ["0x200d"]),
@@ -197,13 +218,11 @@ enum HeadphoneModel {
         ("Shokz OpenRun Pro 2", ["OpenRun Pro 2"])
     ]
 
-    static let choices = products.map(\.0)
-
     static func identify(_ model: String) -> String? {
         let search = model.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return products.first { name, codes in
             name.lowercased() == search || codes.contains { $0.lowercased() == search }
-        }?.0
+        }?.0 ?? HeadphoneCatalog.identify(model)
     }
 }
 
@@ -215,7 +234,10 @@ struct HeadphoneIcon: View {
 
     var body: some View {
         let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
-        Image(systemName: Fmt.symbol(for: model ?? device.displayName))
+        let resolved = model ?? device.displayName
+        let icon = HeadphoneCatalog.product(for: resolved)
+            .flatMap { $0.brand == "Apple" ? nil : $0.form.symbol } ?? Fmt.symbol(for: resolved)
+        Image(systemName: icon)
             .font(.system(size: size, weight: .medium))
             .foregroundStyle(tint)
             .frame(width: size + 22, height: size + 22)
@@ -243,7 +265,7 @@ struct SettingsView: View {
     @State private var showImporter = false
     @State private var confirmRemove = false
     @State private var pickerError: String?
-    @AppStorage("preferences.countedGap") private var countedGap = 0
+    @AppStorage("preferences.countedGap") private var countedGap = 60
     @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
 
     var body: some View {
@@ -302,9 +324,9 @@ struct SettingsView: View {
                     ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
                 }
                 Picker(L10n.text("语言"), selection: $preferences.language) {
-                    Text("简体中文").tag("zh-Hans")
-                    Text("繁體中文").tag("zh-Hant")
-                    Text("English").tag("en")
+                    ForEach(L10n.languages, id: \.code) { language in
+                        Text(language.label).tag(language.code)
+                    }
                 }
             }
             .listeningPanel()
@@ -332,7 +354,9 @@ struct SettingsView: View {
                 }
                 Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
                     .font(.subheadline)
-                Link(destination: URL(string: "https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml")!) {
+                NavigationLink {
+                    FeedbackView().toolbar(.visible, for: .navigationBar)
+                } label: {
                     Label(L10n.text("意见反馈"), systemImage: "bubble.left")
                 }
                 Link(destination: URL(string: "https://github.com/Matrtex/PodHours/releases")!) {

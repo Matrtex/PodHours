@@ -64,6 +64,7 @@ private struct ListeningBackdrop: View {
     let page: WallpaperPage?
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
+    @AppStorage("preferences.winterScene") private var winterScene = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -76,9 +77,9 @@ private struct ListeningBackdrop: View {
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped().opacity(colorScheme == .dark ? 0.27 : 0.21)
                 } else if ListeningTheme.aurora {
-                    RadialGradient(colors: [.teal.opacity(0.42), .indigo.opacity(0.18), .clear],
-                                   center: .topTrailing, startRadius: 18, endRadius: 380)
+                    AuroraBackdrop()
                 }
+                if page == .today && winterScene { WinterBackdrop() }
             }
         }
         .accessibilityHidden(true)

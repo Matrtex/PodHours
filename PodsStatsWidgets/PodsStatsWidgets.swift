@@ -27,21 +27,13 @@ private struct ListeningProvider: TimelineProvider {
 private enum WidgetMetric: String {
     case today, week, total, hours
 
-    var title: String {
+    func title(language: String) -> String {
+        let text = ListeningWidgetCopy(language: language)
         switch self {
-        case .today: return "Today’s listening"
-        case .week: return "Last 7 days"
-        case .total: return "All headphone time"
-        case .hours: return "Listening by hour"
-        }
-    }
-
-    var chinese: String {
-        switch self {
-        case .today: return "今日聆听"
-        case .week: return "近 7 天"
-        case .total: return "累计聆听"
-        case .hours: return "当日时段"
+        case .today: return text.today
+        case .week: return text.week
+        case .total: return text.total
+        case .hours: return text.hours
         }
     }
 }
@@ -79,16 +71,7 @@ private struct ListeningWidgetView: View {
     }
 
     private var title: String {
-        let language = entry.summary?.language ?? Locale.current.identifier
-        if language.hasPrefix("zh-Hant") {
-            switch metric {
-            case .today: return "今日聆聽"
-            case .week: return "近 7 天"
-            case .total: return "累計聆聽"
-            case .hours: return "當日時段"
-            }
-        }
-        return language.hasPrefix("zh") ? metric.chinese : metric.title
+        metric.title(language: entry.summary?.language ?? Locale.current.language.languageCode?.identifier ?? "en")
     }
 
     var body: some View {
@@ -163,7 +146,7 @@ private struct ListeningWidget<Kind: ListeningWidgetKind>: Widget {
         StaticConfiguration(kind: "PodHours.\(metric.rawValue)", provider: ListeningProvider()) { entry in
             ListeningWidgetView(entry: entry, metric: metric)
         }
-        .configurationDisplayName(metric.title)
+        .configurationDisplayName(metric.title(language: ListeningSnapshot.load()?.language ?? "en"))
         .supportedFamilies(families)
     }
 

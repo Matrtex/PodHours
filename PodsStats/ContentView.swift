@@ -71,12 +71,13 @@ struct ContentView: View {
     @State private var importing = false
     @State private var importError: String?
     @AppStorage("preferences.source") private var source = ReportSource.health
-    @AppStorage("preferences.countedGap") private var countedGap = 0
+    @AppStorage("preferences.countedGap") private var countedGap = 60
     @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
     @State private var selectedDevice = ""
     @State private var tab = 0
     @State private var loading = false
     @State private var hasLoaded = false
+    @State private var showReadRecovery = false
     @State private var errorText: String? = nil
     @State private var lastUpdated: Date? = nil
     @Environment(\.scenePhase) private var scenePhase
@@ -121,7 +122,21 @@ struct ContentView: View {
         .background { ListeningTheme.background.ignoresSafeArea() }
         .task {
             await restoreImport()
-            if source == .health { await load() }
+            if source == .health {
+                if UserDefaults.standard.bool(forKey: "health.readInProgress") {
+                    showReadRecovery = true
+                } else {
+                    await load()
+                }
+            }
+        }
+        .confirmationDialog(L10n.text("恢复健康记录读取"), isPresented: $showReadRecovery, titleVisibility: .visible) {
+            Button(L10n.text("今天")) { restartRead(days: 1) }
+            Button(L10n.text("近 7 天")) { restartRead(days: 7) }
+            Button(L10n.text("近 30 天")) { restartRead(days: 30) }
+            Button(L10n.text("全部")) { restartRead(days: 0) }
+        } message: {
+            Text(L10n.text("上一次读取中断。可先读取较短的历史，再到个人页扩大范围。"))
         }
         .onChange(of: source) { value in
             selectedDevice = ""
@@ -143,6 +158,10 @@ struct ContentView: View {
                 Task { await load() }
             }
         }
+    }
+
+    private func restartRead(days: Int) {
+        if healthHistoryDays == days { Task { await load() } } else { healthHistoryDays = days }
     }
 
     private func refreshSnapshot() {
@@ -193,7 +212,11 @@ struct ContentView: View {
     private func load() async {
         if loading { return }
         loading = true
-        defer { loading = false }
+        UserDefaults.standard.set(true, forKey: "health.readInProgress")
+        defer {
+            UserDefaults.standard.removeObject(forKey: "health.readInProgress")
+            loading = false
+        }
         let gap = countedGap
         let days = healthHistoryDays
         do {

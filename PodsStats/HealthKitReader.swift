@@ -28,19 +28,37 @@ final class HealthKitReader {
         try await store.requestAuthorization(toShare: shareTypes, read: readTypes)
         let start = days > 0 ? Calendar.current.date(byAdding: .day, value: 1 - days, to: Calendar.current.startOfDay(for: Date())) : nil
         let predicate = start.map { HKQuery.predicateForSamples(withStart: $0, end: nil, options: []) }
-        return try await withCheckedThrowingContinuation { continuation in
-            let sort = [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
-            let query = HKSampleQuery(sampleType: type,
-                                      predicate: predicate,
-                                      limit: HKObjectQueryNoLimit,
-                                      sortDescriptors: sort) { _, samples, error in
+        var anchor: HKQueryAnchor?
+        var saved: [UUID: RawSample] = [:]
+        let pageSize = 5000
+        while true {
+            try Task.checkCancellation()
+            let page = try await page(type, predicate: predicate, anchor: anchor, limit: pageSize)
+            if page.added.isEmpty && page.deleted.isEmpty { break }
+            anchor = page.anchor
+            for (id, row) in page.added { saved[id] = row }
+            for id in page.deleted { saved[id] = nil }
+        }
+        return Array(saved.values)
+    }
+
+    private struct Page {
+        let added: [(UUID, RawSample)]
+        let deleted: [UUID]
+        let anchor: HKQueryAnchor?
+    }
+
+    private func page(_ type: HKQuantityType, predicate: NSPredicate?, anchor: HKQueryAnchor?, limit: Int) async throws -> Page {
+        try await withCheckedThrowingContinuation { continuation in
+            let query = HKAnchoredObjectQuery(type: type, predicate: predicate, anchor: anchor, limit: limit) {
+                _, samples, deleted, next, error in
                 if let error = error {
                     continuation.resume(throwing: error)
                     return
                 }
                 let unit = HKUnit.decibelAWeightedSoundPressureLevel()
-                let rows: [RawSample] = (samples as? [HKQuantitySample] ?? []).map { s in
-                    RawSample(
+                let rows = (samples as? [HKQuantitySample] ?? []).map { s in
+                    (s.uuid, RawSample(
                         start: s.startDate.timeIntervalSince1970,
                         end: s.endDate.timeIntervalSince1970,
                         db: (s.quantity.doubleValue(for: unit) * 10).rounded() / 10,
@@ -49,9 +67,9 @@ final class HealthKitReader {
                         model: s.device?.model ?? "",
                         lid: s.device?.localIdentifier ?? "",
                         sourceName: s.sourceRevision.source.name
-                    )
+                    ))
                 }
-                continuation.resume(returning: rows)
+                continuation.resume(returning: Page(added: rows, deleted: (deleted ?? []).map(\.uuid), anchor: next))
             }
             store.execute(query)
         }

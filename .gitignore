@@ -8,6 +8,7 @@
 /PodsStatsWatch/Assets.xcassets/*.appiconset/icon-1024.png
 /PodsStatsWatchWidgets/
 /PodsStats/Assets.xcassets/*.appiconset/icon-1024.png
+/PodsStats/Assets.xcassets/PodIcon*.appiconset/
 /Payload/
 /*.ipa
 /*.log

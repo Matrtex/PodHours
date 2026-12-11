@@ -1,0 +1,41 @@
+Apple|buds|AirPods 1/AirPods 2/AirPods 3/AirPods 4/AirPods 4 (ANC)/AirPods 5/AirPods 5 with Wireless Charging Case/EarPods
+Apple|inEar|AirPods Pro 1/AirPods Pro 2 (Lightning)/AirPods Pro 2 (USB-C)/AirPods Pro 3
+Apple|overEar|AirPods Max (Lightning)/AirPods Max (USB-C)/AirPods Max 2
+Beats|inEar|Beats Fit Pro/Beats Studio Buds/Beats Studio Buds +/Beats Solo Buds/Powerbeats Pro/Powerbeats Pro 2/Powerbeats 3/Powerbeats 4/Beats Flex
+Beats|overEar|Beats Studio 3/Beats Studio Pro
+Beats|onEar|Beats Solo 3/Beats Solo 4/Beats Solo Pro
+Sony|overEar|Sony WH-1000XM3/Sony WH-1000XM4/Sony WH-1000XM5/Sony WH-1000XM6/Sony WH-CH720N/Sony ULT WEAR
+Sony|onEar|Sony WH-CH520/Sony WH-CH510
+Sony|inEar|Sony WF-1000XM3/Sony WF-1000XM4/Sony WF-1000XM5/Sony WF-1000XM6/Sony LinkBuds S/Sony LinkBuds Fit/Sony WF-C700N/Sony WF-C710N/Sony WF-C510/Sony WF-C500
+Sony|open|Sony LinkBuds/Sony LinkBuds Open
+Bose|overEar|Bose QuietComfort Ultra/Bose QuietComfort 45/Bose QuietComfort Headphones/Bose 700/Bose QuietComfort 35 II
+Bose|inEar|Bose QuietComfort Ultra Earbuds/Bose QuietComfort Earbuds II/Bose QuietComfort Earbuds/Bose Sport Earbuds
+Bose|open|Bose Ultra Open Earbuds
+Samsung|inEar|Galaxy Buds/Galaxy Buds+/Galaxy Buds Pro/Galaxy Buds2/Galaxy Buds2 Pro/Galaxy Buds3 Pro/Galaxy Buds FE/Galaxy Buds Core
+Samsung|buds|Galaxy Buds Live/Galaxy Buds3
+Xiaomi|inEar|Redmi Buds 3 Pro/Redmi Buds 4/Redmi Buds 4 Pro/Redmi Buds 5/Redmi Buds 5 Pro/Redmi Buds 6/Redmi Buds 6 Pro/Redmi Buds 6 Lite/Redmi Buds 7 Pro/Xiaomi Buds 3/Xiaomi Buds 4 Pro/Xiaomi Buds 5 Pro
+Xiaomi|buds|Redmi Buds 3/Redmi Buds 4 Lite/Redmi Buds 6 Active/Xiaomi Buds 4/Xiaomi Buds 5
+Huawei|inEar|HUAWEI FreeBuds Pro/HUAWEI FreeBuds Pro 2/HUAWEI FreeBuds Pro 3/HUAWEI FreeBuds Pro 4/HUAWEI FreeBuds 5i/HUAWEI FreeBuds 6i
+Huawei|buds|HUAWEI FreeBuds 4/HUAWEI FreeBuds 5/HUAWEI FreeBuds 6/HUAWEI FreeBuds SE 2/HUAWEI FreeBuds SE 3
+Huawei|open|HUAWEI FreeClip
+Huawei|overEar|HUAWEI FreeBuds Studio
+Soundcore|inEar|Soundcore Liberty 3 Pro/Soundcore Liberty 4/Soundcore Liberty 4 NC/Soundcore Liberty 4 Pro/Soundcore Liberty 5/Soundcore Space A40/Soundcore P40i/Soundcore P30i
+Soundcore|overEar|Soundcore Life Q30/Soundcore Life Q35/Soundcore Space Q45/Soundcore Space One/Soundcore Space One Pro
+Soundcore|open|Soundcore AeroFit/Soundcore AeroFit Pro/Soundcore AeroFit 2
+Sennheiser|overEar|Sennheiser Momentum 3/Sennheiser Momentum 4/Sennheiser ACCENTUM/Sennheiser ACCENTUM Plus/Sennheiser HD 450BT/Sennheiser HD 458BT
+Sennheiser|inEar|Sennheiser MOMENTUM True Wireless 3/Sennheiser MOMENTUM True Wireless 4/Sennheiser CX True Wireless
+Nothing|inEar|Nothing Ear (1)/Nothing Ear (2)/Nothing Ear/Nothing Ear (a)/Nothing Ear (3)/CMF Buds/CMF Buds Pro/CMF Buds Pro 2
+Nothing|open|Nothing Ear (open)
+Nothing|overEar|Nothing Headphone (1)
+Shokz|open|Shokz OpenRun/Shokz OpenRun Pro/Shokz OpenRun Pro 2/Shokz OpenFit/Shokz OpenFit Air/Shokz OpenFit 2/Shokz OpenMove/Shokz OpenSwim Pro
+JBL|overEar|JBL Tour One M2/JBL Live 770NC/JBL Tune 760NC/JBL Tune 770NC/JBL Live 660NC
+JBL|inEar|JBL Tour Pro 2/JBL Tour Pro 3/JBL Live Pro 2/JBL Live Beam 3/JBL Tune Buds/JBL Tune Beam
+OnePlus|inEar|OnePlus Buds Pro/OnePlus Buds Pro 2/OnePlus Buds Pro 3/OnePlus Buds 3/OnePlus Nord Buds 2
+OPPO|inEar|OPPO Enco X/OPPO Enco X2/OPPO Enco X3/OPPO Enco Air3 Pro/OPPO Enco Buds2
+Google|inEar|Pixel Buds A-Series/Pixel Buds Pro/Pixel Buds Pro 2
+Jabra|inEar|Jabra Elite 3/Jabra Elite 4/Jabra Elite 5/Jabra Elite 7 Pro/Jabra Elite 8 Active/Jabra Elite 10
+Technics|inEar|Technics EAH-AZ60/Technics EAH-AZ60M2/Technics EAH-AZ80/Technics EAH-AZ100
+Bowers & Wilkins|overEar|Bowers & Wilkins Px7 S2/Bowers & Wilkins Px7 S2e/Bowers & Wilkins Px7 S3/Bowers & Wilkins Px8
+Marshall|onEar|Marshall Major IV/Marshall Major V
+Marshall|overEar|Marshall Monitor II A.N.C./Marshall Monitor III A.N.C.
+Marshall|inEar|Marshall Motif A.N.C./Marshall Motif II A.N.C.

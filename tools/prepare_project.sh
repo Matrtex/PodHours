@@ -18,5 +18,6 @@ python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-102
 python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconJade.appiconset/icon-1024.png jade
 python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconInk.appiconset/icon-1024.png ink
 python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconPlum.appiconset/icon-1024.png plum
+python3 tools/make_icon.py --variants PodsStats/Assets.xcassets
 python3 tools/make_icon.py PodsStatsWatch/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 "$scratch/xcodegen/bin/xcodegen" generate

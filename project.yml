@@ -15,6 +15,9 @@ targets:
     platform: iOS
     sources:
       - path: PodsStats
+        excludes: [HeadphoneModels.txt]
+      - path: PodsStats/HeadphoneModels.txt
+        buildPhase: resources
       - path: Shared
     dependencies:
       - package: ZIPFoundation
@@ -27,12 +30,13 @@ targets:
       properties:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
-        CFBundleLocalizations: [zh-Hans, zh-Hant, en]
+        CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it]
         CFBundleShortVersionString: "2.2.0"
         CFBundleVersion: "4"
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "在本机分析耳机音频暴露记录，生成聆听报告。确认加入公开排行榜后，将分享昵称及各周期聆听分钟数。"
+        NSMotionUsageDescription: "在冬日雪景开启时，使用设备倾斜角度移动画面中的雪球。"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -46,7 +50,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconJade AppIconInk AppIconPlum"
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
     scheme:

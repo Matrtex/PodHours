@@ -40,13 +40,17 @@ struct DevicesView: View {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
                     DurationPanel(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds, symbol: "headphones",
                                   detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)))
-                    ForEach(orderedDevices) { device in
-                        NavigationLink {
-                            DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
-                        } label: {
-                            deviceCard(device, total: deviceSeconds)
+                    let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
+                    ForEach(sections.keys.sorted(), id: \.self) { name in
+                        if !name.isEmpty { Text(name).font(.headline).accessibilityAddTraits(.isHeader) }
+                        ForEach(sections[name, default: []]) { device in
+                            NavigationLink {
+                                DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                            } label: {
+                                deviceCard(device, total: deviceSeconds)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 } else {
                     ListeningEmptyState(title: L10n.text("暂无设备"))
@@ -153,11 +157,13 @@ struct DeviceDetailView: View {
     let total: Double
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
-    @State private var editingModel = false
-    @State private var customModel = ""
+    @State private var showingCatalog = false
+    @State private var showingProduct = false
     @State private var editingName = false
     @State private var customName = ""
     @State private var sharing = false
+    @State private var editingCollection = false
+    @State private var collection = ""
 
     var body: some View {
         ListeningPage {
@@ -166,28 +172,31 @@ struct DeviceDetailView: View {
                           symbol: Fmt.symbol(for: preferences.model(for: device) ?? device.displayName),
                           detail: L10n.format("占各耳机时长之和 %@", String(format: "%.0f%%", share)))
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    HeadphoneIcon(device: device, model: preferences.model(for: device), size: 28, appearance: preferences.appearance(device))
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(preferences.name(for: device)).font(.headline)
-                        if !device.subtitle.isEmpty { Text(device.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary) }
+                Button { showingProduct = true } label: {
+                    HStack {
+                        HeadphoneIcon(device: device, model: preferences.model(for: device), size: 36, appearance: preferences.appearance(device))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(preferences.name(for: device)).font(.headline)
+                            if !device.subtitle.isEmpty { Text(device.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary) }
+                        }
+                        Spacer()
+                        Image(systemName: "info.circle").foregroundStyle(ListeningTheme.accent)
                     }
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint(L10n.text("产品资料"))
                 Button {
                     customName = preferences.name(for: device)
                     editingName = true
                 } label: { Label(L10n.text("修改设备名称"), systemImage: "pencil") }
-                Menu {
-                    Button(L10n.text("自动识别")) { preferences.setModel("", for: device) }
-                    ForEach(HeadphoneModel.choices, id: \.self) { candidate in
-                        Button(candidate) { preferences.setModel(candidate, for: device) }
-                    }
-                    Button(L10n.text("输入其他型号")) {
-                        customModel = preferences.override(for: device)
-                        editingModel = true
-                    }
+                Button { showingCatalog = true } label: {
+                    Label(L10n.text("选择耳机型号"), systemImage: "slider.horizontal.3")
+                }
+                Button {
+                    collection = preferences.collection(device)
+                    editingCollection = true
                 } label: {
-                    Label(preferences.model(for: device) ?? L10n.text("校正型号"), systemImage: "slider.horizontal.3")
+                    Label(L10n.text("设备分组"), systemImage: "folder")
                 }
                 Picker(L10n.text("设备配色"), selection: Binding(
                     get: { preferences.appearance(device) },
@@ -222,11 +231,9 @@ struct DeviceDetailView: View {
         .toolbar(.visible, for: .navigationBar)
         .listeningBarBackground(for: .navigationBar)
         .listeningBarBackground(for: .tabBar)
-        .alert(L10n.text("输入其他型号"), isPresented: $editingModel) {
-            TextField(L10n.text("型号"), text: $customModel)
-            Button(L10n.text("保存")) {
-                preferences.setModel(customModel.trimmingCharacters(in: .whitespacesAndNewlines), for: device)
-            }
+        .alert(L10n.text("设备分组"), isPresented: $editingCollection) {
+            TextField(L10n.text("分组名称"), text: $collection)
+            Button(L10n.text("保存")) { preferences.setCollection(collection, device: device) }
             Button(L10n.text("取消"), role: .cancel) {}
         }
         .alert(L10n.text("修改设备名称"), isPresented: $editingName) {
@@ -237,6 +244,10 @@ struct DeviceDetailView: View {
         .sheet(isPresented: $sharing) {
             ShareReportView(report: device, title: preferences.name(for: device), lifetime: device,
                             heading: "耳机档案")
+        }
+        .sheet(isPresented: $showingCatalog) { HeadphoneCatalogPicker(device: device) }
+        .sheet(isPresented: $showingProduct) {
+            HeadphoneProductView(device: device, model: preferences.model(for: device) ?? preferences.name(for: device))
         }
     }
 

@@ -17,7 +17,9 @@ private struct WatchListeningView: View {
     let snapshot: ListeningSnapshot?
     let now: Date
 
-    private var chinese: Bool { (snapshot?.language ?? Locale.current.identifier).hasPrefix("zh") }
+    private var text: ListeningWidgetCopy {
+        ListeningWidgetCopy(language: snapshot?.language ?? Locale.current.language.languageCode?.identifier ?? "en")
+    }
 
     var body: some View {
         NavigationStack {
@@ -26,13 +28,13 @@ private struct WatchListeningView: View {
                     let calendar = Calendar.current
                     let day = calendar.startOfDay(for: now)
                     let offset = max(0, calendar.dateComponents([.day], from: snapshot.day, to: day).day ?? 0)
-                    summary(chinese ? "今日" : "Today", offset == 0 ? snapshot.todaySeconds : 0)
-                    summary(chinese ? "近 7 天" : "Last 7 days", snapshot.dailySeconds.dropFirst(min(offset, 7)).reduce(0, +))
+                    summary(text.today, offset == 0 ? snapshot.todaySeconds : 0)
+                    summary(text.week, snapshot.dailySeconds.dropFirst(min(offset, 7)).reduce(0, +))
                     ForEach(snapshot.headphones ?? []) { device in
                         NavigationLink {
                             List {
-                                summary(chinese ? "今日" : "Today", offset == 0 ? device.todaySeconds : 0)
-                                summary(chinese ? "累计" : "Total", device.totalSeconds)
+                                summary(text.today, offset == 0 ? device.todaySeconds : 0)
+                                summary(text.total, device.totalSeconds)
                             }
                             .navigationTitle(device.name)
                         } label: {
@@ -40,7 +42,7 @@ private struct WatchListeningView: View {
                         }
                     }
                 } else {
-                    Label(chinese ? "请先在 iPhone 刷新记录" : "Refresh PodsStats on your iPhone", systemImage: "iphone")
+                    Label(text.refresh, systemImage: "iphone")
                         .font(.footnote)
                 }
             }

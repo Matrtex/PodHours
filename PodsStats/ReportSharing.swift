@@ -135,7 +135,7 @@ struct ShareReportView: View {
     @State private var style = CardStyle.theme
     @State private var hideDevice = true
     @State private var includesPersona = true
-    @State private var english = L10n.language == "en"
+    @State private var language = L10n.language
     @State private var image: ReportImage?
     @Environment(\.dismiss) private var dismiss
 
@@ -169,7 +169,7 @@ struct ShareReportView: View {
         let style: CardStyle
         let hidesDevice: Bool
         let includesPersona: Bool
-        let english: Bool
+        let language: String
     }
 
     var body: some View {
@@ -187,9 +187,10 @@ struct ShareReportView: View {
                 }
                 Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
                 Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)
-                Picker(L10n.text("分享卡语言"), selection: $english) {
-                    Text("简体中文").tag(false)
-                    Text("English").tag(true)
+                Picker(L10n.text("分享卡语言"), selection: $language) {
+                    ForEach(L10n.languages, id: \.code) { language in
+                        Text(language.label).tag(language.code)
+                    }
                 }
                 if let image, let preview = UIImage(data: image.data) {
                     Image(uiImage: preview).resizable().scaledToFit()
@@ -222,7 +223,7 @@ struct ShareReportView: View {
                 }
             }
         }
-        .task(id: CardRequest(ratio: ratio, style: style, hidesDevice: hideDevice, includesPersona: includesPersona, english: english)) {
+        .task(id: CardRequest(ratio: ratio, style: style, hidesDevice: hideDevice, includesPersona: includesPersona, language: language)) {
             renderImage()
         }
     }
@@ -240,9 +241,9 @@ struct ShareReportView: View {
 
     @MainActor
     private func renderImage() {
-        let locale = Locale(identifier: english ? "en" : "zh-Hans")
-        let headline = L10n.text(heading, language: locale.identifier)
-        let persona = ListeningPersona(stats: lifetime, language: locale.identifier)
+        let locale = Locale(identifier: language)
+        let headline = L10n.text(heading, language: language)
+        let persona = ListeningPersona(stats: lifetime, language: language)
         let range = [report.first, report.last].compactMap { $0 }.map {
             $0.formatted(.dateTime.year().month(.abbreviated).day().locale(locale))
         }.joined(separator: " – ")
@@ -260,9 +261,9 @@ struct ShareReportView: View {
             }
             Spacer()
             HStack(spacing: 22) {
-                stat(english ? "Sessions" : "佩戴次数", "\(report.sessionCount)")
-                stat(english ? "Active days" : "活跃天数", "\(report.activeDayCount)")
-                stat(english ? "Avg. volume" : "平均音量", String(format: "%.1f dB", report.avgDb))
+                stat(L10n.text("佩戴次数", language: language), "\(report.sessionCount)")
+                stat(L10n.text("活跃天数", language: language), "\(report.activeDayCount)")
+                stat(L10n.text("平均音量", language: language), String(format: "%.1f dB", report.avgDb))
             }
         }
         .padding(28)
