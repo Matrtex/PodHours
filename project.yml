@@ -1,18 +1,29 @@
 name: PodsStats
 options:
   bundleIdPrefix: com.erdong97
+  developmentLanguage: zh-Hans
   deploymentTarget:
     iOS: "16.0"
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.21
 targets:
   PodsStats:
     type: application
     platform: iOS
     sources:
       - path: PodsStats
+    dependencies:
+      - package: ZIPFoundation
     info:
       path: PodsStats/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans, en]
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "读取你的耳机音频暴露记录，统计每副耳机的佩戴时长与音量。所有数据只在本机处理，不联网、不上传。"

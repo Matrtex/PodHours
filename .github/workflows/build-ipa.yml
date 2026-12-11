@@ -4,9 +4,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "正式发布标签，例如 v2.0.0；留空仅构建"
+        required: false
+        type: string
 
 permissions:
   contents: write
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,6 +34,7 @@ jobs:
 
       - name: Verify stats engine
         run: |
+          set -o pipefail
           swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o /tmp/statscheck
           /tmp/statscheck | tee stats-check.log
 
@@ -56,7 +66,7 @@ jobs:
           unzip -l PodsStats.ipa | head -30
 
       - name: Push result to dist branch
-        if: always()
+        if: always() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,11 +83,21 @@ jobs:
           git commit -qm "build result for ${{ github.sha }}"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" dist
 
-      - name: Publish IPA to release v1
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PodsStats-IPA
+          path: PodsStats.ipa
+          if-no-files-found: error
+
+      - name: Publish versioned release
+        if: github.ref == 'refs/heads/main' && inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          gh release delete v1 --yes || true
-          gh release create v1 PodsStats.ipa \
-            --title "PodsStats 个人版 IPA" \
-            --notes "未签名 IPA：用你自己的证书自签后安装（全能签 / Sideloadly / iLoader 等）。App 完全离线，无任何联网代码。"
+          APP=$(find build/DD/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist")
+          test "$RELEASE_TAG" = "v$VERSION"
+          gh release create "$RELEASE_TAG" PodsStats.ipa --target "$GITHUB_SHA" --latest \
+            --title "PodsStats $VERSION" --notes-file RELEASE_NOTES.md

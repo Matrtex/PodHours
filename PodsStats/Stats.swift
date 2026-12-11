@@ -1,7 +1,6 @@
 import Foundation
 
-/// One raw headphone audio exposure sample (epoch seconds + dB(A)).
-struct RawSample {
+struct RawSample: Codable {
     var start: TimeInterval
     var end: TimeInterval
     var db: Double
@@ -18,83 +17,64 @@ struct SessionInfo {
     var deviceName: String
 }
 
-/// Per-day / per-hour aggregates and personal records for one scope
-/// (a single device, or all devices combined).
 struct LibraryStats {
-    /// Local day ("yyyy-MM-dd") -> listening seconds.
     var dailyTotals: [String: Double] = [:]
-    /// Local day -> sum of duration * 10^(dB/10), for time-weighted dB.
     var dailyEnergy: [String: Double] = [:]
-    /// Local day -> counted sessions starting that day, sorted by start.
     var dailySessions: [String: [SessionInfo]] = [:]
-    /// Hour of day 0...23 -> listening seconds.
     var hourlyTotals: [Int: Double] = [:]
-    /// Volume bucket label -> listening seconds, in display order.
-    var volumeBuckets: [(label: String, seconds: Double)] = []
-    var longestDay: (day: String, seconds: Double)? = nil
-    var longestSession: SessionInfo? = nil
-    var longestStreak: (days: Int, from: String, to: String)? = nil
-    var bestMonth: (month: String, seconds: Double)? = nil
+    var weekdayTotals: [Int: Double] = [:]
+    var volumeBuckets: [(label: String, seconds: Double)] = [
+        ("<60 dB", 0), ("60–70", 0), ("70–80", 0), ("80–85", 0), ("85–90", 0), ("≥90 dB", 0)
+    ]
+    var longestDay: (day: String, seconds: Double)?
+    var longestSession: SessionInfo?
+    var longestStreak: (days: Int, from: String, to: String)?
+    var bestMonth: (month: String, seconds: Double)?
 
     func avgDb(onDay key: String) -> Double? {
-        guard let e = dailyEnergy[key], let s = dailyTotals[key], s > 0 else { return nil }
-        return 10 * log10(e / s)
+        guard let energy = dailyEnergy[key], let seconds = dailyTotals[key], seconds > 0 else { return nil }
+        return 10 * log10(energy / seconds)
     }
 }
 
-struct DeviceStats {
+struct DeviceStats: Identifiable {
+    var id: String
     var displayName: String
     var subtitle: String
-    var totalSeconds: Double = 0
-    var avgDb: Double = 0
-    var ge80Seconds: Double = 0
-    var sessionCount: Int = 0
-    var sessionTotalSeconds: Double = 0
-    var longestSession: Double = 0
-    var activeDayCount: Int = 0
-    var dailyAvgSeconds: Double = 0
-    var first: Date? = nil
-    var last: Date? = nil
+    var model = ""
+    var totalSeconds = 0.0
+    var avgDb = 0.0
+    var ge80Seconds = 0.0
+    var sessionCount = 0
+    var sessionTotalSeconds = 0.0
+    var longestSession = 0.0
+    var activeDayCount = 0
+    var dailyAvgSeconds = 0.0
+    var first: Date?
+    var last: Date?
     var monthly: [(month: String, seconds: Double)] = []
-    var library: LibraryStats = LibraryStats()
-    // Internal aggregates carried for building the combined view.
-    var _days: Set<String> = []
-    var _energy: Double = 0
-    var _monthlyMap: [String: Double] = [:]
+    var library = LibraryStats()
+    fileprivate var timeline: [StatsEngine.Portion] = []
 
-    var ge80Percent: Double {
-        totalSeconds > 0 ? ge80Seconds / totalSeconds * 100 : 0
-    }
-    var avgSessionSeconds: Double {
-        sessionCount > 0 ? sessionTotalSeconds / Double(sessionCount) : 0
-    }
+    var ge80Percent: Double { totalSeconds > 0 ? ge80Seconds / totalSeconds * 100 : 0 }
+    var avgSessionSeconds: Double { sessionCount > 0 ? sessionTotalSeconds / Double(sessionCount) : 0 }
+    var activeDayAverage: Double { activeDayCount > 0 ? totalSeconds / Double(activeDayCount) : 0 }
 }
 
-/// Listening-statistics engine. Pure Foundation so it can be compiled
-/// and unit-checked on its own (see Tests/StatsCheck). Semantics:
-/// - group samples by Bluetooth id, then merge groups that share
-///   name+manufacturer+model into one headphone
-/// - sort, drop exact (start,end) duplicates, sweep once: each sample
-///   contributes only its not-yet-covered portion, with its own dB
-///   (first sample wins on overlaps) for duration, energy-weighted
-///   average dB and the >=80 dB share
-/// - sessions: portions separated by <=180 s join one session; a
-///   session counts when >=60 s (unless every session is shorter)
-/// - daily average = total / calendar days from first to last day
 struct StatsEngine {
     var calendar: Calendar
 
     init(timeZone: TimeZone = .current) {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = timeZone
-        calendar = cal
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        self.calendar = calendar
     }
 
-    struct Portion {
+    fileprivate struct Portion {
         var start: TimeInterval
         var end: TimeInterval
         var db: Double
-        var duration: Double { end - start }
+        var name: String
     }
 
     struct Computed {
@@ -102,257 +82,184 @@ struct StatsEngine {
         var combined: DeviceStats
     }
 
-    func compute(samples: [RawSample]) -> Computed {
-        // 1) group by lid (fallback: identity fields), then merge by name|mfr|model
-        var byLid: [String: [RawSample]] = [:]
-        var meta: [String: (name: String, mfr: String, model: String)] = [:]
-        for s in samples {
-            let key = s.lid.isEmpty ? "id|\(s.name)|\(s.mfr)|\(s.model)" : "lid|\(s.lid)"
-            byLid[key, default: []].append(s)
-            meta[key] = (s.name, s.mfr, s.model)
-        }
-        var merged: [String: (name: String, mfr: String, model: String, samples: [RawSample])] = [:]
-        for (key, group) in byLid {
-            let m = meta[key]!
-            let mergeKey = "dev|\(m.name)|\(m.mfr)|\(m.model)"
-            if var existing = merged[mergeKey] {
-                existing.samples.append(contentsOf: group)
-                merged[mergeKey] = existing
-            } else {
-                merged[mergeKey] = (m.name, m.mfr, m.model, group)
-            }
+    private struct Identity: Hashable {
+        var name: String
+        var manufacturer: String
+        var model: String
+
+        init(_ row: RawSample) {
+            name = row.name
+            manufacturer = row.mfr
+            model = row.model
         }
 
-        var devices: [DeviceStats] = []
-        var allPortions: [Portion] = []
-        var allSessions: [SessionInfo] = []
-        for (_, g) in merged {
-            let parts = portions(for: g.samples)
-            let displayName = !g.name.isEmpty ? g.name : (!g.model.isEmpty ? g.model : "未知耳机")
-            var st = DeviceStats(
-                displayName: displayName,
-                subtitle: [g.mfr, g.model].filter { !$0.isEmpty }.joined(separator: " · ")
-            )
-            let sessions = fill(&st, from: parts)
-            st.library = buildLibrary(portions: parts, sessions: sessions, monthlyMap: st._monthlyMap)
-            devices.append(st)
-            allPortions.append(contentsOf: parts)
-            allSessions.append(contentsOf: sessions)
+        var id: String {
+            [name, manufacturer, model].map { "\($0.utf8.count):\($0)" }.joined()
         }
-        devices.sort { $0.totalSeconds > $1.totalSeconds }
-        var combined = combine(devices)
-        combined.library = buildLibrary(portions: allPortions, sessions: allSessions,
-                                        monthlyMap: combined._monthlyMap)
+
+        var title: String { name.isEmpty ? (model.isEmpty ? "未知耳机" : model) : name }
+    }
+
+    func compute(samples: [RawSample]) -> Computed {
+        let samples = samples.filter {
+            $0.start.isFinite && $0.end.isFinite && $0.end > $0.start && $0.db.isFinite && (0...180).contains($0.db)
+        }.sorted { ($0.start, $0.end, $0.lid, $0.db) < ($1.start, $1.end, $1.lid, $1.db) }
+        var metadata: [String: Identity] = [:]
+        for row in samples where !row.lid.isEmpty {
+            metadata[row.lid] = Identity(row)
+        }
+        let groups = Dictionary(grouping: samples) { metadata[$0.lid] ?? Identity($0) }
+        let devices = groups.map { identity, rows in
+            let subtitle = [identity.manufacturer, identity.model].filter { !$0.isEmpty }.joined(separator: " · ")
+            let device = DeviceStats(id: identity.id, displayName: identity.title, subtitle: subtitle, model: identity.model)
+            return analyze(device, timeline: union(rows.map { Portion(start: $0.start, end: $0.end, db: $0.db, name: identity.title) }))
+        }.sorted {
+            if $0.totalSeconds != $1.totalSeconds { return $0.totalSeconds > $1.totalSeconds }
+            return $0.id < $1.id
+        }
+
+        // 全部耳机共用一条时间轴，重叠样本只计一次。
+        let all = samples.map { row in
+            Portion(start: row.start, end: row.end, db: row.db, name: (metadata[row.lid] ?? Identity(row)).title)
+        }
+        let combined = analyze(DeviceStats(id: "", displayName: "全部耳机", subtitle: ""), timeline: union(all))
         return Computed(devices: devices, combined: combined)
     }
 
-    private func portions(for samples: [RawSample]) -> [Portion] {
-        let sorted = samples.sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+    func report(for device: DeviceStats, in range: Range<Date>) -> DeviceStats {
+        let start = range.lowerBound.timeIntervalSince1970
+        let end = range.upperBound.timeIntervalSince1970
+        // 区间边界先裁剪，再按实际结束时间合并会话。
+        let clipped = device.timeline.lazy.drop(while: { $0.end <= start })
+            .prefix(while: { $0.start < end }).map {
+                Portion(start: max(start, $0.start), end: min(end, $0.end), db: $0.db, name: $0.name)
+            }
+        return analyze(DeviceStats(id: device.id, displayName: device.displayName, subtitle: device.subtitle,
+                                   model: device.model), timeline: Array(clipped))
+    }
+
+    func seconds(for device: DeviceStats, in range: Range<Date>) -> Double {
+        let start = range.lowerBound.timeIntervalSince1970
+        let end = range.upperBound.timeIntervalSince1970
+        return device.timeline.lazy.drop(while: { $0.end <= start }).prefix(while: { $0.start < end })
+            .reduce(0) { $0 + min(end, $1.end) - max(start, $1.start) }
+    }
+
+    private func union(_ portions: [Portion]) -> [Portion] {
+        var end = -Double.infinity
         var result: [Portion] = []
-        var cursor = -Double.infinity
-        var lastKey: String? = nil
-        for s in sorted {
-            if s.end <= s.start { continue }
-            let key = "\(s.start)|\(s.end)"
-            if key == lastKey { continue } // exact duplicate
-            lastKey = key
-            let from = max(s.start, cursor)
-            if s.end > from {
-                result.append(Portion(start: from, end: s.end, db: s.db))
-                cursor = s.end
+        for portion in portions {
+            let start = max(end, portion.start)
+            if portion.end > start {
+                result.append(Portion(start: start, end: portion.end, db: portion.db, name: portion.name))
+                end = portion.end
             }
         }
         return result
     }
 
-    /// Fills a DeviceStats from its portions; returns the counted sessions.
-    private func fill(_ st: inout DeviceStats, from parts: [Portion]) -> [SessionInfo] {
-        guard let firstPart = parts.first else { return [] }
+    private func analyze(_ device: DeviceStats, timeline: [Portion]) -> DeviceStats {
+        var result = device
+        guard let first = timeline.first, let last = timeline.last else { return result }
+        result.timeline = timeline
+        result.first = Date(timeIntervalSince1970: first.start)
+        result.last = Date(timeIntervalSince1970: last.end)
         var energy = 0.0
-        var days = Set<String>()
-        var monthly: [String: Double] = [:]
-        var rawSessions: [(start: TimeInterval, duration: Double)] = []
-        var current: Double = 0
-        var currentStart: TimeInterval = firstPart.start
-        var prevEnd: TimeInterval? = nil
-        for p in parts {
-            st.totalSeconds += p.duration
-            energy += p.duration * pow(10.0, p.db / 10.0)
-            if p.db >= 80 { st.ge80Seconds += p.duration }
-            if let pe = prevEnd, p.start - pe > 180 {
-                rawSessions.append((currentStart, current))
-                current = 0
-                currentStart = p.start
+        var library = LibraryStats()
+        var months: [String: Double] = [:]
+        var sessions: [SessionInfo] = []
+        var current = SessionInfo(start: result.first!, end: result.first!, duration: 0, deviceName: first.name)
+        for portion in timeline {
+            let duration = portion.end - portion.start
+            let weight = pow(10, portion.db / 10)
+            result.totalSeconds += duration
+            energy += duration * weight
+            if portion.db >= 80 { result.ge80Seconds += duration }
+            if portion.start - current.end.timeIntervalSince1970 > 180 {
+                sessions.append(current)
+                let start = Date(timeIntervalSince1970: portion.start)
+                current = SessionInfo(start: start, end: start, duration: 0, deviceName: portion.name)
             }
-            if current == 0 && (prevEnd == nil || p.start - prevEnd! > 180) {
-                currentStart = p.start
+            current.end = Date(timeIntervalSince1970: portion.end)
+            current.duration += duration
+            let bucket: Int
+            switch portion.db {
+            case ..<60: bucket = 0
+            case ..<70: bucket = 1
+            case ..<80: bucket = 2
+            case ..<85: bucket = 3
+            case ..<90: bucket = 4
+            default: bucket = 5
             }
-            current += p.duration
-            prevEnd = p.end
-            var d = calendar.startOfDay(for: Date(timeIntervalSince1970: p.start))
-            let lastDay = calendar.startOfDay(for: Date(timeIntervalSince1970: p.end - 0.001))
-            while d <= lastDay {
-                days.insert(dayKey(d))
-                d = calendar.date(byAdding: .day, value: 1, to: d)!
+            library.volumeBuckets[bucket].seconds += duration
+            var cursor = portion.start
+            while cursor < portion.end {
+                let date = Date(timeIntervalSince1970: cursor)
+                let nextHour = calendar.dateInterval(of: .hour, for: date)!.end.timeIntervalSince1970
+                let nextDay = calendar.dateInterval(of: .day, for: date)!.end.timeIntervalSince1970
+                let stop = min(portion.end, nextHour, nextDay)
+                let seconds = stop - cursor
+                let key = dayKey(date)
+                let hour = calendar.component(.hour, from: date)
+                let weekday = calendar.component(.weekday, from: date)
+                library.hourlyTotals[hour, default: 0] += seconds
+                library.weekdayTotals[weekday, default: 0] += seconds
+                library.dailyTotals[key, default: 0] += seconds
+                library.dailyEnergy[key, default: 0] += seconds * weight
+                months[String(key.prefix(7)), default: 0] += seconds
+                cursor = stop
             }
-            monthly[monthKey(Date(timeIntervalSince1970: p.start)), default: 0] += p.duration
         }
-        if current > 0 { rawSessions.append((currentStart, current)) }
-        let counted = rawSessions.filter { $0.duration >= 60 }
-        let effective = counted.isEmpty ? rawSessions : counted
-        st.sessionCount = effective.count
-        st.sessionTotalSeconds = effective.reduce(0) { $0 + $1.duration }
-        st.longestSession = effective.map(\.duration).max() ?? 0
-        st.avgDb = st.totalSeconds > 0 ? 10 * log10(energy / st.totalSeconds) : 0
-        st.activeDayCount = days.count
-        st.first = Date(timeIntervalSince1970: firstPart.start)
-        st.last = Date(timeIntervalSince1970: parts.last!.end)
-        if let f = st.first, let l = st.last {
-            let span = (calendar.dateComponents([.day],
-                from: calendar.startOfDay(for: f),
-                to: calendar.startOfDay(for: l)).day ?? 0) + 1
-            st.dailyAvgSeconds = st.totalSeconds / Double(max(span, 1))
+        sessions.append(current)
+        let counted = sessions.filter { $0.duration >= 60 }
+        let effective = counted.isEmpty ? sessions : counted
+        for session in effective {
+            library.dailySessions[dayKey(session.start), default: []].append(session)
         }
-        st.monthly = monthly.map { (month: $0.key, seconds: $0.value) }.sorted { $0.month < $1.month }
-        st._days = days
-        st._energy = energy
-        st._monthlyMap = monthly
-        return effective.map {
-            SessionInfo(start: Date(timeIntervalSince1970: $0.start),
-                        end: Date(timeIntervalSince1970: $0.start + $0.duration),
-                        duration: $0.duration, deviceName: st.displayName)
-        }
+        library.longestSession = effective.max { $0.duration < $1.duration }
+        library.longestDay = library.dailyTotals.max { $0.value < $1.value }.map { ($0.key, $0.value) }
+        library.bestMonth = months.max { $0.value < $1.value }.map { ($0.key, $0.value) }
+        let days = library.dailyTotals.keys.sorted()
+        library.longestStreak = streak(days)
+        result.library = library
+        result.monthly = months.keys.sorted().map { ($0, months[$0, default: 0]) }
+        result.sessionCount = effective.count
+        result.sessionTotalSeconds = effective.reduce(0) { $0 + $1.duration }
+        result.longestSession = library.longestSession?.duration ?? 0
+        result.avgDb = 10 * log10(energy / result.totalSeconds)
+        result.activeDayCount = days.count
+        let span = calendar.dateComponents([.day], from: dayDate(days.first!)!, to: dayDate(days.last!)!).day ?? 0
+        result.dailyAvgSeconds = result.totalSeconds / Double(span + 1)
+        return result
     }
 
-    private func combine(_ devices: [DeviceStats]) -> DeviceStats {
-        var st = DeviceStats(displayName: "全部耳机", subtitle: "所有耳机合计")
-        var energy = 0.0
-        var days = Set<String>()
-        var monthly: [String: Double] = [:]
-        for d in devices {
-            st.totalSeconds += d.totalSeconds
-            energy += d._energy
-            st.ge80Seconds += d.ge80Seconds
-            st.sessionCount += d.sessionCount
-            st.sessionTotalSeconds += d.sessionTotalSeconds
-            st.longestSession = max(st.longestSession, d.longestSession)
-            days.formUnion(d._days)
-            for (k, v) in d._monthlyMap { monthly[k, default: 0] += v }
-            if let f = d.first, st.first == nil || f < st.first! { st.first = f }
-            if let l = d.last, st.last == nil || l > st.last! { st.last = l }
-        }
-        st.avgDb = st.totalSeconds > 0 ? 10 * log10(energy / st.totalSeconds) : 0
-        st.activeDayCount = days.count
-        if let f = st.first, let l = st.last {
-            let span = (calendar.dateComponents([.day],
-                from: calendar.startOfDay(for: f),
-                to: calendar.startOfDay(for: l)).day ?? 0) + 1
-            st.dailyAvgSeconds = st.totalSeconds / Double(max(span, 1))
-        }
-        st.monthly = monthly.map { (month: $0.key, seconds: $0.value) }.sorted { $0.month < $1.month }
-        st._monthlyMap = monthly
-        return st
-    }
-
-    // MARK: - Library aggregates
-
-    private func buildLibrary(portions: [Portion], sessions: [SessionInfo],
-                              monthlyMap: [String: Double]) -> LibraryStats {
-        var lib = LibraryStats()
-        var buckets: [(label: String, seconds: Double)] = [
-            ("<60 dB", 0), ("60–70", 0), ("70–80", 0),
-            ("80–85", 0), ("85–90", 0), ("≥90 dB", 0),
-        ]
-        for p in portions {
-            let energyPerSec = pow(10.0, p.db / 10.0)
-            // daily totals + energy: split at midnights
-            var t = p.start
-            while t < p.end {
-                let dayStart = calendar.startOfDay(for: Date(timeIntervalSince1970: t))
-                let nextMidnight = calendar.date(byAdding: .day, value: 1, to: dayStart)!.timeIntervalSince1970
-                let segEnd = min(p.end, nextMidnight)
-                let key = dayKey(Date(timeIntervalSince1970: t))
-                lib.dailyTotals[key, default: 0] += segEnd - t
-                lib.dailyEnergy[key, default: 0] += (segEnd - t) * energyPerSec
-                t = segEnd
-            }
-            // hourly totals: split at hour boundaries
-            t = p.start
-            while t < p.end {
-                let d = Date(timeIntervalSince1970: t)
-                let hour = calendar.component(.hour, from: d)
-                let hourStart = calendar.date(from: calendar.dateComponents([.year, .month, .day, .hour], from: d))!
-                let nextHour = hourStart.addingTimeInterval(3600).timeIntervalSince1970
-                let segEnd = min(p.end, nextHour)
-                lib.hourlyTotals[hour, default: 0] += segEnd - t
-                t = segEnd
-            }
-            // volume buckets by the portion's dB
-            let idx: Int
-            switch p.db {
-            case ..<60: idx = 0
-            case ..<70: idx = 1
-            case ..<80: idx = 2
-            case ..<85: idx = 3
-            case ..<90: idx = 4
-            default: idx = 5
-            }
-            buckets[idx].seconds += p.duration
-        }
-        lib.volumeBuckets = buckets
-        for s in sessions {
-            lib.dailySessions[dayKey(s.start), default: []].append(s)
-        }
-        for k in lib.dailySessions.keys {
-            lib.dailySessions[k]?.sort { $0.start < $1.start }
-        }
-        if let best = lib.dailyTotals.max(by: { $0.value < $1.value }) {
-            lib.longestDay = (best.key, best.value)
-        }
-        lib.longestSession = sessions.max(by: { $0.duration < $1.duration })
-        if let best = monthlyMap.max(by: { $0.value < $1.value }) {
-            lib.bestMonth = (best.key, best.value)
-        }
-        // longest streak of consecutive days with any listening
-        let days = lib.dailyTotals.keys.sorted()
-        var bestRun = 0, run = 0
-        var bestFrom = "", bestTo = "", runFrom = ""
-        var prev: Date? = nil
+    private func streak(_ days: [String]) -> (days: Int, from: String, to: String)? {
+        var best: (days: Int, from: String, to: String)?
+        var previous: Date?
+        var runStart = ""
+        var count = 0
         for key in days {
-            let date = dayDate(key)
-            if let pv = prev, let dt = date,
-               calendar.dateComponents([.day], from: pv, to: dt).day == 1 {
-                run += 1
+            let date = dayDate(key)!
+            if let previous, calendar.dateComponents([.day], from: previous, to: date).day == 1 {
+                count += 1
             } else {
-                run = 1
-                runFrom = key
+                runStart = key
+                count = 1
             }
-            if run > bestRun {
-                bestRun = run
-                bestFrom = runFrom
-                bestTo = key
-            }
-            prev = date
+            if count > (best?.days ?? 0) { best = (count, runStart, key) }
+            previous = date
         }
-        if bestRun > 0 { lib.longestStreak = (bestRun, bestFrom, bestTo) }
-        return lib
+        return best
     }
 
-    private func dayKey(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    func dayKey(_ date: Date) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
     }
 
-    private func dayDate(_ key: String) -> Date? {
+    func dayDate(_ key: String) -> Date? {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        var c = DateComponents()
-        c.year = parts[0]; c.month = parts[1]; c.day = parts[2]
-        return calendar.date(from: c)
-    }
-
-    private func monthKey(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month], from: date)
-        return String(format: "%04d-%02d", c.year ?? 0, c.month ?? 0)
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 }

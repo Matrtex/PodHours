@@ -11,7 +11,9 @@ enum Fmt {
         return "\(Int(s.rounded())) s"
     }
 
-    static func date(_ d: Date) -> String { dateFmt.string(from: d) }
+    static func date(_ d: Date) -> String {
+        d.formatted(.dateTime.year().month(.abbreviated).day().locale(L10n.locale))
+    }
 
     static func time(_ d: Date) -> String { timeFmt.string(from: d) }
 
@@ -20,13 +22,15 @@ enum Fmt {
     static func prettyDay(_ key: String) -> String {
         let p = key.split(separator: "-")
         guard p.count == 3, let y = Int(p[0]), let m = Int(p[1]), let d = Int(p[2]) else { return key }
-        return "\(y)年\(m)月\(d)日"
+        guard let date = Calendar.current.date(from: DateComponents(year: y, month: m, day: d)) else { return key }
+        return self.date(date)
     }
 
     static func prettyMonth(_ key: String) -> String {
         let p = key.split(separator: "-")
         guard p.count == 2, let y = Int(p[0]), let m = Int(p[1]) else { return key }
-        return "\(y)年\(m)月"
+        guard let date = Calendar.current.date(from: DateComponents(year: y, month: m)) else { return key }
+        return date.formatted(.dateTime.year().month(.abbreviated).locale(L10n.locale))
     }
 
     static func symbol(for deviceName: String) -> String {
@@ -37,13 +41,6 @@ enum Fmt {
         if n.contains("earpods") { return "earbuds" }
         return "headphones"
     }
-
-    static let dateFmt: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "yyyy年M月d日"
-        return f
-    }()
 
     static let timeFmt: DateFormatter = {
         let f = DateFormatter()
@@ -59,46 +56,70 @@ enum Fmt {
         return f
     }()
 
-    static let updatedFmt: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "M月d日 HH:mm"
-        return f
-    }()
+    static func updated(_ date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(L10n.locale))
+    }
 }
 
 struct ContentView: View {
-    @State private var devices: [DeviceStats] = []
-    @State private var combined: DeviceStats? = nil
+    @State private var health: StatsEngine.Computed?
+    @State private var imported: StatsEngine.Computed?
+    @State private var backup: HealthExport?
+    @State private var importing = false
+    @State private var importError: String?
+    @AppStorage("preferences.source") private var source = ReportSource.health
+    @State private var selectedDevice = ""
+    @State private var tab = 0
     @State private var loading = false
     @State private var hasLoaded = false
     @State private var errorText: String? = nil
     @State private var lastUpdated: Date? = nil
     @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var preferences: Preferences
 
     private let reader = HealthKitReader()
 
+    private var data: StatsEngine.Computed? { source == .imported ? imported : health }
+
     var body: some View {
-        TabView {
+        let combined = data.flatMap { $0.combined.totalSeconds > 0 ? $0.combined : nil }
+        let devices = data?.devices ?? []
+        let anchor = source == .imported ? (backup?.date ?? Date()) : Date()
+        TabView(selection: $tab) {
             TodayView(combined: combined, devices: devices,
-                      hasLoaded: hasLoaded,
-                      errorText: errorText, lastUpdated: lastUpdated,
-                      onRefresh: { await load() })
+                      hasLoaded: source == .imported || hasLoaded,
+                      errorText: source == .health ? errorText : nil,
+                      lastUpdated: source == .health ? lastUpdated : nil,
+                      anchor: anchor, source: source, onRefresh: refresh)
                 .listeningTabBar()
-                .tabItem { Label("今天", systemImage: "calendar") }
-            StatsTabView(combined: combined, devices: devices,
-                         onRefresh: { await load() })
+                .tabItem { Label(L10n.text("今天"), systemImage: "calendar") }.tag(0)
+            StatsTabView(combined: combined, devices: devices, anchor: anchor,
+                         revision: source == .health ? lastUpdated : backup?.date, selectedID: $selectedDevice, onRefresh: refresh)
                 .listeningTabBar()
-                .tabItem { Label("统计", systemImage: "chart.bar.fill") }
-            DevicesView(combined: combined, devices: devices,
-                        onRefresh: { await load() })
-                .tabItem { Label("设备", systemImage: "headphones") }
+                .tabItem { Label(L10n.text("统计"), systemImage: "chart.bar.fill") }.tag(1)
+            DevicesView(combined: combined, devices: devices, onRefresh: refresh) { device in
+                selectedDevice = device.id
+                tab = 1
+            }
+            .tabItem { Label(L10n.text("设备"), systemImage: "headphones") }.tag(2)
+            SettingsView(source: $source, backup: backup, importing: importing, importFile: startImport,
+                         removeImport: removeImport, importError: importError)
+                .listeningTabBar()
+                .tabItem { Label(L10n.text("设置"), systemImage: "gearshape") }.tag(3)
         }
+        .id("\(preferences.theme.rawValue)|\(preferences.language)")
         .tint(ListeningTheme.accent)
         .background { ListeningTheme.background.ignoresSafeArea() }
-        .task { await load() }
+        .task {
+            await restoreImport()
+            if source == .health { await load() }
+        }
+        .onChange(of: source) { value in
+            selectedDevice = ""
+            if value == .health { Task { await load() } }
+        }
         .onChange(of: scenePhase) { phase in
-            if phase == .active && hasLoaded {
+            if phase == .active && source == .health && hasLoaded {
                 Task { await load() }
             }
         }
@@ -110,15 +131,69 @@ struct ContentView: View {
         defer { loading = false }
         do {
             let rows = try await reader.fetch()
-            hasLoaded = true
+            let result = await Task.detached(priority: .userInitiated) { StatsEngine().compute(samples: rows) }.value
+            health = result
             lastUpdated = Date()
             errorText = nil
-            let result = StatsEngine().compute(samples: rows)
-            devices = result.devices
-            combined = rows.isEmpty ? nil : result.combined
         } catch {
-            hasLoaded = true
             errorText = error.localizedDescription
+        }
+        hasLoaded = true
+    }
+
+    private func refresh() async {
+        if source == .health { await load() }
+    }
+
+    private func restoreImport() async {
+        do {
+            let result = try await Task.detached {
+                try HealthExport.restore().map { ($0, StatsEngine().compute(samples: $0.samples)) }
+            }.value
+            if let (export, data) = result {
+                backup = export
+                imported = data
+            } else if source == .imported {
+                source = .health
+            }
+        } catch {
+            importError = error.localizedDescription
+        }
+    }
+
+    private func startImport(_ url: URL) {
+        guard !importing else { return }
+        importing = true
+        importError = nil
+        Task {
+            defer { importing = false }
+            do {
+                let (export, data) = try await Task.detached(priority: .userInitiated) {
+                    let export = try HealthExport.read(url)
+                    let data = StatsEngine().compute(samples: export.samples)
+                    try export.save()
+                    return (export, data)
+                }.value
+                backup = export
+                imported = data
+                selectedDevice = ""
+                source = .imported
+                tab = 1
+            } catch {
+                importError = error.localizedDescription
+            }
+        }
+    }
+
+    private func removeImport() {
+        do {
+            try HealthExport.remove()
+            source = .health
+            backup = nil
+            imported = nil
+            importError = nil
+        } catch {
+            importError = error.localizedDescription
         }
     }
 }
@@ -126,7 +201,7 @@ struct ContentView: View {
 struct VolumeBadge: View {
     let avgDb: Double
     var body: some View {
-        Label("平均音量 \(String(format: "%.1f", avgDb)) dB",
+        Label(L10n.format("平均音量 %@ dB", String(format: "%.1f", avgDb)),
               systemImage: avgDb < 80 ? "speaker.wave.2" : "exclamationmark.triangle")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(avgDb < 80 ? ListeningTheme.text : ListeningTheme.warning)
@@ -138,7 +213,7 @@ struct HourlyBars: View {
     var height: CGFloat = 64
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            let data = (0..<24).map { (label: "\($0) 时", seconds: hourly[$0] ?? 0) }
+            let data = (0..<24).map { (label: String(format: "%02d:00", $0), seconds: hourly[$0] ?? 0) }
             ListeningBars(data: data, height: height, showsLabels: false)
             HStack {
                 Text("00:00")
@@ -175,10 +250,10 @@ struct HourlyRing: View {
             }
             VStack(spacing: 2) {
                 if let peak, peak.value > 0 {
-                    Text("\(peak.key) 时").font(.headline)
-                    Text("最常听的时段").font(.caption).foregroundStyle(ListeningTheme.secondary)
+                    Text(String(format: "%02d:00", peak.key)).font(.headline)
+                    Text(L10n.text("最常听的时段")).font(.caption).foregroundStyle(ListeningTheme.secondary)
                 } else {
-                    Text("暂无").foregroundStyle(ListeningTheme.secondary)
+                    Text(L10n.text("暂无")).foregroundStyle(ListeningTheme.secondary)
                 }
             }
         }

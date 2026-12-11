@@ -1,15 +1,26 @@
 import SwiftUI
+import UIKit
 
 enum ListeningTheme {
-    static let background = Color("LaunchBackground")
-    static let surface = Color.white
-    static let border = Color(red: 0.87, green: 0.89, blue: 0.92)
-    static let text = Color(red: 0.09, green: 0.13, blue: 0.18)
-    static let secondary = Color(red: 0.34, green: 0.39, blue: 0.46)
-    static let accent = Color(red: 0.14, green: 0.33, blue: 0.84)
-    static let accentFill = accent.opacity(0.10)
-    static let calendarHigh = Color(red: 0.24, green: 0.40, blue: 0.82)
-    static let warning = Color(red: 0.64, green: 0.27, blue: 0.07)
+    private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
+    static var background: Color { lavender ? Color(red: 0.965, green: 0.945, blue: 0.98) : Color("LaunchBackground") }
+    static let surface = adaptive(0xffffff, 0x1c2028)
+    static let border = adaptive(0xdee3eb, 0x343a46)
+    static let text = adaptive(0x17212e, 0xffffff)
+    static let secondary = adaptive(0x576376, 0xbac4d4)
+    static var accent: Color { lavender ? Color(red: 0.39, green: 0.24, blue: 0.68) : adaptive(0x2454d6, 0x86aaff) }
+    static var accentFill: Color { accent.opacity(0.13) }
+    static var calendarHigh: Color { lavender ? Color(red: 0.46, green: 0.30, blue: 0.69) : adaptive(0x3d66d1, 0x668be0) }
+    static let warning = adaptive(0xa34512, 0xffb889)
+
+    private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { trait in
+            let color = trait.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((color >> 16) & 255) / 255,
+                           green: CGFloat((color >> 8) & 255) / 255,
+                           blue: CGFloat(color & 255) / 255, alpha: 1)
+        })
+    }
 }
 
 struct ListeningPage<Content: View>: View {
