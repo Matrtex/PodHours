@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "正式发布标签，例如 v2.0.0；留空仅构建"
+        description: "正式发布标签，例如 v2.1.0；留空仅构建"
         required: false
         type: string
       runner:
@@ -27,8 +27,15 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-15' }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+
+      - name: Show Xcode and iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Generate app icon
         run: python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png

@@ -11,6 +11,7 @@ PodsStats 是一款 iOS 耳机聆听报告应用。它在设备上处理 Apple �
 - **查看报告**。「统计」支持全部耳机、单副耳机、近 7／30／90／365 天、全部历史和自定义日期。点击趋势或日历可查询数值和单日会话。
 - **分享**。可导出方形、竖版图片或每日汇总 CSV。分享卡默认隐藏设备名称。数据经系统分享面板选择后才会离开设备。
 - **个人目标**。可在设置中自定每日聆听时长目标，并在「今天」查看进度。
+- **液态玻璃**。在 iOS 26 上自动用于原生导航栏、标签栏、报告周期筛选和主要操作按钮。
 
 ## 指标口径
 
@@ -23,7 +24,7 @@ PodsStats 是一款 iOS 耳机聆听报告应用。它在设备上处理 Apple �
 
 支持 iOS 16 及以上。Release IPA 包含 HealthKit entitlement，安装前需重签。用于 HealthKit 直读的签名配置必须保留并获准使用该 entitlement。ZIP/XML 导入可独立使用。
 
-本地构建需要 macOS、Xcode 和 XcodeGen。在根目录执行 `python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png` 和 `xcodegen generate` 后打开 `PodsStats.xcodeproj`。GitHub Actions 的 **Build IPA** 可只构建，也可从 `main` 指定与 App 版本对应的发布标签。
+本地构建需要 macOS、Xcode 26 或更新版本和 XcodeGen。在根目录执行 `python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png` 和 `xcodegen generate` 后打开 `PodsStats.xcodeproj`。GitHub Actions 的 **Build IPA** 可只构建，也可从 `main` 指定与 App 版本对应的发布标签。
 
 ## TODO
 

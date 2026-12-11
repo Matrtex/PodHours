@@ -164,7 +164,7 @@ struct SettingsView: View {
                 } label: {
                     Label(L10n.text("导入健康 ZIP 或 XML"), systemImage: "square.and.arrow.down")
                 }
-                .buttonStyle(.bordered)
+                .listeningActionStyle()
                 .disabled(importing)
                 if importing { ProgressView(L10n.text("正在导入…")) }
                 if let error = importError ?? pickerError { Text(error).font(.caption).foregroundStyle(ListeningTheme.warning) }

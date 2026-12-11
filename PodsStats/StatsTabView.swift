@@ -158,25 +158,13 @@ struct StatsTabView: View {
                 }
             }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 7) {
-                    ForEach(ReportPeriod.allCases) { option in
-                        Button {
-                            if option == .custom && period != .custom {
-                                let current = bounds(device: device)
-                                from = max(engine.calendar.startOfDay(for: earliest), current.lowerBound)
-                                through = engine.calendar.startOfDay(for: current.upperBound.addingTimeInterval(-0.001))
-                            }
-                            period = option
-                        } label: {
-                            Text(option.title)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 11).padding(.vertical, 9)
-                                .foregroundStyle(period == option ? ListeningTheme.accent : ListeningTheme.secondary)
-                                .background(period == option ? ListeningTheme.accentFill : ListeningTheme.background, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(period == option ? .isSelected : [])
+                if #available(iOS 26, *) {
+                    GlassEffectContainer(spacing: 6) {
+                        periodButtons(device: device, earliest: earliest)
                     }
+                    .padding(3)
+                } else {
+                    periodButtons(device: device, earliest: earliest)
                 }
             }
             if period == .custom {
@@ -189,6 +177,42 @@ struct StatsTabView: View {
             }
         }
         .listeningPanel()
+    }
+
+    private func periodButtons(device: DeviceStats, earliest: Date) -> some View {
+        HStack(spacing: 8) {
+            ForEach(ReportPeriod.allCases) { option in
+                Button {
+                    if option == .custom && period != .custom {
+                        let current = bounds(device: device)
+                        from = max(engine.calendar.startOfDay(for: earliest), current.lowerBound)
+                        through = engine.calendar.startOfDay(for: current.upperBound.addingTimeInterval(-0.001))
+                    }
+                    period = option
+                } label: {
+                    periodLabel(option)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(period == option ? .isSelected : [])
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func periodLabel(_ option: ReportPeriod) -> some View {
+        let selected = period == option
+        let label = Text(option.title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(selected ? ListeningTheme.accent : ListeningTheme.secondary)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .contentShape(Capsule())
+        if #available(iOS 26, *) {
+            let glass = selected ? Glass.regular.tint(ListeningTheme.accent.opacity(0.16)) : .regular
+            label.glassEffect(glass.interactive(), in: .capsule)
+        } else {
+            label.background(selected ? ListeningTheme.accentFill : ListeningTheme.background, in: Capsule())
+        }
     }
 
     @ViewBuilder
@@ -238,7 +262,7 @@ struct StatsTabView: View {
         Button { showShare = true } label: {
             Label(L10n.text("分享报告"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .listeningActionStyle(prominent: true)
         .controlSize(.large)
         .disabled(current.totalSeconds == 0)
     }

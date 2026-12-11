@@ -82,9 +82,30 @@ extension View {
             .overlay { shape.strokeBorder(ListeningTheme.border).allowsHitTesting(false) }
     }
 
-    func listeningTabBar() -> some View {
-        toolbarBackground(ListeningTheme.surface, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
+    @ViewBuilder
+    func listeningBarBackground(for placement: ToolbarPlacement) -> some View {
+        // iOS 26 的导航由系统渲染，覆盖背景会压掉液态玻璃。
+        if #available(iOS 26, *) {
+            self
+        } else {
+            toolbarBackground(ListeningTheme.surface, for: placement)
+                .toolbarBackground(.visible, for: placement)
+        }
+    }
+
+    @ViewBuilder
+    func listeningActionStyle(prominent: Bool = false) -> some View {
+        if #available(iOS 26, *) {
+            if prominent {
+                buttonStyle(.glassProminent)
+            } else {
+                buttonStyle(.glass)
+            }
+        } else if prominent {
+            buttonStyle(.borderedProminent)
+        } else {
+            buttonStyle(.bordered)
+        }
     }
 }
 

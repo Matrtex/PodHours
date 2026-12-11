@@ -183,13 +183,13 @@ struct ShareReportView: View {
                         Label(L10n.text("分享或保存图片"), systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .listeningActionStyle(prominent: true)
                     .controlSize(.large)
                 }
                 ShareLink(item: csv, preview: SharePreview("PodsStats.csv")) {
                     Label(L10n.text("导出每日汇总 CSV"), systemImage: "tablecells")
                 }
-                .buttonStyle(.bordered)
+                .listeningActionStyle()
             }
             .navigationTitle(L10n.text("分享报告"))
             .navigationBarTitleDisplayMode(.inline)

@@ -28,7 +28,7 @@ struct DevicesView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .listeningTabBar()
+            .listeningBarBackground(for: .tabBar)
         }
     }
 
@@ -104,6 +104,7 @@ struct DeviceDetailView: View {
                 } label: {
                     Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
                 }
+                .listeningActionStyle()
             }
             .listeningPanel()
             VStack(alignment: .leading, spacing: 12) {
@@ -122,9 +123,8 @@ struct DeviceDetailView: View {
         .navigationTitle(preferences.name(for: device))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(ListeningTheme.surface, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .listeningTabBar()
+        .listeningBarBackground(for: .navigationBar)
+        .listeningBarBackground(for: .tabBar)
         .alert(L10n.text("输入其他型号"), isPresented: $editingModel) {
             TextField(L10n.text("型号"), text: $customModel)
             Button(L10n.text("保存")) {

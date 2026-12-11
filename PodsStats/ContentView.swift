@@ -91,11 +91,11 @@ struct ContentView: View {
                       errorText: source == .health ? errorText : nil,
                       lastUpdated: source == .health ? lastUpdated : nil,
                       anchor: anchor, source: source, onRefresh: refresh)
-                .listeningTabBar()
+                .listeningBarBackground(for: .tabBar)
                 .tabItem { Label(L10n.text("今天"), systemImage: "calendar") }.tag(0)
             StatsTabView(combined: combined, devices: devices, anchor: anchor,
                          revision: source == .health ? lastUpdated : backup?.date, selectedID: $selectedDevice, onRefresh: refresh)
-                .listeningTabBar()
+                .listeningBarBackground(for: .tabBar)
                 .tabItem { Label(L10n.text("统计"), systemImage: "chart.bar.fill") }.tag(1)
             DevicesView(combined: combined, devices: devices, onRefresh: refresh) { device in
                 selectedDevice = device.id
@@ -104,7 +104,7 @@ struct ContentView: View {
             .tabItem { Label(L10n.text("设备"), systemImage: "headphones") }.tag(2)
             SettingsView(source: $source, backup: backup, importing: importing, importFile: startImport,
                          removeImport: removeImport, importError: importError)
-                .listeningTabBar()
+                .listeningBarBackground(for: .tabBar)
                 .tabItem { Label(L10n.text("设置"), systemImage: "gearshape") }.tag(3)
         }
         .id("\(preferences.theme.rawValue)|\(preferences.language)")
