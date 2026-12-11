@@ -12,6 +12,21 @@ from pathlib import Path
 
 
 DATABASE = Path(os.environ.get("PODHOURS_DB", "leaderboard.sqlite3"))
+WEB_ROOT = Path(__file__).resolve().parent / "web"
+ASSET_PATH = re.compile(r"/assets/(?:vendor/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*", re.ASCII)
+ASSET_TYPES = {
+    ".css": "text/css",
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".webp": "image/webp",
+}
+WEB_POLICY = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
+    "font-src 'self'; worker-src 'self'; connect-src 'self'; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
 TOKEN = re.compile(r"[A-Za-z0-9-]{64,88}", re.ASCII)
 MAX_BODY = 1024
 SCOPES = {"week": "周榜", "month": "月榜", "year": "年榜"}
@@ -203,12 +218,20 @@ def route(environ):
     if path == "/":
         query = environ.get("QUERY_STRING", "")
         scope = query if query in SCOPES else "month"
-    read_only = {"/", "/healthz", "/api/v1/board", "/api/v2/board/", "/api/v2/entry/"}
+    read_only = {"/", "/healthz", "/api/v1/board", "/api/v2/board/", "/api/v2/entry/", "/api/v2/periods"}
     write_methods = {"/api/v1/entry": {"GET", "PUT", "DELETE"}, "/api/v2/entry": {"PUT", "DELETE"}}
     if (endpoint not in read_only and endpoint not in write_methods) or scope not in SCOPES:
         raise APIError(404, "not_found")
     if method not in write_methods.get(endpoint, {"GET", "HEAD"}):
         raise APIError(405, "method_not_allowed")
+    if path == "/api/v2/periods":
+        return {
+            "now": int(now.timestamp() * 1000),
+            "periods": {
+                key: {"period": value, "start": int(start.timestamp() * 1000)}
+                for key, (value, start) in all_periods.items()
+            },
+        }, "application/json"
     period, start = all_periods[scope]
     with closing(connect()) as database:
         if path == "/healthz":
@@ -252,24 +275,48 @@ def route(environ):
         return member(database, owner, period, scope), "application/json"
 
 
+def web_response(path, method):
+    if method not in {"GET", "HEAD"}:
+        raise APIError(405, "method_not_allowed")
+    if path == "/":
+        asset, kind = WEB_ROOT / "index.html", "text/html"
+    else:
+        if not ASSET_PATH.fullmatch(path):
+            raise APIError(404, "not_found")
+        asset = WEB_ROOT / path.removeprefix("/assets/")
+        kind = ASSET_TYPES.get(asset.suffix)
+        if kind is None:
+            raise APIError(404, "not_found")
+    try:
+        return asset.read_bytes(), kind
+    except FileNotFoundError:
+        raise APIError(404, "not_found") from None
+
+
 def application(environ, start_response):
     status = 200
+    path = environ["PATH_INFO"]
+    # 静态文件和 API 共用来源，原始健康数据只能在浏览器 Worker 中处理。
+    is_web = path.startswith("/assets/") or (path == "/" and (WEB_ROOT / "index.html").is_file())
     try:
-        data, kind = route(environ)
+        data, kind = web_response(path, environ["REQUEST_METHOD"]) if is_web else route(environ)
     except APIError as error:
         status = error.status
         data, kind = {"error": error.code}, "application/json"
     except sqlite3.Error:
         status = 503
         data, kind = {"error": "database_unavailable"}, "application/json"
-    body = (json.dumps(data, ensure_ascii=False) if kind == "application/json" else data).encode("utf-8")
+    if kind == "application/json":
+        data = json.dumps(data, ensure_ascii=False)
+    body = data if isinstance(data, bytes) else data.encode("utf-8")
+    content_type = kind if kind.startswith("image/") else f"{kind}; charset=utf-8"
     start_response(f"{status} {HTTPStatus(status).phrase}", [
-        ("Content-Type", f"{kind}; charset=utf-8"),
+        ("Content-Type", content_type),
         ("Content-Length", str(len(body))),
-        ("Cache-Control", "no-store"),
+        ("Cache-Control", "no-store, no-transform" if is_web else "no-store"),
         ("X-Content-Type-Options", "nosniff"),
         ("Referrer-Policy", "no-referrer"),
-        ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
+        ("Content-Security-Policy", WEB_POLICY if is_web else "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
     ])
     return [b"" if environ["REQUEST_METHOD"] == "HEAD" else body]
 

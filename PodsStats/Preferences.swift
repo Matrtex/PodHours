@@ -77,6 +77,27 @@ final class Preferences: ObservableObject {
     @Published private(set) var groups = UserDefaults.standard.dictionary(forKey: "preferences.deviceGroups") as? [String: String] ?? [:]
     @Published private(set) var hidden = Set(UserDefaults.standard.stringArray(forKey: "preferences.hiddenDevices") ?? [])
 
+    func exportDeviceSettings() -> SettingsBackup.DeviceSettings {
+        SettingsBackup.DeviceSettings(models: models, names: names, colors: colors,
+                                      collections: collections, groups: groups, hidden: hidden.sorted())
+    }
+
+    func restoreDeviceSettings(_ settings: SettingsBackup.DeviceSettings) {
+        models = settings.models
+        names = settings.names
+        colors = settings.colors
+        collections = settings.collections
+        groups = settings.groups
+        hidden = Set(settings.hidden)
+        let defaults = UserDefaults.standard
+        defaults.set(models, forKey: "preferences.models")
+        defaults.set(names, forKey: "preferences.deviceNames")
+        defaults.set(colors, forKey: "preferences.deviceColors")
+        defaults.set(collections, forKey: "preferences.deviceCollections")
+        defaults.set(groups, forKey: "preferences.deviceGroups")
+        defaults.set(settings.hidden, forKey: "preferences.hiddenDevices")
+    }
+
     func rename(_ name: String, device: DeviceStats) {
         let cleaned = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
         names[device.id] = cleaned.isEmpty ? nil : cleaned
@@ -317,6 +338,8 @@ struct SettingsView: View {
             navigationEntry("排行榜", symbol: "trophy") {
                 LeaderboardView(combined: combined)
             }
+            navigationEntry("聆听提醒", symbol: "bell") { ListeningReminderView() }
+            navigationEntry("设置备份", symbol: "icloud") { SettingsBackupView() }
             navigationEntry("整理今日概览", symbol: "rectangle.3.group") { DailyLayoutView() }
             VStack(alignment: .leading, spacing: 13) {
                 Text(L10n.text("外观与语言")).font(.headline)

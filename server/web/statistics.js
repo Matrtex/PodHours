@@ -1,0 +1,251 @@
+const HOUR = 3_600_000;
+const DAY = HOUR * 24;
+const GAP_OPTIONS = [0, 30, 60, 120, 180];
+const BUCKET_LIMITS = [60, 70, 80, 85, 90];
+const BUCKET_LABELS = ["<60 dB", "60–70", "70–80", "80–85", "85–90", "≥90 dB"];
+
+function compareText(left, right) {
+  return left < right ? -1 : Number(left > right);
+}
+
+function identity(row) {
+  return {
+    id: JSON.stringify([row.name, row.manufacturer, row.model]),
+    name: row.name || row.model || "未知耳机",
+    subtitle: [row.manufacturer, row.model].filter(Boolean).join(" · "),
+  };
+}
+
+function union(rows) {
+  const timeline = [];
+  let previousEnd = -Infinity;
+  for (const row of rows) {
+    if (row.end <= previousEnd) continue;
+    const start = Math.max(row.start, previousEnd);
+    timeline.push(start === row.start ? row : { ...row, start });
+    previousEnd = row.end;
+  }
+  return timeline;
+}
+
+export function buildLibrary(rows, exportDate) {
+  rows.sort((a, b) => a.start - b.start || a.end - b.end || compareText(a.identifier, b.identifier) || a.db - b.db);
+  const latestByIdentifier = new Map();
+  for (const row of rows) {
+    if (row.identifier) latestByIdentifier.set(row.identifier, row);
+  }
+  const devices = new Map();
+  const portions = rows.map((row) => {
+    const info = identity(latestByIdentifier.get(row.identifier) ?? row);
+    if (!devices.has(info.id)) devices.set(info.id, { ...info, timeline: [] });
+    const portion = { start: row.start, end: row.end, db: row.db, name: info.name, source: row.source };
+    devices.get(info.id).timeline.push(portion);
+    return portion;
+  });
+  const combined = union(portions);
+  const summaries = Array.from(devices.values(), (device) => {
+    device.timeline = union(device.timeline);
+    const { id, name, subtitle, timeline } = device;
+    return { id, name, subtitle, totalSeconds: totalWithGaps(timeline, 60_000) };
+  });
+  summaries.sort((a, b) => b.totalSeconds - a.totalSeconds || compareText(a.id, b.id));
+  return { combined, devices, summaries, exportDate: Math.max(exportDate ?? -Infinity, combined.at(-1).end) };
+}
+
+function* clip(timeline, start, end) {
+  let low = 0;
+  let high = timeline.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (timeline[mid].end <= start) low = mid + 1;
+    else high = mid;
+  }
+  for (let index = low; index < timeline.length && timeline[index].start < end; index++) {
+    const row = timeline[index];
+    const first = Math.max(row.start, start);
+    const last = Math.min(row.end, end);
+    yield first === row.start && last === row.end ? row : { ...row, start: first, end: last };
+  }
+}
+
+function* withGaps(timeline, maximumGap) {
+  let previous;
+  for (const row of timeline) {
+    // 估算空档只增加收听时长，不参与来源和音量。
+    if (previous?.name === row.name && row.start > previous.end && row.start - previous.end <= maximumGap) {
+      yield { start: previous.end, end: row.start, db: null, name: row.name, source: "" };
+    }
+    yield row;
+    previous = row;
+  }
+}
+
+function totalWithGaps(timeline, maximumGap) {
+  let total = 0;
+  for (const row of withGaps(timeline, maximumGap)) total += (row.end - row.start) / 1000;
+  return total;
+}
+
+function dayKey(date) {
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function dayNumber(day) {
+  return Date.parse(`${day}T00:00:00Z`) / DAY;
+}
+
+function nextHour(date, end) {
+  const now = date.getTime();
+  const elapsed = (date.getMinutes() * 60 + date.getSeconds()) * 1000 + date.getMilliseconds();
+  const stop = Math.min(end, now + HOUR - elapsed);
+  const offset = date.getTimezoneOffset();
+  if (new Date(stop - 1).getTimezoneOffset() === offset) return stop;
+
+  // 半小时夏令时等变化可能落在小时内部，先按偏移量变化点截断。
+  let low = now + 1;
+  let high = stop - 1;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (new Date(mid).getTimezoneOffset() === offset) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+function add(buckets, key, value) {
+  buckets[key] = (buckets[key] ?? 0) + value;
+}
+
+function largest(totals, key) {
+  let result = null;
+  for (const [label, seconds] of Object.entries(totals)) {
+    if (!result || seconds > result.seconds) result = { [key]: label, seconds };
+  }
+  return result;
+}
+
+function streak(days) {
+  let longest = null;
+  let previous = -Infinity;
+  let count = 0;
+  let from = null;
+  for (const day of days) {
+    const current = dayNumber(day);
+    if (current - previous !== 1) {
+      from = day;
+      count = 0;
+    }
+    count++;
+    if (count > (longest?.days ?? 0)) longest = { days: count, from, to: day };
+    previous = current;
+  }
+  return longest;
+}
+
+function localDayNumber(timestamp) {
+  return dayNumber(dayKey(new Date(timestamp)));
+}
+
+export function createReport(library, options = {}) {
+  const { deviceId = "", start = -Infinity, end = Infinity, gapSeconds = 60, includeSessions = false } = options;
+  const timeline = deviceId ? library.devices.get(deviceId)?.timeline : library.combined;
+  if (!timeline || !(start < end) || !GAP_OPTIONS.includes(gapSeconds)) throw new Error("请选择有效的设备和日期范围。");
+
+  const dailyTotals = Object.create(null);
+  const monthly = Object.create(null);
+  const hourlyTotals = Object.create(null);
+  const weekdayTotals = Object.create(null);
+  const sourceTotals = Object.create(null);
+  const volumeBuckets = BUCKET_LABELS.map((label) => ({ label, seconds: 0 }));
+  const sessions = [];
+  let currentSession = null;
+  let totalSeconds = 0;
+  let measuredSeconds = 0;
+  let loudSeconds = 0;
+  let energy = 0;
+  let first = null;
+  let last = null;
+
+  for (const row of withGaps(clip(timeline, start, end), gapSeconds * 1000)) {
+    const duration = (row.end - row.start) / 1000;
+    first ??= row.start;
+    last = row.end;
+    totalSeconds += duration;
+    if (row.db !== null) {
+      measuredSeconds += duration;
+      energy += duration * 10 ** (row.db / 10);
+      if (row.db >= 80) loudSeconds += duration;
+      if (row.source) add(sourceTotals, row.source, duration);
+      const bucket = BUCKET_LIMITS.findIndex((limit) => row.db < limit);
+      volumeBuckets[bucket < 0 ? 5 : bucket].seconds += duration;
+    }
+    if (!currentSession || row.start - currentSession.end > 180_000) {
+      currentSession = { start: row.start, end: row.start, duration: 0, deviceName: row.name };
+      sessions.push(currentSession);
+    }
+    currentSession.end = row.end;
+    currentSession.duration += duration;
+    for (let cursor = row.start; cursor < row.end;) {
+      const date = new Date(cursor);
+      const limit = nextHour(date, row.end);
+      const seconds = (limit - cursor) / 1000;
+      const day = dayKey(date);
+      add(dailyTotals, day, seconds);
+      add(monthly, day.slice(0, 7), seconds);
+      add(hourlyTotals, date.getHours(), seconds);
+      add(weekdayTotals, date.getDay(), seconds);
+      cursor = limit;
+    }
+  }
+
+  const days = Object.keys(dailyTotals).sort();
+  const countedSessions = sessions.filter((session) => session.duration >= 60);
+  const effectiveSessions = countedSessions.length ? countedSessions : sessions;
+  const sessionTotal = effectiveSessions.reduce((total, session) => total + session.duration, 0);
+  const longestSessionSeconds = effectiveSessions.reduce((longest, session) => Math.max(longest, session.duration), 0);
+  const reportStart = Number.isFinite(start) ? start : first;
+  const reportEnd = Number.isFinite(end) ? end - 1 : last === null ? null : last - 1;
+  const span = reportStart === null || reportEnd === null ? 0 : localDayNumber(reportEnd) - localDayNumber(reportStart) + 1;
+  const devices = start === -Infinity && end === Infinity && gapSeconds === 60
+    ? library.summaries
+    : library.summaries.map((device) => ({
+      ...device,
+      totalSeconds: totalWithGaps(clip(library.devices.get(device.id).timeline, start, end), gapSeconds * 1000),
+    }));
+  return {
+    first, last, totalSeconds, measuredSeconds, exportDate: library.exportDate,
+    avgDb: measuredSeconds ? 10 * Math.log10(energy / measuredSeconds) : null,
+    ge80Percent: measuredSeconds ? loudSeconds / measuredSeconds * 100 : 0,
+    activeDayCount: days.length,
+    dailyAvgSeconds: span > 0 ? totalSeconds / span : 0,
+    activeDayAverage: days.length ? totalSeconds / days.length : 0,
+    sessionCount: effectiveSessions.length,
+    avgSessionSeconds: effectiveSessions.length ? sessionTotal / effectiveSessions.length : 0,
+    longestSessionSeconds,
+    dailyTotals, monthly, hourlyTotals, weekdayTotals, sourceTotals, volumeBuckets,
+    devices,
+    longestDay: largest(dailyTotals, "day"),
+    longestStreak: streak(days),
+    bestMonth: largest(monthly, "month"),
+    recentSessions: effectiveSessions.slice(-6).reverse(),
+    ...(includeSessions && { sessions: effectiveSessions }),
+  };
+}
+
+export function rankingResults(library, { now, periods }) {
+  const scopes = ["week", "month", "year"];
+  const results = {};
+  for (const scope of scopes) {
+    const { period, start } = periods?.[scope] ?? {};
+    if (!period || !Number.isFinite(now) || !Number.isFinite(start) || start > now) {
+      throw new Error("无法确定当前榜单周期。");
+    }
+    let milliseconds = 0;
+    for (const row of clip(library.combined, start, now)) milliseconds += row.end - row.start;
+    results[scope] = { period, minutes: Math.floor(milliseconds / 60_000) };
+  }
+  return results;
+}

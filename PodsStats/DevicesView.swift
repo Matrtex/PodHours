@@ -4,6 +4,8 @@ struct DevicesView: View {
     let combined: DeviceStats?
     let devices: [DeviceStats]
     let rawDevices: [DeviceStats]
+    let anchor: Date
+    let revision: Date?
     let onRefresh: () async -> Void
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
@@ -42,6 +44,14 @@ struct DevicesView: View {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
                     ListeningSummary(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds,
                                      detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)))
+                    if devices.count >= 2 {
+                        NavigationLink {
+                            DeviceComparisonView(devices: orderedDevices, anchor: anchor, revision: revision)
+                        } label: {
+                            Label(L10n.text("对比耳机"), systemImage: "arrow.left.arrow.right")
+                        }
+                        .listeningActionStyle()
+                    }
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
                         if !name.isEmpty { Text(name).font(.headline).accessibilityAddTraits(.isHeader) }

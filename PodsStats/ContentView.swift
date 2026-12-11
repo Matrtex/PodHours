@@ -104,7 +104,8 @@ struct ContentView: View {
                          revision: source == .health ? lastUpdated : backup?.date, selectedID: $selectedDevice, onRefresh: refresh)
                 .listeningBarBackground(for: .tabBar)
                 .tabItem { Label(L10n.text("统计"), systemImage: "chart.bar.fill") }.tag(1)
-            DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, onRefresh: refresh) { device in
+            DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor,
+                        revision: source == .health ? lastUpdated : backup?.date, onRefresh: refresh) { device in
                 selectedDevice = device.id
                 tab = 1
             }
@@ -120,6 +121,7 @@ struct ContentView: View {
         .id("\(preferences.theme.rawValue)|\(preferences.language)")
         .tint(ListeningTheme.accent)
         .background { ListeningTheme.background.ignoresSafeArea() }
+        .task(id: preferences.language) { await ListeningReminder.shared.refresh() }
         .task {
             await restoreImport()
             if source == .health {
@@ -154,8 +156,9 @@ struct ContentView: View {
             if source == .health { Task { await load() } }
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .active && source == .health && hasLoaded {
-                Task { await load() }
+            if phase == .active {
+                Task { await ListeningReminder.shared.refresh() }
+                if source == .health && hasLoaded { Task { await load() } }
             }
         }
     }
