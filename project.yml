@@ -13,6 +13,8 @@ targets:
       path: PodsStats/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "读取你的耳机音频暴露记录，统计每副耳机的佩戴时长与音量。所有数据只在本机处理，不联网、不上传。"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

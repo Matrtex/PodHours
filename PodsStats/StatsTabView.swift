@@ -1,10 +1,5 @@
 import SwiftUI
 
-struct DayRef: Identifiable {
-    let key: String
-    var id: String { key }
-}
-
 struct StatsTabView: View {
     enum Win: String, CaseIterable, Identifiable {
         case week = "周"
@@ -12,6 +7,12 @@ struct StatsTabView: View {
         case year = "年"
         case all = "总共"
         var id: String { rawValue }
+    }
+
+    private struct DayRef: Identifiable {
+        let key: String
+        let library: LibraryStats
+        var id: String { key }
     }
 
     let combined: DeviceStats?
@@ -23,25 +24,16 @@ struct StatsTabView: View {
     private var cal: Calendar { Calendar(identifier: .gregorian) }
 
     var body: some View {
-        ZStack {
-            Fmt.bg.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("统计").font(.largeTitle).bold().foregroundColor(.white)
-                    if let combined {
-                        content(combined)
-                    } else {
-                        Text("还没有数据").foregroundColor(.gray)
-                    }
-                }
-                .padding(16)
-            }
-            .refreshable { await onRefresh() }
-        }
-        .sheet(item: $dayToShow) { ref in
+        ListeningPage(onRefresh: onRefresh) {
+            ListeningHeading(title: "聆听统计")
             if let combined {
-                DayDetailView(library: combined.library, dayKey: ref.key)
+                content(combined)
+            } else {
+                ListeningEmptyState(title: "暂无统计", symbol: "chart.bar")
             }
+        }
+        .fullScreenCover(item: $dayToShow) { ref in
+            DayDetailView(library: ref.library, dayKey: ref.key)
         }
     }
 
@@ -100,222 +92,143 @@ struct StatsTabView: View {
 
     // MARK: - Content
 
+    @ViewBuilder
     private func content(_ c: DeviceStats) -> some View {
         let days = windowDays(c.library)
         let agg = aggregate(c.library, days: days)
-        return VStack(alignment: .leading, spacing: 16) {
-            Picker("周期", selection: $win) {
-                ForEach(Win.allCases) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            Text(rangeLabel(days)).font(.caption).foregroundColor(.gray)
 
-            heroCard(days: days)
-            overviewCard(c, agg: agg, days: days)
+        Picker("周期", selection: $win) {
+            ForEach(Win.allCases) { Text($0.rawValue).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        DurationPanel(title: "累计聆听", seconds: agg.total, symbol: "waveform", detail: rangeLabel(days))
+        overviewCard(agg: agg, dayCount: days.count)
+        if win == .week || win == .month {
+            ListeningCalendar(days: days, totals: c.library.dailyTotals) { key in
+                dayToShow = DayRef(key: key, library: c.library)
+            }
+            dayListCard(c, days: days)
+        } else {
             barsCard(c, days: days)
-            if win == .week || win == .month {
-                dayListCard(c, days: days)
-            }
-            recordsCard(c)
-            chartsCard(c)
-            volumeCard(c)
         }
+        favoriteCard(days: days)
+        recordsCard(c)
+        chartsCard(c)
+        volumeCard(c)
     }
 
-    private func heroCard(days: [String]) -> some View {
-        let hero = devices
-            .map { (device: $0, total: aggregate($0.library, days: days).total) }
+    private func favoriteCard(days: [String]) -> some View {
+        let favorite = devices
+            .map { device in
+                (device: device, total: days.reduce(0) { $0 + (device.library.dailyTotals[$1] ?? 0) })
+            }
             .max(by: { $0.total < $1.total })
-        return VStack(spacing: 6) {
-            Text("戴的最久的耳机").font(.footnote).foregroundColor(.gray)
-            if let hero, hero.total > 0 {
-                Image(systemName: Fmt.symbol(for: hero.device.displayName))
-                    .font(.system(size: 44)).foregroundColor(Fmt.accent)
-                Text(hero.device.displayName).font(.headline).foregroundColor(.white)
-                Text(Fmt.hm(hero.total))
-                    .font(.system(size: 32, weight: .bold)).foregroundColor(Fmt.accent)
-            } else {
-                Text("这个周期还没有记录").foregroundColor(.gray)
+
+        return Group {
+            if let favorite, favorite.total > 0 {
+                DurationPanel(title: "本周期最常用", seconds: favorite.total,
+                              symbol: Fmt.symbol(for: favorite.device.displayName),
+                              detail: favorite.device.displayName)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .background(Fmt.card)
-        .cornerRadius(16)
     }
 
-    private func overviewCard(_ c: DeviceStats, agg: Agg, days: [String]) -> some View {
+    private func overviewCard(agg: Agg, dayCount: Int) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Fmt.hm(agg.total)).font(.title3).bold().foregroundColor(.white)
-                    Text("累计时长").font(.caption2).foregroundColor(.gray)
-                }
-                Spacer()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(agg.sessions.count)").font(.title3).bold().foregroundColor(.white)
-                    Text("佩戴次数").font(.caption2).foregroundColor(.gray)
-                }
-                Spacer()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Fmt.hm(agg.avgSession)).font(.title3).bold().foregroundColor(.white)
-                    Text("平均每次").font(.caption2).foregroundColor(.gray)
-                }
-            }
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(agg.longest.map { Fmt.hm($0.duration) } ?? "—")
-                        .font(.title3).bold().foregroundColor(.white)
-                    Text("最长一次").font(.caption2).foregroundColor(.gray)
-                }
-                Spacer()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Fmt.hm(agg.total / Double(max(days.count, 1))))
-                        .font(.title3).bold().foregroundColor(.white)
-                    Text("日均").font(.caption2).foregroundColor(.gray)
-                }
-                Spacer()
-                if let db = agg.avgDb {
-                    VolumeBadge(avgDb: db)
-                }
-            }
+            ListeningMetrics(values: [
+                ("佩戴次数", "\(agg.sessions.count) 次"),
+                ("日均时长", Fmt.hm(agg.total / Double(max(dayCount, 1)))),
+                ("最长一次", agg.longest.map { Fmt.hm($0.duration) } ?? "—"),
+                ("平均每次", Fmt.hm(agg.avgSession)),
+                ("平均音量", agg.avgDb.map { String(format: "%.1f dB", $0) } ?? "—")
+            ])
             if let longest = agg.longest {
                 Text("最长一次：\(Fmt.date(longest.start)) · \(longest.deviceName)")
-                    .font(.caption2).foregroundColor(.gray)
+                    .font(.caption).foregroundStyle(ListeningTheme.secondary)
             }
-            Text("长时间佩戴时，音量低于 80 dB 更安全。")
-                .font(.caption2).foregroundColor(.gray)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
+        .listeningPanel()
     }
 
     private func barsCard(_ c: DeviceStats, days: [String]) -> some View {
-        let data: [(label: String, seconds: Double)]
-        if win == .year || win == .all {
-            var byMonth: [String: Double] = [:]
-            for k in days { byMonth[String(k.prefix(7)), default: 0] += c.library.dailyTotals[k] ?? 0 }
-            data = byMonth.keys.sorted().map { (label: String($0.dropFirst(2)), seconds: byMonth[$0] ?? 0) }
-        } else {
-            data = days.map { k in
-                let d = Fmt.keyFmt.date(from: k)
-                let label: String
-                if win == .week, let d {
-                    label = ["日", "一", "二", "三", "四", "五", "六"][cal.component(.weekday, from: d) - 1]
-                } else if let d {
-                    let day = cal.component(.day, from: d)
-                    label = day % 5 == 1 || k == days.last ? "\(day)" : ""
-                } else {
-                    label = ""
-                }
-                return (label: label, seconds: c.library.dailyTotals[k] ?? 0)
+        var byMonth: [String: Double] = [:]
+        for key in days {
+            byMonth[String(key.prefix(7)), default: 0] += c.library.dailyTotals[key] ?? 0
+        }
+        let data = byMonth.keys.sorted().map { (label: String($0.dropFirst(2)), seconds: byMonth[$0] ?? 0) }
+        return VStack(alignment: .leading, spacing: 14) {
+            Text("每月时长").font(.headline)
+            ScrollView(.horizontal) {
+                ListeningBars(data: data, height: 90, minimumBarWidth: 38)
             }
         }
-        let maxSec = max(data.map(\.seconds).max() ?? 1, 1)
-        return HStack(alignment: .bottom, spacing: 3) {
-            ForEach(Array(data.enumerated()), id: \.offset) { _, item in
-                VStack(spacing: 3) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(Fmt.accent.opacity(item.seconds > 0 ? 1 : 0.25))
-                        .frame(height: max(3, 90 * item.seconds / maxSec))
-                    Text(item.label).font(.system(size: 8)).foregroundColor(.gray)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(12)
-        .background(Fmt.card)
-        .cornerRadius(16)
+        .listeningPanel()
     }
 
     private func dayListCard(_ c: DeviceStats, days: [String]) -> some View {
         let rows = days.reversed().filter { (c.library.dailyTotals[$0] ?? 0) > 0 }
         return VStack(alignment: .leading, spacing: 4) {
-            Text("每日明细").font(.headline).foregroundColor(.white)
+            Text("每日明细").font(.headline)
             if rows.isEmpty {
-                Text("这个周期还没有记录").font(.footnote).foregroundColor(.gray)
+                Text("这个周期还没有记录").font(.footnote).foregroundStyle(ListeningTheme.secondary)
             }
             ForEach(rows, id: \.self) { key in
                 Button {
-                    dayToShow = DayRef(key: key)
+                    dayToShow = DayRef(key: key, library: c.library)
                 } label: {
                     HStack {
-                        Text(Fmt.prettyDay(key)).foregroundColor(.white).font(.subheadline)
-                        Spacer()
+                        Text(Fmt.prettyDay(key)).font(.subheadline)
+                        Spacer(minLength: 4)
                         Text("\(c.library.dailySessions[key]?.count ?? 0) 次")
-                            .font(.caption).foregroundColor(.gray)
+                            .font(.caption).foregroundStyle(ListeningTheme.secondary)
                         Text(Fmt.hm(c.library.dailyTotals[key] ?? 0))
-                            .bold().foregroundColor(Fmt.accent)
-                        Image(systemName: "chevron.right").font(.caption2).foregroundColor(.gray)
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(ListeningTheme.text)
+                        Image(systemName: "chevron.right").font(.caption2)
+                            .foregroundStyle(ListeningTheme.secondary).accessibilityHidden(true)
                     }
-                    .padding(.vertical, 6)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
+        .listeningPanel()
     }
 
     private func recordsCard(_ c: DeviceStats) -> some View {
         let lib = c.library
         return VStack(alignment: .leading, spacing: 4) {
-            Text("个人记录").font(.headline).foregroundColor(.white)
-                .padding(.bottom, 4)
+            Text("个人记录").font(.headline).padding(.bottom, 4)
             if let d = lib.longestDay {
-                recordRow("单日最长", Fmt.hm(d.seconds), sub: Fmt.prettyDay(d.day))
+                ListeningRecord(title: "单日最长", value: Fmt.hm(d.seconds), detail: Fmt.prettyDay(d.day))
             }
             if let s = lib.longestSession {
-                recordRow("单次最长", Fmt.hm(s.duration),
-                          sub: "\(Fmt.date(s.start)) · \(s.deviceName)")
+                ListeningRecord(title: "单次最长", value: Fmt.hm(s.duration),
+                                detail: "\(Fmt.date(s.start)) · \(s.deviceName)")
             }
             if let st = lib.longestStreak {
-                recordRow("最长连续使用", "\(st.days) 天",
-                          sub: "\(Fmt.prettyDay(st.from)) ～ \(Fmt.prettyDay(st.to))")
+                ListeningRecord(title: "最长连续使用", value: "\(st.days) 天",
+                                detail: "\(Fmt.prettyDay(st.from)) ～ \(Fmt.prettyDay(st.to))")
             }
             if let m = lib.bestMonth {
-                recordRow("单月最高", Fmt.hm(m.seconds), sub: Fmt.prettyMonth(m.month))
+                ListeningRecord(title: "单月最高", value: Fmt.hm(m.seconds), detail: Fmt.prettyMonth(m.month))
             }
             if let top = devices.first {
-                recordRow("最常用耳机", top.displayName, sub: Fmt.hm(top.totalSeconds))
+                ListeningRecord(title: "最常用耳机", value: top.displayName, detail: Fmt.hm(top.totalSeconds))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
-    }
-
-    private func recordRow(_ title: String, _ value: String, sub: String) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline).foregroundColor(.white)
-                Text(sub).font(.caption).foregroundColor(.gray)
-            }
-            Spacer()
-            Text(value).font(.headline).foregroundColor(Fmt.accent)
-        }
-        .padding(.vertical, 6)
+        .listeningPanel()
     }
 
     private func chartsCard(_ c: DeviceStats) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("24 小时分布").font(.headline).foregroundColor(.white)
-            HStack {
-                Spacer()
-                HourlyRing(hourly: c.library.hourlyTotals)
-                Spacer()
-            }
+            Text("24 小时分布").font(.headline)
+            HourlyRing(hourly: c.library.hourlyTotals)
+                .frame(maxWidth: .infinity)
             HourlyBars(hourly: c.library.hourlyTotals, height: 48)
-            Text("你一天里各时段的累计聆听时长").font(.caption2).foregroundColor(.gray)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
+        .listeningPanel()
     }
 
     private func volumeCard(_ c: DeviceStats) -> some View {
@@ -323,23 +236,102 @@ struct StatsTabView: View {
         let maxSec = max(buckets.map(\.seconds).max() ?? 1, 1)
         let total = buckets.reduce(0) { $0 + $1.seconds }
         return VStack(alignment: .leading, spacing: 10) {
-            Text("音量分布").font(.headline).foregroundColor(.white)
-            ForEach(buckets, id: \.label) { b in
-                HStack(spacing: 8) {
-                    Text(b.label).font(.caption).foregroundColor(.gray)
-                        .frame(width: 52, alignment: .leading)
-                    ProgressView(value: b.seconds / maxSec)
-                        .tint(Fmt.accent).background(Color.white.opacity(0.12))
-                    Text(total > 0 ? String(format: "%.0f%%", b.seconds / total * 100) : "0%")
-                        .font(.caption).foregroundColor(.gray)
-                        .frame(width: 36, alignment: .trailing)
+            Text("音量分布").font(.headline)
+            ForEach(Array(buckets.enumerated()), id: \.offset) { index, bucket in
+                let percent = total > 0 ? String(format: "%.0f%%", bucket.seconds / total * 100) : "0%"
+                HStack(spacing: 10) {
+                    Text(bucket.label).font(.caption.monospacedDigit())
+                        .foregroundStyle(ListeningTheme.secondary)
+                        .frame(minWidth: 52, alignment: .leading)
+                    ProgressView(value: bucket.seconds / maxSec)
+                        .tint(index >= 3 ? ListeningTheme.warning : ListeningTheme.accent)
+                        .accessibilityHidden(true)
+                    Text(percent).font(.caption.monospacedDigit())
+                        .foregroundStyle(ListeningTheme.secondary)
+                        .frame(minWidth: 36, alignment: .trailing)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
+        .listeningPanel()
+    }
+}
+
+private struct ListeningCalendar: View {
+    let days: [String]
+    let totals: [String: Double]
+    let onSelect: (String) -> Void
+
+    private let weekdays = ["一", "二", "三", "四", "五", "六", "日"]
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+
+    var body: some View {
+        let first = days.first.flatMap { Fmt.keyFmt.date(from: $0) }
+        let weekday = first.map { Calendar(identifier: .gregorian).component(.weekday, from: $0) } ?? 2
+        let leading = (weekday + 5) % 7
+        let peak = max(days.map { totals[$0, default: 0] }.max() ?? 0, 1)
+
+        VStack(alignment: .leading, spacing: 12) {
+            Text("聆听日历").font(.headline)
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(weekdays, id: \.self) { day in
+                    Text(day).font(.caption2).foregroundStyle(ListeningTheme.secondary)
+                        .accessibilityHidden(true)
+                }
+                ForEach(0..<leading, id: \.self) { _ in
+                    Color.clear.frame(height: 44).accessibilityHidden(true)
+                }
+                ForEach(days, id: \.self) { day in
+                    let seconds = totals[day, default: 0]
+                    if seconds > 0 {
+                        Button { onSelect(day) } label: {
+                            cell(day, intensity: seconds / peak)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Fmt.prettyDay(day))
+                        .accessibilityValue(Fmt.hm(seconds))
+                    } else {
+                        cell(day, intensity: 0)
+                            .accessibilityLabel(Fmt.prettyDay(day))
+                            .accessibilityValue("无聆听记录")
+                    }
+                }
+            }
+            HStack(spacing: 6) {
+                Spacer()
+                Text("少")
+                ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { ratio in
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(fill(intensity: ratio))
+                        .frame(width: 12, height: 12)
+                }
+                Text("多")
+            }
+            .font(.caption2)
+            .foregroundStyle(ListeningTheme.secondary)
+            .accessibilityHidden(true)
+        }
+        .listeningPanel()
+    }
+
+    private func cell(_ day: String, intensity: Double) -> some View {
+        Text(String(Int(day.suffix(2)) ?? 0))
+            .font(.caption.monospacedDigit().weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(intensity > 0.5 ? ListeningTheme.surface : ListeningTheme.text)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(fill(intensity: intensity), in: RoundedRectangle(cornerRadius: 7))
+    }
+
+    private func fill(intensity: Double) -> Color {
+        switch intensity {
+        case 0: return ListeningTheme.background
+        case ...0.25: return ListeningTheme.accentFill
+        case ...0.5: return ListeningTheme.accent.opacity(0.28)
+        case ...0.75: return ListeningTheme.calendarHigh
+        default: return ListeningTheme.accent
+        }
     }
 }
 
@@ -351,51 +343,35 @@ struct DayDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ZStack {
-            Fmt.bg.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack {
-                        Text(Fmt.prettyDay(dayKey)).font(.title2).bold().foregroundColor(.white)
-                        Spacer()
-                        Button("关闭") { dismiss() }.foregroundColor(Fmt.accent)
-                    }
-                    let total = library.dailyTotals[dayKey] ?? 0
-                    let sessions = library.dailySessions[dayKey] ?? []
-                    VStack(spacing: 4) {
-                        Text(Fmt.hm(total))
-                            .font(.system(size: 30, weight: .bold)).foregroundColor(.white)
-                        Text("共 \(sessions.count) 次佩戴")
-                            .font(.caption).foregroundColor(.gray)
-                        if let db = library.avgDb(onDay: dayKey) {
-                            VolumeBadge(avgDb: db).padding(.top, 4)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("每次佩戴").font(.headline).foregroundColor(.white)
-                        if sessions.isEmpty {
-                            Text("这一天没有单次记录").font(.footnote).foregroundColor(.gray)
-                        }
-                        ForEach(Array(sessions.enumerated()), id: \.offset) { _, s in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text("\(Fmt.time(s.start)) – \(Fmt.time(s.end))")
-                                        .font(.subheadline).foregroundColor(.white)
-                                    Text(s.deviceName).font(.caption2).foregroundColor(.gray)
-                                }
-                                Spacer()
-                                Text(Fmt.hm(s.duration)).bold().foregroundColor(Fmt.accent)
-                            }
-                            .padding(.vertical, 4)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .background(Fmt.card)
-                    .cornerRadius(16)
+        let sessions = library.dailySessions[dayKey] ?? []
+        NavigationStack {
+            ListeningPage {
+                DurationPanel(title: "聆听时长", seconds: library.dailyTotals[dayKey] ?? 0,
+                              symbol: "waveform", detail: "共 \(sessions.count) 次佩戴")
+                if let db = library.avgDb(onDay: dayKey) {
+                    VolumeBadge(avgDb: db).listeningPanel()
                 }
-                .padding(16)
+                Text("每次佩戴").font(.headline)
+                if sessions.isEmpty {
+                    Text("这一天没有单次记录").font(.footnote).foregroundStyle(ListeningTheme.secondary)
+                }
+                ForEach(Array(sessions.enumerated()), id: \.offset) { _, session in
+                    ListeningRecord(title: "\(Fmt.time(session.start)) – \(Fmt.time(session.end))",
+                                    value: Fmt.hm(session.duration), detail: session.deviceName)
+                        .listeningPanel(padding: 12)
+                }
+            }
+            .navigationTitle(Fmt.prettyDay(dayKey))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(ListeningTheme.surface, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(.body.weight(.semibold))
+                    }
+                    .accessibilityLabel("关闭")
+                }
             }
         }
     }

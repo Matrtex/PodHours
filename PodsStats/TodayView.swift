@@ -30,192 +30,140 @@ final class MoodStore: ObservableObject {
 struct TodayView: View {
     let combined: DeviceStats?
     let devices: [DeviceStats]
-    let loading: Bool
     let hasLoaded: Bool
     let errorText: String?
     let lastUpdated: Date?
     let onRefresh: () async -> Void
     @StateObject private var mood = MoodStore()
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var cal: Calendar { Calendar(identifier: .gregorian) }
 
     var body: some View {
-        ZStack {
-            Fmt.bg.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("今天").font(.largeTitle).bold().foregroundColor(.white)
-                    if let errorText {
-                        errorBanner(errorText)
-                    }
-                    if loading && !hasLoaded {
-                        HStack(spacing: 10) {
-                            ProgressView().tint(.white)
-                            Text("正在读取健康数据…").foregroundColor(.gray)
-                        }.padding(.vertical, 24)
-                    } else if let combined {
-                        content(combined)
-                    } else if !loading {
-                        Text("首次打开会弹出健康授权，把「耳机音频暴露」打开即可；之后每次打开 App 都会自动更新。")
-                            .foregroundColor(.gray).font(.footnote)
-                    }
-                    if let lastUpdated {
-                        Text("更新于 \(Fmt.updatedFmt.string(from: lastUpdated)) · 数据只在手机本地读取，不联网")
-                            .font(.caption).foregroundColor(.gray)
-                    }
-                }
-                .padding(16)
+        let now = Date()
+        ListeningPage(onRefresh: onRefresh) {
+            ListeningHeading(title: "今天", subtitle: Fmt.date(now))
+            if let errorText {
+                ListeningEmptyState(title: "健康数据读取失败", symbol: "exclamationmark.triangle",
+                                    detail: errorText)
             }
-            .refreshable { await onRefresh() }
+            if !hasLoaded {
+                ProgressView("正在读取健康数据…")
+                    .tint(ListeningTheme.accent)
+                    .listeningPanel()
+            } else if let combined {
+                content(combined, now: now)
+            } else if errorText == nil {
+                ListeningEmptyState(title: "暂无耳机聆听记录",
+                                    detail: "请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。")
+            }
+            moodCard(now: now)
+            if let lastUpdated {
+                Label("更新于 \(Fmt.updatedFmt.string(from: lastUpdated))", systemImage: "clock")
+                    .font(.caption)
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
         }
     }
 
-    private func content(_ c: DeviceStats) -> some View {
-        let today = Fmt.dayKey(Date())
-        let yesterdayDate = cal.date(byAdding: .day, value: -1, to: Date())!
+    @ViewBuilder
+    private func content(_ c: DeviceStats, now: Date) -> some View {
+        let today = Fmt.dayKey(now)
+        let yesterdayDate = cal.date(byAdding: .day, value: -1, to: now)!
         let yesterday = Fmt.dayKey(yesterdayDate)
         let todaySec = c.library.dailyTotals[today] ?? 0
         let yestSec = c.library.dailyTotals[yesterday] ?? 0
         let todaySessions = c.library.dailySessions[today] ?? []
-        return VStack(alignment: .leading, spacing: 16) {
-            VStack(spacing: 6) {
-                Text("今日聆听").font(.footnote).foregroundColor(.gray)
-                Text(Fmt.hm(todaySec))
-                    .font(.system(size: 36, weight: .bold)).foregroundColor(.white)
-                if yestSec > 0 || todaySec > 0 {
-                    let diff = todaySec - yestSec
-                    Text(diff >= 0 ? "比昨天多 \(Fmt.hm(diff))" : "比昨天少 \(Fmt.hm(-diff))")
-                        .font(.caption)
-                        .foregroundColor(diff >= 0 ? .green : .orange)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(Fmt.card)
-            .cornerRadius(16)
+        let diff = todaySec - yestSec
+        let comparison = diff == 0 ? nil : (diff > 0 ? "比昨天多 \(Fmt.hm(diff))" : "比昨天少 \(Fmt.hm(-diff))")
+        let volume = c.library.avgDb(onDay: today).map { String(format: "%.1f dB", $0) } ?? "—"
 
-            HStack(spacing: 14) {
-                statBox("今日次数", "\(todaySessions.count)")
-                if let db = c.library.avgDb(onDay: today) {
-                    statBox("今日均量", String(format: "%.1f dB", db))
-                }
-                statBox("昨日总计", Fmt.hm(yestSec))
-            }
+        DurationPanel(title: "今日聆听", seconds: todaySec, symbol: "headphones", detail: comparison)
+        ListeningMetrics(values: [
+            ("今日次数", "\(todaySessions.count) 次"),
+            ("今日均量", volume),
+            ("昨日总计", Fmt.hm(yestSec))
+        ])
+        .listeningPanel()
 
-            let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
-            if !usedToday.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("今日设备").font(.headline).foregroundColor(.white)
-                    ForEach(usedToday, id: \.displayName) { d in
-                        HStack(spacing: 10) {
-                            Image(systemName: Fmt.symbol(for: d.displayName))
-                                .font(.title3).foregroundColor(Fmt.accent)
-                            Text(d.displayName).foregroundColor(.white)
-                            Spacer()
-                            Text(Fmt.hm(d.library.dailyTotals[today] ?? 0))
-                                .bold().foregroundColor(.white)
-                        }
+        weekCard(c, ending: now)
+
+        let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
+        if !usedToday.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("今日设备").font(.headline)
+                ForEach(Array(usedToday.enumerated()), id: \.offset) { _, device in
+                    HStack(spacing: 10) {
+                        Image(systemName: Fmt.symbol(for: device.displayName))
+                            .font(.title3).foregroundStyle(ListeningTheme.accent)
+                            .accessibilityHidden(true)
+                        Text(device.displayName)
+                        Spacer(minLength: 4)
+                        Text(Fmt.hm(device.library.dailyTotals[today] ?? 0))
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
                     }
+                    .accessibilityElement(children: .combine)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-                .background(Fmt.card)
-                .cornerRadius(16)
             }
-
-            moodCard(today: today)
-            weekCard(c)
+            .listeningPanel()
         }
     }
 
-    private func moodCard(today: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("今日心情").font(.headline).foregroundColor(.white)
-            HStack(spacing: 10) {
+    private func moodCard(now: Date) -> some View {
+        let today = Fmt.dayKey(now)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 6),
+                            count: typeSize.isAccessibilitySize ? 2 : 5)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("今日心情").font(.headline)
+            LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(MoodStore.moods.enumerated()), id: \.offset) { idx, m in
+                    let isSelected = mood.entries[today] == idx
                     Button {
                         mood.setMood(idx, forDay: today)
                     } label: {
                         VStack(spacing: 3) {
                             Text(m.emoji).font(.title2)
-                            Text(m.label).font(.caption2)
-                                .foregroundColor(mood.entries[today] == idx ? .white : .gray)
+                            Text(m.label)
+                                .font(.caption2)
+                                .foregroundStyle(isSelected ? ListeningTheme.accent : ListeningTheme.secondary)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(mood.entries[today] == idx
-                            ? Fmt.accent.opacity(0.35) : Color.white.opacity(0.05))
+                        .background(isSelected ? ListeningTheme.accentFill : ListeningTheme.background)
                         .cornerRadius(10)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
             HStack(spacing: 6) {
                 ForEach((0..<7).reversed(), id: \.self) { offset in
-                    let d = cal.date(byAdding: .day, value: -offset, to: Date())!
+                    let d = cal.date(byAdding: .day, value: -offset, to: now)!
                     let key = Fmt.dayKey(d)
                     VStack(spacing: 2) {
                         Text(mood.entries[key].map { MoodStore.moods[$0].emoji } ?? "·")
                             .font(.caption)
                         Text(offset == 0 ? "今" : "\(cal.component(.day, from: d))")
-                            .font(.system(size: 8)).foregroundColor(.gray)
+                            .font(.caption2).foregroundStyle(ListeningTheme.secondary)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
+        .listeningPanel()
     }
 
-    private func weekCard(_ c: DeviceStats) -> some View {
+    private func weekCard(_ c: DeviceStats, ending now: Date) -> some View {
         let days: [(label: String, seconds: Double)] = (0..<7).map { i in
-            let d = cal.date(byAdding: .day, value: i - 6, to: Date())!
+            let d = cal.date(byAdding: .day, value: i - 6, to: now)!
             let labels = ["日", "一", "二", "三", "四", "五", "六"]
             return (labels[cal.component(.weekday, from: d) - 1],
                     c.library.dailyTotals[Fmt.dayKey(d)] ?? 0)
         }
-        let maxSec = max(days.map(\.seconds).max() ?? 1, 1)
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("近 7 天").font(.headline).foregroundColor(.white)
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(Array(days.enumerated()), id: \.offset) { _, item in
-                    VStack(spacing: 3) {
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(Fmt.accent.opacity(item.seconds > 0 ? 1 : 0.25))
-                            .frame(height: max(3, 56 * item.seconds / maxSec))
-                        Text(item.label).font(.system(size: 9)).foregroundColor(.gray)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
+        return VStack(alignment: .leading, spacing: 14) {
+            Text("近 7 天").font(.headline)
+            ListeningBars(data: days, height: 90)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Fmt.card)
-        .cornerRadius(16)
-    }
-
-    private func statBox(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.subheadline).bold().foregroundColor(.white)
-            Text(label).font(.caption2).foregroundColor(.gray)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Fmt.card)
-        .cornerRadius(10)
-    }
-
-    private func errorBanner(_ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("读取没成功").font(.headline).foregroundColor(.white)
-            Text(text).font(.footnote).foregroundColor(Color(red: 1, green: 0.85, blue: 0.8))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color(red: 0.55, green: 0.15, blue: 0.12))
-        .cornerRadius(12)
+        .listeningPanel()
     }
 }

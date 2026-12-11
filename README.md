@@ -1,10 +1,8 @@
-# PodHours 本地版（iOS App 壳）
+# PodsStats 耳机聆听统计
 
-一个极简的原生壳 App：全屏 WKWebView 显示内置的 PodHours 离线页面
-（与网页版同一份已验证代码，零联网、零统计）。
+使用 SwiftUI 构建的 iOS App，直接通过 HealthKit 读取「耳机音频暴露」记录。数据在设备上处理，无需导出文件。
 
-- 选择 iPhone「健康」导出的 export.zip / export.xml，在本机解析，
-  按耳机统计累计聆听时长、日均、使用次数、最长一次、平均音量、≥80dB 占比等。
+- 「今天」显示当日时长、近七天趋势和心情记录。「统计」支持按周期查看聆听日历、每日明细和音量分布。「设备」按耳机显示累计时长、占比和使用记录。
 - GitHub Actions（macOS）云端编译，产出**未签名** IPA 并发布到本仓库 Release `v1`。
 - 安装：下载 IPA 后用自己的 Apple ID 自签（全能签 / Sideloadly / iLoader 等），
   免费 ID 签名有效期 7 天，到期重签即可。

@@ -38,10 +38,6 @@ enum Fmt {
         return "headphones"
     }
 
-    static let accent = Color(red: 0.45, green: 0.75, blue: 1.0)
-    static let bg = Color(red: 0.027, green: 0.039, blue: 0.078)
-    static let card = Color.white.opacity(0.06)
-
     static let dateFmt: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "zh_CN")
@@ -85,18 +81,21 @@ struct ContentView: View {
     var body: some View {
         TabView {
             TodayView(combined: combined, devices: devices,
-                      loading: loading, hasLoaded: hasLoaded,
+                      hasLoaded: hasLoaded,
                       errorText: errorText, lastUpdated: lastUpdated,
                       onRefresh: { await load() })
+                .listeningTabBar()
                 .tabItem { Label("今天", systemImage: "calendar") }
             StatsTabView(combined: combined, devices: devices,
                          onRefresh: { await load() })
+                .listeningTabBar()
                 .tabItem { Label("统计", systemImage: "chart.bar.fill") }
             DevicesView(combined: combined, devices: devices,
                         onRefresh: { await load() })
                 .tabItem { Label("设备", systemImage: "headphones") }
         }
-        .accentColor(Fmt.accent)
+        .tint(ListeningTheme.accent)
+        .background { ListeningTheme.background.ignoresSafeArea() }
         .task { await load() }
         .onChange(of: scenePhase) { phase in
             if phase == .active && hasLoaded {
@@ -113,14 +112,10 @@ struct ContentView: View {
             let rows = try await reader.fetch()
             hasLoaded = true
             lastUpdated = Date()
-            if rows.isEmpty {
-                errorText = "查询完成，但没有读到耳机音频记录（可能是还没授权，或这台手机上还没有耳机聆听记录）。首次授权请到「设置 → 隐私与安全性 → 健康 → PodsStats」确认已允许。"
-            } else {
-                errorText = nil
-            }
+            errorText = nil
             let result = StatsEngine().compute(samples: rows)
             devices = result.devices
-            combined = result.combined
+            combined = rows.isEmpty ? nil : result.combined
         } catch {
             hasLoaded = true
             errorText = error.localizedDescription
@@ -128,54 +123,37 @@ struct ContentView: View {
     }
 }
 
-/// Small label/value pair used across cards.
-struct MiniMetric: View {
-    let label: String
-    let value: String
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.subheadline).bold().foregroundColor(.white)
-            Text(label).font(.caption2).foregroundColor(.gray)
-        }
-    }
-}
-
-/// "平均音量 xx dB" + safe-range badge.
 struct VolumeBadge: View {
     let avgDb: Double
     var body: some View {
-        HStack(spacing: 8) {
-            Text("平均音量 \(String(format: "%.1f", avgDb)) dB")
-                .font(.subheadline).bold().foregroundColor(.white)
-            Text(avgDb < 80 ? "安全范围" : "注意音量")
-                .font(.caption).bold()
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(avgDb < 80 ? Color.green.opacity(0.25) : Color.red.opacity(0.3))
-                .foregroundColor(avgDb < 80 ? .green : .red)
-                .cornerRadius(8)
-        }
+        Label("平均音量 \(String(format: "%.1f", avgDb)) dB",
+              systemImage: avgDb < 80 ? "speaker.wave.2" : "exclamationmark.triangle")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(avgDb < 80 ? ListeningTheme.text : ListeningTheme.warning)
     }
 }
 
-/// 24 hourly bars.
 struct HourlyBars: View {
     let hourly: [Int: Double]
     var height: CGFloat = 64
     var body: some View {
-        let hours = (0..<24).map { (hour: $0, seconds: hourly[$0] ?? 0) }
-        let maxSec = max(hours.map(\.seconds).max() ?? 1, 1)
-        HStack(alignment: .bottom, spacing: 3) {
-            ForEach(hours, id: \.hour) { h in
-                VStack(spacing: 3) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(Fmt.accent.opacity(h.seconds > 0 ? 1 : 0.25))
-                        .frame(height: max(3, height * h.seconds / maxSec))
-                    if h.hour % 6 == 0 {
-                        Text("\(h.hour)").font(.system(size: 8)).foregroundColor(.gray)
-                    }
-                }
-                .frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 6) {
+            let data = (0..<24).map { (label: "\($0) 时", seconds: hourly[$0] ?? 0) }
+            ListeningBars(data: data, height: height, showsLabels: false)
+            HStack {
+                Text("00:00")
+                Spacer()
+                Text("06:00")
+                Spacer()
+                Text("12:00")
+                Spacer()
+                Text("18:00")
+                Spacer()
+                Text("24:00")
             }
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(ListeningTheme.secondary)
+            .accessibilityHidden(true)
         }
     }
 }
@@ -191,16 +169,16 @@ struct HourlyRing: View {
                 let frac = (hourly[h] ?? 0) / maxSec
                 Circle()
                     .trim(from: CGFloat(h) / 24 + 0.002, to: CGFloat(h + 1) / 24 - 0.002)
-                    .stroke(Fmt.accent.opacity(0.12 + 0.88 * frac),
+                    .stroke(ListeningTheme.accent.opacity(0.12 + 0.88 * frac),
                             style: StrokeStyle(lineWidth: 15, lineCap: .butt))
                     .rotationEffect(.degrees(-90))
             }
             VStack(spacing: 2) {
                 if let peak, peak.value > 0 {
-                    Text("\(peak.key) 时").font(.headline).foregroundColor(.white)
-                    Text("最常听的时段").font(.caption2).foregroundColor(.gray)
+                    Text("\(peak.key) 时").font(.headline)
+                    Text("最常听的时段").font(.caption).foregroundStyle(ListeningTheme.secondary)
                 } else {
-                    Text("暂无").foregroundColor(.gray)
+                    Text("暂无").foregroundStyle(ListeningTheme.secondary)
                 }
             }
         }
