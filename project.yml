@@ -26,7 +26,7 @@ targets:
         CFBundleVersion: "3"
         UILaunchScreen:
           UIColorName: LaunchBackground
-        NSHealthShareUsageDescription: "读取你的耳机音频暴露记录，统计每副耳机的佩戴时长与音量。所有数据只在本机处理，不联网、不上传。"
+        NSHealthShareUsageDescription: "在本机分析耳机音频暴露记录，生成聆听报告。确认加入公开排行榜后，将分享昵称与当月聆听分钟数。"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

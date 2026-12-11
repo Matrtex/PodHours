@@ -1,0 +1,24 @@
+[Unit]
+Description=PodHours monthly leaderboard
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=podhours-leaderboard
+WorkingDirectory=/opt/podhours-leaderboard
+Environment=PODHOURS_DB=/var/lib/podhours-leaderboard/leaderboard.sqlite3
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/podhours-leaderboard.env
+ExecStartPre=/opt/podhours-leaderboard/.venv/bin/python /opt/podhours-leaderboard/leaderboard.py
+ExecStart=/opt/podhours-leaderboard/.venv/bin/gunicorn --bind ${PODHOURS_BIND} --workers 2 --threads 2 --timeout 15 --no-control-socket leaderboard:application
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

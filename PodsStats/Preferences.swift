@@ -136,6 +136,7 @@ enum ReportSource: String, CaseIterable, Identifiable {
 struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
     @Binding var source: ReportSource
+    let combined: DeviceStats?
     let backup: HealthExport?
     let importing: Bool
     let importFile: (URL) -> Void
@@ -176,6 +177,19 @@ struct SettingsView: View {
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
             }
             .listeningPanel()
+            NavigationLink {
+                LeaderboardView(combined: combined)
+                    .toolbar(.visible, for: .navigationBar)
+            } label: {
+                HStack {
+                    Label(L10n.text("排行榜"), systemImage: "trophy")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
+                }
+                .listeningPanel()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 13) {
                 Text(L10n.text("外观与语言")).font(.headline)
                 Picker(L10n.text("主题"), selection: $preferences.theme) {

@@ -12,6 +12,7 @@ PodsStats 是一款 iOS 耳机聆听报告应用。它在设备上处理 Apple �
 - **分享**。可导出方形、竖版图片或每日汇总 CSV。分享卡默认隐藏设备名称。数据经系统分享面板选择后才会离开设备。
 - **个人目标**。可在设置中自定每日聆听时长目标，并在「今天」查看进度。
 - **液态玻璃**。在 iOS 26 上自动用于原生导航栏、标签栏、报告周期筛选和主要操作按钮。
+- **月度排行榜**。在「设置 → 排行榜」查看 UTC 自然月前 100 名和个人名次。确认加入或更新后才会公开昵称与所选数据源的当月汇总分钟数。可在原设备退出并删除条目。榜单由参与者自报。
 
 ## 指标口径
 
@@ -26,6 +27,8 @@ PodsStats 是一款 iOS 耳机聆听报告应用。它在设备上处理 Apple �
 
 本地构建需要 macOS、Xcode 26 或更新版本和 XcodeGen。在根目录执行 `python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png` 和 `xcodegen generate` 后打开 `PodsStats.xcodeproj`。GitHub Actions 的 **Build IPA** 可只构建，也可从 `main` 指定与 App 版本对应的发布标签。
 
-## TODO
+## 排行榜服务
 
-- 全球排行榜。确定服务部署、数据最小化、明确加入和退出删除机制后再设计。当前版没有排行榜网络请求。
+原始健康记录在设备上分析。打开排行榜时读取公开榜单。主动提交时，App 通过 HTTPS 发送昵称、UTC 月份和汇总分钟数。更新或删除使用保存在本机 Keychain 的随机凭据，服务端只存凭据哈希，每个凭据保留一个条目。
+
+公开页面为 [PodHours 聆听排行榜](https://baidu.daipai.dev/podhours/)。服务代码和 systemd 配置位于 `server/`，由 Gunicorn 运行，使用 SQLite 保存榜单。

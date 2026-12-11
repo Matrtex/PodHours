@@ -104,10 +104,13 @@ struct ContentView: View {
                 tab = 1
             }
             .tabItem { Label(L10n.text("设备"), systemImage: "headphones") }.tag(2)
-            SettingsView(source: $source, backup: backup, importing: importing, importFile: startImport,
-                         removeImport: removeImport, importError: importError)
-                .listeningBarBackground(for: .tabBar)
-                .tabItem { Label(L10n.text("设置"), systemImage: "gearshape") }.tag(3)
+            NavigationStack {
+                SettingsView(source: $source, combined: combined, backup: backup, importing: importing, importFile: startImport,
+                             removeImport: removeImport, importError: importError)
+                    .toolbar(.hidden, for: .navigationBar)
+                    .listeningBarBackground(for: .tabBar)
+            }
+            .tabItem { Label(L10n.text("设置"), systemImage: "gearshape") }.tag(3)
         }
         .id("\(preferences.theme.rawValue)|\(preferences.language)")
         .tint(ListeningTheme.accent)
