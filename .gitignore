@@ -3,6 +3,10 @@
 /PodsStats/Info.plist
 /PodsStatsWidgets/Info.plist
 /PodsStatsWidgets/PodsStatsWidgets.entitlements
+/PodsStatsWatch/Info.plist
+/PodsStatsWatch/PodsStatsWatch.entitlements
+/PodsStatsWatch/Assets.xcassets/*.appiconset/icon-1024.png
+/PodsStatsWatchWidgets/
 /PodsStats/Assets.xcassets/*.appiconset/icon-1024.png
 /Payload/
 /*.ipa

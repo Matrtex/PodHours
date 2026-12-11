@@ -84,11 +84,15 @@ private struct ListeningWidgetView: View {
     }
 
     var body: some View {
+        #if os(watchOS)
+        content.containerBackground(.background, for: .widget)
+        #else
         if #available(iOSApplicationExtension 17, *) {
             content.containerBackground(.background, for: .widget)
         } else {
             content.padding(family == .systemSmall || family == .systemMedium ? 14 : 0)
         }
+        #endif
     }
 
     @ViewBuilder private var content: some View {
@@ -117,9 +121,11 @@ private struct ListeningWidgetView: View {
                     }
                     .accessibilityHidden(true)
                 }
+                #if os(iOS)
                 if family == .systemMedium, metric == .today, dayOffset == 0, let snapshot = entry.summary {
                     Label("\(snapshot.sessions)", systemImage: "play.circle").font(.caption)
                 }
+                #endif
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .privacySensitive()
@@ -150,7 +156,15 @@ private struct ListeningWidget<Kind: ListeningWidgetKind>: Widget {
             ListeningWidgetView(entry: entry, metric: metric)
         }
         .configurationDisplayName(metric.title)
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+        .supportedFamilies(families)
+    }
+
+    private var families: [WidgetFamily] {
+        #if os(watchOS)
+        [.accessoryInline, .accessoryCircular, .accessoryRectangular]
+        #else
+        [.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular]
+        #endif
     }
 }
 
@@ -159,7 +173,9 @@ struct PodsStatsWidgets: WidgetBundle {
     var body: some Widget {
         ListeningWidget<TodayKind>()
         ListeningWidget<WeekKind>()
+        #if os(iOS)
         ListeningWidget<TotalKind>()
         ListeningWidget<HoursKind>()
+        #endif
     }
 }

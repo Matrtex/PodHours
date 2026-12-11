@@ -8,8 +8,16 @@ struct ListeningSnapshot: Codable {
     let totalSeconds: Double
     let sessions: Int
     let language: String
+    var headphones: [Headphone]? = nil
 
     static let group = "group.com.erdong97.podsstats"
+
+    struct Headphone: Codable, Identifiable {
+        let id: String
+        let name: String
+        let todaySeconds: Double
+        let totalSeconds: Double
+    }
 
     private static var storage: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?

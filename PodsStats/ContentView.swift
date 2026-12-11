@@ -155,12 +155,20 @@ struct ContentView: View {
                     guard let date = engine.calendar.date(byAdding: .day, value: offset, to: day) else { return 0 }
                     return device.library.dailyTotals[engine.dayKey(date)] ?? 0
                 }
-                try ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds, dailySeconds: recent,
-                                      hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
-                                      totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
-                                      language: preferences.language).save()
+                var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds, dailySeconds: recent,
+                                                 hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
+                                                 totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
+                                                 language: preferences.language)
+                try snapshot.save()
+                snapshot.headphones = organizedDevices(data?.devices ?? []).prefix(12).map {
+                    ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
+                                                todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
+                                                totalSeconds: $0.totalSeconds)
+                }
+                WatchSummarySync.shared.publish(snapshot)
             } else {
                 try ListeningSnapshot.clear()
+                WatchSummarySync.shared.publish(nil)
             }
             WidgetCenter.shared.reloadAllTimelines()
         } catch {

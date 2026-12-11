@@ -12,9 +12,9 @@ on:
       runner:
         description: "macOS 构建环境"
         type: choice
-        default: xcode-27-arm64
+        default: xcode-27
         options:
-          - xcode-27-arm64
+          - xcode-27
           - macos-26
           - macos-15
           - macos-15-intel
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'xcode-27-arm64' }}
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project PodsStats.xcodeproj -scheme PodsStats \
-            -configuration Release -sdk iphoneos \
+            -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DD \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
@@ -69,6 +69,10 @@ jobs:
       - name: Ad-hoc sign with entitlements
         run: |
           APP=$(find build/DD/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          WATCH="$APP/Watch/PodsStatsWatch.app"
+          codesign --force --sign - --entitlements PodsStatsWatchWidgets/PodsStatsWatchWidgets.entitlements --timestamp=none \
+            "$WATCH/PlugIns/PodsStatsWatchWidgets.appex"
+          codesign --force --sign - --entitlements PodsStatsWatch/PodsStatsWatch.entitlements --timestamp=none "$WATCH"
           codesign --force --sign - --entitlements PodsStatsWidgets/PodsStatsWidgets.entitlements --timestamp=none \
             "$APP/PlugIns/PodsStatsWidgets.appex"
           codesign --force --sign - --entitlements PodsStats/PodsStats.entitlements --timestamp=none "$APP"

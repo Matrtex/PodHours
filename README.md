@@ -14,6 +14,7 @@ PodsStats 是一款 iOS 耳机聆听报告应用。它在设备上处理 Apple �
 - **个人目标**。可在设置中自定每日聆听时长目标，并在「今天」查看进度。
 - **外观**。支持系统、浅色、深色、暮紫和极光，四个主页面可以分别启用本机选取的背景照片，并可切换四种配色图标。iOS 26 及以上使用原生液态玻璃。
 - **小组件**。iPhone 桌面和锁屏支持今日、近七天、累计与时段图。主 App 刷新后更新 App Group 中的本地汇总。
+- **Apple Watch**。配对后可查看今日、近七天和选定耳机的汇总，并添加今日或近七天表盘组件。数据由配对的 iPhone 同步。
 - **月度排行榜**。在「个人 → 排行榜」查看 UTC 自然月前 100 名和个人名次。确认加入或更新后才会公开昵称与所选数据源的当月实测汇总分钟数。可在原设备退出并删除条目。榜单由参与者自报。
 
 ## 指标口径
@@ -27,6 +28,8 @@ PodsStats 是一款 iOS 耳机聆听报告应用。它在设备上处理 Apple �
 ## 安装与构建
 
 支持 iOS 16 及以上。Release IPA 使用 ad-hoc 签名，安装前需重签。HealthKit 直读需要主 App 的 HealthKit entitlement。使用小组件时，主 App 和 `com.erdong97.podsstats.widgets` 扩展都需要签名，并使用同一个开发者团队注册的 App Group。如果重签时更换 App Group，也应同步更新 `Shared/ListeningSnapshot.swift`。
+
+Apple Watch 伴侣需要 watchOS 10 或更新版本。主 App、伴侣 App 和两个平台的组件都应使用合法签名。伴侣 App 与表盘组件共用 Watch 端 App Group。
 
 本地构建需要 macOS、Xcode 26.3 或更新版本和 Python 3。在仓库根目录运行 `bash tools/prepare_project.sh`，再打开 `PodsStats.xcodeproj`。脚本会校验 XcodeGen 安装包并生成图标。GitHub Actions 的 **Build IPA** 可只构建，也可从 `main` 指定与 App 版本对应的发布标签。
 
