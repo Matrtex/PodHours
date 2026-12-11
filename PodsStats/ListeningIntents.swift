@@ -38,13 +38,13 @@ struct ListeningAppShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: TodayListeningIntent(),
             phrases: ["\(.applicationName) 今天听了多久"],
-            shortTitle: "今日聆听" as LocalizedStringResource?,
+            shortTitle: LocalizedStringResource("今日聆听"),
             systemImageName: "calendar"
         )
         AppShortcut(
             intent: WeeklyListeningIntent(),
             phrases: ["\(.applicationName) 最近七天听了多久"],
-            shortTitle: "近七天聆听" as LocalizedStringResource?,
+            shortTitle: LocalizedStringResource("近七天聆听"),
             systemImageName: "chart.bar"
         )
     }
