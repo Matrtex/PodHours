@@ -133,8 +133,17 @@ private struct ListeningWidgetView: View {
     }
 }
 
-private struct ListeningWidget: Widget {
-    let metric: WidgetMetric
+private protocol ListeningWidgetKind {
+    static var metric: WidgetMetric { get }
+}
+
+private enum TodayKind: ListeningWidgetKind { static let metric = WidgetMetric.today }
+private enum WeekKind: ListeningWidgetKind { static let metric = WidgetMetric.week }
+private enum TotalKind: ListeningWidgetKind { static let metric = WidgetMetric.total }
+private enum HoursKind: ListeningWidgetKind { static let metric = WidgetMetric.hours }
+
+private struct ListeningWidget<Kind: ListeningWidgetKind>: Widget {
+    private var metric: WidgetMetric { Kind.metric }
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PodHours.\(metric.rawValue)", provider: ListeningProvider()) { entry in
@@ -148,9 +157,9 @@ private struct ListeningWidget: Widget {
 @main
 struct PodsStatsWidgets: WidgetBundle {
     var body: some Widget {
-        ListeningWidget(metric: .today)
-        ListeningWidget(metric: .week)
-        ListeningWidget(metric: .total)
-        ListeningWidget(metric: .hours)
+        ListeningWidget<TodayKind>()
+        ListeningWidget<WeekKind>()
+        ListeningWidget<TotalKind>()
+        ListeningWidget<HoursKind>()
     }
 }

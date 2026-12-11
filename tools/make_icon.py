@@ -1,49 +1,42 @@
 #!/usr/bin/env python3
-"""Generate a 1024x1024 app icon PNG using only the Python standard library.
-Blue gradient background with a bold white "P", PodsStats style.
-Run in CI before the Xcode build."""
+"""Generate an original PodsStats app icon using the Python standard library."""
 import math
 import struct
 import sys
 import zlib
 
 SIZE = 1024
+PALETTES = {
+    "ocean": ((24, 88, 216), (66, 152, 255)),
+    "jade": ((8, 74, 60), (30, 145, 111)),
+    "ink": ((16, 21, 23), (60, 74, 79)),
+    "plum": ((73, 42, 108), (149, 92, 171)),
+}
 
 
 def lerp(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def in_rounded_rect(x, y, x0, y0, x1, y1, r):
-    if x < x0 or x > x1 or y < y0 or y > y1:
-        return False
-    cx = min(max(x, x0 + r), x1 - r)
-    cy = min(max(y, y0 + r), y1 - r)
-    return (x - cx) ** 2 + (y - cy) ** 2 <= r * r or (x0 + r <= x <= x1 - r) or (y0 + r <= y <= y1 - r)
-
-
-def pixel(x, y):
-    # background: blue vertical gradient
-    bg = lerp((24, 88, 216), (66, 152, 255), y / SIZE)
-    white = (255, 255, 255)
-
-    # "P" stem
+def pixel(x, y, background):
+    # 保持主图标与备选图标共用同一字形。
     if 372 <= x <= 468 and 236 <= y <= 788:
-        return white
-    # "P" bowl: ring to the right of the stem
+        return (255, 255, 255)
     dist = math.hypot(x - 566, y - 388)
     if 76 <= dist <= 152 and x >= 372:
-        return white
-    return bg
+        return (255, 255, 255)
+    return background
 
 
 def main():
     out_path = sys.argv[1]
+    colors = PALETTES[sys.argv[2] if len(sys.argv) > 2 else "ocean"]
     raw = bytearray()
     for y in range(SIZE):
         raw.append(0)  # filter: none
+        background = lerp(*colors, y / SIZE)
         for x in range(SIZE):
-            raw.extend(pixel(x, y))
+            raw.extend(pixel(x, y, background))
     def chunk(tag, data):
         c = struct.pack(">I", len(data)) + tag + data
         return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)

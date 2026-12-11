@@ -12,8 +12,10 @@ on:
       runner:
         description: "macOS 构建环境"
         type: choice
-        default: macos-15
+        default: xcode-27-arm64
         options:
+          - xcode-27-arm64
+          - macos-26
           - macos-15
           - macos-15-intel
 
@@ -21,38 +23,32 @@ permissions:
   contents: write
 
 concurrency:
-  group: ipa-${{ github.ref }}-${{ inputs.release_tag || 'build' }}-${{ inputs.runner || 'macos-15' }}
+  group: ipa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    runs-on: ${{ inputs.runner || 'xcode-27-arm64' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Show Xcode and iOS SDK
+      - name: Select Xcode and show iOS SDK
         run: |
+          for version in 27.2 26.6 26.3; do
+            developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
+            if [[ -d "$developer_dir" ]]; then
+              export DEVELOPER_DIR="$developer_dir"
+              echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+              break
+            fi
+          done
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
-      - name: Generate app icon
-        run: python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-
-      - name: Install XcodeGen
-        run: |
-          archive="$RUNNER_TEMP/xcodegen-2.46.0.zip"
-          install_dir="$RUNNER_TEMP/xcodegen-2.46.0"
-          curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 40 \
-            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
-            --output "$archive"
-          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $archive" | shasum -a 256 --check
-          unzip -q "$archive" -d "$install_dir"
-          echo "$install_dir/xcodegen/bin" >> "$GITHUB_PATH"
-
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: bash tools/prepare_project.sh
 
       - name: Verify stats engine
         run: |
@@ -91,16 +87,14 @@ jobs:
           unzip -l PodsStats.ipa | head -30
 
       - name: Push result to dist branch
-        if: always() && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/distout
-          cp PodsStats.ipa /tmp/distout/ 2>/dev/null || true
-          cp build.log /tmp/distout/ 2>/dev/null || true
-          cp stats-check.log /tmp/distout/ 2>/dev/null || true
-          echo "job status: ${{ job.status }} / commit: ${{ github.sha }} / $(date -u)" > /tmp/distout/build-status.txt
-          cd /tmp/distout
+          dist_dir="$(mktemp -d)"
+          cp PodsStats.ipa build.log stats-check.log "$dist_dir/"
+          echo "job status: success / commit: $GITHUB_SHA / $(date -u)" > "$dist_dir/build-status.txt"
+          cd "$dist_dir"
           git init -b dist -q
           git config user.name "github-actions"
           git config user.email "actions@github.com"
@@ -109,11 +103,21 @@ jobs:
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" dist
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: PodsStats-IPA
           path: PodsStats.ipa
           if-no-files-found: error
+
+      - name: Upload failed build logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Build-logs
+          path: |
+            build.log
+            stats-check.log
+          if-no-files-found: ignore
 
       - name: Publish versioned release
         if: github.ref == 'refs/heads/main' && inputs.release_tag != ''
