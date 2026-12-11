@@ -3,12 +3,14 @@ import SwiftUI
 /// Shared formatting helpers, PodsStats style ("4298 h 31 min").
 enum Fmt {
     static func hm(_ s: Double) -> String {
-        let totalMinutes = Int((s / 60).rounded())
-        let h = totalMinutes / 60
-        let m = totalMinutes % 60
-        if h > 0 { return "\(h) h \(m) min" }
-        if m > 0 { return "\(m) min" }
-        return "\(Int(s.rounded())) s"
+        durationParts(s).map { "\($0.value) \($0.unit)" }.joined(separator: " ")
+    }
+
+    static func durationParts(_ seconds: Double) -> [(value: Int, unit: String)] {
+        let minutes = Int((seconds / 60).rounded())
+        if minutes >= 60 { return [(minutes / 60, "h"), (minutes % 60, "min")] }
+        if minutes > 0 { return [(minutes, "min")] }
+        return [(Int(seconds.rounded()), "s")]
     }
 
     static func date(_ d: Date) -> String {

@@ -218,8 +218,20 @@ struct StatsTabView: View {
     @ViewBuilder
     private func reportContent(_ current: DeviceStats, lifetime: DeviceStats, range: Range<Date>) -> some View {
         let lastDay = range.upperBound.addingTimeInterval(-0.001)
-        DurationPanel(title: L10n.text("累计聆听"), seconds: current.totalSeconds, symbol: "waveform",
-                      detail: "\(Fmt.date(range.lowerBound)) – \(Fmt.date(lastDay))")
+        HStack(alignment: .top, spacing: 10) {
+            ListeningSummary(title: L10n.text("累计聆听"), seconds: current.totalSeconds,
+                             detail: "\(Fmt.date(range.lowerBound)) – \(Fmt.date(lastDay))")
+            if current.totalSeconds > 0 {
+                Button { showShare = true } label: {
+                    Label(L10n.text("分享报告"), systemImage: "square.and.arrow.up")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 25, minHeight: 25)
+                }
+                .listeningActionStyle()
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+            }
+        }
         if previous > 0 {
             let difference = (current.totalSeconds - previous) / previous
             let comparison = (difference >= 0 ? "+" : "") + difference.formatted(.percent.precision(.fractionLength(0)))
@@ -259,12 +271,6 @@ struct StatsTabView: View {
             .buttonStyle(.plain)
         }
         PersonaPanel(stats: lifetime)
-        Button { showShare = true } label: {
-            Label(L10n.text("分享报告"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
-        }
-        .listeningActionStyle(prominent: true)
-        .controlSize(.large)
-        .disabled(current.totalSeconds == 0)
     }
 
     private func rhythm(_ library: LibraryStats) -> some View {
@@ -415,21 +421,28 @@ private struct ReportCalendar: View {
     let engine: StatsEngine
     let dayCount: Int
     let select: (Date) -> Void
-    @State private var monthSelection: String?
+    @State private var monthSelection: TrendBucket?
     @Environment(\.colorScheme) private var colorScheme
 
     private var monthMode: Bool { dayCount > 371 }
     private var compact: Bool { !monthMode && dayCount > 60 }
     private var offset: Int { (engine.calendar.component(.weekday, from: range.lowerBound) + 5) % 7 }
+    private var heatColors: [Color] {
+        [ListeningTheme.background, ListeningTheme.accentFill, ListeningTheme.accent.opacity(0.27),
+         ListeningTheme.calendarHigh, ListeningTheme.accent]
+    }
 
     var body: some View {
         let cells = values()
         let nonzero = cells.map(\.seconds).filter { $0 > 0 }.sorted()
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: monthMode ? 12 : 7)
         VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.text("聆听日历")).font(.headline)
-            Text(L10n.text(monthMode ? "按月查看多年纪录" : "点按有记录的日期查看明细"))
-                .font(.caption).foregroundStyle(ListeningTheme.secondary)
+            HStack(alignment: .firstTextBaseline) {
+                Text(L10n.text("聆听日历")).font(.headline)
+                Spacer(minLength: 6)
+                Text(L10n.text(monthMode ? "按月" : "按日"))
+                    .font(.caption).foregroundStyle(ListeningTheme.secondary)
+            }
             if monthMode {
                 let yearly = Dictionary(grouping: cells) { engine.calendar.component(.year, from: $0.date) }
                 ForEach(yearly.keys.sorted(), id: \.self) { year in
@@ -457,7 +470,23 @@ private struct ReportCalendar: View {
                     ForEach(cells) { cell in cellView(cell, values: nonzero) }
                 }
             }
-            if let monthSelection { Text(monthSelection).font(.footnote) }
+            HStack(spacing: 5) {
+                Text(L10n.text("较少"))
+                ForEach(0..<heatColors.count, id: \.self) { level in
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(heatColors[level])
+                        .frame(width: 12, height: 12)
+                        .accessibilityHidden(true)
+                }
+                Text(L10n.text("较多"))
+            }
+            .font(.caption2)
+            .foregroundStyle(ListeningTheme.secondary)
+            .accessibilityElement(children: .combine)
+            if let monthSelection {
+                let month = String(engine.dayKey(monthSelection.date).prefix(7))
+                Text("\(Fmt.prettyMonth(month)) · \(Fmt.hm(monthSelection.seconds))").font(.footnote)
+            }
         }
         .onChange(of: range) { _ in monthSelection = nil }
         .listeningPanel()
@@ -493,11 +522,9 @@ private struct ReportCalendar: View {
             return !values.isEmpty && cell.seconds > values[index]
         }.count
         let number = engine.calendar.component(monthMode ? .month : .day, from: cell.date)
-        let colors = [ListeningTheme.background, ListeningTheme.accentFill, ListeningTheme.accent.opacity(0.27),
-                      ListeningTheme.calendarHigh, ListeningTheme.accent]
         return Button {
             if monthMode {
-                monthSelection = "\(Fmt.prettyMonth(String(engine.dayKey(cell.date).prefix(7)))) · \(Fmt.hm(cell.seconds))"
+                monthSelection = cell
             } else {
                 select(cell.date)
             }
@@ -505,12 +532,20 @@ private struct ReportCalendar: View {
             Text("\(number)").font(.caption2.monospacedDigit().weight(.semibold))
                 .foregroundStyle(level >= 3 ? (colorScheme == .dark ? Color.black : Color.white) : ListeningTheme.text)
                 .frame(maxWidth: .infinity, minHeight: monthMode ? 29 : compact ? 21 : 39)
-                .background(colors[level], in: RoundedRectangle(cornerRadius: 6))
+                .background(heatColors[level], in: RoundedRectangle(cornerRadius: 6))
+                .overlay {
+                    if monthSelection?.id == cell.id {
+                        RoundedRectangle(cornerRadius: 6)
+                            .strokeBorder(level >= 3 ? ListeningTheme.text : ListeningTheme.accent, lineWidth: 2)
+                            .allowsHitTesting(false)
+                    }
+                }
         }
         .buttonStyle(.plain)
         .disabled(!monthMode && cell.seconds == 0)
         .accessibilityLabel(Fmt.date(cell.date))
         .accessibilityValue(Fmt.hm(cell.seconds))
+        .accessibilityAddTraits(monthSelection?.id == cell.id ? .isSelected : [])
     }
 }
 

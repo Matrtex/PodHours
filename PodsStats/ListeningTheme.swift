@@ -109,6 +109,45 @@ extension View {
     }
 }
 
+struct ListeningSummary: View {
+    let title: String
+    let seconds: Double
+    let detail: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 49
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ListeningTheme.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                ForEach(Fmt.durationParts(seconds), id: \.unit) { part in
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(part.value, format: .number)
+                            .font(.system(size: figureSize, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                        Text(part.unit)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(ListeningTheme.secondary)
+                            .fixedSize()
+                    }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Fmt.hm(seconds))
+            if let detail {
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 6)
+    }
+}
+
 struct DurationPanel: View {
     let title: String
     let seconds: Double

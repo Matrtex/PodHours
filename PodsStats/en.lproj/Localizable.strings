@@ -129,6 +129,8 @@
 "语言" = "Language";
 "请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。" = "Check Headphone Audio Exposure access under Settings → Privacy & Security → Health → PodsStats.";
 "起始日期" = "Start date";
+"较少" = "Less";
+"较多" = "More";
 "跟随系统" = "System";
 "轻声" = "Quieter";
 "输入其他型号" = "Enter a model";

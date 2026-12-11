@@ -84,8 +84,8 @@ struct TodayView: View {
         let comparison = diff == 0 ? nil : L10n.format(diff > 0 ? "比昨天多 %@" : "比昨天少 %@", Fmt.hm(abs(diff)))
         let volume = c.library.avgDb(onDay: today).map { String(format: "%.1f dB", $0) } ?? "—"
 
-        DurationPanel(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"), seconds: todaySec,
-                      symbol: "headphones", detail: comparison)
+        ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
+                         seconds: todaySec, detail: comparison)
         ListeningMetrics(values: [
             (L10n.text("当日次数"), "\(daily.sessionCount)"),
             (L10n.text("当日均量"), volume),
