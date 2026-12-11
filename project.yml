@@ -27,7 +27,7 @@ targets:
       properties:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
-        CFBundleLocalizations: [zh-Hans, en]
+        CFBundleLocalizations: [zh-Hans, zh-Hant, en]
         CFBundleShortVersionString: "2.2.0"
         CFBundleVersion: "4"
         UILaunchScreen:

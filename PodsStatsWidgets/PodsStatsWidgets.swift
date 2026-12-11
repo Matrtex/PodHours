@@ -80,6 +80,14 @@ private struct ListeningWidgetView: View {
 
     private var title: String {
         let language = entry.summary?.language ?? Locale.current.identifier
+        if language.hasPrefix("zh-Hant") {
+            switch metric {
+            case .today: return "今日聆聽"
+            case .week: return "近 7 天"
+            case .total: return "累計聆聽"
+            case .hours: return "當日時段"
+            }
+        }
         return language.hasPrefix("zh") ? metric.chinese : metric.title
     }
 

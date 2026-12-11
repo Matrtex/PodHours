@@ -45,14 +45,17 @@ struct ListeningPersona {
     }
 
     static func busiestPart(_ hours: [Int: Double]) -> (label: String, share: Double)? {
+        parts(hours).max { $0.share < $1.share }
+    }
+
+    static func parts(_ hours: [Int: Double]) -> [(label: String, share: Double)] {
         let parts = [("清晨", 5..<9), ("上午", 9..<12), ("中午", 12..<14),
                      ("下午", 14..<18), ("晚间", 18..<23), ("深夜", 23..<29)]
         let total = hours.values.reduce(0, +)
-        guard total > 0 else { return nil }
-        let best = parts.map { label, interval in
-            (label, interval.reduce(0.0) { $0 + hours[$1 % 24, default: 0] })
-        }.max { $0.1 < $1.1 }
-        return best.map { ($0.0, $0.1 / total) }
+        guard total > 0 else { return [] }
+        return parts.map { label, interval in
+            (label, interval.reduce(0.0) { $0 + hours[$1 % 24, default: 0] } / total)
+        }
     }
 }
 
@@ -107,7 +110,7 @@ struct VolumeScale: View {
     }
 }
 
-private struct ReportImage: Transferable {
+struct ReportImage: Transferable {
     let data: Data
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { $0.data }

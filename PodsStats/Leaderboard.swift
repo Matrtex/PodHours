@@ -131,6 +131,7 @@ struct LeaderboardView: View {
     @State private var submission: LeaderboardSubmission?
     @State private var confirmShare = false
     @State private var confirmLeave = false
+    @State private var rankPoster: ReportImage?
 
     private var trimmedNickname: String { nickname.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -154,8 +155,17 @@ struct LeaderboardView: View {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(L10n.text("我的排名")).font(.headline)
                         entryRow(entry)
+                        if let rankPoster {
+                            ShareLink(item: rankPoster, preview: SharePreview(L10n.text("我的排名"))) {
+                                Label(L10n.text("分享排名"), systemImage: "square.and.arrow.up")
+                            }
+                            .listeningActionStyle()
+                        }
                     }
                     .listeningPanel()
+                    .task(id: "\(board.period)|\(entry.rank)|\(entry.minutes)|\(entry.nickname)") {
+                        rankPoster = makeRankPoster(entry, period: board.period)
+                    }
                 }
                 enrollment
                 if board.entries.isEmpty {
@@ -241,6 +251,30 @@ struct LeaderboardView: View {
         }
         .padding(.vertical, 11)
         .accessibilityElement(children: .combine)
+    }
+
+    @MainActor
+    private func makeRankPoster(_ value: LeaderboardEntry, period: String) -> ReportImage? {
+        let card = VStack(alignment: .leading, spacing: 12) {
+            Label("PodsStats", systemImage: "headphones").font(.headline)
+            Spacer()
+            Text(L10n.text("月度排行榜")).font(.title2)
+            Text("#\(value.rank)").font(.system(size: 78, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(value.nickname).font(.title3).lineLimit(2)
+            Text(Fmt.hm(Double(value.minutes) * 60)).font(.title2.monospacedDigit())
+            Spacer()
+            Text("\(period) · UTC").font(.footnote)
+            Text(L10n.text("榜单由参与者自报。")).font(.caption)
+        }
+        .foregroundStyle(.white)
+        .padding(30)
+        .frame(width: 360, height: 640, alignment: .leading)
+        .background(LinearGradient(colors: [Color(red: 0.12, green: 0.35, blue: 0.28),
+                                            Color(red: 0.05, green: 0.11, blue: 0.12)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing))
+        let renderer = ImageRenderer(content: card.environment(\.dynamicTypeSize, .large))
+        renderer.scale = 3
+        return renderer.uiImage?.pngData().map(ReportImage.init(data:))
     }
 
     private func refresh() async {

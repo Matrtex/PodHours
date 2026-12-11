@@ -278,9 +278,11 @@ struct StatsTabView: View {
             Text(L10n.text("聆听节奏")).font(.headline)
             HourlyRing(hourly: library.hourlyTotals).frame(maxWidth: .infinity)
             HourlyBars(hourly: library.hourlyTotals, height: 48)
-            if let part = ListeningPersona.busiestPart(library.hourlyTotals) {
-                Text(L10n.text(part.label) + " · " + part.share.formatted(.percent.precision(.fractionLength(0))))
-                    .font(.subheadline).foregroundStyle(ListeningTheme.secondary)
+            let parts = ListeningPersona.parts(library.hourlyTotals)
+            if !parts.isEmpty {
+                ListeningMetrics(values: parts.map { part in
+                    (L10n.text(part.label), part.share.formatted(.percent.precision(.fractionLength(0))))
+                })
             }
             Text(L10n.text("按星期汇总")).font(.subheadline.weight(.semibold))
             let weekday = localizedCalendar.shortStandaloneWeekdaySymbols
@@ -298,7 +300,7 @@ struct StatsTabView: View {
             Text(String(format: "%.0f%% ≥ 80 dB", current.ge80Percent))
                 .font(.caption).foregroundStyle(ListeningTheme.secondary)
             ForEach(Array(current.library.volumeBuckets.enumerated()), id: \.offset) { index, bucket in
-                let share = bucket.seconds / current.totalSeconds
+                let share = current.measuredSeconds > 0 ? bucket.seconds / current.measuredSeconds : 0
                 HStack {
                     Text(bucket.label).frame(width: 52, alignment: .leading)
                     ProgressView(value: share).tint(index >= 3 ? ListeningTheme.warning : ListeningTheme.accent)

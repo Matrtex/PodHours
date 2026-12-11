@@ -5,13 +5,16 @@ enum L10n {
     static let languageKey = "preferences.language"
 
     static var language: String {
-        UserDefaults.standard.string(forKey: languageKey) ?? (Locale.preferredLanguages.first?.hasPrefix("zh") == true ? "zh-Hans" : "en")
+        if let stored = UserDefaults.standard.string(forKey: languageKey) { return stored }
+        let preferred = Locale.preferredLanguages.first ?? "en"
+        if preferred.hasPrefix("zh-Hant") || ["zh-TW", "zh-HK", "zh-MO"].contains(preferred) { return "zh-Hant" }
+        return preferred.hasPrefix("zh") ? "zh-Hans" : "en"
     }
 
     static var locale: Locale { Locale(identifier: language) }
 
     static func text(_ key: String, language: String = L10n.language) -> String {
-        guard language == "en", let url = Bundle.main.url(forResource: "en", withExtension: "lproj"),
+        guard language != "zh-Hans", let url = Bundle.main.url(forResource: language, withExtension: "lproj"),
               let bundle = Bundle(url: url) else { return key }
         return bundle.localizedString(forKey: key, value: key, table: nil)
     }
@@ -300,6 +303,7 @@ struct SettingsView: View {
                 }
                 Picker(L10n.text("语言"), selection: $preferences.language) {
                     Text("简体中文").tag("zh-Hans")
+                    Text("繁體中文").tag("zh-Hant")
                     Text("English").tag("en")
                 }
             }
