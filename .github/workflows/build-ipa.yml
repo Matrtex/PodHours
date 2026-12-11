@@ -9,17 +9,24 @@ on:
         description: "正式发布标签，例如 v2.0.0；留空仅构建"
         required: false
         type: string
+      runner:
+        description: "macOS 构建环境"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
 
 permissions:
   contents: write
 
 concurrency:
-  group: ipa-${{ github.ref }}
+  group: ipa-${{ github.ref }}-${{ inputs.release_tag || 'build' }}-${{ inputs.runner || 'macos-15' }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
 
