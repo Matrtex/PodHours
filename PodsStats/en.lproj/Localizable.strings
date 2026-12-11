@@ -89,6 +89,7 @@
 "此周期暂无记录" = "No records in this period";
 "每月时长" = "Monthly listening";
 "每次佩戴" = "Sessions";
+"每日时长目标" = "Daily listening target";
 "比昨天多 %@" = "%@ more than the previous day";
 "比昨天少 %@" = "%@ less than the previous day";
 "沉浸" = "Focused";
@@ -143,3 +144,5 @@
 "隐藏设备名称" = "Hide headphone name";
 "音量分布" = "Volume distribution";
 "高音量常客" = "High-volume listener";
+"全天候听众" = "All-day listener";
+"包含聆听画像" = "Include listening profile";

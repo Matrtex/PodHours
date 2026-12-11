@@ -19,8 +19,8 @@ struct HealthExport: Codable {
     private static var backupURL: URL {
         get throws {
             let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                        appropriateFor: nil, create: true)
-            return directory.appendingPathComponent("ImportedHealthExport.json")
+                                                         appropriateFor: nil, create: true)
+            return directory.appendingPathComponent("HealthImports").appendingPathComponent("Latest.json")
         }
     }
 
@@ -31,11 +31,14 @@ struct HealthExport: Codable {
     }
 
     func save() throws {
-        var url = try Self.backupURL
-        try JSONEncoder().encode(self).write(to: url, options: [.atomic, .completeFileProtection])
+        let url = try Self.backupURL
+        var directory = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                                attributes: [.protectionKey: FileProtectionType.complete])
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
-        try url.setResourceValues(values)
+        try directory.setResourceValues(values)
+        try JSONEncoder().encode(self).write(to: url, options: [.atomic, .completeFileProtection])
     }
 
     static func remove() throws {
@@ -88,6 +91,10 @@ private final class ExportCollector: NSObject, XMLParserDelegate {
         format.dateFormat = "yyyy-MM-dd HH:mm:ss Z"
         return format
     }()
+    private let isoDate = ISO8601DateFormatter()
+    private let deviceFields = try! NSRegularExpression(
+        pattern: "(?:^|,\\s*|<)(name|manufacturer|model|hardware|software|localIdentifier|FDA UDI|UDI Device Identifier|creation date):\\s*"
+    )
     private var cachedDevice = ""
     private var fields: [String: String] = [:]
 
@@ -95,27 +102,34 @@ private final class ExportCollector: NSObject, XMLParserDelegate {
                 qualifiedName qName: String?, attributes: [String: String]) {
         if elementName == "HealthData" { isHealthData = true }
         if elementName == "ExportDate", let value = attributes["value"] {
-            exportDate = dateFormatter.date(from: value)
+            exportDate = date(value)
         }
         guard elementName == "Record", attributes["type"] == "HKQuantityTypeIdentifierHeadphoneAudioExposure",
-              let start = attributes["startDate"].flatMap(dateFormatter.date(from:)),
-              let end = attributes["endDate"].flatMap(dateFormatter.date(from:)), end > start,
-              let db = attributes["value"].flatMap(Double.init), db.isFinite, (0...180).contains(db)
+              let start = attributes["startDate"].flatMap(date),
+              let end = attributes["endDate"].flatMap(date), end > start,
+              let db = attributes["value"].flatMap({ Double($0.replacingOccurrences(of: ",", with: ".")) }),
+              db.isFinite, (0...180).contains(db)
         else { return }
         let device = attributes["device"] ?? ""
         if device != cachedDevice {
             cachedDevice = device
             fields = [:]
-            let content = device.firstIndex(of: ",").map { device[device.index(after: $0)...] } ?? device[...]
-            for entry in content.split(separator: ",") {
-                let pair = entry.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                if pair.count == 2 {
-                    fields[pair[0]] = pair[1].trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
-                }
+            let text = device as NSString
+            let matches = deviceFields.matches(in: device, range: NSRange(location: 0, length: text.length))
+            for (index, match) in matches.enumerated() {
+                let first = NSMaxRange(match.range)
+                let last = index + 1 < matches.count ? matches[index + 1].range.location : text.length
+                let value = text.substring(with: NSRange(location: first, length: last - first))
+                    .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "<>")))
+                fields[text.substring(with: match.range(at: 1))] = value
             }
         }
-        rows.append(RawSample(start: start.timeIntervalSince1970, end: end.timeIntervalSince1970, db: db,
+        rows.append(RawSample(start: start.timeIntervalSince1970, end: end.timeIntervalSince1970, db: (db * 10).rounded() / 10,
                               name: fields["name"] ?? "", mfr: fields["manufacturer"] ?? "",
                               model: fields["model"] ?? "", lid: fields["localIdentifier"] ?? ""))
+    }
+
+    private func date(_ value: String) -> Date? {
+        dateFormatter.date(from: value) ?? isoDate.date(from: value)
     }
 }

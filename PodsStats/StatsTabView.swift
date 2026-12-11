@@ -88,7 +88,7 @@ struct StatsTabView: View {
         .sheet(isPresented: $showShare) {
             if let report {
                 ShareReportView(report: report, title: preferences.name(for: report),
-                                persona: ListeningPersona(stats: devices.first { $0.id == report.id } ?? combined ?? report))
+                                lifetime: devices.first { $0.id == report.id } ?? combined ?? report)
             }
         }
     }
@@ -341,10 +341,12 @@ private struct ReportTrend: View {
             .chartOverlay { proxy in
                 GeometryReader { geometry in
                     Rectangle().fill(.clear).contentShape(Rectangle())
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { value in
-                            let x = value.location.x - geometry[proxy.plotAreaFrame].minX
-                            if let date: Date = proxy.value(atX: x) {
-                                selected = data.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+                        .gesture(SpatialTapGesture().onEnded { value in
+                            highlight(data, x: value.location.x - geometry[proxy.plotAreaFrame].minX, proxy: proxy)
+                        })
+                        .simultaneousGesture(DragGesture().onChanged { value in
+                            if abs(value.translation.width) > abs(value.translation.height) {
+                                highlight(data, x: value.location.x - geometry[proxy.plotAreaFrame].minX, proxy: proxy)
                             }
                         })
                 }
@@ -356,6 +358,12 @@ private struct ReportTrend: View {
         .onChange(of: range) { _ in selected = nil }
         .onChange(of: library.dailyTotals) { _ in selected = nil }
         .listeningPanel()
+    }
+
+    private func highlight(_ data: [TrendBucket], x: CGFloat, proxy: ChartProxy) {
+        if let date: Date = proxy.value(atX: x) {
+            selected = data.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+        }
     }
 
     private func buckets(_ component: Calendar.Component) -> [TrendBucket] {
@@ -387,6 +395,8 @@ private struct ReportCalendar: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var monthMode: Bool { dayCount > 371 }
+    private var compact: Bool { !monthMode && dayCount > 60 }
+    private var offset: Int { (engine.calendar.component(.weekday, from: range.lowerBound) + 5) % 7 }
 
     var body: some View {
         let cells = values()
@@ -397,8 +407,21 @@ private struct ReportCalendar: View {
             Text(L10n.text(monthMode ? "按月查看多年纪录" : "点按有记录的日期查看明细"))
                 .font(.caption).foregroundStyle(ListeningTheme.secondary)
             if monthMode {
-                LazyVGrid(columns: columns, spacing: 5) {
-                    ForEach(cells) { cell in cellView(cell, values: nonzero) }
+                let yearly = Dictionary(grouping: cells) { engine.calendar.component(.year, from: $0.date) }
+                ForEach(yearly.keys.sorted(), id: \.self) { year in
+                    Text(year.formatted(.number.grouping(.never))).font(.caption.weight(.semibold))
+                    LazyVGrid(columns: columns, spacing: 4) {
+                        ForEach(yearly[year, default: []]) { cell in cellView(cell, values: nonzero) }
+                    }
+                }
+            } else if compact {
+                ScrollView(.horizontal) {
+                    let rows = Array(repeating: GridItem(.fixed(21), spacing: 3), count: 7)
+                    LazyHGrid(rows: rows, spacing: 3) {
+                        ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(width: 21) }
+                        ForEach(cells) { cell in cellView(cell, values: nonzero).frame(width: 21) }
+                    }
+                    .padding(.bottom, 8)
                 }
             } else {
                 LazyVGrid(columns: columns, spacing: 5) {
@@ -406,7 +429,6 @@ private struct ReportCalendar: View {
                     ForEach([1, 2, 3, 4, 5, 6, 0], id: \.self) { index in
                         Text(names[index]).font(.caption2).foregroundStyle(ListeningTheme.secondary)
                     }
-                    let offset = (engine.calendar.component(.weekday, from: range.lowerBound) + 5) % 7
                     ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: 34) }
                     ForEach(cells) { cell in cellView(cell, values: nonzero) }
                 }
@@ -458,7 +480,7 @@ private struct ReportCalendar: View {
         } label: {
             Text("\(number)").font(.caption2.monospacedDigit().weight(.semibold))
                 .foregroundStyle(level >= 3 ? (colorScheme == .dark ? Color.black : Color.white) : ListeningTheme.text)
-                .frame(maxWidth: .infinity, minHeight: monthMode ? 29 : 39)
+                .frame(maxWidth: .infinity, minHeight: monthMode ? 29 : compact ? 21 : 39)
                 .background(colors[level], in: RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)

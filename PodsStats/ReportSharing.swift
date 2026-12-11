@@ -13,7 +13,8 @@ struct ListeningPersona {
     let title: String
     let traits: [Trait]
 
-    init(stats: DeviceStats) {
+    init(stats: DeviceStats, language: String = L10n.language) {
+        func text(_ key: String) -> String { L10n.text(key, language: language) }
         let hours = stats.library.hourlyTotals
         let night = (Array(22..<24) + Array(0..<6)).reduce(0.0) { $0 + hours[$1, default: 0] }
         let nightShare = night / max(1, stats.totalSeconds)
@@ -24,13 +25,15 @@ struct ListeningPersona {
         let nocturnal = nightShare >= 0.30
         let quiet = stats.avgDb < 70
         if stats.activeDayCount >= 7 && stats.avgDb >= 85 {
-            title = L10n.text("高音量常客")
+            title = text("高音量常客")
+        } else if stats.activeDayCount >= 7 && stats.dailyAvgSeconds >= 6 * 3600 {
+            title = text("全天候听众")
         } else if (stats.library.longestStreak?.days ?? 0) >= 365 {
-            title = L10n.text("长跑听众")
+            title = text("长跑听众")
         } else {
-            title = L10n.text(nocturnal ? "夜间听众" : "白天听众") + " · "
-                + L10n.text(deep ? "长听" : "短听") + " · " + L10n.text(regular ? "规律" : "随心")
-                + " · " + L10n.text(quiet ? "轻声" : "响亮")
+            title = text(nocturnal ? "夜间听众" : "白天听众") + " · "
+                + text(deep ? "长听" : "短听") + " · " + text(regular ? "规律" : "随心")
+                + " · " + text(quiet ? "轻声" : "响亮")
         }
         traits = [
             Trait(id: "night", label: L10n.text("夜间时长占比"), value: nightShare.formatted(.percent.precision(.fractionLength(0))), fraction: nightShare),
@@ -123,10 +126,11 @@ private struct ReportCSV: Transferable {
 struct ShareReportView: View {
     let report: DeviceStats
     let title: String
-    let persona: ListeningPersona
+    let lifetime: DeviceStats
     @State private var tall = true
     @State private var style = CardStyle.blue
     @State private var hideDevice = true
+    @State private var includesPersona = true
     @State private var english = L10n.language == "en"
     @State private var image: ReportImage?
     @Environment(\.dismiss) private var dismiss
@@ -147,6 +151,7 @@ struct ShareReportView: View {
         let tall: Bool
         let style: CardStyle
         let hidesDevice: Bool
+        let includesPersona: Bool
         let english: Bool
     }
 
@@ -164,6 +169,7 @@ struct ShareReportView: View {
                     Text(L10n.text("墨黑")).tag(CardStyle.ink)
                 }
                 Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
+                Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)
                 Picker(L10n.text("分享卡语言"), selection: $english) {
                     Text("简体中文").tag(false)
                     Text("English").tag(true)
@@ -180,7 +186,6 @@ struct ShareReportView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                 }
-                Text(persona.title).font(.caption).foregroundStyle(ListeningTheme.secondary)
                 ShareLink(item: csv, preview: SharePreview("PodsStats.csv")) {
                     Label(L10n.text("导出每日汇总 CSV"), systemImage: "tablecells")
                 }
@@ -194,8 +199,8 @@ struct ShareReportView: View {
                 }
             }
         }
-        .task(id: CardRequest(tall: tall, style: style, hidesDevice: hideDevice, english: english)) {
-            await renderImage()
+        .task(id: CardRequest(tall: tall, style: style, hidesDevice: hideDevice, includesPersona: includesPersona, english: english)) {
+            renderImage()
         }
     }
 
@@ -214,6 +219,7 @@ struct ShareReportView: View {
     private func renderImage() {
         let locale = Locale(identifier: english ? "en" : "zh-Hans")
         let headline = english ? "Listening report" : "聆听报告"
+        let persona = ListeningPersona(stats: lifetime, language: locale.identifier)
         let range = [report.first, report.last].compactMap { $0 }.map {
             $0.formatted(.dateTime.year().month(.abbreviated).day().locale(locale))
         }.joined(separator: " – ")
@@ -225,6 +231,10 @@ struct ShareReportView: View {
                 .font(.system(size: 46, weight: .bold, design: .rounded)).minimumScaleFactor(0.55).lineLimit(1)
             if !hideDevice { Text(title).font(.headline).lineLimit(1) }
             Text(range).font(.footnote).foregroundStyle(.white.opacity(0.8))
+            if includesPersona {
+                Text(persona.title).font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+            }
             Spacer()
             HStack(spacing: 22) {
                 stat(english ? "Sessions" : "佩戴次数", "\(report.sessionCount)")

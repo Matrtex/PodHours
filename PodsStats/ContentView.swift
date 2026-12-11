@@ -158,6 +158,7 @@ struct ContentView: View {
             }
         } catch {
             importError = error.localizedDescription
+            if source == .imported { source = .health }
         }
     }
 

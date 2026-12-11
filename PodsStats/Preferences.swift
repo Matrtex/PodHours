@@ -10,7 +10,7 @@ enum L10n {
 
     static var locale: Locale { Locale(identifier: language) }
 
-    static func text(_ key: String) -> String {
+    static func text(_ key: String, language: String = L10n.language) -> String {
         guard language == "en", let url = Bundle.main.url(forResource: "en", withExtension: "lproj"),
               let bundle = Bundle(url: url) else { return key }
         return bundle.localizedString(forKey: key, value: key, table: nil)
@@ -51,6 +51,9 @@ final class Preferences: ObservableObject {
     @Published var theme = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.theme") ?? "") ?? .light {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "preferences.theme") }
     }
+    @Published var dailyLimit = UserDefaults.standard.integer(forKey: "preferences.dailyLimit") {
+        didSet { UserDefaults.standard.set(dailyLimit, forKey: "preferences.dailyLimit") }
+    }
     @Published private var models = UserDefaults.standard.dictionary(forKey: "preferences.models") as? [String: String] ?? [:]
 
     func model(for device: DeviceStats) -> String? {
@@ -88,10 +91,15 @@ enum HeadphoneModel {
         ("AirPods Pro 3", ["A3063", "A3064", "A3065", "0x2027"]),
         ("AirPods Max (Lightning)", ["A2096", "0x200a"]),
         ("AirPods Max (USB-C)", ["A3184", "0x201f"]),
+        ("AirPods Max 2", ["0x202d"]),
+        ("Powerbeats 3", ["0x2003"]),
+        ("Powerbeats Pro", ["0x200b"]),
+        ("Powerbeats 4", ["0x200d"]),
         ("Beats Fit Pro", ["0x2012"]),
+        ("Beats Solo 3", ["0x2006"]),
+        ("Beats Solo Pro", ["0x200c"]),
         ("Beats Studio Buds", ["0x2011"]),
-        ("Beats Studio Buds +", ["0x2020"]),
-        ("Beats Studio Pro", ["0x2017"]),
+        ("Beats Studio 3", ["0x2009"]),
         ("Beats Solo 4", ["0x2025"]),
         ("Beats Solo Buds", ["0x2026"])
     ]
@@ -176,6 +184,16 @@ struct SettingsView: View {
                 Picker(L10n.text("语言"), selection: $preferences.language) {
                     Text("简体中文").tag("zh-Hans")
                     Text("English").tag("en")
+                }
+            }
+            .listeningPanel()
+            VStack(alignment: .leading, spacing: 11) {
+                Toggle(L10n.text("每日时长目标"), isOn: Binding(
+                    get: { preferences.dailyLimit > 0 },
+                    set: { preferences.dailyLimit = $0 ? 60 : 0 }
+                ))
+                if preferences.dailyLimit > 0 {
+                    Stepper(Fmt.hm(Double(preferences.dailyLimit) * 60), value: $preferences.dailyLimit, in: 15...1440, step: 15)
                 }
             }
             .listeningPanel()

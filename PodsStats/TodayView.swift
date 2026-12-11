@@ -93,6 +93,17 @@ struct TodayView: View {
         ])
         .listeningPanel()
 
+        if source == .health && preferences.dailyLimit > 0 {
+            let target = Double(preferences.dailyLimit) * 60
+            VStack(alignment: .leading, spacing: 10) {
+                Text(L10n.text("每日时长目标")).font(.headline)
+                ProgressView(value: min(todaySec, target), total: target).accessibilityHidden(true)
+                Text("\(Fmt.hm(todaySec)) / \(Fmt.hm(target))")
+                    .font(.caption.monospacedDigit()).foregroundStyle(ListeningTheme.secondary)
+            }
+            .listeningPanel()
+        }
+
         weekCard(c, ending: now)
 
         let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
