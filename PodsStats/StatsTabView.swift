@@ -63,7 +63,7 @@ struct StatsTabView: View {
     }
 
     var body: some View {
-        ListeningPage(onRefresh: onRefresh) {
+        ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
             ListeningHeading(title: L10n.text("聆听报告"))
             if let combined, let first = combined.first {
                 let device = devices.first { $0.id == selectedID } ?? combined

@@ -20,7 +20,7 @@ struct DevicesView: View {
 
     var body: some View {
         NavigationStack {
-            ListeningPage(onRefresh: onRefresh) {
+            ListeningPage(onRefresh: onRefresh, wallpaper: .devices) {
                 HStack(alignment: .bottom) {
                     ListeningHeading(title: L10n.text("设备"))
                     Spacer()

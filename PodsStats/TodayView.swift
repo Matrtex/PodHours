@@ -47,7 +47,7 @@ struct TodayView: View {
 
     var body: some View {
         let now = anchor
-        ListeningPage(onRefresh: onRefresh) {
+        ListeningPage(onRefresh: onRefresh, wallpaper: .today) {
             ListeningHeading(title: L10n.text(source == .health ? "今天" : "导出日概览"), subtitle: Fmt.date(now))
             if let errorText {
                 ListeningEmptyState(title: L10n.text("健康数据读取失败"), symbol: "exclamationmark.triangle",

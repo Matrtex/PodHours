@@ -3,7 +3,7 @@ import UIKit
 
 enum ListeningTheme {
     private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
-    private static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
+    static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
     static var background: Color { lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf5f6f4, 0x101312) }
     static let surface = adaptive(0xffffff, 0x191d1b)
     static let border = adaptive(0xe1e5e1, 0x303833)
@@ -30,6 +30,7 @@ enum ListeningTheme {
 
 struct ListeningPage<Content: View>: View {
     var onRefresh: (() async -> Void)? = nil
+    var wallpaper: WallpaperPage? = nil
     @ViewBuilder let content: () -> Content
     @Environment(\.horizontalSizeClass) private var horizontalSize
 
@@ -55,10 +56,32 @@ struct ListeningPage<Content: View>: View {
             }
         }
         .foregroundStyle(ListeningTheme.text)
-        .background {
-            // 只延伸背景，滚动内容仍遵循状态栏、刘海和底部安全区。
-            ListeningTheme.background.ignoresSafeArea()
+        .background { ListeningBackdrop(page: wallpaper).ignoresSafeArea() }
+    }
+}
+
+private struct ListeningBackdrop: View {
+    let page: WallpaperPage?
+    @AppStorage("preferences.wallpaper") private var photo = Data()
+    @AppStorage("preferences.wallpaperPages") private var pages = ""
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                ListeningTheme.background
+                if let page, pages.split(separator: ",").contains(Substring(page.rawValue)),
+                   let image = UIImage(data: photo) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped().opacity(colorScheme == .dark ? 0.27 : 0.21)
+                } else if ListeningTheme.aurora {
+                    RadialGradient(colors: [.teal.opacity(0.42), .indigo.opacity(0.18), .clear],
+                                   center: .topTrailing, startRadius: 18, endRadius: 380)
+                }
+            }
         }
+        .accessibilityHidden(true)
     }
 }
 

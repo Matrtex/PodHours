@@ -1,21 +1,7 @@
-# Security Policy
+# 安全政策
 
-## Supported Versions
+安全修复面向最新正式版本及 `main` 分支。
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+发现漏洞时，请通过 [GitHub 私密漏洞报告](https://github.com/Matrtex/PodHours/security/advisories/new) 提交。请描述所用版本、受影响组件、影响和复现条件，并移除真实昵称、健康数据、账号资料与凭据。
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+普通使用问题及建议可通过 [反馈表单](https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml) 提交。反馈表单内容公开可见。

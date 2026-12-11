@@ -1,0 +1,11 @@
+/build/
+/PodsStats.xcodeproj/
+/PodsStats/Info.plist
+/PodsStatsWidgets/Info.plist
+/PodsStatsWidgets/PodsStatsWidgets.entitlements
+/PodsStats/Assets.xcassets/*.appiconset/icon-1024.png
+/Payload/
+/*.ipa
+/*.log
+__pycache__/
+.DS_Store

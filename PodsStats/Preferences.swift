@@ -244,7 +244,7 @@ struct SettingsView: View {
     @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
 
     var body: some View {
-        ListeningPage {
+        ListeningPage(wallpaper: .profile) {
             ListeningHeading(title: L10n.text("个人"))
             ProfileEditor()
             if let combined {
@@ -304,6 +304,7 @@ struct SettingsView: View {
                 }
             }
             .listeningPanel()
+            navigationEntry("背景与图标", symbol: "photo.on.rectangle") { AppearanceOptions() }
             VStack(alignment: .leading, spacing: 11) {
                 Picker(L10n.text("计入聆听空档"), selection: $countedGap) {
                     Text(L10n.text("关闭")).tag(0)
@@ -327,7 +328,7 @@ struct SettingsView: View {
                 }
                 Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
                     .font(.subheadline)
-                Link(destination: URL(string: "https://github.com/Matrtex/PodHours/issues/new")!) {
+                Link(destination: URL(string: "https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml")!) {
                     Label(L10n.text("意见反馈"), systemImage: "bubble.left")
                 }
                 Link(destination: URL(string: "https://github.com/Matrtex/PodHours/releases")!) {

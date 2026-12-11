@@ -124,7 +124,7 @@ struct LeaderboardView: View {
     @State private var board: LeaderboardBoard?
     @State private var entry: LeaderboardEntry?
     @State private var hasToken = false
-    @State private var nickname = ""
+    @State private var nickname = UserDefaults.standard.string(forKey: "preferences.nickname") ?? ""
     @State private var working = false
     @State private var error: String?
     @State private var notice: String?
@@ -142,7 +142,7 @@ struct LeaderboardView: View {
         // 客户端按 UTC 裁剪去重后的时间轴，与服务端月份一致。
         let period = String(utc.dayKey(interval.start).prefix(7))
         guard board.period == period else { return nil }
-        let minutes = Int(utc.seconds(for: combined, in: interval.start..<now) / 60)
+        let minutes = Int(utc.seconds(for: combined, in: interval.start..<now, includeGaps: false) / 60)
         return LeaderboardSubmission(period: period, nickname: trimmedNickname, minutes: minutes)
     }
 
@@ -254,7 +254,9 @@ struct LeaderboardView: View {
             let membership = try await LeaderboardAPI.membership(token: token)
             guard membership.period == updatedBoard.period else { throw LeaderboardError.periodChanged }
             entry = membership.entry
-            if nickname.isEmpty, let entry { nickname = entry.nickname }
+            if let entry, nickname.isEmpty || nickname == UserDefaults.standard.string(forKey: "preferences.nickname") {
+                nickname = entry.nickname
+            }
         }
     }
 

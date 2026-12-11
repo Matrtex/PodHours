@@ -46,6 +46,7 @@ struct DeviceStats: Identifiable {
     var subtitle: String
     var model = ""
     var totalSeconds = 0.0
+    var measuredSeconds = 0.0
     var avgDb = 0.0
     var ge80Seconds = 0.0
     var sessionCount = 0
@@ -60,7 +61,7 @@ struct DeviceStats: Identifiable {
     fileprivate var timeline: [StatsEngine.Portion] = []
     fileprivate var countedGap = 0
 
-    var ge80Percent: Double { totalSeconds > 0 ? ge80Seconds / totalSeconds * 100 : 0 }
+    var ge80Percent: Double { measuredSeconds > 0 ? ge80Seconds / measuredSeconds * 100 : 0 }
     var avgSessionSeconds: Double { sessionCount > 0 ? sessionTotalSeconds / Double(sessionCount) : 0 }
     var activeDayAverage: Double { activeDayCount > 0 ? totalSeconds / Double(activeDayCount) : 0 }
 }
@@ -159,10 +160,14 @@ struct StatsEngine {
         return analyze(report, timeline: Array(clipped))
     }
 
-    func seconds(for device: DeviceStats, in range: Range<Date>) -> Double {
+    func seconds(for device: DeviceStats, in range: Range<Date>, includeGaps: Bool = true) -> Double {
         let start = range.lowerBound.timeIntervalSince1970
         let end = range.upperBound.timeIntervalSince1970
-        return device.timeline.lazy.drop(while: { $0.end <= start }).prefix(while: { $0.start < end })
+        let clipped = device.timeline.lazy.drop(while: { $0.end <= start }).prefix(while: { $0.start < end })
+        guard includeGaps, device.countedGap > 0 else {
+            return clipped.reduce(0) { $0 + min(end, $1.end) - max(start, $1.start) }
+        }
+        return withCountedGaps(Array(clipped), maximum: device.countedGap)
             .reduce(0) { $0 + min(end, $1.end) - max(start, $1.start) }
     }
 
@@ -270,6 +275,7 @@ struct StatsEngine {
         result.sessionCount = effective.count
         result.sessionTotalSeconds = effective.reduce(0) { $0 + $1.duration }
         result.longestSession = library.longestSession?.duration ?? 0
+        result.measuredSeconds = measured
         result.avgDb = 10 * log10(energy / measured)
         result.activeDayCount = days.count
         let span = calendar.dateComponents([.day], from: dayDate(days.first!)!, to: dayDate(days.last!)!).day ?? 0
