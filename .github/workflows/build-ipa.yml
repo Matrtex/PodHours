@@ -41,7 +41,15 @@ jobs:
         run: python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          archive="$RUNNER_TEMP/xcodegen-2.46.0.zip"
+          install_dir="$RUNNER_TEMP/xcodegen-2.46.0"
+          curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 40 \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
+            --output "$archive"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $archive" | shasum -a 256 --check
+          unzip -q "$archive" -d "$install_dir"
+          echo "$install_dir/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
         run: xcodegen generate
