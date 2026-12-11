@@ -12,7 +12,7 @@ on:
       runner:
         description: "macOS 构建环境"
         type: choice
-        default: xcode-27
+        default: macos-15-intel
         options:
           - xcode-27
           - macos-26
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

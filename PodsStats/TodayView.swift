@@ -39,6 +39,7 @@ struct TodayView: View {
     @StateObject private var mood = MoodStore()
     @AppStorage("preferences.dailyOrder") private var order = ""
     @AppStorage("preferences.dailyHidden") private var hidden = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var preferences: Preferences
 
@@ -47,6 +48,9 @@ struct TodayView: View {
 
     var body: some View {
         let now = anchor
+        let hiddenSections = Set(hidden.split(separator: ","))
+        let sections = DailySection.ordered(order).filter { !hiddenSections.contains(Substring($0.rawValue)) }
+        let daily = dayReport(now: now, sections: sections)
         ListeningPage(onRefresh: onRefresh, wallpaper: .today) {
             ListeningHeading(title: L10n.text(source == .health ? "今天" : "导出日概览"), subtitle: Fmt.date(now))
             if let errorText {
@@ -63,11 +67,11 @@ struct TodayView: View {
                                         detail: L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。"))
                 }
             }
-            ForEach(DailySection.ordered(order).filter { !hidden.split(separator: ",").contains(Substring($0.rawValue)) }) { section in
+            ForEach(sections) { section in
                 if section == .mood {
                     if source == .health { moodCard(now: now) }
                 } else if let combined {
-                    content(combined, now: now, section: section)
+                    content(combined, daily: daily, now: now, section: section)
                 }
             }
             if let lastUpdated {
@@ -78,16 +82,24 @@ struct TodayView: View {
         }
     }
 
+    private func dayReport(now: Date, sections: [DailySection]) -> DeviceStats? {
+        guard let combined, sections.contains(.overview) || sections.contains(.timeline),
+              let interval = cal.dateInterval(of: .day, for: now) else { return nil }
+        return engine.report(for: combined, in: interval.start..<interval.end)
+    }
+
     @ViewBuilder
-    private func content(_ c: DeviceStats, now: Date, section: DailySection) -> some View {
-        let start = cal.startOfDay(for: now)
-        let end = cal.date(byAdding: .day, value: 1, to: start)!
+    private func content(_ c: DeviceStats, daily: DeviceStats?, now: Date, section: DailySection) -> some View {
         switch section {
         case .overview:
-            overview(c, now: now, daily: engine.report(for: c, in: start..<end))
+            if let daily { overview(c, now: now, daily: daily) }
         case .timeline:
-            let daily = engine.report(for: c, in: start..<end)
-            DailyTimeline(stats: daily, showsSessions: false)
+            if let daily {
+                VStack(alignment: .leading, spacing: 10) {
+                    sectionTitle(L10n.text("24 小时分布"))
+                    DailyTimeline(stats: daily, showsSessions: false)
+                }
+            }
         case .week:
             weekCard(c, ending: now)
         case .devices:
@@ -97,7 +109,6 @@ struct TodayView: View {
         }
     }
 
-    @ViewBuilder
     private func overview(_ c: DeviceStats, now: Date, daily: DeviceStats) -> some View {
         let today = Fmt.dayKey(now)
         let yesterdayDate = cal.date(byAdding: .day, value: -1, to: now)!
@@ -107,10 +118,20 @@ struct TodayView: View {
         let diff = todaySec - yestSec
         let comparison = diff == 0 ? nil : L10n.format(diff > 0 ? "比昨天多 %@" : "比昨天少 %@", Fmt.hm(abs(diff)))
         let volume = c.library.avgDb(onDay: today).map { String(format: "%.1f dB", $0) } ?? "—"
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(spacing: 16))
 
-        VStack(alignment: .leading, spacing: 14) {
-            ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
-                             seconds: todaySec, detail: comparison)
+        return VStack(alignment: .leading, spacing: 14) {
+            layout {
+                ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
+                                 seconds: todaySec, detail: comparison)
+                if source == .health && preferences.dailyLimit > 0 {
+                    TodayGoal(seconds: todaySec, target: Double(preferences.dailyLimit) * 60,
+                              compact: !typeSize.isAccessibilitySize)
+                }
+            }
+            .padding(.vertical, 6)
             Divider()
             ListeningMetrics(values: [
                 (L10n.text("当日次数"), "\(daily.sessionCount)"),
@@ -118,40 +139,32 @@ struct TodayView: View {
                 (L10n.text("前一日总计"), Fmt.hm(yestSec))
             ])
         }
-
-        if source == .health && preferences.dailyLimit > 0 {
-            let target = Double(preferences.dailyLimit) * 60
-            VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.text("每日时长目标")).font(.headline)
-                ProgressView(value: min(todaySec, target), total: target).accessibilityHidden(true)
-                Text("\(Fmt.hm(todaySec)) / \(Fmt.hm(target))")
-                    .font(.caption.monospacedDigit()).foregroundStyle(ListeningTheme.secondary)
-            }
-            .listeningPanel()
-        }
-
+        .padding(.bottom, 8)
     }
 
     @ViewBuilder
     private func usedDevices(on today: String) -> some View {
         let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
         if !usedToday.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(L10n.text("当日设备")).font(.headline)
+            VStack(alignment: .leading, spacing: 0) {
+                sectionTitle(L10n.text("当日设备"))
+                    .padding(.bottom, 6)
                 ForEach(usedToday) { device in
-                    HStack(spacing: 10) {
-                        Image(systemName: Fmt.symbol(for: device.displayName))
-                            .font(.title3).foregroundStyle(ListeningTheme.accent)
-                            .accessibilityHidden(true)
-                        Text(preferences.name(for: device))
-                        Spacer(minLength: 4)
+                    Divider()
+                    let row = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                        : AnyLayout(HStackLayout(spacing: 10))
+                    row {
+                        Label(preferences.name(for: device), systemImage: Fmt.symbol(for: device.displayName))
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(Fmt.hm(device.library.dailyTotals[today] ?? 0))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .font(.subheadline.weight(.medium).monospacedDigit())
+                            .foregroundStyle(ListeningTheme.secondary)
                     }
+                    .padding(.vertical, 10)
                     .accessibilityElement(children: .combine)
                 }
             }
-            .listeningPanel()
         }
     }
 
@@ -160,12 +173,14 @@ struct TodayView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6),
                             count: typeSize.isAccessibilitySize ? 2 : 5)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.text("今日心情")).font(.headline)
+            sectionTitle(L10n.text("今日心情"))
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(MoodStore.moods.enumerated()), id: \.offset) { idx, m in
                     let isSelected = mood.entries[today] == idx
                     Button {
-                        mood.setMood(idx, forDay: today)
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+                            mood.setMood(idx, forDay: today)
+                        }
                     } label: {
                         VStack(spacing: 3) {
                             Text(m.emoji).font(.title2)
@@ -173,10 +188,10 @@ struct TodayView: View {
                                 .font(.caption2)
                                 .foregroundStyle(isSelected ? ListeningTheme.accent : ListeningTheme.secondary)
                         }
-                        .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(isSelected ? ListeningTheme.accentFill : ListeningTheme.background)
-                        .cornerRadius(10)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(isSelected ? ListeningTheme.accentFill : ListeningTheme.surface,
+                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -196,22 +211,127 @@ struct TodayView: View {
                 }
             }
         }
-        .listeningPanel()
     }
 
     private func weekCard(_ c: DeviceStats, ending now: Date) -> some View {
+        var calendar = cal
+        calendar.locale = L10n.locale
+        let labels = calendar.shortStandaloneWeekdaySymbols
         let days: [(label: String, seconds: Double)] = (0..<7).map { i in
             let d = cal.date(byAdding: .day, value: i - 6, to: now)!
-            var calendar = cal
-            calendar.locale = L10n.locale
-            let labels = calendar.shortStandaloneWeekdaySymbols
             return (labels[cal.component(.weekday, from: d) - 1],
                     c.library.dailyTotals[Fmt.dayKey(d)] ?? 0)
         }
-        return VStack(alignment: .leading, spacing: 14) {
-            Text(L10n.text("近 7 天")).font(.headline)
-            ListeningBars(data: days, height: 90)
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionTitle(L10n.text("近 7 天"))
+            TodayWeekChart(days: days)
         }
-        .listeningPanel()
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.headline)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct TodayGoal: View {
+    let seconds: Double
+    let target: Double
+    let compact: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasAppeared = false
+
+    var body: some View {
+        let fraction = seconds / target
+        let progress = (hasAppeared || reduceMotion) ? min(fraction, 1) : 0
+        let layout = compact
+            ? AnyLayout(VStackLayout(spacing: 5))
+            : AnyLayout(HStackLayout(spacing: 12))
+
+        layout {
+            ZStack {
+                Circle().stroke(ListeningTheme.border, lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: CGFloat(progress))
+                    .stroke(ListeningTheme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: progress)
+                Text(fraction, format: .percent.precision(.fractionLength(0)))
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .padding(8)
+            }
+            .frame(width: 62, height: 62)
+
+            VStack(alignment: compact ? .center : .leading, spacing: 2) {
+                Text(L10n.text("每日时长目标"))
+                    .font(.caption2.weight(.medium))
+                Text(Fmt.hm(target))
+                    .font(.caption2.monospacedDigit())
+            }
+            .foregroundStyle(ListeningTheme.secondary)
+            .multilineTextAlignment(compact ? .center : .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.text("每日时长目标"))
+        .accessibilityValue("\(Fmt.hm(seconds)) / \(Fmt.hm(target))")
+        .onAppear { hasAppeared = true }
+    }
+}
+
+private struct TodayWeekChart: View {
+    let days: [(label: String, seconds: Double)]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var hasAppeared = false
+
+    private var currentDayColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.61, green: 0.74, blue: 0.88)
+            : Color(red: 0.28, green: 0.41, blue: 0.56)
+    }
+
+    var body: some View {
+        let maximum = max(days.map(\.seconds).max() ?? 0, 1)
+        let height: CGFloat = 76
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 9) {
+                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+                    LabeledContent(day.label, value: Fmt.hm(day.seconds))
+                        .font(.subheadline.monospacedDigit())
+                }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                    let isCurrent = index == days.count - 1
+                    let fraction = (hasAppeared || reduceMotion) ? day.seconds / maximum : 0
+                    VStack(spacing: 7) {
+                        Capsule()
+                            .fill(ListeningTheme.border.opacity(0.42))
+                            .overlay(alignment: .bottom) {
+                                Capsule()
+                                    .fill(isCurrent ? currentDayColor : ListeningTheme.secondary.opacity(0.55))
+                                    .frame(height: height * CGFloat(fraction))
+                                    .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: fraction)
+                            }
+                            .frame(width: 12, height: height)
+                        Text(day.label)
+                            .font(.caption2.weight(isCurrent ? .semibold : .regular))
+                            .foregroundStyle(isCurrent ? ListeningTheme.text : ListeningTheme.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(day.label)
+                    .accessibilityValue(Fmt.hm(day.seconds))
+                }
+            }
+            .onAppear { hasAppeared = true }
+        }
     }
 }

@@ -4,15 +4,15 @@ import UIKit
 enum ListeningTheme {
     private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
     static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
-    static var background: Color { lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf5f6f4, 0x101312) }
-    static let surface = adaptive(0xffffff, 0x191d1b)
-    static let border = adaptive(0xe1e5e1, 0x303833)
-    static let text = adaptive(0x171d19, 0xf2f6f3)
-    static let secondary = adaptive(0x505b55, 0xb3c0b8)
+    static var background: Color { lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf6f5f2, 0x121517) }
+    static let surface = adaptive(0xffffff, 0x1c2022)
+    static let border = adaptive(0xe3e5e3, 0x343b3e)
+    static let text = adaptive(0x1a2021, 0xf3f5f5)
+    static let secondary = adaptive(0x515c5f, 0xb8c2c4)
     static var accent: Color {
         if aurora { return adaptive(0x14685d, 0x88f3d6) }
         if lavender { return adaptive(0x643da3, 0xd4b1fa) }
-        return adaptive(0x166a56, 0x81dbbd)
+        return adaptive(0x1c665f, 0x9bddd2)
     }
     static var accentFill: Color { accent.opacity(0.13) }
     static var calendarHigh: Color { accent }
@@ -36,7 +36,7 @@ struct ListeningPage<Content: View>: View {
 
     private var scroller: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
+            LazyVStack(alignment: .leading, spacing: 18) {
                 content()
             }
             .padding(.horizontal, horizontalSize == .regular ? 32 : 20)
@@ -93,7 +93,7 @@ struct ListeningHeading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title)
-                .font(.largeTitle.bold())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle).font(.subheadline).foregroundStyle(ListeningTheme.secondary)
@@ -105,11 +105,11 @@ struct ListeningHeading: View {
 
 extension View {
     func listeningPanel(padding: CGFloat = 16) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background(ListeningTheme.surface, in: shape)
-            .overlay { shape.strokeBorder(ListeningTheme.border.opacity(0.7)).allowsHitTesting(false) }
+            .overlay { shape.strokeBorder(ListeningTheme.border.opacity(0.75)).allowsHitTesting(false) }
     }
 
     @ViewBuilder
@@ -136,6 +136,17 @@ extension View {
         } else {
             buttonStyle(.bordered)
         }
+    }
+}
+
+struct ListeningPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.78 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
 
@@ -290,16 +301,18 @@ struct ListeningBars: View {
     let height: CGFloat
     var minimumBarWidth: CGFloat = 0
     var showsLabels = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let maximum = max(data.map(\.seconds).max() ?? 0, 1)
         HStack(alignment: .top, spacing: 4) {
             ForEach(Array(data.enumerated()), id: \.offset) { _, item in
                 VStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 3)
+                    Capsule()
                         .fill(item.seconds > 0 ? ListeningTheme.accent : ListeningTheme.border)
                         .frame(height: max(2, height * CGFloat(item.seconds / maximum)))
                         .frame(height: height, alignment: .bottom)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: item.seconds / maximum)
                     if showsLabels {
                         Text(item.label)
                             .font(.caption2.monospacedDigit())

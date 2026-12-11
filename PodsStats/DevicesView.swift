@@ -7,6 +7,8 @@ struct DevicesView: View {
     let onRefresh: () async -> Void
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
     @State private var organizing = false
 
@@ -38,8 +40,8 @@ struct DevicesView: View {
                 }
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
-                    DurationPanel(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds, symbol: "headphones",
-                                  detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)))
+                    ListeningSummary(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds,
+                                     detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)))
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
                         if !name.isEmpty { Text(name).font(.headline).accessibilityAddTraits(.isHeader) }
@@ -49,7 +51,7 @@ struct DevicesView: View {
                             } label: {
                                 deviceCard(device, total: deviceSeconds)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(ListeningPressStyle())
                         }
                     }
                 } else {
@@ -64,16 +66,22 @@ struct DevicesView: View {
 
     private func deviceCard(_ d: DeviceStats, total: Double) -> some View {
         let share = total > 0 ? d.totalSeconds / total : 0
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                HeadphoneIcon(device: d, model: preferences.model(for: d), size: 24, appearance: preferences.appearance(d))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(preferences.name(for: d)).font(.headline)
-                    if !d.subtitle.isEmpty {
-                        Text(d.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary)
+                layout {
+                    HeadphoneIcon(device: d, model: preferences.model(for: d), size: 24, appearance: preferences.appearance(d))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(preferences.name(for: d)).font(.headline)
+                        if !d.subtitle.isEmpty {
+                            Text(d.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ListeningTheme.secondary)
@@ -81,12 +89,14 @@ struct DevicesView: View {
             }
             HStack(spacing: 10) {
                 ProgressView(value: share).tint(ListeningTheme.accent)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: share)
                     .accessibilityHidden(true)
                 Text(String(format: "%.0f%%", share * 100))
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(ListeningTheme.accent)
                     .accessibilityLabel(L10n.format("佩戴时长占比 %@", String(format: "%.0f%%", share * 100)))
             }
+            Divider().overlay(ListeningTheme.border.opacity(0.4))
             ListeningMetrics(values: [
                 (L10n.text("佩戴时长"), Fmt.hm(d.totalSeconds)),
                 (L10n.text("佩戴次数"), "\(d.sessionCount)"),

@@ -36,12 +36,12 @@ struct StatsTabView: View {
     @State private var period = ReportPeriod.month
     @State private var from = Date()
     @State private var through = Date()
-    @State private var report: DeviceStats?
-    @State private var previous = 0.0
-    @State private var share = 0.0
+    @State private var report: ReportSnapshot?
     @State private var day: Day?
     @State private var showShare = false
     @EnvironmentObject private var preferences: Preferences
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let engine = StatsEngine()
     private var localizedCalendar: Calendar {
         var calendar = engine.calendar
@@ -62,24 +62,41 @@ struct StatsTabView: View {
         let period: ReportPeriod
     }
 
+    private struct ReportSnapshot {
+        let request: Request
+        let current: DeviceStats
+        let lifetime: DeviceStats
+        let previous: Double
+        let share: Double
+    }
+
     var body: some View {
-        ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
+        let device = combined?.first == nil ? nil : devices.first { $0.id == selectedID } ?? combined
+        let request = device.map { Request(device: $0.id, range: bounds(device: $0), refresh: revision, period: period) }
+        return ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
             ListeningHeading(title: L10n.text("聆听报告"))
-            if let combined, let first = combined.first {
-                let device = devices.first { $0.id == selectedID } ?? combined
-                let range = bounds(device: device)
-                let request = Request(device: device.id, range: range, refresh: revision, period: period)
+            if let first = combined?.first, let device, let request {
                 filters(device: device, earliest: first)
-                Group {
-                    if let report {
-                        reportContent(report, lifetime: device, range: range)
-                    } else {
-                        ProgressView().frame(maxWidth: .infinity).listeningPanel()
+                if let report {
+                    let isUpdating = report.request != request
+                    Group {
+                        reportContent(report, isUpdating: isUpdating)
                     }
+                    .disabled(isUpdating)
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: 112)
+                        .tint(ListeningTheme.accent)
                 }
-                .task(id: request) { await load(device, range: range) }
             } else {
                 ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar")
+            }
+        }
+        .task(id: request) {
+            if let device, let request {
+                await load(device, request: request)
+            } else {
+                report = nil
             }
         }
         .fullScreenCover(item: $day) { day in
@@ -87,8 +104,8 @@ struct StatsTabView: View {
         }
         .sheet(isPresented: $showShare) {
             if let report {
-                ShareReportView(report: report, title: preferences.name(for: report),
-                                lifetime: devices.first { $0.id == report.id } ?? combined ?? report)
+                ShareReportView(report: report.current, title: preferences.name(for: report.current),
+                                lifetime: report.lifetime)
             }
         }
     }
@@ -106,12 +123,13 @@ struct StatsTabView: View {
         return calendar.startOfDay(for: device.first ?? anchor)..<max(device.last ?? end, calendar.startOfDay(for: device.first ?? anchor))
     }
 
-    private func load(_ device: DeviceStats, range: Range<Date>) async {
+    @MainActor
+    private func load(_ device: DeviceStats, request: Request) async {
         let engine = self.engine
         let sourceDevices = devices
-        let isAll = period == .all
+        let range = request.range
+        let isAll = request.period == .all
         let days = dayCount(range)
-        report = nil
         let worker = Task.detached(priority: .userInitiated) {
             let current = isAll ? device : engine.report(for: device, in: range)
             let priorStart = engine.calendar.date(byAdding: .day, value: -days, to: range.lowerBound)!
@@ -123,9 +141,9 @@ struct StatsTabView: View {
         }
         let (current, prior, fraction) = await worker.value
         guard !Task.isCancelled else { return }
-        previous = prior
-        share = fraction
-        report = current
+        // 数据和筛选周期一起替换，避免计算时将新周期标在旧报告上。
+        report = ReportSnapshot(request: request, current: current, lifetime: device,
+                                previous: prior, share: fraction)
     }
 
     private func dayCount(_ range: Range<Date>) -> Int {
@@ -154,9 +172,15 @@ struct StatsTabView: View {
                         }
                     }
                     Spacer()
-                    Image(systemName: "chevron.up.chevron.down").font(.caption)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(ListeningTheme.secondary)
+                        .accessibilityHidden(true)
                 }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
+            Divider()
             ScrollView(.horizontal, showsIndicators: false) {
                 if #available(iOS 26, *) {
                     GlassEffectContainer(spacing: 6) {
@@ -216,66 +240,90 @@ struct StatsTabView: View {
     }
 
     @ViewBuilder
-    private func reportContent(_ current: DeviceStats, lifetime: DeviceStats, range: Range<Date>) -> some View {
-        let lastDay = range.upperBound.addingTimeInterval(-0.001)
-        HStack(alignment: .top, spacing: 10) {
-            ListeningSummary(title: L10n.text("累计聆听"), seconds: current.totalSeconds,
-                             detail: "\(Fmt.date(range.lowerBound)) – \(Fmt.date(lastDay))")
-            if current.totalSeconds > 0 {
-                Button { showShare = true } label: {
-                    Label(L10n.text("分享报告"), systemImage: "square.and.arrow.up")
-                        .labelStyle(.iconOnly)
-                        .frame(minWidth: 25, minHeight: 25)
-                }
-                .listeningActionStyle()
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-            }
-        }
-        if previous > 0 {
-            let difference = (current.totalSeconds - previous) / previous
-            let comparison = (difference >= 0 ? "+" : "") + difference.formatted(.percent.precision(.fractionLength(0)))
-            Label(L10n.text("与上一周期相比") + " " + comparison,
-                  systemImage: difference >= 0 ? "arrow.up.right" : "arrow.down.right")
-                .font(.subheadline).foregroundStyle(ListeningTheme.accent)
-        }
+    private func reportContent(_ report: ReportSnapshot, isUpdating: Bool) -> some View {
+        let current = report.current
+        let range = report.request.range
+        let days = dayCount(range)
+        reportSummary(report, isUpdating: isUpdating)
         if current.totalSeconds > 0 {
+            ReportTrend(library: current.library, range: range, engine: engine, dayCount: days)
             ListeningMetrics(values: [
                 (L10n.text("佩戴次数"), "\(current.sessionCount)"),
                 (L10n.text("平均每次"), Fmt.hm(current.avgSessionSeconds)),
                 (L10n.text("最长一次"), Fmt.hm(current.longestSession)),
-                (L10n.text("日均时长"), Fmt.hm(current.totalSeconds / Double(dayCount(range)))),
-                (L10n.text("活跃天数"), "\(current.activeDayCount) / \(dayCount(range))"),
+                (L10n.text("日均时长"), Fmt.hm(current.totalSeconds / Double(days))),
+                (L10n.text("活跃天数"), "\(current.activeDayCount) / \(days)"),
                 (L10n.text("活跃日均"), Fmt.hm(current.activeDayAverage))
             ])
             .listeningPanel()
-            ReportTrend(library: current.library, range: range, engine: engine, dayCount: dayCount(range))
-            ReportCalendar(stats: current, range: range, engine: engine, dayCount: dayCount(range)) { date in
+            ReportCalendar(stats: current, range: range, engine: engine, dayCount: days) { date in
                 let end = engine.calendar.date(byAdding: .day, value: 1, to: date)!
                 day = Day(date: date, stats: engine.report(for: current, in: date..<end))
             }
             rhythm(current.library)
             volume(current)
             records(current)
-            if share > 0 {
-                ListeningRecord(title: L10n.text("本期设备占比"), value: share.formatted(.percent.precision(.fractionLength(0))),
+            if report.share > 0 {
+                ListeningRecord(title: L10n.text("本期设备占比"), value: report.share.formatted(.percent.precision(.fractionLength(0))),
                                 detail: L10n.text("占各耳机时长之和")).listeningPanel()
             }
         } else {
             ListeningEmptyState(title: L10n.text("此周期暂无记录"), symbol: "calendar.badge.exclamationmark")
         }
-        if period != .all {
+        if report.request.period != .all {
             Button { period = .all } label: {
-                DurationPanel(title: L10n.text("历史总时长"), seconds: lifetime.totalSeconds, symbol: "clock.arrow.circlepath")
+                DurationPanel(title: L10n.text("历史总时长"), seconds: report.lifetime.totalSeconds, symbol: "clock.arrow.circlepath")
             }
             .buttonStyle(.plain)
         }
-        PersonaPanel(stats: lifetime)
+        PersonaPanel(stats: report.lifetime)
+    }
+
+    private func reportSummary(_ report: ReportSnapshot, isUpdating: Bool) -> some View {
+        let lastDay = report.request.range.upperBound.addingTimeInterval(-0.001)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        return VStack(alignment: .leading, spacing: 7) {
+            layout {
+                ListeningSummary(title: L10n.text("累计聆听"), seconds: report.current.totalSeconds,
+                                 detail: "\(Fmt.date(report.request.range.lowerBound)) – \(Fmt.date(lastDay))")
+                if report.current.totalSeconds > 0 || isUpdating {
+                    ZStack {
+                        if isUpdating {
+                            ProgressView()
+                                .tint(ListeningTheme.accent)
+                        } else {
+                            Button { showShare = true } label: {
+                                Label(L10n.text("分享报告"), systemImage: "square.and.arrow.up")
+                                    .labelStyle(.iconOnly)
+                                    .frame(minWidth: 25, minHeight: 25)
+                            }
+                            .listeningActionStyle()
+                            .buttonBorderShape(.capsule)
+                            .controlSize(.large)
+                        }
+                    }
+                    .frame(minWidth: 48, minHeight: 48)
+                }
+            }
+            if report.previous > 0 {
+                let difference = (report.current.totalSeconds - report.previous) / report.previous
+                let comparison = (difference >= 0 ? "+" : "") + difference.formatted(.percent.precision(.fractionLength(0)))
+                Label(L10n.text("与上一周期相比") + " " + comparison,
+                      systemImage: difference >= 0 ? "arrow.up.right" : "arrow.down.right")
+                    .font(.footnote.weight(.medium).monospacedDigit())
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
+        }
+        .padding(.horizontal, 3)
+        .padding(.vertical, 4)
+        .contentTransition(.opacity)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: report.request)
     }
 
     private func rhythm(_ library: LibraryStats) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(L10n.text("聆听节奏")).font(.headline)
+            Text(L10n.text("聆听节奏")).font(.title3.weight(.semibold))
             HourlyRing(hourly: library.hourlyTotals).frame(maxWidth: .infinity)
             HourlyBars(hourly: library.hourlyTotals, height: 48)
             let parts = ListeningPersona.parts(library.hourlyTotals)
@@ -284,6 +332,7 @@ struct StatsTabView: View {
                     (L10n.text(part.label), part.share.formatted(.percent.precision(.fractionLength(0))))
                 })
             }
+            Divider()
             Text(L10n.text("按星期汇总")).font(.subheadline.weight(.semibold))
             let weekday = localizedCalendar.shortStandaloneWeekdaySymbols
             let days = [2, 3, 4, 5, 6, 7, 1].map { (weekday[$0 - 1], library.weekdayTotals[$0, default: 0]) }
@@ -294,11 +343,12 @@ struct StatsTabView: View {
 
     private func volume(_ current: DeviceStats) -> some View {
         VStack(alignment: .leading, spacing: 11) {
-            Text(L10n.text("音量分布")).font(.headline)
+            Text(L10n.text("音量分布")).font(.title3.weight(.semibold))
             VolumeBadge(avgDb: current.avgDb)
             VolumeScale(db: current.avgDb)
             Text(String(format: "%.0f%% ≥ 80 dB", current.ge80Percent))
                 .font(.caption).foregroundStyle(ListeningTheme.secondary)
+            Divider()
             ForEach(Array(current.library.volumeBuckets.enumerated()), id: \.offset) { index, bucket in
                 let share = current.measuredSeconds > 0 ? bucket.seconds / current.measuredSeconds : 0
                 HStack {
@@ -316,7 +366,7 @@ struct StatsTabView: View {
 
     private func records(_ current: DeviceStats) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.text("本期纪录")).font(.headline)
+            Text(L10n.text("本期纪录")).font(.title3.weight(.semibold))
             if let day = current.library.longestDay {
                 ListeningRecord(title: L10n.text("单日最长"), value: Fmt.hm(day.seconds), detail: Fmt.prettyDay(day.day))
             }
@@ -344,32 +394,47 @@ private struct ReportTrend: View {
     let engine: StatsEngine
     let dayCount: Int
     @State private var selected: TrendBucket?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let component: Calendar.Component = dayCount <= 120 ? .day : dayCount <= 840 ? .weekOfYear : .month
         let data = buckets(component)
         VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.text("聆听趋势")).font(.headline)
-            Text(L10n.text(component == .day ? "按日" : component == .weekOfYear ? "按周" : "按月") + " · "
-                 + L10n.text("峰值") + " " + Fmt.hm(data.map(\.seconds).max() ?? 0))
-                .font(.caption).foregroundStyle(ListeningTheme.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L10n.text("聆听趋势")).font(.title3.weight(.semibold))
+                Text(L10n.text(component == .day ? "按日" : component == .weekOfYear ? "按周" : "按月") + " · "
+                     + L10n.text("峰值") + " " + Fmt.hm(data.map(\.seconds).max() ?? 0))
+                    .font(.caption)
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
             Chart {
                 ForEach(data) { point in
                     AreaMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
                         .interpolationMethod(.monotone)
-                        .foregroundStyle(LinearGradient(colors: [ListeningTheme.accent.opacity(0.30), ListeningTheme.accent.opacity(0.02)],
+                        .foregroundStyle(LinearGradient(colors: [ListeningTheme.accent.opacity(0.22), ListeningTheme.accent.opacity(0.02)],
                                                         startPoint: .top, endPoint: .bottom))
                     LineMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
-                        .interpolationMethod(.monotone).foregroundStyle(ListeningTheme.accent)
+                        .interpolationMethod(.monotone)
+                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                        .foregroundStyle(ListeningTheme.accent)
                 }
                 if let selected {
-                    RuleMark(x: .value("Date", selected.date)).foregroundStyle(ListeningTheme.secondary)
+                    RuleMark(x: .value("Date", selected.date))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .foregroundStyle(ListeningTheme.secondary.opacity(0.60))
                     PointMark(x: .value("Date", selected.date), y: .value("Hours", selected.seconds / 3600))
+                        .symbolSize(55)
                         .foregroundStyle(ListeningTheme.accent)
                 }
             }
-            .frame(height: 145)
+            .frame(height: 164)
             .chartYAxisLabel("h")
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine().foregroundStyle(ListeningTheme.border.opacity(0.70))
+                    AxisValueLabel().foregroundStyle(ListeningTheme.secondary)
+                }
+            }
             .chartOverlay { proxy in
                 GeometryReader { geometry in
                     Rectangle().fill(.clear).contentShape(Rectangle())
@@ -383,9 +448,12 @@ private struct ReportTrend: View {
                         })
                 }
             }
-            if let selected {
-                Text("\(Fmt.date(selected.date)) · \(Fmt.hm(selected.seconds))").font(.footnote)
-            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: range)
+            Text(selected.map { "\(Fmt.date($0.date)) · \(Fmt.hm($0.seconds))" } ?? " ")
+                .font(.footnote.weight(.medium).monospacedDigit())
+                .foregroundStyle(ListeningTheme.accent)
+                .accessibilityHidden(selected == nil)
+                .contentTransition(.opacity)
         }
         .onChange(of: range) { _ in selected = nil }
         .onChange(of: library.dailyTotals) { _ in selected = nil }
@@ -393,9 +461,10 @@ private struct ReportTrend: View {
     }
 
     private func highlight(_ data: [TrendBucket], x: CGFloat, proxy: ChartProxy) {
-        if let date: Date = proxy.value(atX: x) {
-            selected = data.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
-        }
+        guard let date: Date = proxy.value(atX: x),
+              let nearest = data.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }),
+              selected?.date != nearest.date else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) { selected = nearest }
     }
 
     private func buckets(_ component: Calendar.Component) -> [TrendBucket] {
@@ -440,7 +509,7 @@ private struct ReportCalendar: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: monthMode ? 12 : 7)
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(L10n.text("聆听日历")).font(.headline)
+                Text(L10n.text("聆听日历")).font(.title3.weight(.semibold))
                 Spacer(minLength: 6)
                 Text(L10n.text(monthMode ? "按月" : "按日"))
                     .font(.caption).foregroundStyle(ListeningTheme.secondary)
