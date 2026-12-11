@@ -3,19 +3,44 @@ import SwiftUI
 struct DevicesView: View {
     let combined: DeviceStats?
     let devices: [DeviceStats]
+    let rawDevices: [DeviceStats]
     let onRefresh: () async -> Void
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
+    @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
+    @State private var organizing = false
+
+    private var orderedDevices: [DeviceStats] {
+        switch sort {
+        case .duration: return devices.sorted { $0.totalSeconds > $1.totalSeconds }
+        case .recent: return devices.sorted { ($0.last ?? .distantPast) > ($1.last ?? .distantPast) }
+        case .name: return devices.sorted { preferences.name(for: $0).localizedStandardCompare(preferences.name(for: $1)) == .orderedAscending }
+        }
+    }
 
     var body: some View {
         NavigationStack {
             ListeningPage(onRefresh: onRefresh) {
-                ListeningHeading(title: L10n.text("设备"))
+                HStack(alignment: .bottom) {
+                    ListeningHeading(title: L10n.text("设备"))
+                    Spacer()
+                    Menu {
+                        Picker(L10n.text("排序"), selection: $sort) {
+                            ForEach(DeviceSort.allCases) { Text($0.title).tag($0) }
+                        }
+                        Button { organizing = true } label: { Label(L10n.text("整理设备"), systemImage: "square.stack") }
+                    } label: {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                            .font(.title3).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(L10n.text("整理设备"))
+                    .disabled(rawDevices.isEmpty)
+                }
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
                     DurationPanel(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds, symbol: "headphones",
                                   detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)))
-                    ForEach(devices) { device in
+                    ForEach(orderedDevices) { device in
                         NavigationLink {
                             DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
                         } label: {
@@ -29,6 +54,7 @@ struct DevicesView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .listeningBarBackground(for: .tabBar)
+            .sheet(isPresented: $organizing) { DeviceOrganizationView(devices: rawDevices) }
         }
     }
 
@@ -36,7 +62,7 @@ struct DevicesView: View {
         let share = total > 0 ? d.totalSeconds / total : 0
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                HeadphoneIcon(device: d, model: preferences.model(for: d), size: 24)
+                HeadphoneIcon(device: d, model: preferences.model(for: d), size: 24, appearance: preferences.appearance(d))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(preferences.name(for: d)).font(.headline)
                     if !d.subtitle.isEmpty {
@@ -70,6 +96,56 @@ struct DevicesView: View {
     }
 }
 
+private enum DeviceSort: String, CaseIterable, Identifiable {
+    case duration, recent, name
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .duration: return L10n.text("佩戴时长")
+        case .recent: return L10n.text("最近使用")
+        case .name: return L10n.text("设备名称")
+        }
+    }
+}
+
+private struct DeviceOrganizationView: View {
+    let devices: [DeviceStats]
+    @EnvironmentObject private var preferences: Preferences
+    @Environment(\.dismiss) private var dismiss
+    @State private var recovery: DeviceStats?
+
+    var body: some View {
+        NavigationStack {
+            List(devices) { device in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(preferences.name(for: device)).font(.headline)
+                    if preferences.hidden.contains(device.id) {
+                        Button(L10n.text("恢复显示")) { recovery = device }
+                    } else if let group = devices.first(where: { $0.id == preferences.groups[device.id] }) {
+                        Text(L10n.format("已合并至 %@", preferences.name(for: group))).font(.footnote)
+                        Button(L10n.text("取消合并")) { preferences.separate(device) }
+                    } else {
+                        Menu {
+                            ForEach(devices.filter { $0.id != device.id && preferences.groups[$0.id] == nil && !preferences.hidden.contains($0.id) }) { destination in
+                                Button(preferences.name(for: destination)) { preferences.merge(device, into: destination) }
+                            }
+                        } label: { Label(L10n.text("合并到设备"), systemImage: "arrow.triangle.merge") }
+                        Button(L10n.text("隐藏设备")) { preferences.setHidden(true, device: device) }
+                    }
+                }
+                .buttonStyle(.borderless)
+            }
+            .navigationTitle(L10n.text("整理设备"))
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.text("关闭")) { dismiss() } } }
+            .confirmationDialog(L10n.text("恢复显示"), isPresented: Binding(
+                get: { recovery != nil }, set: { if !$0 { recovery = nil } }
+            ), presenting: recovery) { device in
+                Button(L10n.text("恢复显示")) { preferences.setHidden(false, device: device) }
+            }
+        }
+    }
+}
+
 // MARK: - Device detail
 
 struct DeviceDetailView: View {
@@ -79,6 +155,9 @@ struct DeviceDetailView: View {
     @EnvironmentObject private var preferences: Preferences
     @State private var editingModel = false
     @State private var customModel = ""
+    @State private var editingName = false
+    @State private var customName = ""
+    @State private var sharing = false
 
     var body: some View {
         ListeningPage {
@@ -87,6 +166,17 @@ struct DeviceDetailView: View {
                           symbol: Fmt.symbol(for: preferences.model(for: device) ?? device.displayName),
                           detail: L10n.format("占各耳机时长之和 %@", String(format: "%.0f%%", share)))
             VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    HeadphoneIcon(device: device, model: preferences.model(for: device), size: 28, appearance: preferences.appearance(device))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(preferences.name(for: device)).font(.headline)
+                        if !device.subtitle.isEmpty { Text(device.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary) }
+                    }
+                }
+                Button {
+                    customName = preferences.name(for: device)
+                    editingName = true
+                } label: { Label(L10n.text("修改设备名称"), systemImage: "pencil") }
                 Menu {
                     Button(L10n.text("自动识别")) { preferences.setModel("", for: device) }
                     ForEach(HeadphoneModel.choices, id: \.self) { candidate in
@@ -99,12 +189,19 @@ struct DeviceDetailView: View {
                 } label: {
                     Label(preferences.model(for: device) ?? L10n.text("校正型号"), systemImage: "slider.horizontal.3")
                 }
+                Picker(L10n.text("设备配色"), selection: Binding(
+                    get: { preferences.appearance(device) },
+                    set: { preferences.setAppearance($0, device: device) }
+                )) {
+                    ForEach(DeviceColor.allCases) { Text($0.title).tag($0) }
+                }
                 Button {
                     showReport(device)
                 } label: {
                     Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
                 }
                 .listeningActionStyle()
+                Button { sharing = true } label: { Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up") }
             }
             .listeningPanel()
             VStack(alignment: .leading, spacing: 12) {
@@ -131,6 +228,15 @@ struct DeviceDetailView: View {
                 preferences.setModel(customModel.trimmingCharacters(in: .whitespacesAndNewlines), for: device)
             }
             Button(L10n.text("取消"), role: .cancel) {}
+        }
+        .alert(L10n.text("修改设备名称"), isPresented: $editingName) {
+            TextField(L10n.text("设备名称"), text: $customName)
+            Button(L10n.text("保存")) { preferences.rename(customName, device: device) }
+            Button(L10n.text("取消"), role: .cancel) {}
+        }
+        .sheet(isPresented: $sharing) {
+            ShareReportView(report: device, title: preferences.name(for: device), lifetime: device,
+                            heading: "耳机档案")
         }
     }
 

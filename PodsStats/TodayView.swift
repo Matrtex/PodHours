@@ -37,6 +37,8 @@ struct TodayView: View {
     let source: ReportSource
     let onRefresh: () async -> Void
     @StateObject private var mood = MoodStore()
+    @AppStorage("preferences.dailyOrder") private var order = ""
+    @AppStorage("preferences.dailyHidden") private var hidden = ""
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var preferences: Preferences
 
@@ -55,13 +57,19 @@ struct TodayView: View {
                 ProgressView(L10n.text("正在读取健康数据…"))
                     .tint(ListeningTheme.accent)
                     .listeningPanel()
-            } else if let combined {
-                content(combined, now: now)
             } else if errorText == nil {
-                ListeningEmptyState(title: L10n.text("暂无耳机聆听记录"),
-                                    detail: L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。"))
+                if combined == nil {
+                    ListeningEmptyState(title: L10n.text("暂无耳机聆听记录"),
+                                        detail: L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。"))
+                }
             }
-            if source == .health { moodCard(now: now) }
+            ForEach(DailySection.ordered(order).filter { !hidden.split(separator: ",").contains(Substring($0.rawValue)) }) { section in
+                if section == .mood {
+                    if source == .health { moodCard(now: now) }
+                } else if let combined {
+                    content(combined, now: now, section: section)
+                }
+            }
             if let lastUpdated {
                 Label(L10n.format("更新于 %@", Fmt.updated(lastUpdated)), systemImage: "clock")
                     .font(.caption)
@@ -71,10 +79,26 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func content(_ c: DeviceStats, now: Date) -> some View {
+    private func content(_ c: DeviceStats, now: Date, section: DailySection) -> some View {
         let start = cal.startOfDay(for: now)
         let end = cal.date(byAdding: .day, value: 1, to: start)!
-        let daily = engine.report(for: c, in: start..<end)
+        switch section {
+        case .overview:
+            overview(c, now: now, daily: engine.report(for: c, in: start..<end))
+        case .timeline:
+            let daily = engine.report(for: c, in: start..<end)
+            DailyTimeline(stats: daily, showsSessions: false)
+        case .week:
+            weekCard(c, ending: now)
+        case .devices:
+            usedDevices(on: Fmt.dayKey(now))
+        case .mood:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func overview(_ c: DeviceStats, now: Date, daily: DeviceStats) -> some View {
         let today = Fmt.dayKey(now)
         let yesterdayDate = cal.date(byAdding: .day, value: -1, to: now)!
         let yesterday = Fmt.dayKey(yesterdayDate)
@@ -84,14 +108,16 @@ struct TodayView: View {
         let comparison = diff == 0 ? nil : L10n.format(diff > 0 ? "比昨天多 %@" : "比昨天少 %@", Fmt.hm(abs(diff)))
         let volume = c.library.avgDb(onDay: today).map { String(format: "%.1f dB", $0) } ?? "—"
 
-        ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
-                         seconds: todaySec, detail: comparison)
-        ListeningMetrics(values: [
-            (L10n.text("当日次数"), "\(daily.sessionCount)"),
-            (L10n.text("当日均量"), volume),
-            (L10n.text("前一日总计"), Fmt.hm(yestSec))
-        ])
-        .listeningPanel()
+        VStack(alignment: .leading, spacing: 14) {
+            ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
+                             seconds: todaySec, detail: comparison)
+            Divider()
+            ListeningMetrics(values: [
+                (L10n.text("当日次数"), "\(daily.sessionCount)"),
+                (L10n.text("当日均量"), volume),
+                (L10n.text("前一日总计"), Fmt.hm(yestSec))
+            ])
+        }
 
         if source == .health && preferences.dailyLimit > 0 {
             let target = Double(preferences.dailyLimit) * 60
@@ -104,8 +130,10 @@ struct TodayView: View {
             .listeningPanel()
         }
 
-        weekCard(c, ending: now)
+    }
 
+    @ViewBuilder
+    private func usedDevices(on today: String) -> some View {
         let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
         if !usedToday.isEmpty {
             VStack(alignment: .leading, spacing: 12) {

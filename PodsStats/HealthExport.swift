@@ -126,7 +126,8 @@ private final class ExportCollector: NSObject, XMLParserDelegate {
         }
         rows.append(RawSample(start: start.timeIntervalSince1970, end: end.timeIntervalSince1970, db: (db * 10).rounded() / 10,
                               name: fields["name"] ?? "", mfr: fields["manufacturer"] ?? "",
-                              model: fields["model"] ?? "", lid: fields["localIdentifier"] ?? ""))
+                              model: fields["model"] ?? "", lid: fields["localIdentifier"] ?? "",
+                              sourceName: attributes["sourceName"]))
     }
 
     private func date(_ value: String) -> Date? {

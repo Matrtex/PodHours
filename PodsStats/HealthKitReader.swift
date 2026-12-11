@@ -14,7 +14,7 @@ final class HealthKitReader {
     /// Requests read authorization (first run shows the system prompt;
     /// later runs are silent), then returns every headphone audio
     /// exposure sample.
-    func fetch() async throws -> [RawSample] {
+    func fetch(days: Int = 0) async throws -> [RawSample] {
         guard HKHealthStore.isHealthDataAvailable(),
               let type = HKQuantityType.quantityType(forIdentifier: .headphoneAudioExposure) else {
             throw ReadError.unavailable
@@ -26,10 +26,12 @@ final class HealthKitReader {
         // error: it just makes the query return zero samples, by
         // HealthKit's privacy design.
         try await store.requestAuthorization(toShare: shareTypes, read: readTypes)
+        let start = days > 0 ? Calendar.current.date(byAdding: .day, value: 1 - days, to: Calendar.current.startOfDay(for: Date())) : nil
+        let predicate = start.map { HKQuery.predicateForSamples(withStart: $0, end: nil, options: []) }
         return try await withCheckedThrowingContinuation { continuation in
             let sort = [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
             let query = HKSampleQuery(sampleType: type,
-                                      predicate: nil,
+                                      predicate: predicate,
                                       limit: HKObjectQueryNoLimit,
                                       sortDescriptors: sort) { _, samples, error in
                 if let error = error {
@@ -45,7 +47,8 @@ final class HealthKitReader {
                         name: s.device?.name ?? "",
                         mfr: s.device?.manufacturer ?? "",
                         model: s.device?.model ?? "",
-                        lid: s.device?.localIdentifier ?? ""
+                        lid: s.device?.localIdentifier ?? "",
+                        sourceName: s.sourceRevision.source.name
                     )
                 }
                 continuation.resume(returning: rows)

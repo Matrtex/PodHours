@@ -559,11 +559,8 @@ struct DayDetailView: View {
             ListeningPage {
                 DurationPanel(title: L10n.text("聆听时长"), seconds: stats.totalSeconds, symbol: "waveform")
                 if stats.totalSeconds > 0 { VolumeBadge(avgDb: stats.avgDb).listeningPanel() }
-                Text(L10n.text("每次佩戴")).font(.headline)
-                ForEach(Array((stats.library.dailySessions[StatsEngine().dayKey(date)] ?? []).enumerated()), id: \.offset) { _, session in
-                    ListeningRecord(title: "\(Fmt.time(session.start)) – \(Fmt.time(session.end))",
-                                    value: Fmt.hm(session.duration), detail: session.deviceName).listeningPanel()
-                }
+                DailyTimeline(stats: stats)
+                SourceBreakdown(values: stats.library.sourceTotals)
             }
             .navigationTitle(Fmt.date(date))
             .navigationBarTitleDisplayMode(.inline)

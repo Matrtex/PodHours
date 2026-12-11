@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// Shared formatting helpers, PodsStats style ("4298 h 31 min").
 enum Fmt {
@@ -70,6 +71,8 @@ struct ContentView: View {
     @State private var importing = false
     @State private var importError: String?
     @AppStorage("preferences.source") private var source = ReportSource.health
+    @AppStorage("preferences.countedGap") private var countedGap = 0
+    @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
     @State private var selectedDevice = ""
     @State private var tab = 0
     @State private var loading = false
@@ -85,7 +88,8 @@ struct ContentView: View {
 
     var body: some View {
         let combined = data.flatMap { $0.combined.totalSeconds > 0 ? $0.combined : nil }
-        let devices = data?.devices ?? []
+        let rawDevices = data?.devices ?? []
+        let devices = organizedDevices(rawDevices)
         let anchor = source == .imported ? (backup?.date ?? Date()) : Date()
         TabView(selection: $tab) {
             TodayView(combined: combined, devices: devices,
@@ -99,18 +103,18 @@ struct ContentView: View {
                          revision: source == .health ? lastUpdated : backup?.date, selectedID: $selectedDevice, onRefresh: refresh)
                 .listeningBarBackground(for: .tabBar)
                 .tabItem { Label(L10n.text("统计"), systemImage: "chart.bar.fill") }.tag(1)
-            DevicesView(combined: combined, devices: devices, onRefresh: refresh) { device in
+            DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, onRefresh: refresh) { device in
                 selectedDevice = device.id
                 tab = 1
             }
             .tabItem { Label(L10n.text("设备"), systemImage: "headphones") }.tag(2)
             NavigationStack {
-                SettingsView(source: $source, combined: combined, backup: backup, importing: importing, importFile: startImport,
+                SettingsView(source: $source, combined: combined, devices: devices, backup: backup, importing: importing, importFile: startImport,
                              removeImport: removeImport, importError: importError)
                     .toolbar(.hidden, for: .navigationBar)
                     .listeningBarBackground(for: .tabBar)
             }
-            .tabItem { Label(L10n.text("设置"), systemImage: "gearshape") }.tag(3)
+            .tabItem { Label(L10n.text("个人"), systemImage: "person.crop.circle") }.tag(3)
         }
         .id("\(preferences.theme.rawValue)|\(preferences.language)")
         .tint(ListeningTheme.accent)
@@ -121,7 +125,18 @@ struct ContentView: View {
         }
         .onChange(of: source) { value in
             selectedDevice = ""
+            refreshSnapshot()
             if value == .health { Task { await load() } }
+        }
+        .onChange(of: preferences.language) { _ in refreshSnapshot() }
+        .onChange(of: countedGap) { _ in
+            Task {
+                await restoreImport()
+                if source == .health { await load() }
+            }
+        }
+        .onChange(of: healthHistoryDays) { _ in
+            if source == .health { Task { await load() } }
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active && source == .health && hasLoaded {
@@ -130,20 +145,65 @@ struct ContentView: View {
         }
     }
 
+    private func refreshSnapshot() {
+        let engine = StatsEngine()
+        let day = engine.calendar.startOfDay(for: Date())
+        do {
+            if let device = data?.combined, let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
+                let stats = engine.report(for: device, in: day..<end)
+                let recent = (-6...0).map { offset -> Double in
+                    guard let date = engine.calendar.date(byAdding: .day, value: offset, to: day) else { return 0 }
+                    return device.library.dailyTotals[engine.dayKey(date)] ?? 0
+                }
+                try ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds, dailySeconds: recent,
+                                      hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
+                                      totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
+                                      language: preferences.language).save()
+            } else {
+                try ListeningSnapshot.clear()
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            // 小组件缓存写入失败时保留上一份可用快照。
+            print("Listening widget snapshot: \(error.localizedDescription)")
+        }
+    }
+
+    private func organizedDevices(_ devices: [DeviceStats]) -> [DeviceStats] {
+        let available = Set(devices.map(\.id))
+        let groups = Dictionary(grouping: devices) { device -> String in
+            if let parent = preferences.groups[device.id], available.contains(parent) { return parent }
+            return device.id
+        }
+        return devices.compactMap { device in
+            guard !preferences.hidden.contains(device.id), let members = groups[device.id] else { return nil }
+            let others = members.filter { $0.id != device.id && !preferences.hidden.contains($0.id) }
+            return others.isEmpty ? device : StatsEngine().merged(device, with: others)
+        }
+    }
+
     private func load() async {
         if loading { return }
         loading = true
         defer { loading = false }
+        let gap = countedGap
+        let days = healthHistoryDays
         do {
-            let rows = try await reader.fetch()
-            let result = await Task.detached(priority: .userInitiated) { StatsEngine().compute(samples: rows) }.value
+            let rows = try await reader.fetch(days: days)
+            let result = await Task.detached(priority: .userInitiated) {
+                StatsEngine().compute(samples: rows, countedGap: gap)
+            }.value
             health = result
+            refreshSnapshot()
             lastUpdated = Date()
             errorText = nil
         } catch {
             errorText = error.localizedDescription
         }
         hasLoaded = true
+        if gap != countedGap || days != healthHistoryDays {
+            Task { await load() }
+        }
     }
 
     private func refresh() async {
@@ -152,12 +212,15 @@ struct ContentView: View {
 
     private func restoreImport() async {
         do {
+            let gap = countedGap
             let result = try await Task.detached {
-                try HealthExport.restore().map { ($0, StatsEngine().compute(samples: $0.samples)) }
+                try HealthExport.restore().map { ($0, StatsEngine().compute(samples: $0.samples, countedGap: gap)) }
             }.value
+            guard gap == countedGap else { return }
             if let (export, data) = result {
                 backup = export
                 imported = data
+                refreshSnapshot()
             } else if source == .imported {
                 source = .health
             }
@@ -174,9 +237,10 @@ struct ContentView: View {
         Task {
             defer { importing = false }
             do {
+                let gap = countedGap
                 let (export, data) = try await Task.detached(priority: .userInitiated) {
                     let export = try HealthExport.read(url)
-                    let data = StatsEngine().compute(samples: export.samples)
+                    let data = StatsEngine().compute(samples: export.samples, countedGap: gap)
                     try export.save()
                     return (export, data)
                 }.value
@@ -184,6 +248,7 @@ struct ContentView: View {
                 imported = data
                 selectedDevice = ""
                 source = .imported
+                refreshSnapshot()
                 tab = 1
             } catch {
                 importError = error.localizedDescription
@@ -197,6 +262,7 @@ struct ContentView: View {
             source = .health
             backup = nil
             imported = nil
+            refreshSnapshot()
             importError = nil
         } catch {
             importError = error.localizedDescription

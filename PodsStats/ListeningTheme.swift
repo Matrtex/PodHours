@@ -3,14 +3,19 @@ import UIKit
 
 enum ListeningTheme {
     private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
-    static var background: Color { lavender ? Color(red: 0.965, green: 0.945, blue: 0.98) : Color("LaunchBackground") }
-    static let surface = adaptive(0xffffff, 0x1c2028)
-    static let border = adaptive(0xdee3eb, 0x343a46)
-    static let text = adaptive(0x17212e, 0xffffff)
-    static let secondary = adaptive(0x576376, 0xbac4d4)
-    static var accent: Color { lavender ? Color(red: 0.39, green: 0.24, blue: 0.68) : adaptive(0x2454d6, 0x86aaff) }
+    private static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
+    static var background: Color { lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf5f6f4, 0x101312) }
+    static let surface = adaptive(0xffffff, 0x191d1b)
+    static let border = adaptive(0xe1e5e1, 0x303833)
+    static let text = adaptive(0x171d19, 0xf2f6f3)
+    static let secondary = adaptive(0x505b55, 0xb3c0b8)
+    static var accent: Color {
+        if aurora { return adaptive(0x14685d, 0x88f3d6) }
+        if lavender { return adaptive(0x643da3, 0xd4b1fa) }
+        return adaptive(0x166a56, 0x81dbbd)
+    }
     static var accentFill: Color { accent.opacity(0.13) }
-    static var calendarHigh: Color { lavender ? Color(red: 0.46, green: 0.30, blue: 0.69) : adaptive(0x3d66d1, 0x668be0) }
+    static var calendarHigh: Color { accent }
     static let warning = adaptive(0xa34512, 0xffb889)
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -26,16 +31,17 @@ enum ListeningTheme {
 struct ListeningPage<Content: View>: View {
     var onRefresh: (() async -> Void)? = nil
     @ViewBuilder let content: () -> Content
+    @Environment(\.horizontalSizeClass) private var horizontalSize
 
     private var scroller: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 content()
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 24)
-            .frame(maxWidth: 680)
+            .padding(.horizontal, horizontalSize == .regular ? 32 : 20)
+            .padding(.top, 16)
+            .padding(.bottom, 32)
+            .frame(maxWidth: horizontalSize == .regular ? 860 : 640)
             .frame(maxWidth: .infinity)
         }
     }
@@ -75,11 +81,11 @@ struct ListeningHeading: View {
 
 extension View {
     func listeningPanel(padding: CGFloat = 16) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16)
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background(ListeningTheme.surface, in: shape)
-            .overlay { shape.strokeBorder(ListeningTheme.border).allowsHitTesting(false) }
+            .overlay { shape.strokeBorder(ListeningTheme.border.opacity(0.7)).allowsHitTesting(false) }
     }
 
     @ViewBuilder

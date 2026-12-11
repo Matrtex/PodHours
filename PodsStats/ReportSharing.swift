@@ -127,8 +127,9 @@ struct ShareReportView: View {
     let report: DeviceStats
     let title: String
     let lifetime: DeviceStats
-    @State private var tall = true
-    @State private var style = CardStyle.blue
+    var heading = "聆听报告"
+    @State private var ratio = CardRatio.story
+    @State private var style = CardStyle.theme
     @State private var hideDevice = true
     @State private var includesPersona = true
     @State private var english = L10n.language == "en"
@@ -136,10 +137,11 @@ struct ShareReportView: View {
     @Environment(\.dismiss) private var dismiss
 
     private enum CardStyle: String, Identifiable, CaseIterable {
-        case blue, plum, ink
+        case theme, blue, plum, ink
         var id: Self { self }
         var colors: [Color] {
             switch self {
+            case .theme: return [ListeningTheme.accent.opacity(0.85), Color(red: 0.04, green: 0.15, blue: 0.13)]
             case .blue: return [Color(red: 0.12, green: 0.26, blue: 0.55), Color(red: 0.05, green: 0.12, blue: 0.25)]
             case .plum: return [Color(red: 0.36, green: 0.20, blue: 0.48), Color(red: 0.18, green: 0.10, blue: 0.24)]
             case .ink: return [Color(white: 0.24), Color(white: 0.07)]
@@ -147,8 +149,20 @@ struct ShareReportView: View {
         }
     }
 
+    private enum CardRatio: String, CaseIterable, Identifiable {
+        case square = "1:1", portrait = "3:4", story = "9:16"
+        var id: Self { self }
+        var height: CGFloat {
+            switch self {
+            case .square: return 360
+            case .portrait: return 480
+            case .story: return 640
+            }
+        }
+    }
+
     private struct CardRequest: Equatable {
-        let tall: Bool
+        let ratio: CardRatio
         let style: CardStyle
         let hidesDevice: Bool
         let includesPersona: Bool
@@ -158,12 +172,12 @@ struct ShareReportView: View {
     var body: some View {
         NavigationStack {
             ListeningPage {
-                Picker(L10n.text("图片比例"), selection: $tall) {
-                    Text(L10n.text("竖版")).tag(true)
-                    Text(L10n.text("方形")).tag(false)
+                Picker(L10n.text("图片比例"), selection: $ratio) {
+                    ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 Picker(L10n.text("分享卡样式"), selection: $style) {
+                    Text(L10n.text("主题")).tag(CardStyle.theme)
                     Text(L10n.text("钴蓝")).tag(CardStyle.blue)
                     Text(L10n.text("暮紫")).tag(CardStyle.plum)
                     Text(L10n.text("墨黑")).tag(CardStyle.ink)
@@ -179,17 +193,23 @@ struct ShareReportView: View {
                         .frame(maxWidth: 340).frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .accessibilityLabel(L10n.text("分享卡预览"))
+                }
+                ShareLink(item: csv, preview: SharePreview("PodsStats.csv")) {
+                    Label(L10n.text("导出每日汇总 CSV"), systemImage: "tablecells")
+                }
+                .listeningActionStyle()
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let image, let preview = UIImage(data: image.data) {
                     ShareLink(item: image, preview: SharePreview("PodsStats", image: Image(uiImage: preview))) {
                         Label(L10n.text("分享或保存图片"), systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
                     .listeningActionStyle(prominent: true)
                     .controlSize(.large)
+                    .padding()
+                    .background(.regularMaterial)
                 }
-                ShareLink(item: csv, preview: SharePreview("PodsStats.csv")) {
-                    Label(L10n.text("导出每日汇总 CSV"), systemImage: "tablecells")
-                }
-                .listeningActionStyle()
             }
             .navigationTitle(L10n.text("分享报告"))
             .navigationBarTitleDisplayMode(.inline)
@@ -199,7 +219,7 @@ struct ShareReportView: View {
                 }
             }
         }
-        .task(id: CardRequest(tall: tall, style: style, hidesDevice: hideDevice, includesPersona: includesPersona, english: english)) {
+        .task(id: CardRequest(ratio: ratio, style: style, hidesDevice: hideDevice, includesPersona: includesPersona, english: english)) {
             renderImage()
         }
     }
@@ -218,7 +238,7 @@ struct ShareReportView: View {
     @MainActor
     private func renderImage() {
         let locale = Locale(identifier: english ? "en" : "zh-Hans")
-        let headline = english ? "Listening report" : "聆听报告"
+        let headline = L10n.text(heading, language: locale.identifier)
         let persona = ListeningPersona(stats: lifetime, language: locale.identifier)
         let range = [report.first, report.last].compactMap { $0 }.map {
             $0.formatted(.dateTime.year().month(.abbreviated).day().locale(locale))
@@ -243,7 +263,7 @@ struct ShareReportView: View {
             }
         }
         .padding(28)
-        .frame(width: 360, height: tall ? 640 : 360, alignment: .leading)
+        .frame(width: 360, height: ratio.height, alignment: .leading)
         .foregroundStyle(.white)
         .background(LinearGradient(colors: style.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
         let renderer = ImageRenderer(content: card.environment(\.dynamicTypeSize, .large))

@@ -8,6 +8,7 @@ struct RawSample: Codable {
     var mfr: String
     var model: String
     var lid: String
+    var sourceName: String? = nil
 }
 
 struct SessionInfo {
@@ -20,9 +21,11 @@ struct SessionInfo {
 struct LibraryStats {
     var dailyTotals: [String: Double] = [:]
     var dailyEnergy: [String: Double] = [:]
+    var dailyMeasuredSeconds: [String: Double] = [:]
     var dailySessions: [String: [SessionInfo]] = [:]
     var hourlyTotals: [Int: Double] = [:]
     var weekdayTotals: [Int: Double] = [:]
+    var sourceTotals: [String: Double] = [:]
     var volumeBuckets: [(label: String, seconds: Double)] = [
         ("<60 dB", 0), ("60–70", 0), ("70–80", 0), ("80–85", 0), ("85–90", 0), ("≥90 dB", 0)
     ]
@@ -32,7 +35,7 @@ struct LibraryStats {
     var bestMonth: (month: String, seconds: Double)?
 
     func avgDb(onDay key: String) -> Double? {
-        guard let energy = dailyEnergy[key], let seconds = dailyTotals[key], seconds > 0 else { return nil }
+        guard let energy = dailyEnergy[key], let seconds = dailyMeasuredSeconds[key], seconds > 0 else { return nil }
         return 10 * log10(energy / seconds)
     }
 }
@@ -55,6 +58,7 @@ struct DeviceStats: Identifiable {
     var monthly: [(month: String, seconds: Double)] = []
     var library = LibraryStats()
     fileprivate var timeline: [StatsEngine.Portion] = []
+    fileprivate var countedGap = 0
 
     var ge80Percent: Double { totalSeconds > 0 ? ge80Seconds / totalSeconds * 100 : 0 }
     var avgSessionSeconds: Double { sessionCount > 0 ? sessionTotalSeconds / Double(sessionCount) : 0 }
@@ -75,6 +79,7 @@ struct StatsEngine {
         var end: TimeInterval
         var db: Double
         var name: String
+        var source: String?
     }
 
     struct Computed {
@@ -100,7 +105,7 @@ struct StatsEngine {
         var title: String { name.isEmpty ? (model.isEmpty ? "未知耳机" : model) : name }
     }
 
-    func compute(samples: [RawSample]) -> Computed {
+    func compute(samples: [RawSample], countedGap: Int = 0) -> Computed {
         let samples = samples.filter {
             $0.start.isFinite && $0.end.isFinite && $0.end > $0.start && $0.db.isFinite && (0...180).contains($0.db)
         }.sorted { ($0.start, $0.end, $0.lid, $0.db) < ($1.start, $1.end, $1.lid, $1.db) }
@@ -111,8 +116,9 @@ struct StatsEngine {
         let groups = Dictionary(grouping: samples) { metadata[$0.lid] ?? Identity($0) }
         let devices = groups.map { identity, rows in
             let subtitle = [identity.manufacturer, identity.model].filter { !$0.isEmpty }.joined(separator: " · ")
-            let device = DeviceStats(id: identity.id, displayName: identity.title, subtitle: subtitle, model: identity.model)
-            return analyze(device, timeline: union(rows.map { Portion(start: $0.start, end: $0.end, db: $0.db, name: identity.title) }))
+            var device = DeviceStats(id: identity.id, displayName: identity.title, subtitle: subtitle, model: identity.model)
+            device.countedGap = countedGap
+            return analyze(device, timeline: union(rows.map { portion($0, name: identity.title) }))
         }.sorted {
             if $0.totalSeconds != $1.totalSeconds { return $0.totalSeconds > $1.totalSeconds }
             return $0.id < $1.id
@@ -120,10 +126,24 @@ struct StatsEngine {
 
         // 全部耳机共用一条时间轴，重叠样本只计一次。
         let all = samples.map { row in
-            Portion(start: row.start, end: row.end, db: row.db, name: (metadata[row.lid] ?? Identity(row)).title)
+            portion(row, name: (metadata[row.lid] ?? Identity(row)).title)
         }
-        let combined = analyze(DeviceStats(id: "", displayName: "全部耳机", subtitle: ""), timeline: union(all))
+        var allDevices = DeviceStats(id: "", displayName: "全部耳机", subtitle: "")
+        allDevices.countedGap = countedGap
+        let combined = analyze(allDevices, timeline: union(all))
         return Computed(devices: devices, combined: combined)
+    }
+
+    private func portion(_ row: RawSample, name: String) -> Portion {
+        Portion(start: row.start, end: row.end, db: row.db, name: name, source: row.sourceName)
+    }
+
+    func merged(_ primary: DeviceStats, with others: [DeviceStats]) -> DeviceStats {
+        var device = DeviceStats(id: primary.id, displayName: primary.displayName, subtitle: primary.subtitle,
+                                 model: primary.model)
+        device.countedGap = primary.countedGap
+        let timeline = ([primary] + others).flatMap(\.timeline).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+        return analyze(device, timeline: union(timeline))
     }
 
     func report(for device: DeviceStats, in range: Range<Date>) -> DeviceStats {
@@ -132,10 +152,11 @@ struct StatsEngine {
         // 区间边界先裁剪，再按实际结束时间合并会话。
         let clipped = device.timeline.lazy.drop(while: { $0.end <= start })
             .prefix(while: { $0.start < end }).map {
-                Portion(start: max(start, $0.start), end: min(end, $0.end), db: $0.db, name: $0.name)
+                Portion(start: max(start, $0.start), end: min(end, $0.end), db: $0.db, name: $0.name, source: $0.source)
             }
-        return analyze(DeviceStats(id: device.id, displayName: device.displayName, subtitle: device.subtitle,
-                                   model: device.model), timeline: Array(clipped))
+        var report = DeviceStats(id: device.id, displayName: device.displayName, subtitle: device.subtitle, model: device.model)
+        report.countedGap = device.countedGap
+        return analyze(report, timeline: Array(clipped))
     }
 
     func seconds(for device: DeviceStats, in range: Range<Date>) -> Double {
@@ -151,9 +172,23 @@ struct StatsEngine {
         for portion in portions {
             let start = max(end, portion.start)
             if portion.end > start {
-                result.append(Portion(start: start, end: portion.end, db: portion.db, name: portion.name))
+                result.append(Portion(start: start, end: portion.end, db: portion.db, name: portion.name, source: portion.source))
                 end = portion.end
             }
+        }
+        return result
+    }
+
+    private func withCountedGaps(_ timeline: [Portion], maximum: Int) -> [Portion] {
+        guard maximum > 0 else { return timeline }
+        var result: [Portion] = []
+        for next in timeline {
+            if let previous = result.last, previous.name == next.name,
+               next.start > previous.end, next.start - previous.end <= Double(maximum) {
+                // 估算的空档只增加时长，不参与音量和来源统计。
+                result.append(Portion(start: previous.end, end: next.start, db: .nan, name: next.name, source: nil))
+            }
+            result.append(next)
         }
         return result
     }
@@ -165,15 +200,21 @@ struct StatsEngine {
         result.first = Date(timeIntervalSince1970: first.start)
         result.last = Date(timeIntervalSince1970: last.end)
         var energy = 0.0
+        var measured = 0.0
         var library = LibraryStats()
         var months: [String: Double] = [:]
         var sessions: [SessionInfo] = []
         var current = SessionInfo(start: result.first!, end: result.first!, duration: 0, deviceName: first.name)
-        for portion in timeline {
+        for portion in withCountedGaps(timeline, maximum: result.countedGap) {
             let duration = portion.end - portion.start
-            let weight = pow(10, portion.db / 10)
+            let hasVolume = portion.db.isFinite
+            let weight = hasVolume ? pow(10, portion.db / 10) : 0
             result.totalSeconds += duration
-            energy += duration * weight
+            if hasVolume {
+                measured += duration
+                energy += duration * weight
+                if let source = portion.source, !source.isEmpty { library.sourceTotals[source, default: 0] += duration }
+            }
             if portion.db >= 80 { result.ge80Seconds += duration }
             if portion.start - current.end.timeIntervalSince1970 > 180 {
                 sessions.append(current)
@@ -191,7 +232,7 @@ struct StatsEngine {
             case ..<90: bucket = 4
             default: bucket = 5
             }
-            library.volumeBuckets[bucket].seconds += duration
+            if hasVolume { library.volumeBuckets[bucket].seconds += duration }
             var cursor = portion.start
             while cursor < portion.end {
                 let date = Date(timeIntervalSince1970: cursor)
@@ -205,7 +246,10 @@ struct StatsEngine {
                 library.hourlyTotals[hour, default: 0] += seconds
                 library.weekdayTotals[weekday, default: 0] += seconds
                 library.dailyTotals[key, default: 0] += seconds
-                library.dailyEnergy[key, default: 0] += seconds * weight
+                if hasVolume {
+                    library.dailyEnergy[key, default: 0] += seconds * weight
+                    library.dailyMeasuredSeconds[key, default: 0] += seconds
+                }
                 months[String(key.prefix(7)), default: 0] += seconds
                 cursor = stop
             }
@@ -226,7 +270,7 @@ struct StatsEngine {
         result.sessionCount = effective.count
         result.sessionTotalSeconds = effective.reduce(0) { $0 + $1.duration }
         result.longestSession = library.longestSession?.duration ?? 0
-        result.avgDb = 10 * log10(energy / result.totalSeconds)
+        result.avgDb = 10 * log10(energy / measured)
         result.activeDayCount = days.count
         let span = calendar.dateComponents([.day], from: dayDate(days.first!)!, to: dayDate(days.last!)!).day ?? 0
         result.dailyAvgSeconds = result.totalSeconds / Double(span + 1)

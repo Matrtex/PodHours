@@ -22,14 +22,14 @@ enum L10n {
 }
 
 enum ThemeChoice: String, CaseIterable, Identifiable {
-    case system, light, dark, lavender
+    case system, light, dark, lavender, aurora
     var id: Self { self }
 
     var scheme: ColorScheme? {
         switch self {
         case .system: return nil
         case .light, .lavender: return .light
-        case .dark: return .dark
+        case .dark, .aurora: return .dark
         }
     }
 
@@ -39,6 +39,7 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
         case .light: return L10n.text("浅色")
         case .dark: return L10n.text("深色")
         case .lavender: return L10n.text("暮紫")
+        case .aurora: return L10n.text("极光")
         }
     }
 }
@@ -48,16 +49,51 @@ final class Preferences: ObservableObject {
     @Published var language = L10n.language {
         didSet { UserDefaults.standard.set(language, forKey: L10n.languageKey) }
     }
-    @Published var theme = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.theme") ?? "") ?? .light {
+    @Published var theme = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.theme") ?? "") ?? .system {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "preferences.theme") }
     }
     @Published var dailyLimit = UserDefaults.standard.integer(forKey: "preferences.dailyLimit") {
         didSet { UserDefaults.standard.set(dailyLimit, forKey: "preferences.dailyLimit") }
     }
     @Published private var models = UserDefaults.standard.dictionary(forKey: "preferences.models") as? [String: String] ?? [:]
+    @Published private var names = UserDefaults.standard.dictionary(forKey: "preferences.deviceNames") as? [String: String] ?? [:]
+    @Published private var colors = UserDefaults.standard.dictionary(forKey: "preferences.deviceColors") as? [String: String] ?? [:]
+    @Published private(set) var groups = UserDefaults.standard.dictionary(forKey: "preferences.deviceGroups") as? [String: String] ?? [:]
+    @Published private(set) var hidden = Set(UserDefaults.standard.stringArray(forKey: "preferences.hiddenDevices") ?? [])
+
+    func rename(_ name: String, device: DeviceStats) {
+        let cleaned = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
+        names[device.id] = cleaned.isEmpty ? nil : cleaned
+        UserDefaults.standard.set(names, forKey: "preferences.deviceNames")
+    }
+
+    func appearance(_ device: DeviceStats) -> DeviceColor {
+        DeviceColor(rawValue: colors[device.id] ?? "") ?? .automatic
+    }
+
+    func setAppearance(_ appearance: DeviceColor, device: DeviceStats) {
+        colors[device.id] = appearance == .automatic ? nil : appearance.rawValue
+        UserDefaults.standard.set(colors, forKey: "preferences.deviceColors")
+    }
+
+    func setHidden(_ isHidden: Bool, device: DeviceStats) {
+        if isHidden { hidden.insert(device.id) } else { hidden.remove(device.id) }
+        UserDefaults.standard.set(Array(hidden), forKey: "preferences.hiddenDevices")
+    }
+
+    func merge(_ device: DeviceStats, into destination: DeviceStats) {
+        for member in groups.keys.filter({ groups[$0] == device.id }) { groups[member] = destination.id }
+        groups[device.id] = destination.id
+        UserDefaults.standard.set(groups, forKey: "preferences.deviceGroups")
+    }
+
+    func separate(_ device: DeviceStats) {
+        groups[device.id] = nil
+        UserDefaults.standard.set(groups, forKey: "preferences.deviceGroups")
+    }
 
     func model(for device: DeviceStats) -> String? {
-        models[device.id] ?? HeadphoneModel.identify(device.model)
+        models[device.id] ?? HeadphoneModel.identify(device.model) ?? HeadphoneModel.identify(device.displayName)
     }
 
     func override(for device: DeviceStats) -> String {
@@ -71,10 +107,46 @@ final class Preferences: ObservableObject {
 
     func name(for device: DeviceStats) -> String {
         guard !device.id.isEmpty else { return L10n.text("全部耳机") }
+        if let name = names[device.id] { return name }
         if let model = model(for: device), model.compare(device.displayName, options: .caseInsensitive) != .orderedSame {
             return "\(device.displayName) · \(model)"
         }
         return device.displayName == "未知耳机" ? L10n.text("未知耳机") : device.displayName
+    }
+}
+
+enum DeviceColor: String, CaseIterable, Identifiable {
+    case automatic, graphite, blue, mint, rose, silver
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .automatic: return L10n.text("自动识别")
+        case .graphite: return L10n.text("石墨黑")
+        case .blue: return L10n.text("海蓝")
+        case .mint: return L10n.text("薄荷绿")
+        case .rose: return L10n.text("玫瑰粉")
+        case .silver: return L10n.text("银色")
+        }
+    }
+
+    func color(for name: String) -> Color {
+        switch self {
+        case .automatic:
+            let keywords: [(DeviceColor, [String])] = [
+                (.graphite, ["黑", "black", "midnight", "graphite"]),
+                (.blue, ["蓝", "blue"]), (.mint, ["绿", "green", "mint"]),
+                (.rose, ["粉", "pink", "rose"]), (.silver, ["银", "白", "white", "silver"])
+            ]
+            return keywords.first { $0.1.contains { name.localizedCaseInsensitiveContains($0) } }?.0.color(for: "")
+                ?? ListeningTheme.accent
+        case .graphite: return .primary
+        case .blue: return .blue
+        case .mint: return .teal
+        case .rose: return .pink
+        case .silver: return .gray
+        }
     }
 }
 
@@ -101,14 +173,34 @@ enum HeadphoneModel {
         ("Beats Studio Buds", ["0x2011"]),
         ("Beats Studio 3", ["0x2009"]),
         ("Beats Solo 4", ["0x2025"]),
-        ("Beats Solo Buds", ["0x2026"])
+        ("Beats Solo Buds", ["0x2026"]),
+        ("Sony WH-1000XM4", ["WH-1000XM4"]),
+        ("Sony WH-1000XM5", ["WH-1000XM5"]),
+        ("Sony WH-1000XM6", ["WH-1000XM6"]),
+        ("Sony WF-1000XM5", ["WF-1000XM5"]),
+        ("Bose QuietComfort Ultra", ["QuietComfort Ultra"]),
+        ("Bose QuietComfort 45", ["QuietComfort 45", "QC45"]),
+        ("Redmi Buds 5", []),
+        ("Redmi Buds 5 Pro", []),
+        ("Redmi Buds 6", []),
+        ("Redmi Buds 6 Pro", []),
+        ("Xiaomi Buds 5", []),
+        ("Galaxy Buds2 Pro", ["SM-R510"]),
+        ("Galaxy Buds3", ["SM-R530"]),
+        ("Galaxy Buds3 Pro", ["SM-R630"]),
+        ("Nothing Ear (a)", []),
+        ("Sennheiser Momentum 4", ["MOMENTUM 4 Wireless"]),
+        ("Soundcore Liberty 4 NC", ["Liberty 4 NC"]),
+        ("Shokz OpenRun Pro 2", ["OpenRun Pro 2"])
     ]
 
     static let choices = products.map(\.0)
 
     static func identify(_ model: String) -> String? {
         let search = model.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return products.first { _, codes in codes.contains { $0.lowercased() == search } }?.0
+        return products.first { name, codes in
+            name.lowercased() == search || codes.contains { $0.lowercased() == search }
+        }?.0
     }
 }
 
@@ -116,13 +208,15 @@ struct HeadphoneIcon: View {
     let device: DeviceStats
     let model: String?
     let size: CGFloat
+    var appearance: DeviceColor = .automatic
 
     var body: some View {
+        let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
         Image(systemName: Fmt.symbol(for: model ?? device.displayName))
             .font(.system(size: size, weight: .medium))
-            .foregroundStyle(ListeningTheme.accent)
+            .foregroundStyle(tint)
             .frame(width: size + 22, height: size + 22)
-            .background(ListeningTheme.accentFill, in: RoundedRectangle(cornerRadius: 12))
+            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
             .accessibilityHidden(true)
     }
 }
@@ -137,6 +231,7 @@ struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
     @Binding var source: ReportSource
     let combined: DeviceStats?
+    let devices: [DeviceStats]
     let backup: HealthExport?
     let importing: Bool
     let importFile: (URL) -> Void
@@ -145,10 +240,19 @@ struct SettingsView: View {
     @State private var showImporter = false
     @State private var confirmRemove = false
     @State private var pickerError: String?
+    @AppStorage("preferences.countedGap") private var countedGap = 0
+    @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
 
     var body: some View {
         ListeningPage {
-            ListeningHeading(title: L10n.text("设置"))
+            ListeningHeading(title: L10n.text("个人"))
+            ProfileEditor()
+            if let combined {
+                PersonalRecords(stats: combined)
+                navigationEntry("年度报告", symbol: "calendar.badge.clock") {
+                    AnnualReportView(combined: combined, devices: devices)
+                }
+            }
             VStack(alignment: .leading, spacing: 13) {
                 Text(L10n.text("数据来源")).font(.headline)
                 Picker(L10n.text("数据来源"), selection: $source) {
@@ -159,6 +263,14 @@ struct SettingsView: View {
                 if let backup {
                     Text(L10n.format("导出日期 %@", Fmt.date(backup.date))).font(.caption)
                         .foregroundStyle(ListeningTheme.secondary)
+                }
+                if source == .health {
+                    Picker(L10n.text("健康记录读取范围"), selection: $healthHistoryDays) {
+                        Text(L10n.text("全部")).tag(0)
+                        Text(L10n.text("今天")).tag(1)
+                        Text(L10n.text("近 7 天")).tag(7)
+                        Text(L10n.text("近 30 天")).tag(30)
+                    }
                 }
                 Button {
                     showImporter = true
@@ -177,19 +289,10 @@ struct SettingsView: View {
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
             }
             .listeningPanel()
-            NavigationLink {
+            navigationEntry("排行榜", symbol: "trophy") {
                 LeaderboardView(combined: combined)
-                    .toolbar(.visible, for: .navigationBar)
-            } label: {
-                HStack {
-                    Label(L10n.text("排行榜"), systemImage: "trophy")
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
-                }
-                .listeningPanel()
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            navigationEntry("整理今日概览", symbol: "rectangle.3.group") { DailyLayoutView() }
             VStack(alignment: .leading, spacing: 13) {
                 Text(L10n.text("外观与语言")).font(.headline)
                 Picker(L10n.text("主题"), selection: $preferences.theme) {
@@ -202,6 +305,12 @@ struct SettingsView: View {
             }
             .listeningPanel()
             VStack(alignment: .leading, spacing: 11) {
+                Picker(L10n.text("计入聆听空档"), selection: $countedGap) {
+                    Text(L10n.text("关闭")).tag(0)
+                    ForEach([30, 60, 120, 180], id: \.self) { seconds in
+                        Text(L10n.format("%lld 秒", Int64(seconds))).tag(seconds)
+                    }
+                }
                 Toggle(L10n.text("每日时长目标"), isOn: Binding(
                     get: { preferences.dailyLimit > 0 },
                     set: { preferences.dailyLimit = $0 ? 60 : 0 }
@@ -218,6 +327,12 @@ struct SettingsView: View {
                 }
                 Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
                     .font(.subheadline)
+                Link(destination: URL(string: "https://github.com/Matrtex/PodHours/issues/new")!) {
+                    Label(L10n.text("意见反馈"), systemImage: "bubble.left")
+                }
+                Link(destination: URL(string: "https://github.com/Matrtex/PodHours/releases")!) {
+                    Label(L10n.text("版本记录"), systemImage: "clock.arrow.circlepath")
+                }
             }
             .listeningPanel()
         }
@@ -232,5 +347,21 @@ struct SettingsView: View {
         .confirmationDialog(L10n.text("移除导入记录？"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(L10n.text("移除"), role: .destructive, action: removeImport)
         }
+    }
+
+    private func navigationEntry<Destination: View>(_ title: String, symbol: String,
+                                                    @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink {
+            destination().toolbar(.visible, for: .navigationBar)
+        } label: {
+            HStack {
+                Label(L10n.text(title), systemImage: symbol)
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
+            }
+            .listeningPanel()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

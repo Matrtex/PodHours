@@ -14,16 +14,19 @@ targets:
     platform: iOS
     sources:
       - path: PodsStats
+      - path: Shared
     dependencies:
       - package: ZIPFoundation
+      - target: PodsStatsWidgets
+        embed: true
     info:
       path: PodsStats/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, en]
-        CFBundleShortVersionString: "2.1.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "2.2.0"
+        CFBundleVersion: "4"
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "在本机分析耳机音频暴露记录，生成聆听报告。确认加入公开排行榜后，将分享昵称与当月聆听分钟数。"
@@ -35,6 +38,7 @@ targets:
       path: PodsStats/PodsStats.entitlements
       properties:
         com.apple.developer.healthkit: true
+        com.apple.security.application-groups: [group.com.erdong97.podsstats]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats
@@ -45,3 +49,26 @@ targets:
       build:
         targets:
           PodsStats: all
+  PodsStatsWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PodsStatsWidgets
+      - path: Shared
+    info:
+      path: PodsStatsWidgets/Info.plist
+      properties:
+        CFBundleShortVersionString: "2.2.0"
+        CFBundleVersion: "4"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: PodsStatsWidgets/PodsStatsWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.erdong97.podsstats]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.widgets
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
