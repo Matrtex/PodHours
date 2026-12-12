@@ -254,7 +254,8 @@ export function installWorkspaceLock() {
   function render() {
     clearInterval(waitTimer);
     title.textContent = msg(mode === 'unlock' ? 'unlock' : 'settings');
-    close.hidden = mode === 'unlock';
+    close.hidden = mode === 'unlock' && (unavailable || configuration.scope !== 'workspace'
+      || !publicRoutes.has(location.hash));
     close.setAttribute('aria-label', msg('close'));
     content.replaceChildren();
     const status = document.createElement('p');
@@ -321,7 +322,7 @@ export function installWorkspaceLock() {
 
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', (event) => {
-    if (mode === 'unlock') event.preventDefault();
+    if (close.hidden) event.preventDefault();
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;

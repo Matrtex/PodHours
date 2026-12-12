@@ -16,7 +16,7 @@
 }
 
 .workspace-lock-content {
-  padding-block-start: 12px;
+  padding: 14px clamp(14px, 5vw, 22px) 20px;
 }
 
 .workspace-lock-content label {
@@ -49,6 +49,10 @@
 
 .workspace-blocking dialog.workspace-lock::backdrop {
   background: var(--background);
+}
+
+.workspace-blocking {
+  overflow: hidden;
 }
 
 .workspace-restricted :is(.join-panel, #loaded-report-banner) {
