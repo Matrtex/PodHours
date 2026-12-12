@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "models": {
     "AirPods Pro 3": {
       "official": true,
@@ -1722,6 +1722,594 @@
         "weight": "标准/Pro/Max/Ultra 各车型配置 10–25 扬声器不等",
         "weight_en": "10 to 25 speakers depending on Standard / Pro / Max / Ultra trim"
       }
+    },
+    "AirPods 5": {
+      "official": true,
+      "release": "2026",
+      "url": "https://www.apple.com/airpods/",
+      "zh": "Apple 2026 年新一代半入耳无线耳机，搭载 Apple H2 芯片并将开放式主动降噪能力较前代提升最高 50%，首次升级至 IP57 防尘抗水并支持耳机柄滑触音量调节与 Apple Intelligence 实时翻译。",
+      "en": "Apple's 2026 open-fit earbuds powered by the H2 chip, improving open-ear ANC by up to 50%, introducing IP57 dust/water resistance, stem swipe volume controls, and Live Translation via Apple Intelligence.",
+      "specs": {
+        "driver": "Apple H2 芯片 · 定制高振幅声学动圈",
+        "driver_en": "Apple H2 chip · Custom high-excursion acoustic driver",
+        "anc": "增强型半入耳主动降噪（最高提升 50%）· 自适应音频 · 对话感知",
+        "anc_en": "Enhanced open-ear ANC (up to 50% stronger) · Adaptive Audio",
+        "connectivity": "蓝牙 5.3 · 个性化空间音频 · Apple Intelligence 实时翻译",
+        "connectivity_en": "Bluetooth 5.3 · Personalized Spatial Audio · Live Translation",
+        "battery": "单次最长 4 小时（降噪开）/ 无线充电盒最长 5 小时 · 总计 20–22 小时",
+        "battery_en": "Up to 4–5 hrs single charge (ANC) · 20–22 hrs with USB-C case",
+        "protection": "IP57 防尘抗汗抗水 · 查找定位扬声器（无线充电盒）",
+        "protection_en": "IP57 dust & water resistant · Precision Find My speaker",
+        "weight": "无硅胶塞轻巧半入耳设计 · 耳机柄触控滑条",
+        "weight_en": "Open-fit tip-free geometry · On-stem volume touch control"
+      }
+    },
+    "HUAWEI FreeBuds Pro 5": {
+      "official": true,
+      "release": "2025-2026",
+      "url": "https://consumer.huawei.com/en/audio/",
+      "zh": "华为声学旗舰入耳式降噪耳机，配备超线性双磁双单元声学架构与双 DSP + 双 DAC 独立处理链路，支持星闪音频（NearLink Audio）无损高码率传输、蓝牙 6.0 与双引擎 AI 深度降噪。",
+      "en": "Huawei's flagship dual-driver earbuds combining ultra-linear dual-magnet transducers with Dual DSP + Dual DAC processing, NearLink Audio high-bitrate transmission, Bluetooth 6.0, and Dual-Engine AI ANC.",
+      "specs": {
+        "driver": "超线性双磁双单元 · 双 DSP + 双 DAC 架构（10 Hz–48 kHz）",
+        "driver_en": "Ultra-linear dual-magnet dual drivers · Dual DSP + Dual DAC (10 Hz–48 kHz)",
+        "anc": "双引擎 AI 智能动态主动降噪 · 双向清晰通话降噪",
+        "anc_en": "Dual-Engine AI dynamic ANC · AI call voice enhancement",
+        "connectivity": "NearLink Audio 星闪音频 · 蓝牙 6.0 · 双设备同时连接",
+        "connectivity_en": "NearLink Audio · Bluetooth 6.0 · Dual-device multipoint",
+        "battery": "单次 6 小时（降噪开）/ 9 小时（降噪关）· 配盒最长 38 小时",
+        "battery_en": "Up to 6 hrs (ANC on) / 9 hrs (off) · 38 hrs total with case",
+        "protection": "耳机 IP57 防尘抗水（充电盒 IP54）",
+        "protection_en": "IP57 earbuds · IP54 charging case",
+        "weight": "贴合人体工学入耳腔体",
+        "weight_en": "Ergonomic sealed in-ear fit"
+      }
+    },
+    "Xiaomi Buds 6": {
+      "official": true,
+      "release": "2025-2026",
+      "url": "https://www.mi.com/global/",
+      "zh": "小米旗舰半入耳舒适降噪耳机，单耳轻至约 4.4 g，搭载三磁 24K 镀金振膜动圈并经哈曼金耳朵团队联合调音，支持 49 dB 自适应降噪、aptX Lossless 无损传输及兼容苹果和安卓双查找网络。",
+      "en": "Featherlight 4.4 g semi-in-ear flagship featuring triple-magnet 24K gold-plated diaphragm drivers tuned by Harman Golden Ear, 49 dB adaptive ANC, aptX Lossless, and dual Apple/Google Find My support.",
+      "specs": {
+        "driver": "三磁 24K 镀金振膜动圈 · 哈曼金耳朵联合调音",
+        "driver_en": "Triple-magnet 24K gold-plated diaphragm · Harman Golden Ear tuning",
+        "anc": "半入耳自适应主动降噪（深至 49 dB）",
+        "anc_en": "Adaptive semi-in-ear ANC (up to 49 dB)",
+        "connectivity": "蓝牙 5.4 · Snapdragon Sound · aptX Lossless / LC3",
+        "connectivity_en": "Bluetooth 5.4 · Snapdragon Sound · aptX Lossless / LC3",
+        "battery": "单耳最长约 6 小时 · 配 475mAh 充电盒总计 30–35 小时",
+        "battery_en": "Up to 6 hrs buds · 30–35 hrs total with 475mAh case",
+        "protection": "同时支持 Apple Find My 与 Google 查找网络",
+        "protection_en": "Cross-platform Apple Find My & Google Find My Device",
+        "weight": "单耳约 4.4 g · 超轻半入耳佩戴",
+        "weight_en": "Approx. 4.4 g per bud · Ultra-light open fit"
+      }
+    },
+    "Bose QuietComfort Ultra Headphones (2nd Gen)": {
+      "official": true,
+      "release": "2025-2026",
+      "url": "https://www.bose.com/",
+      "zh": "Bose 第二代旗舰消噪头戴耳机，搭载 CustomTune 智能耳道声场校准与沉浸空间音频（Immersive Audio），支持蓝牙 5.4、aptX Adaptive（含 aptX Lossless）及 USB-C 无损有线数字音频输入，续航达 30 小时。",
+      "en": "Second-gen Bose flagship over-ear headphones combining CustomTune calibration and Bose Immersive Audio with Bluetooth 5.4, aptX Lossless/Adaptive, USB-C wired digital audio, and up to 30 hours battery.",
+      "specs": {
+        "driver": "定制全频发声单元 + CustomTune 耳道声场自适应校准",
+        "driver_en": "Custom drivers + Bose CustomTune ear-canal calibration",
+        "anc": "旗舰消噪模式（Quiet / Aware / 沉浸模式）",
+        "anc_en": "Flagship proprietary ANC + Aware + Immersive modes",
+        "connectivity": "蓝牙 5.4 多点连接 · aptX Lossless / Adaptive · USB-C 有线音频",
+        "connectivity_en": "Bluetooth 5.4 Multipoint · aptX Lossless · USB-C digital audio",
+        "battery": "连续播放最长 30 小时",
+        "battery_en": "Up to 30 hrs continuous playback",
+        "protection": "金属铝合金转轴 + 蛋白皮记忆耳罩",
+        "protection_en": "Aluminum hinges + plush protein-leather cushions",
+        "weight": "约 250–264 g · 折叠便携收纳设计",
+        "weight_en": "Approx. 250–264 g · Foldable travel frame"
+      }
+    },
+    "Marshall Monitor III A.N.C.": {
+      "official": true,
+      "release": "2024-09",
+      "url": "https://www.marshall.com/",
+      "zh": "Marshall 摇滚包耳旗舰降噪耳机，采用 32 mm 定制动圈与极轻柔 250 g 可折叠机身，配合自适应主动降噪可连续使用 70 小时（关闭降噪高达 100 小时），配备经典金色五向控制旋钮与 Soundstage 空间声场模式。",
+      "en": "Marshall's 250 g foldable over-ear flagship featuring custom 32 mm dynamic drivers, Adaptive ANC delivering 70 hours of playtime (100 hours ANC off), iconic multi-directional brass knob, and Soundstage spatial mode.",
+      "specs": {
+        "driver": "32 mm 定制动圈单元（35 Ω · 20 Hz–20 kHz）",
+        "driver_en": "32 mm custom dynamic drivers (35 Ω · 20 Hz–20 kHz)",
+        "anc": "自适应主动降噪 + 通透模式 · Soundstage 空间音效",
+        "anc_en": "Adaptive ANC + Transparency + Soundstage spatial audio",
+        "connectivity": "蓝牙 5.3 LE Audio · LC3 / AAC / SBC · USB-C 转 3.5 mm 有线",
+        "connectivity_en": "Bluetooth 5.3 LE Audio · LC3 / AAC / SBC · USB-C to 3.5 mm",
+        "battery": "70 小时（降噪开）/ 100 小时（降噪关）· 快充 15 分钟听 12 小时",
+        "battery_en": "70 hrs (ANC on) / 100 hrs (off) · 15-min fast charge = 12 hrs",
+        "protection": "可折叠摇滚荔枝纹机身 + 原厂绒布硬壳包",
+        "protection_en": "Collapsible pebbled vinyl chassis + velvet-lined hard case",
+        "weight": "仅重 250 g（极其轻盈舒适长戴）",
+        "weight_en": "Lightweight 250 g over-ear build"
+      }
+    },
+    "Marshall Emberton III": {
+      "official": true,
+      "release": "2024-08",
+      "url": "https://www.marshall.com/",
+      "zh": "Marshall 第三代经典便携蓝牙音箱，内置双 2 英寸全频单元与双无源辐射器实现 360° True Stereophonic 全向立体声与动态响度平衡，具备 IP67 防尘防水机身与 32+ 小时超长续航，支持蓝牙 Auracast 广播音频。",
+      "en": "Third-generation portable Marshall speaker with dual 2-inch drivers and passive radiators for 360° True Stereophonic sound, Dynamic Loudness, IP67 rugged waterproofing, 32+ hours battery, and Auracast readiness.",
+      "specs": {
+        "driver": "双 2 英寸全频单元 + 双无源辐射器 · 双 Class-D 功放",
+        "driver_en": "Dual 2-inch full-range + passive radiators · Dual Class-D amps",
+        "anc": "True Stereophonic 360° 全向立体声 + 动态响度 · 内置通话麦",
+        "anc_en": "True Stereophonic 360° dispersion + Dynamic Loudness + mic",
+        "connectivity": "蓝牙 5.3 LE Audio（Auracast 广播兼容 · 最高百米空旷距离）",
+        "connectivity_en": "Bluetooth 5.3 LE Audio (Auracast ready)",
+        "battery": "32+ 小时持久续航 · 快充 20 分钟续航 6 小时",
+        "battery_en": "32+ hrs battery · 20-min quick charge = 6 hrs",
+        "protection": "IP67 级防尘防水（1 米水深浸泡 30 分钟防护）",
+        "protection_en": "IP67 dust & waterproof (1 m for 30 mins)",
+        "weight": "68 × 160 × 76.9 mm · 重约 0.7 kg",
+        "weight_en": "68 × 160 × 76.9 mm · 0.7 kg"
+      }
+    },
+    "Bowers & Wilkins Pi8": {
+      "official": true,
+      "release": "2024-08",
+      "url": "https://www.bowerswilkins.com/",
+      "zh": "宝华韦健参考级真无线旗舰耳塞，将 Px8 头戴的 12 mm 碳膜单元下放至入耳腔体，搭载 24-bit 高性能 DSP 与独立 DAC/耳放；智能充电盒不仅支持 aptX Lossless，更可直接插线将航空娱乐或 3.5mm 音源无线转发至耳机。",
+      "en": "Bowers & Wilkins' reference TWS flagship inheriting Px8-grade 12 mm Carbon Cone drivers, dedicated 24-bit DSP/DAC, aptX Lossless support, and a Smartcase capable of wireless audio retransmission via USB-C or 3.5 mm.",
+      "specs": {
+        "driver": "12 mm 碳膜锥盆动圈单元 + 独立 24-bit DAC 与耳放",
+        "driver_en": "12 mm Carbon Cone drivers + dedicated 24-bit DSP/DAC",
+        "anc": "定制自适应主动降噪 · 3 麦克风波束清晰通话",
+        "anc_en": "Bespoke Adaptive ANC · 3 mics per bud for calls",
+        "connectivity": "蓝牙 5.4 多点 · aptX Lossless / Adaptive · 充电盒无线发射器",
+        "connectivity_en": "Bluetooth 5.4 · aptX Lossless · Retransmission Smartcase",
+        "battery": "单次 6.5 小时（降噪开）· 配充电盒共 20 小时 · 支持无线充",
+        "battery_en": "6.5 hrs buds (ANC on) · 20 hrs total · Wireless charging",
+        "protection": "IP54 级防尘防水 · 5 段自定义硬件 EQ",
+        "protection_en": "IP54 earbuds · 5-band customizable TrueSound EQ",
+        "weight": "单耳 7 g · 充电盒 46 g",
+        "weight_en": "7 g per bud · 46 g case"
+      }
+    },
+    "Sonos Ace": {
+      "official": true,
+      "release": "2024-06",
+      "url": "https://www.sonos.com/",
+      "zh": "Sonos 首款无线包耳降噪耳机，配备定制 40 mm 动圈单元、动态头部追踪杜比空间音频及世界级主动降噪，独有 TV Audio Swap 一键将 Sonos 回音壁电视伴音无缝切换至耳机，支持 aptX Lossless 与 USB-C 无损直连。",
+      "en": "Sonos' debut over-ear wireless headphones with custom 40 mm drivers, Dolby Atmos head tracking, ANC with Aware Mode, exclusive TV Audio Swap from Sonos soundbars, aptX Lossless, and wired USB-C lossless audio.",
+      "specs": {
+        "driver": "定制 40 mm 动圈单元 · Dolby Atmos 空间声场与头部追踪",
+        "driver_en": "Custom 40 mm dynamic drivers · Dolby Atmos head tracking",
+        "anc": "主动降噪 + Aware 通透模式 · 8 麦克风精准拾音消噪",
+        "anc_en": "Active Noise Cancellation + Aware Mode · 8-mic array",
+        "connectivity": "蓝牙 5.4 · aptX Lossless / Adaptive · USB-C 与 3.5 mm · TV 音频接力",
+        "connectivity_en": "Bluetooth 5.4 · aptX Lossless · USB-C/3.5mm · TV Audio Swap",
+        "battery": "开启降噪最长 30 小时 · 快充 3 分钟听 3 小时",
+        "battery_en": "Up to 30 hrs (ANC on) · 3-min rapid charge = 3 hrs",
+        "protection": "不锈钢伸缩臂 + 可拆卸磁吸记忆海绵耳垫",
+        "protection_en": "Stainless steel headband · Replaceable magnetic cushions",
+        "weight": "约 312 g · 轻薄环保毛毡收纳盒",
+        "weight_en": "Approx. 312 g · Recycled felt travel case"
+      }
+    },
+    "Audio-Technica ATH-M50xBT2": {
+      "official": true,
+      "release": "2021-08",
+      "url": "https://www.audio-technica.com/",
+      "zh": "铁三角监听传奇 M50x 无线升级二代，沿用经典 45 mm CCAW 音圈大动圈单元，内置 AKM AK4331 独立音频 DAC 芯片并支持 LDAC 高解析编码与双设备多点配对，续航长达 50 小时。",
+      "en": "Second-generation wireless evolution of the legendary M50x studio monitor, keeping the 45 mm CCAW drivers while integrating an AK4331 DAC, LDAC wireless streaming, multipoint pairing, and 50-hour battery life.",
+      "specs": {
+        "driver": "45 mm CCAW 音圈动圈单元 + AK4331 音频 DAC 芯片",
+        "driver_en": "45 mm CCAW voice-coil drivers + AK4331 DAC",
+        "anc": "封闭监听高隔音设计 + 双波束成形清晰语音麦克风",
+        "anc_en": "Closed-back studio isolation + dual beamforming call mics",
+        "connectivity": "蓝牙 5.0 多点连接 · LDAC / AAC / SBC · 附 3.5 mm 线缆",
+        "connectivity_en": "Bluetooth 5.0 Multipoint · LDAC / AAC / SBC · 3.5 mm cable",
+        "battery": "最长 50 小时连续续航 · USB-C 快充 10 分钟听 3 小时",
+        "battery_en": "Up to 50 hrs battery · 10-min USB-C charge = 3 hrs",
+        "protection": "90° 旋转监测耳罩 + 可折叠专业耐用结构",
+        "protection_en": "90° swiveling earcups · Collapsible studio build",
+        "weight": "约 307 g（不含线）",
+        "weight_en": "Approx. 307 g (without cable)"
+      }
+    },
+    "FiiO FT1": {
+      "official": true,
+      "release": "2024-08",
+      "url": "https://www.fiio.com/",
+      "zh": "飞傲采用实木耳壳打造的封闭式大动圈头戴 Hi-Fi 耳机，搭载罕见的 60 mm 纳米木纤维复合振膜（北欧云杉+碳纤维），配备 W 形悬边与低阻高敏易推设计，标配 3.5 mm 单端及 4.4 mm 平衡发烧耳机线。",
+      "en": "FiiO's closed-back audiophile headphones crafted with solid walnut or beech wood earcups housing massive 60 mm nano-wood fiber drivers (10 Hz–40 kHz), easy-to-drive 32 Ω load, and both 3.5 mm and 4.4 mm balanced cables.",
+      "specs": {
+        "driver": "60 mm 纳米木纤维复合振膜动圈（32 Ω · 98 dB/mW · 10 Hz–40 kHz）",
+        "driver_en": "60 mm nano-wood fiber drivers (32 Ω · 98 dB/mW · 10 Hz–40 kHz)",
+        "anc": "黑胡桃/山毛榉实木腔体 + U 形吸音棉声学阻尼（降噪达 26 dB）",
+        "anc_en": "Solid wood closed-back cups + U-shaped acoustic damping (-26 dB)",
+        "connectivity": "可换双 3.5 mm 接口 · 附带 3.5 mm 单端与 4.4 mm 平衡编织线",
+        "connectivity_en": "Detachable dual 3.5 mm · Includes 3.5 mm & 4.4 mm balanced cables",
+        "battery": "无源有线 Hi-Fi 直驱，无需电池供电",
+        "battery_en": "Passive wired audiophile operation",
+        "protection": "滚珠滑动金属头梁 + 透气蛋白皮拼接织物耳垫",
+        "protection_en": "Steel slide headband + breathable hybrid earpads",
+        "weight": "约 340 g（不含线）",
+        "weight_en": "Approx. 340 g (without cable)"
+      }
+    },
+    "SteelSeries Arctis Nova Pro Wireless": {
+      "official": true,
+      "release": "2022-05",
+      "url": "https://steelseries.com/",
+      "zh": "赛睿旗舰双电热插拔电竞耳机，搭载 40 mm 钕磁单元与 4 麦克风混合主动降噪；配备支持双 USB-C 主机的 OLED 无线底座（2.4GHz 无损与蓝牙同步混音）及两块可热插拔 22 小时续航锂电池，实现永不断电开黑。",
+      "en": "SteelSeries' flagship dual-battery wireless gaming headset featuring 40 mm Neodymium drivers, 4-mic Hybrid ANC, simultaneous 2.4GHz + Bluetooth mixing via a dual-USB OLED GameDAC base station, and hot-swap dual batteries.",
+      "specs": {
+        "driver": "40 mm 钕磁高保真驱动单元（10 Hz–22 kHz · 38 Ω）",
+        "driver_en": "40 mm Neodymium drivers (10 Hz–22 kHz · 38 Ω)",
+        "anc": "4 麦克风混合主动降噪 + 可伸缩 ClearCast Gen 2 AI 降噪麦",
+        "anc_en": "4-mic Hybrid ANC + retractable ClearCast Gen 2 AI mic",
+        "connectivity": "2.4 GHz 超低延迟与蓝牙 5.0 同步混音 · 双路 USB-C 主机基站",
+        "connectivity_en": "Simultaneous 2.4 GHz + Bluetooth 5.0 · Dual-USB OLED Base",
+        "battery": "双电池热插拔系统共 44 小时（单块 22 小时，换电不断连）",
+        "battery_en": "44 hrs total Infinity Power System (dual 22-hr hot-swap batteries)",
+        "protection": "ComfortMAX 金属头带 + 伸缩全隐藏耳麦",
+        "protection_en": "ComfortMAX height-adjustable steel headband",
+        "weight": "无线含电池约 338 g",
+        "weight_en": "Approx. 338 g with battery"
+      }
+    },
+    "Audeze Maxwell": {
+      "official": true,
+      "release": "2023-02",
+      "url": "https://www.audeze.com/",
+      "zh": "Audeze 将发烧级 90 mm Fluxor 平面磁振膜引入无线全能耳麦的跨界杰作，采用 Fazor 相位管理与超薄 Uniforce 振膜（失真 <0.1%），提供超 80 小时惊人续航，并支持超低延迟无线、USB-C 24-bit/96kHz 与 LDAC/LE Audio。",
+      "en": "Audiophile-grade wireless headset packing massive 90 mm Audeze planar magnetic drivers with Fluxor magnets and Uniforce diaphragms (<0.1% THD), delivering 80+ hour battery life, ultra-low-latency wireless, USB-C 24/96, and LDAC.",
+      "specs": {
+        "driver": "90 mm 平面磁振膜（Fluxor 磁体 / Fazor / Uniforce · 10 Hz–50 kHz）",
+        "driver_en": "90 mm Planar Magnetic (Fluxor / Fazor / Uniforce · 10 Hz–50 kHz)",
+        "anc": "FILTER AI 实时环境消噪波束阵列 + 可拆卸舒尔级超心形杆麦",
+        "anc_en": "A.I. noise-filtering beamforming mics + detachable Shure boom mic",
+        "connectivity": "超低延迟 2.4GHz 加密狗 · 蓝牙 5.3 (LDAC / LC3plus) · USB-C 24/96",
+        "connectivity_en": "Ultra-low-latency dongle · BT 5.3 (LDAC / LC3plus) · USB-C 24/96",
+        "battery": "80+ 小时超长连续续航（80 dBA 测试）· 快充 20 分钟补电 25%",
+        "battery_en": "Over 80 hrs continuous battery · 20-min charge adds 25%",
+        "protection": "全铝金属框架与弹簧钢头梁 · 支持杜比全景声 / Tempest 3D",
+        "protection_en": "Reinforced aluminum & spring-steel chassis · Spatial audio",
+        "weight": "约 490 g（发烧大尺寸平面磁架构）",
+        "weight_en": "Approx. 490 g (full-size planar chassis)"
+      }
+    },
+    "Sennheiser IE 900": {
+      "official": true,
+      "release": "2021-06",
+      "url": "https://www.sennheiser-hearing.com/",
+      "zh": "森海塞尔入耳监听旗舰之巅，采用整块航空铝合金 CNC 五轴铣削一体腔体与独创 X3R 三腔赫姆霍兹吸音系统，以极简单颗调音精粹的 7 mm XWB 动圈单元呈现出极低失真（<0.05%）与通透自然的全频段解析。",
+      "en": "Sennheiser's flagship audiophile IEM milled from a solid aluminum block with proprietary X3R triple-resonator Helmholtz chambers around a single refined 7 mm XWB transducer (<0.05% THD, 5 Hz–48 kHz).",
+      "specs": {
+        "driver": "7 mm XWB 超宽频单动圈 + X3R 三腔吸音室（18 Ω · 5 Hz–48 kHz）",
+        "driver_en": "7 mm XWB single dynamic + X3R triple chambers (18 Ω · 5 Hz–48 kHz)",
+        "anc": "一体式精密铝合金声腔，总谐波失真 < 0.05% · 被动隔音 -26 dB",
+        "anc_en": "CNC milled aluminum unibody, THD <0.05% · -26 dB passive isolation",
+        "connectivity": "镀金 Fidelity+ MMCX 接口 · 标配 3.5 / 2.5 / 4.4 mm 三条防弹丝线",
+        "connectivity_en": "Fidelity+ MMCX · Includes 3.5 mm, 2.5 mm & 4.4 mm cables",
+        "battery": "无源有线参考级发烧耳机，推荐搭配平衡耳放驱动",
+        "battery_en": "Passive wired flagship (balanced 4.4 mm ready)",
+        "protection": "德国原厂精雕手组装配 · 含序列号认证",
+        "protection_en": "German-engineered anodized housing · Hand-assembled",
+        "weight": "单耳极轻约 4 g",
+        "weight_en": "Approx. 4 g per earpiece"
+      }
+    },
+    "Sennheiser IE 600": {
+      "official": true,
+      "release": "2022-03",
+      "url": "https://www.sennheiser-hearing.com/",
+      "zh": "采用航天级 AMLOY-ZR01 非晶锆金属粉末 3D 打印一体成型的发烧入耳耳机，具备高出普通钢材数倍的抗磨耐蚀性；内部配置双腔吸音结构与 7 mm TrueResponse 动圈单元，实现清亮饱满且富有情感张力的听感。",
+      "en": "In-ear audiophile monitor 3D-printed in Germany from aerospace AMLOY-ZR01 amorphous zirconium metal, featuring dual resonator chambers and a 7 mm TrueResponse driver for crisp, neutral, and resilient performance.",
+      "specs": {
+        "driver": "7 mm TrueResponse 动圈 + D2CA 双腔吸音（18 Ω · 4 Hz–46.5 kHz）",
+        "driver_en": "7 mm TrueResponse driver + dual chambers (18 Ω · 4 Hz–46.5 kHz)",
+        "anc": "非晶锆金属声腔极低谐振，被动隔音 -26 dB",
+        "anc_en": "AMLOY-ZR01 amorphous metal damping · -26 dB passive isolation",
+        "connectivity": "镀金 Fidelity+ MMCX · 标配 3.5 mm 单端与 4.4 mm 平衡线",
+        "connectivity_en": "Fidelity+ MMCX · 3.5 mm & 4.4 mm para-aramid cables",
+        "battery": "无源有线监听，高灵敏感 118 dB 极易驱动",
+        "battery_en": "Passive wired operation, 118 dB high sensitivity",
+        "protection": "抗刮耐腐蚀非晶锆金属外壳",
+        "protection_en": "Ultra-hard amorphous zirconium housing",
+        "weight": "单耳约 6 g",
+        "weight_en": "Approx. 6 g per earpiece"
+      }
+    },
+    "Sennheiser HD 660S2": {
+      "official": true,
+      "release": "2023-02",
+      "url": "https://www.sennheiser-hearing.com/",
+      "zh": "经典的 HD 600 系列开放式 Hi-Fi 头戴焕新演进版，38 mm 升级音圈将超低频延伸大幅下潜并保持 300 Ω 高阻高解析特质，声场开阔温润而不刺耳，原盒自带 6.3 mm 与发烧友偏爱的 4.4 mm 平衡线材。",
+      "en": "Evolution of Sennheiser's beloved open-back HD 600 series featuring refined 38 mm transducers with doubled sub-bass pressure, 300 Ω audiophile impedance, 8 Hz–41.5 kHz extension, and both 6.3 mm & 4.4 mm cables.",
+      "specs": {
+        "driver": "38 mm 高阻开放式动圈（300 Ω · 8 Hz–41.5 kHz · 失真 <0.04%）",
+        "driver_en": "38 mm open-back dynamic (300 Ω · 8 Hz–41.5 kHz · <0.04% THD)",
+        "anc": "全开放式透声声学网格（自然宽松声场 · 零封闭音染）",
+        "anc_en": "Open-back acoustic mesh (natural fatigue-free soundstage)",
+        "connectivity": "双端可换线设计 · 标配 6.3 mm 单端线 + 4.4 mm 平衡线 + 转接头",
+        "connectivity_en": "Detachable cable · Includes 6.3 mm, 4.4 mm balanced & adapter",
+        "battery": "无源有线 Hi-Fi（建议配合台式解码耳放发挥全力）",
+        "battery_en": "Passive high-impedance studio listening (amp recommended)",
+        "protection": "天鹅绒透气可换耳垫 · 爱尔兰精准装配",
+        "protection_en": "Velour earpads · Assembled in Ireland",
+        "weight": "约 260 g（不含线，极其轻盈无压）",
+        "weight_en": "Approx. 260 g (without cable)"
+      }
+    },
+    "HIFIMAN Edition XS": {
+      "official": true,
+      "release": "2021-11",
+      "url": "https://www.hifiman.com/",
+      "zh": "备受烧友推崇的性价比开放式平面磁平板头戴耳机，将高端机型的「隐形磁体（Stealth Magnets）」声学技术与 NEO 超纳米级振膜全面下放，大椭圆不对称耳罩配合 18 Ω 低阻带来宏阔立体与通透迅捷的解析表现。",
+      "en": "Renowned open-back planar magnetic headphones bringing HIFIMAN's Stealth Magnets acoustics and NEO supernano diaphragm to an accessible form factor with sweeping 8 Hz–50 kHz response and low 18 Ω load.",
+      "specs": {
+        "driver": "NEO 超纳米平面磁振膜 + 隐形磁体（18 Ω · 92 dB · 8 Hz–50 kHz）",
+        "driver_en": "NEO supernano planar + Stealth Magnets (18 Ω · 92 dB · 8–50 kHz)",
+        "anc": "全开放式网格百叶格栅（极大削弱声波反射畸变）",
+        "anc_en": "Open-back window shade grille for distortion-free stage",
+        "connectivity": "双 3.5 mm 可换线接口 · 兼容平衡升级线",
+        "connectivity_en": "Dual 3.5 mm detachable connectors",
+        "battery": "纯无源有线直推或台机驱动",
+        "battery_en": "Passive wired planar magnetic operation",
+        "protection": "大椭圆包耳混纺透气耳垫 + 减压头梁",
+        "protection_en": "Asymmetric spacious pads + ergonomic headband",
+        "weight": "约 405 g",
+        "weight_en": "Approx. 405 g"
+      }
+    },
+    "Bang & Olufsen Beoplay EX": {
+      "official": true,
+      "release": "2022-04",
+      "url": "https://www.bang-olufsen.com/",
+      "zh": "丹麦 B&O 将工业玻璃触控圆盘与人体工学短柄融合的高颜值真无线旗舰耳机，搭载 9.2 mm 强力电声动圈与自适应主动降噪，具备罕见的 IP57 全封闭防尘防水能力与阳极氧化铝高定充电盒。",
+      "en": "Danish luxury earbuds pairing tempered glass touch discs and brushed aluminum accents with 9.2 mm drivers, Adaptive ANC, IP57 waterproof protection, and a wireless-charging anodized aluminum case.",
+      "specs": {
+        "driver": "9.2 mm 定制电声动圈（32 Ω · 20 Hz–20 kHz）",
+        "driver_en": "9.2 mm electro-dynamic driver (32 Ω · 20 Hz–20 kHz)",
+        "anc": "自适应主动降噪 + 6 麦克风通话清晰阵列",
+        "anc_en": "Adaptive ANC + 6-mic call clarity array",
+        "connectivity": "蓝牙 5.2 多点连接 · aptX Adaptive / AAC / SBC",
+        "connectivity_en": "Bluetooth 5.2 Multipoint · aptX Adaptive / AAC / SBC",
+        "battery": "单次 6 小时（降噪开）/ 8 小时（关）· 配盒共 20 小时",
+        "battery_en": "Up to 6 hrs (ANC) / 8 hrs (off) · 20 hrs total",
+        "protection": "IP57 级防尘防水 · 钢化玻璃圆盘触控 + 铝制充电盒",
+        "protection_en": "IP57 dust & waterproof · Glass touch interface + aluminum case",
+        "weight": "单耳 6 g · 充电盒 53 g",
+        "weight_en": "6 g per bud · 53 g case"
+      }
+    },
+    "Soundcore Liberty 4 Pro": {
+      "official": true,
+      "release": "2024-10",
+      "url": "https://www.soundcore.com/",
+      "zh": "声阔同轴双单元旗舰降噪豆（10.5 mm 动圈 + 4.6 mm 钛振膜高音），以 7 颗环境声学传感器每 0.3 秒实时更新 Adaptive ANC 3.0 降噪曲线，充电盒首次自带屏幕与触控滑条即可快速切换降噪档位与气压计调节。",
+      "en": "Soundcore's coaxial dual-driver flagship featuring 7 sensors for real-time Adaptive ANC 3.0, LDAC Hi-Res audio, 40-hour total battery, and a smart charging case with an integrated display and touch bar.",
+      "specs": {
+        "driver": "ACAA 同轴双单元（10.5 mm 动圈 + 4.6 mm 钛高音 · 14 Hz–40 kHz）",
+        "driver_en": "Coaxial dual drivers (10.5 mm + 4.6 mm titanium · 14 Hz–40 kHz)",
+        "anc": "7 传感器 Adaptive ANC 3.0（带飞机气压高度自适应）",
+        "anc_en": "7-sensor Adaptive ANC 3.0 + barometric pressure calibration",
+        "connectivity": "蓝牙 5.3 多点 · LDAC / AAC / SBC · 空间音频",
+        "connectivity_en": "Bluetooth 5.3 · LDAC / AAC / SBC · Spatial Audio",
+        "battery": "单次最长 10 小时 · 配盒 40 小时 · 5 分钟闪充听 4 小时",
+        "battery_en": "Up to 10 hrs buds / 40 hrs total · 5-min charge = 4 hrs",
+        "protection": "IPX5 防汗防水 · 充电盒自带屏幕与滑动控制条",
+        "protection_en": "IPX5 sweat resistant · Screen & touch-bar smart case",
+        "weight": "轻量入耳式 · 6 麦克风 AI 抗风噪通话",
+        "weight_en": "Compact in-ear fit · 6-mic AI calls"
+      }
+    },
+    "JBL Live Beam 3": {
+      "official": true,
+      "release": "2024-06",
+      "url": "https://www.jbl.com/",
+      "zh": "JBL 人气触控彩屏智能盒入耳式降噪耳机，配备 10 mm 高解析动圈与 Hi-Res LDAC 支持，1.45 英寸智能充电盒触屏免掏手机即可调 EQ、切歌与看通知，续航总计高达 48 小时并具备 IP55 防护。",
+      "en": "Popular JBL stem earbuds with 10 mm Hi-Res drivers, True Adaptive Noise Cancelling, 48-hour total battery, IP55 protection, and a Smart Charging Case™ touchscreen for app-free playback, EQ, and notification control.",
+      "specs": {
+        "driver": "10 mm 定制高解析动圈（20 Hz–40 kHz · 16 Ω）",
+        "driver_en": "10 mm Hi-Res dynamic driver (20 Hz–40 kHz · 16 Ω)",
+        "anc": "True Adaptive ANC 实时耳道校准 + 6 麦克风降噪",
+        "anc_en": "True Adaptive ANC + 6-mic call clarity",
+        "connectivity": "蓝牙 5.3 多点 · Hi-Res Wireless · Personi-Fi 3.0 定制音效",
+        "connectivity_en": "Bluetooth 5.3 · Hi-Res Wireless · Personi-Fi 3.0",
+        "battery": "单次最长 12 小时 · 盒 36 小时（合计 48 小时，含无线充）",
+        "battery_en": "Up to 12 hrs buds + 36 hrs case (48 hrs total + wireless)",
+        "protection": "IP55 防尘防水 · 触控彩屏智能充电盒",
+        "protection_en": "IP55 dust/water resistant · Smart touchscreen case",
+        "weight": "单耳轻巧柄状设计",
+        "weight_en": "Lightweight stem earbuds"
+      }
+    },
+    "OPPO Enco X3": {
+      "official": true,
+      "release": "2024-10",
+      "url": "https://www.oppo.com/",
+      "zh": "OPPO 与北欧丹拿（Dynaudio）联合调音的双动圈超宽频降噪旗舰（11 mm 低音 + 6 mm 平面高音），搭载恒玄 BES2700 双核与四麦 50 dB / 5,500 Hz 超宽频深度主动降噪，支持 LHDC 5.0 超清无线无损与灵动空间音频。",
+      "en": "Co-engineered with Dynaudio, OPPO Enco X3 packs coaxial 11 mm woofer + 6 mm planar tweeter dual drivers, 50 dB / 5,500 Hz ultra-wideband ANC, LHDC 5.0 Hi-Res lossless audio, and IP55 durability.",
+      "specs": {
+        "driver": "丹拿共研同轴双单元（11 mm 低音 + 6 mm 高音）· BES2700 芯片",
+        "driver_en": "Dynaudio dual drivers (11 mm + 6 mm) · BES2700",
+        "anc": "人声实时自适应 50 dB 主动降噪（覆盖至 5,500 Hz 超宽频）",
+        "anc_en": "50 dB / 5,500 Hz ultra-wideband smart adaptive ANC",
+        "connectivity": "蓝牙 5.4 · LHDC 5.0 / AAC / SBC · 多设备流转",
+        "connectivity_en": "Bluetooth 5.4 · LHDC 5.0 / AAC / SBC · Dual connection",
+        "battery": "单耳 5.5–6.5h · 配盒 24–28h（有线及无线充电版本）",
+        "battery_en": "5.5–6.5 hrs (ANC) · Up to 28 hrs total · USB-C / wireless",
+        "protection": "IP55 防尘防水 · 仿皮革纹轻奢鹅卵石充电盒",
+        "protection_en": "IP55 dust & waterproof · Textured tactile case",
+        "weight": "单耳约 4.7–5.3 g · 盒重约 50 g",
+        "weight_en": "Approx. 4.7–5.3 g per bud · 50 g case"
+      }
+    },
+    "Shokz OpenFit 2": {
+      "official": true,
+      "release": "2025-01",
+      "url": "https://shokz.com/",
+      "zh": "韶音第二代不入耳开放式旗舰耳挂耳机，引入 DualBoost™ 双引擎分频声学架构（21×11 mm 独立大低频单元 + 高频单元）结合 2.0 超零度硅胶海豚弧耳挂，续航长达单次 11 小时 / 整机 48 小时且升级实体多功能按键。",
+      "en": "Shokz's second-generation open-ear flagship debuting DualBoost™ dual-driver acoustics (21×11 mm low-frequency unit + dedicated tweeter), Ultra-Soft Silicone 2.0 Dolphin Arc earhooks, IP55 resistance, and 48-hour total playback.",
+      "specs": {
+        "driver": "DualBoost™ 双引擎分频单元（21×11 mm 低音 + 高音 · 50Hz–40kHz）",
+        "driver_en": "DualBoost™ dual transducers (21×11 mm + tweeter · 50Hz–40kHz)",
+        "anc": "全开放 DirectPitch 2.0 定向防漏音 + AI 降噪双麦通话",
+        "anc_en": "Open-ear DirectPitch 2.0 + AI call noise cancellation",
+        "connectivity": "蓝牙 5.4 · 双设备多点连接 · AAC / SBC",
+        "connectivity_en": "Bluetooth 5.4 · Multipoint · AAC / SBC",
+        "battery": "单次 11 小时 · 配充电盒总计 48 小时 · 10 分钟快充 2 小时",
+        "battery_en": "11 hrs buds · 48 hrs total with case · 10-min charge = 2 hrs",
+        "protection": "IP55 运动抗汗防水 · 物理多功能防误触按键",
+        "protection_en": "IP55 sweat/splash resistant · Tactile physical buttons",
+        "weight": "单耳 9.4 g · 超软海豚弧钛丝耳挂",
+        "weight_en": "9.4 g per bud · Titanium memory earhook"
+      }
+    },
+    "Sony LinkBuds Fit": {
+      "official": true,
+      "release": "2024-10",
+      "url": "https://www.sony.com/",
+      "zh": "索尼轻量空气感贴合降噪豆（WF-LS910N），搭载集成处理器 V2 与可更换充气硅胶耳撑带来无压牢固佩戴，兼具主动降噪与自然通透环境声自动切换，支持 LDAC、LC3、头部手势及广域点按。",
+      "en": "Sony's ultra-lightweight ANC earbuds (WF-LS910N) featuring air-fitting replaceable wing supporters, Integrated Processor V2, automatic ANC/Ambient switching, LDAC & LC3 codecs, and Wide Area Tap controls.",
+      "specs": {
+        "driver": "Dynamic Driver X 声学调校 + 集成处理器 V2",
+        "driver_en": "Dynamic Driver X tuning + Integrated Processor V2",
+        "anc": "主动降噪 + 自适应声音控制 + 高自然度通透环境声",
+        "anc_en": "Active Noise Cancellation + Auto Ambient Sound Control",
+        "connectivity": "蓝牙 5.3 多点 · LDAC / LC3 / AAC / SBC · 广域点按",
+        "connectivity_en": "Bluetooth 5.3 · LDAC / LC3 / AAC / SBC · Wide Area Tap",
+        "battery": "单次约 5.5 小时（降噪开）/ 8 小时（关）· 配盒约 21 小时",
+        "battery_en": "5.5 hrs (ANC) / 8 hrs (off) · ~21 hrs total",
+        "protection": "IPX4 抗汗泼溅 · 轻柔中空充气硅胶撑耳翼",
+        "protection_en": "IPX4 splash proof · Hollow air-fitting silicone supporters",
+        "weight": "极轻量紧凑入耳贴合",
+        "weight_en": "Featherlight ergonomic fit"
+      }
+    },
+    "Sony LinkBuds Open": {
+      "official": true,
+      "release": "2024-10",
+      "url": "https://www.sony.com/",
+      "zh": "索尼标志性环形镂空全开放真无线耳机二代（WF-L910），全新 11 mm 环形中空动圈在完全保持外界环境声直通的同时提供饱满人声与节奏表现，搭载 V2 处理器并支持点头接听/摇头拒接及 22 小时总续航。",
+      "en": "Second-gen Sony open-ring wireless earbuds (WF-L910) featuring a newly engineered 11 mm ring driver for natural ambient transparency, Integrated Processor V2, head gesture controls, and 22 hours total battery.",
+      "specs": {
+        "driver": "11 mm 环形镂空全开放动圈 + 集成处理器 V2",
+        "driver_en": "11 mm open-ring driver + Integrated Processor V2",
+        "anc": "物理全通透开放听音（零耳压全天候感知环境）+ AI 通话拾音",
+        "anc_en": "True open-air acoustic transparency + AI voice pickup",
+        "connectivity": "蓝牙 5.3 多点 · LC3 / AAC / SBC · 头部手势接拒",
+        "connectivity_en": "Bluetooth 5.3 · LC3 / AAC / SBC · Head gesture controls",
+        "battery": "单次最长 8 小时 · 配盒 22 小时 · 快充 3 分钟听 1 小时",
+        "battery_en": "Up to 8 hrs single charge · 22 hrs total · 3-min = 1 hr",
+        "protection": "IPX4 防汗防泼 · 可更换空气耳翼支架",
+        "protection_en": "IPX4 resistant · Swappable air fitting supporters",
+        "weight": "极其轻量零堵塞佩戴",
+        "weight_en": "Zero-occlusion open-ring wear"
+      }
+    },
+    "JBL Flip 7": {
+      "official": true,
+      "release": "2025",
+      "url": "https://www.jbl.com/",
+      "zh": "JBL 经典柱形便携音箱重磅第七代，升级 IP68 级防尘防水及抗跌落保护，搭载全新 AI Sound Boost 实时动态低音算法（35W RMS 功率）并首次支持通过 USB-C 进行无损有线直传播放与 Auracast 多箱串联。",
+      "en": "Seventh-gen JBL cylindrical portable speaker boasting IP68 water/dust/drop protection, AI Sound Boost (35W RMS), lossless USB-C wired playback, Auracast multi-speaker pairing, and up to 16 hrs Playtime Boost.",
+      "specs": {
+        "driver": "45×80 mm 赛道低音 + 16 mm 独立高音（总计 35W RMS）",
+        "driver_en": "45×80 mm woofer + 16 mm tweeter (35W RMS total)",
+        "anc": "JBL AI Sound Boost 智能实时声压调校（防破音大动态）",
+        "anc_en": "JBL AI Sound Boost real-time acoustic optimization",
+        "connectivity": "蓝牙 5.4 · Auracast 多音箱串联 · USB-C 无损数字音频直连",
+        "connectivity_en": "Bluetooth 5.4 · Auracast · Lossless USB-C audio playback",
+        "battery": "最长 14–16 小时（开启 Playtime Boost）· 充电约 2.5 小时",
+        "battery_en": "Up to 14–16 hrs (Playtime Boost) · ~2.5 hrs charge",
+        "protection": "IP68 深度防水防尘 + 抗跌落防护 + 可换提手卡扣",
+        "protection_en": "IP68 waterproof, dustproof & drop-resistant chassis",
+        "weight": "182.5 × 69.5 × 71.5 mm · 重 0.56 kg",
+        "weight_en": "182.5 × 69.5 × 71.5 mm · 0.56 kg"
+      }
+    },
+    "JBL Charge 6": {
+      "official": true,
+      "release": "2025",
+      "url": "https://www.jbl.com/",
+      "zh": "集便携音箱与移动电源于一体的 JBL Charge 第六代，输出升级至 45W 澎湃功率并引入 AI Sound Boost 算法、Auracast 无限联机与无损 USB-C 播放，提供长达 28 小时的连续户外续航和 IP68 极强三防。",
+      "en": "Sixth-gen JBL Charge portable speaker and powerbank featuring upgraded 45W output with AI Sound Boost, Auracast broadcasting, lossless USB-C audio, IP68 waterproofing/drop resistance, and up to 28 hours battery.",
+      "specs": {
+        "driver": "53×93 mm 长冲程低音 + 20 mm 高音（约 40–45W RMS）",
+        "driver_en": "53×93 mm woofer + 20 mm tweeter (~40–45W RMS)",
+        "anc": "JBL AI Sound Boost 算法 + 户外澎湃声压输出",
+        "anc_en": "JBL AI Sound Boost DSP + outdoor high-SPL tuning",
+        "connectivity": "蓝牙 5.4 · Auracast 广播 · USB-C 音频与反向充电移动电源",
+        "connectivity_en": "Bluetooth 5.4 · Auracast · USB-C audio & powerbank out",
+        "battery": "最长 28 小时续航（含 Playtime Boost）",
+        "battery_en": "Up to 28 hrs battery life (with Playtime Boost)",
+        "protection": "IP68 防尘防水耐摔 + 便携肩带卡点",
+        "protection_en": "IP68 rugged waterproof & drop-proof enclosure",
+        "weight": "228.8 × 98.5 × 94 mm · 重约 0.96 kg",
+        "weight_en": "228.8 × 98.5 × 94 mm · ~0.96 kg"
+      }
+    },
+    "Shure SE846 (Gen 2)": {
+      "official": true,
+      "release": "2022-09",
+      "url": "https://www.shure.com/",
+      "zh": "舒尔四动铁经典监听旗舰第二代（SE846 Gen 2），利用独创低通滤波器打造如同独立低音炮的真实深潜低频，出厂自带平衡、暖声、通透及延伸 4 枚可换金属声学导管（最高隔噪 -37 dB）。",
+      "en": "Shure's quad high-definition Balanced Armature flagship (Gen 2) featuring a true subwoofer low-pass filter, -37 dB sound isolation, and 4 interchangeable metal nozzle inserts (Extended, Balanced, Warm, Bright).",
+      "specs": {
+        "driver": "4 动铁单元 + 真实物理低通声学滤波器（9 Ω · 114 dB）",
+        "driver_en": "Quad Balanced Armature + physical low-pass filter (9 Ω · 114 dB)",
+        "anc": "Sound Isolating™ 专业隔音高达 37 dB · 4 组可换声学导管",
+        "anc_en": "Sound Isolating™ up to -37 dB · 4 swappable tuning nozzles",
+        "connectivity": "MMCX 可换线接口 · 标配 3.5 mm 线（兼容蓝牙无线套件）",
+        "connectivity_en": "Detachable MMCX · 3.5 mm cable (Bluetooth adapter ready)",
+        "battery": "无源监听级入耳耳塞（适配舞台及随身高灵敏度直推）",
+        "battery_en": "Passive wired IEM (ultra-easy 9 Ω load)",
+        "protection": "耐磨透明/金属质感工程腔体 · 丰富的隔音耳塞套组",
+        "protection_en": "Durable translucent housing · Rich foam/silicone tip kit",
+        "weight": "人体工学绕耳防脱落专业设计",
+        "weight_en": "Ergonomic over-ear lock-in monitor fit"
+      }
+    },
+    "FiiO K11": {
+      "official": true,
+      "release": "2023-09",
+      "url": "https://www.fiio.com/",
+      "zh": "飞傲高颜值超薄桌面解码耳放一体机，内置 Cirrus Logic CS43198 DAC 芯片支持 32bit/384kHz 与 DSD256，提供 6.35 mm 单端及 1,400mW 大推力 4.4 mm 平衡输出，面板配定制 LCD 屏与 RGB 灯光标志。",
+      "en": "Sleek slimline desktop DAC and headphone amplifier built around the Cirrus Logic CS43198 (up to 384kHz/32-bit, DSD256), delivering up to 1,400 mW balanced 4.4 mm power, three gain tiers, and a custom LCD front readout.",
+      "specs": {
+        "driver": "CS43198 DAC + 低噪声三档增益平衡耳放电路（4.4 mm 达 1,400mW）",
+        "driver_en": "CS43198 DAC + 3-gain balanced amp (up to 1,400 mW @ 4.4 mm)",
+        "anc": "全平衡超低本底噪声电路 · 兼容 8–350 Ω 各级发烧耳机",
+        "anc_en": "Ultra-low noise floor balanced output · Drives 8–350 Ω",
+        "connectivity": "输入: USB-C / 光纤 / 同轴 · 输出: 4.4 mm 平衡 / 6.35 mm / RCA",
+        "connectivity_en": "In: USB-C / Opt / Coax · Out: 4.4 mm BAL / 6.35 mm / RCA",
+        "battery": "外部 12V / 2A 稳压直流电源供电",
+        "battery_en": "External DC 12V/2A regulated power supply",
+        "protection": "定制高对比度 VA LCD 数显屏幕 + RGB FiiO 顶标",
+        "protection_en": "Custom VA LCD readout + subtle RGB FiiO top emblem",
+        "weight": "147 × 133 × 32.3 mm · 重约 407 g",
+        "weight_en": "147 × 133 × 32.3 mm · 407 g"
+      }
+    },
+    "Redmi Buds 6 Pro": {
+      "official": true,
+      "release": "2024-11",
+      "url": "https://www.mi.com/global/",
+      "zh": "搭载小米首创「圈瓷同轴三单元」（双 6.7 mm 压电陶瓷高音 + 11 mm 镀钛低音）的高解析无线降噪耳机，支持最高 55 dB / 4kHz 超宽频深度主动降噪、LDAC/LC3 编码及动态头部追踪空间音频。",
+      "en": "Featuring Xiaomi's coaxial triple-driver acoustics (dual 6.7 mm piezoelectric tweeters + 11 mm titanium woofer), 55 dB / 4kHz ultra-wideband ANC, LDAC/LC3 support, head-tracking spatial audio, and 36-hour battery.",
+      "specs": {
+        "driver": "同轴三单元（双 6.7 mm 压电陶瓷高音 + 11 mm 镀钛低音）",
+        "driver_en": "Coaxial triple driver (dual 6.7 mm piezo tweeters + 11 mm woofer)",
+        "anc": "最高 55 dB / 4,000 Hz 主动降噪 · 抗风噪三麦通话",
+        "anc_en": "Up to 55 dB / 4 kHz ANC · 3-mic wind resistance",
+        "connectivity": "蓝牙 5.3 · LDAC / LC3 · 双设备流转 · 空间音频",
+        "connectivity_en": "Bluetooth 5.3 · LDAC / LC3 · Spatial head tracking",
+        "battery": "单次最长 9.5 小时 · 配充电盒总计 36 小时",
+        "battery_en": "Up to 9.5 hrs single charge · 36 hrs total with case",
+        "protection": "IP54 级防尘抗汗防水",
+        "protection_en": "IP54 dust & water resistance",
+        "weight": "紧凑入耳佩戴 · 多款炫彩配色",
+        "weight_en": "Compact ergonomic fit"
+      }
     }
   },
   "series": [
@@ -2120,6 +2708,226 @@
         "weight_en": "168 × 142 mm · 2.3 kg"
       },
       "prefix": "HomePod"
+    },
+    {
+      "prefix": "HUAWEI FreeBuds",
+      "official": true,
+      "release": "2022-2026",
+      "url": "https://consumer.huawei.com/en/audio/",
+      "zh": "华为 FreeBuds 无线声学系列涵盖入耳旗舰 Pro（双单元/L2HC/星闪无损）、半入耳数字系列及高性价比 i/SE 线，搭载智慧动态降噪、鸿蒙生态多设备流转与低延迟清晰通话。",
+      "en": "Huawei FreeBuds true wireless lineup spanning flagship Pro dual-driver ANC earbuds, open-fit models, and accessible SE/i variants with dynamic noise cancellation and HarmonyOS multipoint.",
+      "specs": {
+        "driver": "超感知动圈或超线性双单元架构",
+        "driver_en": "Dynamic or dual-driver acoustic transducers",
+        "anc": "智慧动态主动降噪与清晰人声通话算法",
+        "anc_en": "Intelligent Dynamic ANC & clear call noise reduction",
+        "connectivity": "蓝牙 5.x / 星闪音频 · L2HC / LDAC · 双设备流转",
+        "connectivity_en": "Bluetooth / NearLink · L2HC / LDAC · Dual-device",
+        "battery": "单耳约 5–9 小时 · 配盒 28–42 小时",
+        "battery_en": "5–9 hrs single charge · 28–42 hrs total",
+        "protection": "IP54–IP57 防尘防水抗汗",
+        "protection_en": "IP54–IP57 dust & water resistance",
+        "weight": "紧凑轻量化人体工学入耳或半入耳",
+        "weight_en": "Lightweight ergonomic TWS chassis"
+      }
+    },
+    {
+      "prefix": "Galaxy Buds",
+      "official": true,
+      "release": "2020-2026",
+      "url": "https://www.samsung.com/us/mobile-audio/",
+      "zh": "三星 Galaxy Buds 真无线音频家族包含 AKG 声学调校的 Pro 旗舰双单元、轻量 FE 与半入耳形态，支持 24-bit Samsung Seamless 无损编码、自适应降噪与 Galaxy AI 同传辅助。",
+      "en": "Samsung's Galaxy Buds TWS lineup (Pro, Buds, FE) combining 24-bit Samsung Seamless Codec, adaptive noise control, 360 Audio, and Galaxy AI interpreter features.",
+      "specs": {
+        "driver": "AKG 调校定制动圈或同轴高低音双扬声器",
+        "driver_en": "Custom woofer/tweeter two-way or AKG-tuned drivers",
+        "anc": "智能自适应主动降噪 + 环境声模式",
+        "anc_en": "Adaptive ANC & Ambient Sound mode",
+        "connectivity": "蓝牙 5.x · Samsung Seamless Codec (24-bit/96kHz)",
+        "connectivity_en": "Bluetooth 5.x · Samsung Seamless Hi-Fi Codec",
+        "battery": "约 5–8 小时单次 · 配盒 20–30 小时",
+        "battery_en": "5–8 hrs buds · 20–30 hrs with case",
+        "protection": "IPX2–IP57 防水防汗防护",
+        "protection_en": "IPX2–IP57 moisture & sweat protection",
+        "weight": "轻盈贴合耳甲腔或刀锋柄设计",
+        "weight_en": "Compact bean or blade-stem ergonomics"
+      }
+    },
+    {
+      "prefix": "Redmi Buds",
+      "official": true,
+      "release": "2022-2026",
+      "url": "https://www.mi.com/global/",
+      "zh": "小米 Redmi Buds 国民普及无线降噪系列，以越级多单元声学（Pro 版含压电陶瓷同轴高音）、46–55 dB 宽频主动降噪、LDAC 高解析与 36–42 小时超长整机续航深受日常通勤用户欢迎。",
+      "en": "Xiaomi's accessible Redmi Buds TWS line delivering multi-driver Pro models, 46–55 dB wide-band ANC, LDAC Hi-Res codecs, and up to 36–42 hrs total battery.",
+      "specs": {
+        "driver": "大口径镀钛动圈（Pro 款配同轴双/三单元）",
+        "driver_en": "Titanium dynamic or Pro coaxial multi-drivers",
+        "anc": "深度主动降噪（40–55 dB）与抗风噪通话",
+        "anc_en": "Wide-band ANC (40–55 dB) & wind-resistant calls",
+        "connectivity": "蓝牙 5.3 / 5.4 · 双设备智能切换 · Mi HyperOS 快连",
+        "connectivity_en": "Bluetooth 5.3/5.4 · Dual-device switching",
+        "battery": "单次 7–10 小时 · 整机续航 30–42 小时",
+        "battery_en": "7–10 hrs buds · 30–42 hrs total",
+        "protection": "IP54 防尘防水抗汗",
+        "protection_en": "IP54 dust & splash resistance",
+        "weight": "轻量小巧圆润充电盒",
+        "weight_en": "Featherlight daily carry case"
+      }
+    },
+    {
+      "prefix": "Sony LinkBuds",
+      "official": true,
+      "release": "2022-2025",
+      "url": "https://www.sony.com/electronics/headphones",
+      "zh": "索尼主打「始终连接现实与声音」的 LinkBuds 轻生活系列（覆盖环形开放式 Open、贴合降噪 Fit 与轻量豆 S），凭借 V1/V2 芯片、LDAC 与创新触控/手势交互适配全天多场景无压佩戴。",
+      "en": "Sony's comfort-first LinkBuds family (Open ring, Fit wing, S compact) powered by V1/V2 processors, adaptive ambient control, LDAC, and gesture/tap convenience.",
+      "specs": {
+        "driver": "专用高磁通量动圈或 11 mm 环形中空单元",
+        "driver_en": "High-power dynamic or 11 mm open ring driver",
+        "anc": "自然通透环境声控制（Fit/S 配备主动降噪）",
+        "anc_en": "Auto Ambient control (ANC on Fit/S models)",
+        "connectivity": "蓝牙 5.2 / 5.3 多点 · LDAC / LC3 / AAC / SBC",
+        "connectivity_en": "Bluetooth 5.2/5.3 · LDAC / LC3 / AAC / SBC",
+        "battery": "单耳 5.5–8 小时 · 配盒约 20–22 小时",
+        "battery_en": "5.5–8 hrs buds · ~20–22 hrs total",
+        "protection": "IPX4 防汗防泼水",
+        "protection_en": "IPX4 water resistance",
+        "weight": "超轻盈空气感耳撑贴合设计",
+        "weight_en": "Featherlight zero-fatigue wear"
+      }
+    },
+    {
+      "prefix": "Bowers & Wilkins Px7",
+      "official": true,
+      "release": "2022-2026",
+      "url": "https://www.bowerswilkins.com/",
+      "zh": "英国宝华韦健（Bowers & Wilkins）Px7 S2/S2e/S3 无线头戴家族，搭载角度倾斜调校的 40 mm 生物纤维振膜单元与升级 24-bit DSP，以织物金属交织的高级英伦工艺呈现精准从容的 Hi-Fi 无线音色。",
+      "en": "Bowers & Wilkins' Px7 wireless over-ear series pairing angled 40 mm bio-cellulose drivers with 24-bit DSP, aptX Adaptive/Lossless audio, and British textile-and-metal luxury craft.",
+      "specs": {
+        "driver": "40 mm 角度倾斜安装定制生物纤维动圈 + 24-bit DSP",
+        "driver_en": "Angled 40 mm custom bio-cellulose drivers + 24-bit DSP",
+        "anc": "6 麦克风混合主动降噪 + 环境通透模式",
+        "anc_en": "6-mic hybrid ANC + ambient pass-through",
+        "connectivity": "蓝牙 5.2/5.3 · aptX Adaptive / Lossless · USB-C 无损音频",
+        "connectivity_en": "Bluetooth 5.2/5.3 · aptX Adaptive/Lossless · USB-C",
+        "battery": "单次充电最长 30 小时 · 快充 15 分钟听 7 小时",
+        "battery_en": "Up to 30 hrs · 15-min quick charge = 7 hrs",
+        "protection": "声学编织布与金属质感铰链",
+        "protection_en": "Acoustic weave & refined metal yokes",
+        "weight": "约 300–307 g",
+        "weight_en": "Approx. 300–307 g"
+      }
+    },
+    {
+      "prefix": "Shokz Open",
+      "official": true,
+      "release": "2022-2026",
+      "url": "https://shokz.com/",
+      "zh": "韶音 Shokz 开放式运动声学矩阵（包含 OpenRun 骨传导系列、OpenSwim IP68 游泳款及 OpenFit 空气定向不入耳耳挂），全天候不堵塞耳道保障夜跑、骑行与泳池安全感知。",
+      "en": "Shokz's open-ear athletic audio lineup (OpenRun bone conduction, IP68 OpenSwim, and OpenFit air-conduction earhooks) designed to keep ear canals open for safe outdoor sports.",
+      "specs": {
+        "driver": "骨传导振子 / DualPitch 骨气双单元 / 定向空气单元",
+        "driver_en": "Bone conduction / DualPitch / Open-ear air drivers",
+        "anc": "开放耳道零隔绝保障户外安全 · 抗风噪双麦通话",
+        "anc_en": "Open-ear situational awareness · Wind-resistant mics",
+        "connectivity": "蓝牙 5.x（Swim 款配 MP3 本机存储模式）",
+        "connectivity_en": "Bluetooth 5.x (built-in MP3 on Swim editions)",
+        "battery": "连续播放 8–12 小时（OpenFit 配盒可达 28–48 小时）",
+        "battery_en": "8–12 hrs single run (up to 48 hrs with case on OpenFit)",
+        "protection": "IP55–IP68 强效抗汗防水或潜水防护",
+        "protection_en": "IP55–IP68 sweatproof / swim-proof chassis",
+        "weight": "记忆钛合金轻巧骨架约 26–30 g",
+        "weight_en": "Featherlight titanium alloy band (~26–30 g)"
+      }
+    },
+    {
+      "prefix": "Soundcore Liberty",
+      "official": true,
+      "release": "2022-2026",
+      "url": "https://www.soundcore.com/",
+      "zh": "Anker 声阔 Liberty 旗舰 TWS 线（含同轴圈铁 ACAA 架构的 Liberty 3 Pro / 4 / 4 Pro / 5），主打 LDAC 高解析无线认证、HearID 个性听感校准与深度自适应主动降噪。",
+      "en": "Anker Soundcore's flagship Liberty TWS series offering coaxial ACAA dual-driver clarity, LDAC Hi-Res certification, HearID personal hearing tuning, and multi-mode Adaptive ANC.",
+      "specs": {
+        "driver": "ACAA 同轴圈铁/双动圈复合单元",
+        "driver_en": "ACAA coaxial dual-driver / dynamic acoustic system",
+        "anc": "多传感器实时自适应降噪（最高 98.5% 环境消噪）",
+        "anc_en": "Multi-sensor adaptive noise cancellation",
+        "connectivity": "蓝牙 5.3+ 多点连接 · LDAC / AAC / SBC",
+        "connectivity_en": "Bluetooth 5.3+ Multipoint · LDAC / AAC / SBC",
+        "battery": "单次 8–10 小时 · 配充电盒 32–50 小时",
+        "battery_en": "8–10 hrs single · 32–50 hrs total with case",
+        "protection": "IPX4–IPX5 防水抗汗",
+        "protection_en": "IPX4–IPX5 water resistance",
+        "weight": "人体工学舒耳贴合入耳设计",
+        "weight_en": "Ergonomic cloud-comfort tips"
+      }
+    },
+    {
+      "prefix": "MOONDROP",
+      "official": true,
+      "release": "2021-2026",
+      "url": "https://moondroplab.com/en/products",
+      "zh": "水月雨（MOONDROP）以科学声学与 VDSF Target 哈曼式频响曲线闻名的发烧 Hi-Fi 品牌，覆盖竹 CHU / 咏叹调 ARIA / 祝福 BLESSING 绕耳监听、平板大耳与高颜值真无线。",
+      "en": "MOONDROP is celebrated for VDSF target scientific tuning across precision IEMs (CHU, ARIA, BLESSING), planar open-back headphones, and acoustic TWS.",
+      "specs": {
+        "driver": "DLC/陶瓷复合动圈、多动铁圈铁混合或 100mm 平面磁振膜",
+        "driver_en": "DLC/ceramic dynamic, DD+BA hybrid, or planar drivers",
+        "anc": "高精度定制树脂/金属声腔被动隔音（无染色还原）",
+        "anc_en": "Resin or CNC metal passive isolation (VDSF tuned)",
+        "connectivity": "0.78 mm 2-pin 发烧可换线（有线）/ 蓝牙 LDAC（无线）",
+        "connectivity_en": "0.78 mm 2-pin detachable cable / LDAC (TWS)",
+        "battery": "有线款无源免充 · 无线款约 6–8 小时+盒",
+        "battery_en": "Passive wired / TWS 6–8 hrs + case",
+        "protection": "3D 打印医用树脂或 CNC 金属面板精密装配",
+        "protection_en": "Medical resin or CNC anodized metal shells",
+        "weight": "人体工学绕耳贴合声学腔体",
+        "weight_en": "Ergonomic over-ear cable wrap design"
+      }
+    },
+    {
+      "prefix": "SteelSeries Arctis",
+      "official": true,
+      "release": "2020-2026",
+      "url": "https://steelseries.com/gaming-headsets",
+      "zh": "赛睿 Arctis 游戏耳麦生态涵盖全价位有线、轻量无线 7+/Nova 7 与 Nova Pro 双电池旗舰，配 Sonar 声学软件空间听声辨位与可伸缩 ClearCast 降噪话筒。",
+      "en": "SteelSeries Arctis esports headsets featuring ComfortMAX suspension bands, Sonar spatial acoustics, ClearCast retractable mics, and simultaneous 2.4 GHz + Bluetooth on Nova models.",
+      "specs": {
+        "driver": "40 mm 高保真钕磁声学单元",
+        "driver_en": "40 mm High Fidelity Neodymium drivers",
+        "anc": "AirWeave 透气耳罩隔音 + ClearCast 伸缩降噪麦",
+        "anc_en": "AirWeave breathable isolation + ClearCast boom mic",
+        "connectivity": "2.4 GHz 低延迟无线 + 蓝牙双模 / 3.5 mm / USB-C",
+        "connectivity_en": "Low-latency 2.4 GHz + Bluetooth / 3.5 mm / USB-C",
+        "battery": "无线型号提供 38–60+ 小时或热插拔双电",
+        "battery_en": "38–60+ hrs wireless or hot-swap battery system",
+        "protection": "轻量化钢制头梁 + 织物滑雪镜悬挂带",
+        "protection_en": "Steel headband + ski-goggle suspension strap",
+        "weight": "轻量竞技舒适结构（260–338 g）",
+        "weight_en": "Balanced esports ergonomics (260–338 g)"
+      }
+    },
+    {
+      "prefix": "beyerdynamic DT",
+      "official": true,
+      "release": "2020-2026",
+      "url": "https://global.beyerdynamic.com/",
+      "zh": "拜雅（beyerdynamic）德国原产专业录音棚 DT 监听家族（770/880/990/1770/1990 等），以极高细节解析、天鹅绒可更换耳罩及几乎所有零件皆可单独维修的传奇耐用性统治广电与混音棚数十年。",
+      "en": "German-made studio monitoring legends (DT 770/880/990/700/900 PRO X) celebrated for surgical detail, plush replaceable velour pads, Tesla/STELLAR.45 drivers, and decades of serviceable durability.",
+      "specs": {
+        "driver": "STELLAR.45 或 Tesla 动圈监听单元（32–250 Ω 可选）",
+        "driver_en": "STELLAR.45 or Tesla studio dynamic drivers (32–250 Ω)",
+        "anc": "封闭式隔音 (770/1770) 或开放/半开放自然声场 (880/990/900)",
+        "anc_en": "Closed studio isolation or open-back mixing clarity",
+        "connectivity": "专业 3.5 mm / 6.35 mm 单端或锁紧式 mini-XLR 线缆",
+        "connectivity_en": "Studio 3.5 / 6.35 mm or lockable mini-XLR cable",
+        "battery": "无源有线监听，零延迟且不受电量限制",
+        "battery_en": "Passive wired reference operation",
+        "protection": "弹簧钢头梁支架 + 全套可替换磨损配件",
+        "protection_en": "Spring-steel headband + fully replaceable wear parts",
+        "weight": "约 270–370 g · 银灰经典天鹅绒包耳",
+        "weight_en": "Approx. 270–370 g · Signature grey velour pads"
+      }
     }
   ],
   "categories": {
@@ -2544,6 +3352,11 @@
     "SIMGOT|inEar": "audiophile-iem.webp",
     "TANCHJIM|inEar": "audiophile-iem.webp",
     "Letshuoer|inEar": "audiophile-iem.webp",
-    "Shokz|bone": "shokz-openrun-pro.webp"
+    "Shokz|bone": "shokz-openrun-pro.webp",
+    "Huawei|inEar": "huawei-freebuds-pro-4.webp",
+    "HUAWEI|inEar": "huawei-freebuds-pro-4.webp",
+    "Marshall|onEar": "marshall-major-v.webp",
+    "Marshall|overEar": "marshall-major-v.webp",
+    "Sony|overEar": "sony-wh-1000xm6.webp"
   }
 }

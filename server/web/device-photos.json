@@ -384,12 +384,54 @@
     "licenseURL": "https://podhours.com/",
     "source": "https://podhours.com/"
   },
+  "HUAWEI FreeBuds 5i": {
+    "author": "PodHours Studio",
+    "file": "huawei-freebuds-pro-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
+  },
+  "HUAWEI FreeBuds 6i": {
+    "author": "PodHours Studio",
+    "file": "huawei-freebuds-pro-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
+  },
+  "HUAWEI FreeBuds Pro": {
+    "author": "PodHours Studio",
+    "file": "huawei-freebuds-pro-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
+  },
+  "HUAWEI FreeBuds Pro 2": {
+    "author": "PodHours Studio",
+    "file": "huawei-freebuds-pro-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
+  },
+  "HUAWEI FreeBuds Pro 3": {
+    "author": "PodHours Studio",
+    "file": "huawei-freebuds-pro-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
+  },
   "HUAWEI FreeBuds Pro 4": {
     "author": "PodHours Studio",
-    "file": "sony-wf-1000xm5.webp",
+    "file": "huawei-freebuds-pro-4.webp",
     "license": "Studio product render",
-    "licenseURL": "https://podhours.com/",
-    "source": "https://podhours.com/"
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
+  },
+  "HUAWEI FreeBuds Pro 5": {
+    "author": "PodHours Studio",
+    "file": "huawei-freebuds-pro-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://consumer.huawei.com/en/audio/",
+    "source": "https://consumer.huawei.com/en/audio/"
   },
   "HUAWEI FreeClip": {
     "author": "PodHours Studio",
@@ -488,6 +530,34 @@
     "license": "Studio product render",
     "licenseURL": "https://podhours.com/",
     "source": "https://podhours.com/"
+  },
+  "Marshall Major IV": {
+    "author": "PodHours Studio",
+    "file": "marshall-major-v.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.marshall.com/",
+    "source": "https://www.marshall.com/"
+  },
+  "Marshall Major V": {
+    "author": "PodHours Studio",
+    "file": "marshall-major-v.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.marshall.com/",
+    "source": "https://www.marshall.com/"
+  },
+  "Marshall Monitor II A.N.C.": {
+    "author": "PodHours Studio",
+    "file": "marshall-major-v.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.marshall.com/",
+    "source": "https://www.marshall.com/"
+  },
+  "Marshall Monitor III A.N.C.": {
+    "author": "PodHours Studio",
+    "file": "marshall-major-v.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.marshall.com/",
+    "source": "https://www.marshall.com/"
   },
   "Marshall Stanmore III": {
     "author": "PodHours Studio",
@@ -776,6 +846,13 @@
     "licenseURL": "https://podhours.com/",
     "source": "https://podhours.com/"
   },
+  "Sony LinkBuds Fit": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.sony.com/electronics/headphones",
+    "source": "https://www.sony.com/electronics/headphones"
+  },
   "Sony MDR-7506": {
     "author": "PodHours Studio",
     "file": "sony-mdr-7506.webp",
@@ -806,10 +883,10 @@
   },
   "Sony ULT WEAR": {
     "author": "PodHours Studio",
-    "file": "sony-wh-1000xm5.webp",
+    "file": "sony-wh-1000xm6.webp",
     "license": "Studio product render",
-    "licenseURL": "https://podhours.com/",
-    "source": "https://podhours.com/"
+    "licenseURL": "https://www.sony.com/electronics/headphones",
+    "source": "https://www.sony.com/electronics/headphones"
   },
   "Sony WF-1000XM4": {
     "author": "PodHours Studio",
@@ -829,8 +906,8 @@
     "author": "PodHours Studio",
     "file": "sony-wf-1000xm5.webp",
     "license": "Studio product render",
-    "licenseURL": "https://podhours.com/",
-    "source": "https://podhours.com/"
+    "licenseURL": "https://www.sony.com/electronics/headphones",
+    "source": "https://www.sony.com/electronics/headphones"
   },
   "Sony WH-1000XM3": {
     "author": "PodHours Studio",
@@ -855,10 +932,17 @@
   },
   "Sony WH-1000XM6": {
     "author": "PodHours Studio",
-    "file": "sony-wh-1000xm5.webp",
+    "file": "sony-wh-1000xm6.webp",
     "license": "Studio product render",
-    "licenseURL": "https://podhours.com/",
-    "source": "https://podhours.com/"
+    "licenseURL": "https://www.sony.com/electronics/headphones",
+    "source": "https://www.sony.com/electronics/headphones"
+  },
+  "Sony WH-CH720N": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm6.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.sony.com/electronics/headphones",
+    "source": "https://www.sony.com/electronics/headphones"
   },
   "Technics EAH-AZ100": {
     "author": "PodHours Studio",
@@ -888,6 +972,13 @@
     "licenseURL": "https://podhours.com/",
     "source": "https://podhours.com/"
   },
+  "Xiaomi SU7 Ultra - 25-speaker Audio": {
+    "author": "PodHours Studio",
+    "file": "car-audio-system.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.xiaomiev.com/",
+    "source": "https://www.xiaomiev.com/"
+  },
   "Xiaomi Smart Audio Glasses": {
     "author": "PodHours Studio",
     "file": "smart-audio-glasses.webp",
@@ -901,6 +992,13 @@
     "license": "Studio product render",
     "licenseURL": "https://podhours.com/",
     "source": "https://podhours.com/"
+  },
+  "Xiaomi YU7 - 25-speaker Premium Audio": {
+    "author": "PodHours Studio",
+    "file": "car-audio-system.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.xiaomiev.com/",
+    "source": "https://www.xiaomiev.com/"
   },
   "beyerdynamic DT 770 PRO X": {
     "author": "PodHours Studio",

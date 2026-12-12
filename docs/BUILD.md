@@ -22,7 +22,7 @@ python tools/check_repo.py
 发布新版本时，可带上期望版本号：
 
 ```bash
-python tools/check_repo.py --expected-version 2.12.0
+python tools/check_repo.py --expected-version 3.0.0
 ```
 
 ---
@@ -84,10 +84,10 @@ gradle :assembleDebug :wear:assembleDebug
 ## 三、设备目录和照片扩展
 
 网页端和所有客户端共用同一份设备库清单：
-- 型号主表：[server/web/headphone-models.txt](../server/web/headphone-models.txt)
+- 型号主表：[server/web/headphone-models.txt](../server/web/headphone-models.txt)（覆盖 19 个分类、1,776 款音频设备）
 - 别名字典：[server/web/headphone-aliases.txt](../server/web/headphone-aliases.txt)
-- 照片索引：[server/web/device-photos.json](../server/web/device-photos.json) 与图片目录 [server/web/device-photos/](../server/web/device-photos/)
-- 随包分发的设备参数：[server/web/device-specs.json](../server/web/device-specs.json)
+- 照片索引：[server/web/device-photos.json](../server/web/device-photos.json)（144 组精准型号照片关联）与透明实物图目录 [server/web/device-photos/](../server/web/device-photos/)（53 张 512×512 透明 WebP 产品图）
+- 随包分发的设备参数：[server/web/device-specs.json](../server/web/device-specs.json)（收录 110 款精选官方详尽描述及声学参数、28 组品牌系列前缀规格与 45 组品牌分类兜底图）
 
 加新设备或图之后，一定跑一遍 `python tools/check_repo.py` 确认格式、文件命名和 URL 全部合法。
 
