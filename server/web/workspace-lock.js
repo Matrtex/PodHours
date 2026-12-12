@@ -1,9 +1,10 @@
+import { closeActiveSelect, enhanceControls } from './form-controls.js';
+import { isPublicView } from './navigation.js';
 import { locale, localeEvent, formatNumber } from './locale.js';
 import { inAndroidApp } from './audio-devices.js';
 import { newPinSalt, pinVerifier, platformUnlockAvailable, registerUnlockCredential, verifyUnlockCredential } from './device-unlock.js';
 
 const key = 'podhours.workspace.lock.v1';
-const publicRoutes = new Set(['#catalog', '#tools', '#leaderboard']);
 const backgroundOptions = [0, 30, 60, 300, 900, -1];
 const sessionOptions = [0, 60, 300, 900, 1800, 3600];
 const copy = {
@@ -53,10 +54,6 @@ export function installWorkspaceLock() {
   };
   updateControl();
   window.addEventListener(localeEvent, updateControl);
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/assets/workspace-lock.css';
-  document.head.append(stylesheet);
   if (inAndroidApp) {
     if (window.PodHoursAppLock?.postMessage) {
       header.append(control);
@@ -141,10 +138,12 @@ export function installWorkspaceLock() {
     const partial = configuration.scope === 'workspace';
     const wasRestricted = document.documentElement.classList.contains('workspace-restricted');
     document.documentElement.classList.toggle('workspace-restricted', restricted);
-    if (restricted && !wasRestricted) window.dispatchEvent(new Event('podhours:workspace-locked'));
     document.documentElement.classList.toggle('workspace-screen-hidden', enabled() && document.hidden);
-    const blocking = restricted && (unavailable || !partial || !publicRoutes.has(location.hash));
+    const blocking = restricted && (unavailable || !partial || !isPublicView());
     document.documentElement.classList.toggle('workspace-blocking', blocking);
+    if (restricted !== wasRestricted) {
+      window.dispatchEvent(new Event(restricted ? 'podhours:workspace-locked' : 'podhours:workspace-unlocked'));
+    }
     if (blocking && (!dialog.open || mode !== 'unlock')) open('unlock');
     if (!blocking && dialog.open && mode === 'unlock') dialog.close();
   }
@@ -257,8 +256,9 @@ export function installWorkspaceLock() {
     clearInterval(waitTimer);
     title.textContent = msg(mode === 'unlock' ? 'unlock' : 'settings');
     close.hidden = mode === 'unlock' && (unavailable || configuration.scope !== 'workspace'
-      || !publicRoutes.has(location.hash));
+      || !isPublicView());
     close.setAttribute('aria-label', msg('close'));
+    closeActiveSelect();
     content.replaceChildren();
     const status = document.createElement('p');
     status.className = 'status-message';
@@ -320,6 +320,7 @@ export function installWorkspaceLock() {
       }
     }
     content.append(status);
+    enhanceControls(content);
   }
 
   close.addEventListener('click', () => dialog.close());

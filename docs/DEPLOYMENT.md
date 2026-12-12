@@ -96,7 +96,7 @@ curl -fsS https://podhours.example.com/api/v2/board/month
 curl -fsSI https://podhours.example.com/assets/app.js
 ```
 
-确认 `/healthz` 返回 `ok`、榜单返回 JSON（没有数据时是 `"entries": []`）、浏览器打开域名时图片和脚本都返回 `200`、没有任何 `404`。
+确认 `/healthz` 返回 `ok`，周、月、年榜与 `/api/v2/insights` 均返回 JSON。首页与静态资源首次请求返回 `200` 和 `ETag`，携带匹配的 `If-None-Match` 再次访问返回 `304`。反向代理需保留校验标头。榜单、健康检查和错误响应使用 `Cache-Control: no-store`。
 
 ### 在线安全备份 SQLite（不用停机）
 

@@ -393,8 +393,13 @@ export function localizeStatus(node, source, parts) {
   node.dataset.localizeStatus = '';
 }
 
+// 报告、日历和海报只使用固定的数字格式，按语言与格式复用实例。
+const numberFormats = new Map();
+
 export function formatNumber(value, options, language = locale) {
-  return new Intl.NumberFormat(language, options).format(value);
+  const key = JSON.stringify([language, options]);
+  if (!numberFormats.has(key)) numberFormats.set(key, new Intl.NumberFormat(language, options));
+  return numberFormats.get(key).format(value);
 }
 
 export function formatDuration(seconds, language = locale) {

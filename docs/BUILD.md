@@ -13,7 +13,7 @@ python tools/check_repo.py
 ```
 
 它会自动帮你把关 5 件事：
-1. 检查 `project.yml`（全部 Apple 目标）、`desktop/package.json`、`android/build.gradle` 的版本号是不是完全对齐；
+1. 检查 `project.yml`（全部 Apple 目标）、`desktop/package.json`、`desktop/package-lock.json`、`android/build.gradle` 和网页页脚的版本号。
 2. 用 `node --check` 扫描 `server/web/*.js` 与 `desktop/main.cjs` 有没有语法错误；
 3. 检查 `server/leaderboard.py` Python 语法；
 4. 核对 1,776 款设备清单、`device-photos.json`、`device-specs.json` 与实拍文件有没有缺失或命名不合法；
@@ -22,7 +22,7 @@ python tools/check_repo.py
 发布新版本时，可带上期望版本号：
 
 ```bash
-python tools/check_repo.py --expected-version 2.11.1
+python tools/check_repo.py --expected-version 2.12.0
 ```
 
 ---
@@ -87,7 +87,7 @@ gradle :assembleDebug :wear:assembleDebug
 - 型号主表：[server/web/headphone-models.txt](../server/web/headphone-models.txt)
 - 别名字典：[server/web/headphone-aliases.txt](../server/web/headphone-aliases.txt)
 - 照片索引：[server/web/device-photos.json](../server/web/device-photos.json) 与图片目录 [server/web/device-photos/](../server/web/device-photos/)
-- 联网参数：[server/web/device-specs.json](../server/web/device-specs.json)
+- 随包分发的设备参数：[server/web/device-specs.json](../server/web/device-specs.json)
 
 加新设备或图之后，一定跑一遍 `python tools/check_repo.py` 确认格式、文件命名和 URL 全部合法。
 
@@ -105,20 +105,25 @@ gradle :assembleDebug :wear:assembleDebug
 | [.github/workflows/codeql.yml](../.github/workflows/codeql.yml) | 定期 / 触发安全扫描 | 分别对 Actions、Python、Swift 代码做 CodeQL 安全分析。 |
 
 ### 发一版正式版的操作步骤（3 步搞定）
-1. 同步修改好以下 4 个地方的版本号（和 Build 号）：
+1. 统一各端版本号，递增 Apple 构建号和 Android 版本码。
    - [project.yml](../project.yml)（6 处版本及 Build 号）
    - [desktop/package.json](../desktop/package.json)（`version` 字段）
+   - [desktop/package-lock.json](../desktop/package-lock.json)（文件顶层与根包的 `version`）
+   - [网页页脚](../server/web/index.html)（`footer-version`）
    - [android/build.gradle](../android/build.gradle)（`podHoursVersionName` 与 `podHoursVersionCode`）
    - [RELEASE_NOTES.md](../RELEASE_NOTES.md)（最顶部按 `## PodsStats X.Y.Z` 格式写好本版更新日志）
 2. 本地跑一次确认没漏：
    ```bash
    python tools/check_repo.py --expected-version X.Y.Z
    ```
-3. 提交推送 `main`，然后直接打并推版本号标签：
+3. 核对本次暂存的文件，推送 `main` 并确认各端检查通过，再给通过验证的提交打标签。
    ```bash
-   git add -A && git commit -m "chore: 准备发版 X.Y.Z"
+   git diff --cached --check
+   git commit -m "chore: 准备发版 X.Y.Z"
    git push origin main
-   git tag vX.Y.Z && git push origin vX.Y.Z
+   # 确认 GitHub Actions 对应提交检查通过
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
    ```
    推送标签后 `Release` 工作流会自动启动，全部编完后就能直接在 GitHub Releases 页面看到全部安装文件：
    - `PodHours-<版本>-ios-arm64-adhoc.ipa`

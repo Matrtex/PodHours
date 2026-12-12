@@ -1,8 +1,12 @@
 #tools { overflow-wrap: anywhere; }
-#tool-modes button { white-space: normal; }
+#tools .section-header { align-items: center; }
+#tool-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: 20px; border-radius: 22px; }
+#tool-modes button { white-space: normal; line-height: 1.3; min-block-size: 40px; padding-inline: 8px; border-radius: 18px; }
 
 .tool-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 16px;
 }
 
@@ -146,9 +150,16 @@
 #noise-result:empty, #fit-result:empty { display: none; }
 #care-history { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
 
+@media (min-width: 940px) {
+  .tool-layout { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+  .tool-devices { display: grid; grid-template-columns: minmax(0, 1fr); padding: 24px; }
+  .tool-devices .tool-actions { border-block-start: 1px solid var(--line-soft); padding-block-start: 16px; }
+}
+
 @media (max-width: 640px) {
   .tool-devices, .tool-panels { padding: 16px; }
   #tool-modes { inline-size: 100%; }
+  #tool-modes button { padding-inline: 3px; }
   .noise-options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .fit-channels { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

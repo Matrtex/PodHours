@@ -34,9 +34,11 @@ export function buildLibrary(rows, exportDate) {
   for (const row of rows) {
     if (row.identifier) latestByIdentifier.set(row.identifier, row);
   }
+  // 同一设备的历史记录共用最新身份，避免逐条序列化设备键。
+  for (const [identifier, row] of latestByIdentifier) latestByIdentifier.set(identifier, identity(row));
   const devices = new Map();
   const portions = rows.map((row) => {
-    const info = identity(latestByIdentifier.get(row.identifier) ?? row);
+    const info = latestByIdentifier.get(row.identifier) ?? identity(row);
     if (!devices.has(info.id)) devices.set(info.id, { ...info, timeline: [] });
     const portion = { start: row.start, end: row.end, db: row.db, name: info.name, deviceId: info.id, source: row.source };
     devices.get(info.id).timeline.push(portion);
@@ -149,11 +151,39 @@ function localDayNumber(timestamp) {
   return dayNumber(dayKey(new Date(timestamp)));
 }
 
-export function createReport(library, options = {}) {
-  const { deviceId = "", start = -Infinity, end = Infinity, gapSeconds = 60, includeSessions = false } = options;
+function reportRows(library, options) {
+  const { deviceId = "", start = -Infinity, end = Infinity, gapSeconds = 60 } = options;
   const timeline = deviceId ? library.devices.get(deviceId)?.timeline : library.combined;
   if (!timeline || !(start < end) || !GAP_OPTIONS.includes(gapSeconds)) throw new Error("请选择有效的设备和日期范围。");
+  return withGaps(clip(timeline, start, end), gapSeconds * 1000);
+}
 
+function appendSession(sessions, row, duration) {
+  let currentSession = sessions.at(-1);
+  if (!currentSession || row.start - currentSession.end > 180_000) {
+    currentSession = { start: row.start, end: row.start, duration: 0, deviceName: row.name, deviceId: row.deviceId };
+    sessions.push(currentSession);
+  }
+  currentSession.end = row.end;
+  currentSession.duration += duration;
+}
+
+function countedSessions(sessions) {
+  const counted = sessions.filter((session) => session.duration >= 60);
+  return counted.length ? counted : sessions;
+}
+
+// 日历明细只遍历二分裁剪后的当天记录，不重复汇总音量、趋势和其他设备。
+export function daySessions(library, options) {
+  const sessions = [];
+  for (const row of reportRows(library, options)) {
+    appendSession(sessions, row, (row.end - row.start) / 1000);
+  }
+  return countedSessions(sessions);
+}
+
+export function createReport(library, options = {}) {
+  const { start = -Infinity, end = Infinity, gapSeconds = 60, includeSessions = false } = options;
   const dailyTotals = Object.create(null);
   const monthly = Object.create(null);
   const hourlyTotals = Object.create(null);
@@ -161,7 +191,6 @@ export function createReport(library, options = {}) {
   const sourceTotals = Object.create(null);
   const volumeBuckets = BUCKET_LABELS.map((label) => ({ label, seconds: 0 }));
   const sessions = [];
-  let currentSession = null;
   let totalSeconds = 0;
   let measuredSeconds = 0;
   let loudSeconds = 0;
@@ -169,7 +198,7 @@ export function createReport(library, options = {}) {
   let first = null;
   let last = null;
 
-  for (const row of withGaps(clip(timeline, start, end), gapSeconds * 1000)) {
+  for (const row of reportRows(library, options)) {
     const duration = (row.end - row.start) / 1000;
     first ??= row.start;
     last = row.end;
@@ -182,12 +211,7 @@ export function createReport(library, options = {}) {
       const bucket = BUCKET_LIMITS.findIndex((limit) => row.db < limit);
       volumeBuckets[bucket < 0 ? 5 : bucket].seconds += duration;
     }
-    if (!currentSession || row.start - currentSession.end > 180_000) {
-      currentSession = { start: row.start, end: row.start, duration: 0, deviceName: row.name, deviceId: row.deviceId };
-      sessions.push(currentSession);
-    }
-    currentSession.end = row.end;
-    currentSession.duration += duration;
+    appendSession(sessions, row, duration);
     for (let cursor = row.start; cursor < row.end;) {
       const date = new Date(cursor);
       const limit = nextHour(date, row.end);
@@ -202,8 +226,7 @@ export function createReport(library, options = {}) {
   }
 
   const days = Object.keys(dailyTotals).sort();
-  const countedSessions = sessions.filter((session) => session.duration >= 60);
-  const effectiveSessions = countedSessions.length ? countedSessions : sessions;
+  const effectiveSessions = countedSessions(sessions);
   const sessionTotal = effectiveSessions.reduce((total, session) => total + session.duration, 0);
   const longestSessionSeconds = effectiveSessions.reduce((longest, session) => Math.max(longest, session.duration), 0);
   const reportStart = Number.isFinite(start) ? start : first;

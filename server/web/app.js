@@ -1,3 +1,7 @@
+import { element, find } from './elements.js';
+import { enhanceControls } from './form-controls.js';
+import { setReportAvailable } from './navigation.js';
+import { installLeaderboard, setRankingSource } from './leaderboard.js';
 import { listeningPersona, openReportPoster } from './report-poster.js';
 import { bindCatalogSuggestions, installCatalog } from './headphone-catalog.js';
 import { installHeadphoneTools } from './headphone-tools.js';
@@ -7,10 +11,14 @@ import { formatDuration as duration, formatNumber, installLanguage, locale, loca
 import { installWorkspaceLock } from './workspace-lock.js';
 import { installListeningBreak } from './listening-break.js';
 
-const find = (id) => document.getElementById(id);
-const scopes = { week: '周榜', month: '月榜', year: '年榜' };
-const credentialKey = 'podhours.rank.credential';
 const dayMs = 86_400_000;
+const dateFormats = new Map();
+
+function dateFormat(key, options) {
+  if (!dateFormats.has(key)) dateFormats.set(key, new Intl.DateTimeFormat(locale, options));
+  return dateFormats.get(key);
+}
+
 const dateStart = find('date-start');
 const dateEnd = find('date-end');
 const deviceFilter = find('device-filter');
@@ -20,23 +28,11 @@ const deviceAliasInput = find('device-alias');
 const suggestDeviceNames = bindCatalogSuggestions(deviceDialog, deviceAliasInput);
 let worker;
 let report;
+let importSummary;
 let watchSummary;
 let requestId = 0;
 let dayRequest = 0;
-let activeScope = 'month';
-let boardRequest;
-let insightsCache;
-let insightsRequest;
-let rankingRequest = 0;
-let ranking;
-let rankingBusy = false;
-
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
+let pendingReport = false;
 
 function dayKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -57,7 +53,7 @@ function dateLabel(key, short = false) {
   const options = { month: short ? 'short' : 'numeric', calendar: 'gregory' };
   if (!short || key.length === 7) options.year = 'numeric';
   if (key.length === 10) options.day = 'numeric';
-  return new Intl.DateTimeFormat(locale, options).format(dateValue(key.length === 7 ? `${key}-01` : key));
+  return dateFormat(`${key.length}-${short}`, options).format(dateValue(key.length === 7 ? `${key}-01` : key));
 }
 
 function rangeLabel(start, end) {
@@ -122,25 +118,25 @@ window.addEventListener('scroll', hideChartTooltip, { passive: true });
 
 function columns(container, points, formatLabel = (key) => key) {
   const peak = Math.max(...points.map(([, value]) => value), 1);
+  const interval = Math.max(1, Math.ceil(points.length / 4));
+  const minEdgeGap = Math.max(2, Math.ceil(interval / 2));
   container.replaceChildren(...points.map(([key, seconds], index) => {
     const column = element('div', undefined, 'trend-column');
     column.tabIndex = 0;
     const bar = element('div', undefined, 'trend-bar');
     bar.style.height = `${Math.max(2, 100 * seconds / peak)}%`;
     bar.style.setProperty('--bar-delay', `${Math.min(index * 16, 280)}ms`);
-    const interval = Math.max(1, Math.ceil(points.length / 4));
     // 末位标签固定保留，距末尾过近的前序整点刻度让位隐藏，防止相邻日期文字重叠
-    const minEdgeGap = Math.max(2, Math.ceil(interval / 2));
     const showTick = index === points.length - 1
       || (index % interval === 0 && (points.length - 1 - index) >= minEdgeGap);
-    const label = showTick ? formatLabel(key) : '';
-    const tipText = `${formatLabel(key)} · ${duration(seconds)}`;
+    const label = formatLabel(key);
+    const tipText = `${label} · ${duration(seconds)}`;
     column.setAttribute('aria-label', tipText);
     column.addEventListener('pointerenter', () => showChartTooltip(bar, tipText));
     column.addEventListener('pointerleave', hideChartTooltip);
     column.addEventListener('focus', () => showChartTooltip(bar, tipText));
     column.addEventListener('blur', hideChartTooltip);
-    column.append(bar, element('span', label, 'trend-label'));
+    column.append(bar, element('span', showTick ? label : '', 'trend-label'));
     return column;
   }));
 }
@@ -165,11 +161,13 @@ function renderTrend(value, bounds) {
     const monthCount = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth() + 1;
     const useYears = monthCount > 36;
     if (useYears) {
+      const totals = new Map();
+      for (const [month, seconds] of Object.entries(value.monthly)) {
+        const year = month.slice(0, 4);
+        totals.set(year, (totals.get(year) || 0) + seconds);
+      }
       for (let year = start.getFullYear(); year <= end.getFullYear(); year += 1) {
-        const seconds = Object.entries(value.monthly)
-          .filter(([key]) => key.startsWith(`${year}-`))
-          .reduce((sum, [, elapsed]) => sum + elapsed, 0);
-        points.push([String(year), seconds]);
+        points.push([String(year), totals.get(String(year)) || 0]);
       }
     } else {
       for (let month = firstMonth; month <= end; month.setMonth(month.getMonth() + 1)) {
@@ -182,7 +180,7 @@ function renderTrend(value, bounds) {
 }
 
 function clockTime(value) {
-  return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(value);
+  return dateFormat('clock', { hour: '2-digit', minute: '2-digit' }).format(value);
 }
 
 function deviceName(deviceId, originalName) {
@@ -243,6 +241,8 @@ function renderCalendar(value, bounds) {
 }
 
 function renderReport(value) {
+  pendingReport = false;
+  find('report-content').inert = false;
   report = value;
   const bounds = dateBounds(value);
   if (inAndroidApp) {
@@ -254,6 +254,7 @@ function renderReport(value) {
       sessions: value.sessionCount,
       averageDb: Number.isFinite(value.avgDb) ? Math.round(value.avgDb) : null,
     } : undefined;
+    find('wear-sync-button').hidden = !watchSummary || !window.PodHoursWear?.postMessage;
   }
   const selectedDevice = value.devices.find(({ id }) => id === deviceFilter.value);
   find('report-title').textContent = selectedDevice
@@ -274,6 +275,7 @@ function renderReport(value) {
   find('report-content').hidden = !value.totalSeconds;
   find('export-csv').disabled = !value.totalSeconds;
   find('export-image').disabled = !value.totalSeconds;
+  if (!value.totalSeconds) return;
   renderTrend(value, bounds);
   renderCalendar(value, bounds);
   metricBars('device-chart', value.devices
@@ -282,7 +284,7 @@ function renderReport(value) {
   metricBars('volume-chart', value.volumeBuckets.map(({ label, seconds }) => [label, seconds]), { markLoud: true });
   const hours = Array.from({ length: 24 }, (_, hour) => [hour, value.hourlyTotals[hour] || 0]);
   columns(find('hour-chart'), hours, (hour) => clockTime(new Date(2026, 0, 1, hour)));
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+  const weekday = dateFormat('weekday', { weekday: 'long', timeZone: 'UTC' });
   metricBars('weekday-chart', [1, 2, 3, 4, 5, 6, 0].map((day) => [
     weekday.format(Date.UTC(2026, 0, 4 + day)), value.weekdayTotals[day] || 0,
   ]));
@@ -317,18 +319,30 @@ function saveDeviceName(alias) {
 }
 
 function filterReport() {
+  // 筛选变化时立即停用上一份报告的导出和手表同步，避免旧结果带上新日期。
+  requestId += 1;
+  dayRequest += 1;
+  pendingReport = true;
+  watchSummary = undefined;
+  find('wear-sync-button').hidden = true;
+  find('device-rename').hidden = true;
+  find('export-csv').disabled = true;
+  find('export-image').disabled = true;
+  find('report-content').inert = true;
   dateEnd.setCustomValidity('');
   if (dateStart.value && dateEnd.value && dateEnd.value < dateStart.value) {
     dateEnd.setCustomValidity(t('结束日期必须晚于或等于开始日期。'));
+    find('report-range').textContent = dateEnd.validationMessage;
     dateEnd.reportValidity();
     return;
   }
+  find('report-range').textContent = '…';
   worker?.postMessage({
     type: 'report',
     deviceId: deviceFilter.value,
     start: dateStart.value ? dateValue(dateStart.value).getTime() : undefined,
     end: dateEnd.value ? plusDays(dateValue(dateEnd.value), 1).getTime() : undefined,
-    requestId: ++requestId,
+    requestId,
   });
 }
 
@@ -342,9 +356,10 @@ function selectRange(days) {
   resetFilters();
   setRangePreset(days);
   if (days) {
-    const today = new Date();
-    dateEnd.value = dayKey(today);
-    dateStart.value = dayKey(plusDays(today, 1 - days));
+    // 历史导出文件的快捷范围以该份数据的导出日为准。
+    const anchor = new Date(report.exportDate);
+    dateEnd.value = dayKey(anchor);
+    dateStart.value = dayKey(plusDays(anchor, 1 - days));
   }
   filterReport();
 }
@@ -362,27 +377,40 @@ function importStatus(message, importing = false) {
   find('import-cancel').hidden = !importing;
 }
 
+function closeReportDialogs() {
+  if (deviceDialog.open) deviceDialog.close();
+  const poster = find('poster-dialog');
+  if (poster.open) poster.close();
+  hideChartTooltip();
+}
+
+window.addEventListener('podhours:workspace-locked', closeReportDialogs);
+window.addEventListener('hashchange', closeReportDialogs);
+
 function clearImport() {
   importSources.clear();
   worker?.terminate();
   worker = undefined;
   report = undefined;
+  importSummary = undefined;
   watchSummary = undefined;
   deviceAliases.clear();
-  if (deviceDialog.open) deviceDialog.close();
-  ranking = undefined;
-  rankingRequest += 1;
+  closeReportDialogs();
+  deviceAliasInput.value = '';
+  deviceFilter.replaceChildren(new Option(t('全部耳机'), ''));
+  for (const node of document.querySelectorAll('#report-content :is(.day-sessions, .metric-bars, .trend-chart, .calendar-chart), #report-details, #profile-detail')) {
+    node.replaceChildren();
+  }
+  setRankingSource(undefined);
   resetFilters();
   setRangePreset(0);
-  find('report').hidden = true;
-  find('report-nav').hidden = true;
   find('loaded-report-banner').hidden = true;
   find('loaded-report-summary').textContent = '';
-  find('ranking-form').hidden = true;
-  find('ranking-import-link').hidden = false;
-  find('ranking-consent').checked = false;
-  find('ranking-preview').replaceChildren();
-  window.dispatchEvent(new Event('podhours:report-state'));
+  setReportAvailable(false);
+}
+
+function renderImportSummary() {
+  find('loaded-report-summary').textContent = `${duration(importSummary.seconds)} · ${formatNumber(importSummary.devices)} ${t('耳机')}`;
 }
 
 function importFile(file) {
@@ -405,8 +433,6 @@ function importFile(file) {
         find('report-range').textContent = t(data.message);
       } else if (data.operation === 'day' && data.requestId === dayRequest) {
         find('day-sessions').replaceChildren(element('li', t(data.message)));
-      } else if (data.operation === 'ranking' && data.requestId === rankingRequest) {
-        rankingPreviewError(data.message);
       }
     } else if (data.type === 'result') {
       const firstReport = data.requestId === undefined;
@@ -414,24 +440,16 @@ function importFile(file) {
         importStatus('已完成本地分析。');
         deviceFilter.replaceChildren(new Option(t('全部耳机'), ''), ...data.report.devices
           .map(({ id, name }) => new Option(deviceName(id, name), id)));
-        find('report').hidden = false;
-        find('report-nav').hidden = false;
+        setReportAvailable(true);
         find('loaded-report-banner').hidden = false;
-        find('loaded-report-summary').textContent = `${duration(data.report.totalSeconds)} · ${formatNumber(data.report.devices.length)} ${t('耳机')}`;
-        find('ranking-form').hidden = inAndroidApp;
-        find('ranking-import-link').hidden = true;
-        if (!inAndroidApp) refreshRankingPreview();
-        window.dispatchEvent(new Event('podhours:report-state'));
+        importSummary = { seconds: data.report.totalSeconds, devices: data.report.devices.length };
+        renderImportSummary();
+        setRankingSource(current);
       } else if (data.requestId !== requestId) {
         return;
       }
       renderReport(data.report);
-      if (firstReport && location.hash !== '#catalog' && location.hash !== '#tools' && location.hash !== '#leaderboard') {
-        location.hash = 'report';
-        find('report').focus({ preventScroll: true });
-      }
-    } else if (data.type === 'ranking' && data.requestId === rankingRequest) {
-      showRankingPreview(data.results);
+      if (firstReport && !find('import').hidden) location.hash = 'report';
     } else if (data.type === 'day' && data.requestId === dayRequest) {
       find('day-sessions').replaceChildren(...data.sessions.map((session) => element('li', sessionText(session))));
     }
@@ -442,232 +460,6 @@ function importFile(file) {
     importStatus('健康文件分析器加载失败，请刷新页面后重试。');
   };
   current.postMessage({ type: 'import', file });
-}
-
-async function api(path, options) {
-  const response = await fetch(path, { cache: 'no-store', ...options });
-  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || 'request_failed');
-  return response.json();
-}
-
-function renderInsights(data) {
-  const container = find('leaderboard-insights');
-  if (!container) return;
-  const periods = data?.periods;
-  if (!periods) {
-    container.hidden = true;
-    return;
-  }
-  const cards = ['week', 'month', 'year'].map((key) => {
-    const item = periods[key];
-    if (!item) return null;
-    const card = element('div', undefined, 'insight-scope-card');
-    card.append(element('h3', `${t(scopes[key])} · ${item.period}`));
-    const countLine = element('p');
-    countLine.append(
-      document.createTextNode(`${t('参与人数')} `),
-      element('strong', formatNumber(item.participants || 0)),
-    );
-    card.append(countLine);
-    if (Number.isFinite(item.averageMinutes) && Number.isFinite(item.medianMinutes)) {
-      const avgLine = element('p');
-      avgLine.append(
-        document.createTextNode(`${t('平均时长')} `),
-        element('strong', duration(item.averageMinutes * 60)),
-        document.createTextNode(` · ${t('中位数')} `),
-        element('strong', duration(item.medianMinutes * 60)),
-      );
-      card.append(avgLine);
-    }
-    return card;
-  }).filter(Boolean);
-  container.replaceChildren(...cards);
-  container.hidden = cards.length === 0;
-}
-
-async function loadInsights() {
-  if (inAndroidApp || insightsRequest) return;
-  const request = new AbortController();
-  insightsRequest = request;
-  try {
-    insightsCache = await api('/api/v2/insights', { signal: request.signal });
-    renderInsights(insightsCache);
-  } catch {
-    if (!request.signal.aborted) find('leaderboard-insights').hidden = true;
-  } finally {
-    if (insightsRequest === request) insightsRequest = undefined;
-  }
-}
-
-function refreshBoard() {
-  insightsRequest?.abort();
-  insightsRequest = undefined;
-  insightsCache = undefined;
-  loadBoard(activeScope);
-}
-
-async function loadBoard(scope) {
-  const controller = new AbortController();
-  boardRequest?.abort();
-  boardRequest = controller;
-  activeScope = scope;
-  const status = find('leaderboard-status');
-  const empty = find('leaderboard-empty');
-  const rows = find('leaderboard-rows');
-  for (const button of document.querySelectorAll('[data-period]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.period === scope));
-  }
-  rows.replaceChildren();
-  find('leaderboard-period').textContent = `${t(scopes[scope])} · UTC`;
-  status.textContent = t('正在加载榜单…');
-  empty.hidden = false;
-  if (!insightsCache) void loadInsights();
-  try {
-    const { period, entries } = await api(`/api/v2/board/${scope}`, { signal: controller.signal });
-    if (boardRequest !== controller) return;
-    find('leaderboard-period').textContent = `${period} · ${t(scopes[scope])} · UTC`;
-    status.textContent = entries.length ? '' : t('本期暂无参榜记录。');
-    empty.hidden = entries.length > 0;
-    rows.replaceChildren(...entries.map((entry) => {
-      const row = element('tr');
-      const rankCell = element('td');
-      if (entry.rank <= 3) {
-        rankCell.append(element('span', formatNumber(entry.rank), `rank-badge rank-${entry.rank}`));
-      } else {
-        rankCell.textContent = formatNumber(entry.rank);
-      }
-      const nickname = element('td', entry.nickname);
-      nickname.dir = 'auto';
-      row.append(rankCell, nickname, element('td', duration(entry.minutes * 60)));
-      return row;
-    }));
-  } catch {
-    if (boardRequest !== controller) return;
-    const retry = element('button', t('重试'), 'text-button');
-    retry.type = 'button';
-    retry.addEventListener('click', () => loadBoard(scope));
-    status.replaceChildren(document.createTextNode(`${t('暂时无法加载榜单。')} `), retry);
-  }
-}
-
-async function refreshRankingPreview() {
-  const current = worker;
-  if (!current) return;
-  const id = ++rankingRequest;
-  ranking = undefined;
-  find('ranking-submit').disabled = true;
-  find('ranking-preview').textContent = t('正在计算当前 UTC 周期…');
-  try {
-    const { now, periods } = await api('/api/v2/periods');
-    if (worker === current && id === rankingRequest) {
-      current.postMessage({ type: 'ranking', requestId: id, now, periods });
-    }
-  } catch {
-    if (worker !== current || id !== rankingRequest) return;
-    rankingPreviewError('无法获取当前榜单周期。');
-  }
-}
-
-function rankingPreviewError(message) {
-  const retry = element('button', t('重新计算'), 'text-button');
-  retry.type = 'button';
-  retry.addEventListener('click', refreshRankingPreview);
-  const detail = element('span');
-  localizeStatus(detail, message);
-  localizeStatus(retry, '重新计算');
-  find('ranking-preview').replaceChildren(detail, document.createTextNode(' '), retry);
-}
-
-function showRankingPreview(results) {
-  ranking = results;
-  const stats = Object.entries(scopes).map(([key, name]) =>
-    element('span', `${t(name)} · ${duration(results[key].minutes * 60)}`));
-  const eligible = Object.values(results).some(({ minutes }) => minutes > 0);
-  find('ranking-preview').replaceChildren(...stats);
-  if (!eligible) find('ranking-preview').append(element('p', t('当前周期需累计至少 1 分钟才可参榜。')));
-  find('ranking-submit').disabled = rankingBusy || !eligible;
-}
-
-function getCredential() {
-  try {
-    return localStorage.getItem(credentialKey);
-  } catch {
-    return null;
-  }
-}
-
-function createCredential() {
-  const credential = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  // 先保存凭据再提交，避免提交成功后丢失榜单删除权限。
-  localStorage.setItem(credentialKey, credential);
-  return credential;
-}
-
-async function joinBoard(event) {
-  event.preventDefault();
-  if (rankingBusy || !ranking || !find('ranking-consent').checked) return;
-  const feedback = find('ranking-feedback');
-  rankingBusy = true;
-  find('ranking-submit').disabled = true;
-  find('ranking-delete').disabled = true;
-  localizeStatus(feedback, '正在提交…');
-  try {
-    let credential;
-    try {
-      credential = getCredential() || createCredential();
-    } catch {
-      localizeStatus(feedback, '浏览器无法保存参榜凭据。请允许本地存储后重试。');
-      return;
-    }
-    find('ranking-delete').hidden = false;
-    await api('/api/v2/entry', {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: find('ranking-nickname').value.trim(), results: ranking }),
-    });
-    localizeStatus(feedback, '已更新公开榜单。');
-    find('ranking-consent').checked = false;
-    refreshBoard();
-  } catch (error) {
-    const messages = {
-      invalid_nickname: '昵称须为 1 至 24 个字符，并且不能包含控制字符。',
-      invalid_minutes: '当前周期的聆听时长无效。请重新计算后提交。',
-      period_changed: '榜单周期已更新，请确认新汇总后提交。',
-    };
-    localizeStatus(feedback, messages[error.message] || '提交失败，请稍后重试。');
-    if (error.message === 'period_changed' || error.message === 'invalid_minutes') {
-      find('ranking-consent').checked = false;
-      refreshRankingPreview();
-    }
-  } finally {
-    rankingBusy = false;
-    find('ranking-submit').disabled = !ranking || !Object.values(ranking).some(({ minutes }) => minutes > 0);
-    find('ranking-delete').disabled = false;
-  }
-}
-
-async function leaveBoard() {
-  const credential = getCredential();
-  if (!credential || rankingBusy || !confirm(t('退出排行榜并删除此浏览器提交的公开条目？'))) return;
-  rankingBusy = true;
-  find('ranking-delete').disabled = true;
-  find('ranking-submit').disabled = true;
-  const feedback = find('ranking-feedback');
-  try {
-    await api('/api/v2/entry', { method: 'DELETE', headers: { Authorization: `Bearer ${credential}` } });
-  } catch {
-    localizeStatus(feedback, '暂时无法退出排行榜，请稍后重试。');
-    return;
-  } finally {
-    rankingBusy = false;
-    find('ranking-delete').disabled = false;
-    find('ranking-submit').disabled = !ranking || !Object.values(ranking).some(({ minutes }) => minutes > 0);
-  }
-  localizeStatus(feedback, '已删除周、月、年榜公开条目。');
-  localStorage.removeItem(credentialKey);
-  find('ranking-delete').hidden = true;
-  find('ranking-consent').checked = false;
-  refreshBoard();
 }
 
 function download(blob, name) {
@@ -684,14 +476,14 @@ function download(blob, name) {
 }
 
 function exportCsv() {
-  if (!report?.totalSeconds) return;
+  if (!report?.totalSeconds || pendingReport) return;
   const rows = Object.entries(report.dailyTotals).sort(([first], [second]) => first.localeCompare(second));
   const csv = [t('日期,聆听秒数'), ...rows.map(([day, seconds]) => `${day},${Math.round(seconds)}`)].join('\r\n');
   download(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), t('PodHours-每日聆听.csv'));
 }
 
 function exportImage() {
-  if (!report?.totalSeconds) return;
+  if (!report?.totalSeconds || pendingReport) return;
   openReportPoster(report, dateBounds(report), download);
 }
 
@@ -765,15 +557,10 @@ find('date-reset').addEventListener('click', () => {
 });
 find('export-csv').addEventListener('click', exportCsv);
 find('export-image').addEventListener('click', exportImage);
-find('persona-poster-shortcut')?.addEventListener('click', exportImage);
-for (const button of document.querySelectorAll('[data-period]')) {
-  button.addEventListener('click', () => loadBoard(button.dataset.period));
-}
-find('ranking-form').addEventListener('submit', joinBoard);
-find('ranking-delete').addEventListener('click', leaveBoard);
-find('ranking-delete').hidden = !getCredential();
 installLanguage();
+enhanceControls(document);
 installWorkspaceLock();
+installLeaderboard();
 installCatalog();
 installHeadphoneTools();
 installListeningBreak();
@@ -781,42 +568,24 @@ const importSources = installImportSources(importFile);
 if (inAndroidApp) {
   // Android 在用户点击同步时读取当前已显示报告的汇总字段。
   window.podHoursWearSummary = () => watchSummary ?? null;
-  const wearButton = find('wear-sync-button');
-  if (wearButton && window.PodHoursWear?.postMessage) {
-    wearButton.hidden = false;
-    wearButton.addEventListener('click', () => {
-      window.PodHoursWear.postMessage(JSON.stringify(watchSummary ?? null));
-    });
-  }
-  find('leaderboard-nav').hidden = true;
-  find('leaderboard').hidden = true;
-  find('ranking-import-link').hidden = true;
-  for (const link of document.querySelectorAll('a[href="#leaderboard"], .download-link')) link.hidden = true;
-  window.dispatchEvent(new Event('podhours:report-state'));
-} else {
-  // 离线分析或查设备无需连接排行榜服务。
-  const openBoard = () => {
-    if (location.hash === '#leaderboard') refreshBoard();
-  };
-  window.addEventListener('hashchange', openBoard);
-  openBoard();
+  find('wear-sync-button').addEventListener('click', () => {
+    if (watchSummary) window.PodHoursWear.postMessage(JSON.stringify(watchSummary));
+  });
 }
 window.addEventListener(localeEvent, () => {
+  dateFormats.clear();
   if (report) {
     const day = find('calendar-chart').querySelector('[aria-pressed="true"]')?.dataset.day;
     const all = deviceFilter.options[0];
     all.textContent = t('全部耳机');
+    const devices = new Map(report.devices.map((device) => [device.id, device]));
     for (const option of deviceFilter.options) {
-      const device = report.devices.find(({ id }) => id === option.value);
+      const device = devices.get(option.value);
       if (device) option.textContent = deviceName(device.id, device.name);
     }
-    find('loaded-report-summary').textContent = `${duration(report.totalSeconds)} · ${formatNumber(report.devices.length)} ${t('耳机')}`;
+    renderImportSummary();
+    if (pendingReport) return;
     renderReport(report);
     if (day) find('calendar-chart').querySelector(`[data-day="${day}"]`)?.click();
-  }
-  if (ranking) showRankingPreview(ranking);
-  if (!inAndroidApp && location.hash === '#leaderboard') {
-    if (insightsCache) renderInsights(insightsCache);
-    loadBoard(activeScope);
   }
 });

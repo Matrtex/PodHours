@@ -28,6 +28,14 @@ def collect_versions() -> dict[str, set[str]]:
     pkg = json.loads((ROOT / "desktop" / "package.json").read_text(encoding="utf-8"))
     versions["desktop/package.json"] = {str(pkg.get("version", "")).strip()}
 
+    lock = json.loads((ROOT / "desktop" / "package-lock.json").read_text(encoding="utf-8"))
+    versions["desktop/package-lock.json"] = {
+        lock.get("version", ""), lock.get("packages", {}).get("", {}).get("version", ""),
+    }
+
+    index = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+    versions["server/web/index.html"] = set(re.findall(r'<span class="footer-version">v([^<]+)</span>', index))
+
     gradle = (ROOT / "android" / "build.gradle").read_text(encoding="utf-8")
     m = re.search(r"ext\.podHoursVersionName\s*=\s*['\"]([^'\"]+)['\"]", gradle)
     versions["android/build.gradle"] = {m.group(1).strip() if m else ""}
@@ -47,7 +55,7 @@ def check_versions(expected_version: str | None = None) -> str:
     current = next(iter(all_vals))
     if expected_version and current != expected_version:
         raise SystemExit(
-            f"发布版本号 ({expected_version}) 与仓库内版本号 ({current}) 不一致，请先同步修改 project.yml、desktop/package.json 和 android/build.gradle。"
+            f"发布版本号 ({expected_version}) 与仓库内版本号 ({current}) 不一致，请先同步 Apple、Android、桌面和网页版本。"
         )
     print(f"[OK] 全端版本号一致: {current}")
     return current

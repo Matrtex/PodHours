@@ -1,6 +1,6 @@
 import { SaxesParser } from "./vendor/saxes.js";
 import { BlobReader, ZipReader } from "./vendor/zip.js";
-import { buildLibrary, createReport, rankingResults } from "./statistics.js";
+import { buildLibrary, createReport, daySessions, rankingResults } from "./statistics.js";
 
 const EXPOSURE = "HKQuantityTypeIdentifierHeadphoneAudioExposure";
 const DEVICE_FIELDS = /(?:^|,\s*|<)(name|manufacturer|model|hardware|software|localIdentifier|FDA UDI|UDI Device Identifier|creation date):\s*/g;
@@ -136,7 +136,7 @@ self.addEventListener("message", async ({ data }) => {
     if (type === "report") {
       self.postMessage({ type: "result", requestId, report: createReport(library, data) });
     } else if (type === "day") {
-      const { sessions } = createReport(library, { ...data, includeSessions: true });
+      const sessions = daySessions(library, data);
       self.postMessage({ type: "day", requestId, sessions });
     } else if (type === "ranking") {
       self.postMessage({ type: "ranking", requestId, results: rankingResults(library, data) });

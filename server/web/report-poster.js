@@ -146,6 +146,7 @@ export function openReportPoster(report, bounds, download) {
     language.append(...Object.entries(languages).map(([key, name]) => new Option(name, key)));
   }
   language.value = locale;
+  language.dispatchEvent(new Event('input'));
   const downloadButton = byId('poster-download');
   const shareButton = byId('poster-share');
   const status = byId('poster-status');

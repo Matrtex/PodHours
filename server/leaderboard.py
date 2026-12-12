@@ -316,7 +316,7 @@ def route(environ):
         return member(database, owner, period, scope), "application/json"
 
 
-def web_response(path, method):
+def web_response(path, method, if_none_match):
     if method not in {"GET", "HEAD"}:
         raise APIError(405, "method_not_allowed")
     if path == "/":
@@ -331,34 +331,49 @@ def web_response(path, method):
         if kind is None:
             raise APIError(404, "not_found")
     try:
-        return asset.read_bytes(), kind
+        # 在同一个文件描述符上取版本和内容，切换部署目录时也能保持一致。
+        with asset.open("rb") as stream:
+            info = os.fstat(stream.fileno())
+            tag = f'"{info.st_ino:x}-{info.st_mtime_ns:x}-{info.st_ctime_ns:x}-{info.st_size:x}"'
+            validators = {item.strip().removeprefix("W/") for item in if_none_match.split(",")}
+            unchanged = tag in validators or "*" in validators
+            headers = [("ETag", f"W/{tag}"), ("Cache-Control", "no-cache, no-transform")]
+            if unchanged:
+                return 304, b"", headers
+            content_type = kind if kind.startswith("image/") else f"{kind}; charset=utf-8"
+            headers.extend([("Content-Type", content_type), ("Content-Length", str(info.st_size))])
+            return 200, b"" if method == "HEAD" else stream.read(), headers
     except FileNotFoundError:
         raise APIError(404, "not_found") from None
 
 
+def api_response(data, kind, status=200):
+    if kind == "application/json":
+        data = json.dumps(data, ensure_ascii=False)
+    body = data.encode("utf-8")
+    return status, body, [
+        ("Content-Type", f"{kind}; charset=utf-8"),
+        ("Content-Length", str(len(body))),
+        ("Cache-Control", "no-store"),
+    ]
+
+
 def application(environ, start_response):
-    status = 200
     path = environ["PATH_INFO"]
     # 静态文件和 API 共用来源，原始健康数据只能在浏览器 Worker 中处理。
     is_web = path.startswith("/assets/") or path in SEO_FILES or (
         path == "/" and (WEB_ROOT / "index.html").is_file()
     )
     try:
-        data, kind = web_response(path, environ["REQUEST_METHOD"]) if is_web else route(environ)
+        if is_web:
+            status, body, headers = web_response(path, environ["REQUEST_METHOD"], environ.get("HTTP_IF_NONE_MATCH", ""))
+        else:
+            status, body, headers = api_response(*route(environ))
     except APIError as error:
-        status = error.status
-        data, kind = {"error": error.code}, "application/json"
+        status, body, headers = api_response({"error": error.code}, "application/json", error.status)
     except sqlite3.Error:
-        status = 503
-        data, kind = {"error": "database_unavailable"}, "application/json"
-    if kind == "application/json" and not isinstance(data, bytes):
-        data = json.dumps(data, ensure_ascii=False)
-    body = data if isinstance(data, bytes) else data.encode("utf-8")
-    content_type = kind if kind.startswith("image/") else f"{kind}; charset=utf-8"
-    start_response(f"{status} {HTTPStatus(status).phrase}", [
-        ("Content-Type", content_type),
-        ("Content-Length", str(len(body))),
-        ("Cache-Control", "no-store, no-transform" if is_web else "no-store"),
+        status, body, headers = api_response({"error": "database_unavailable"}, "application/json", 503)
+    start_response(f"{status} {HTTPStatus(status).phrase}", headers + [
         ("X-Content-Type-Options", "nosniff"),
         ("Referrer-Policy", "no-referrer"),
         ("Content-Security-Policy", WEB_POLICY if is_web else "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
