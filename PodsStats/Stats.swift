@@ -74,6 +74,13 @@ struct DeviceStats: Identifiable {
     fileprivate var timeline: [StatsEngine.Portion] = []
     fileprivate var countedGap = 0
 
+    init(id: String, displayName: String, subtitle: String, model: String = "") {
+        self.id = id
+        self.displayName = displayName
+        self.subtitle = subtitle
+        self.model = model
+    }
+
     var ge80Percent: Double { measuredSeconds > 0 ? ge80Seconds / measuredSeconds * 100 : 0 }
     var avgSessionSeconds: Double { sessionCount > 0 ? sessionTotalSeconds / Double(sessionCount) : 0 }
     var activeDayAverage: Double { activeDayCount > 0 ? totalSeconds / Double(activeDayCount) : 0 }
