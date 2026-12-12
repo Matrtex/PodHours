@@ -237,10 +237,7 @@ struct GlowTrendChart: View {
                 ZStack {
                     if coords.count >= 2 {
                         let linePath = smoothPath(coords)
-                        var fillPath = linePath
-                        fillPath.addLine(to: CGPoint(x: coords.last!.x, y: h))
-                        fillPath.addLine(to: CGPoint(x: coords.first!.x, y: h))
-                        fillPath.closeSubpath()
+                        let fillPath = smoothFillPath(coords, height: h)
 
                         fillPath
                             .fill(
@@ -292,6 +289,16 @@ struct GlowTrendChart: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private func smoothFillPath(_ coords: [CGPoint], height: CGFloat) -> Path {
+        var path = smoothPath(coords)
+        if let last = coords.last, let first = coords.first {
+            path.addLine(to: CGPoint(x: last.x, y: height))
+            path.addLine(to: CGPoint(x: first.x, y: height))
+            path.closeSubpath()
+        }
+        return path
     }
 
     private func smoothPath(_ coords: [CGPoint]) -> Path {
