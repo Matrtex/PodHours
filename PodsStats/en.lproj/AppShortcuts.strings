@@ -1,2 +1,7 @@
 "${applicationName} 今天听了多久" = "How long did I listen today in ${applicationName}";
 "${applicationName} 最近七天听了多久" = "How long did I listen in the last seven days in ${applicationName}";
+"${applicationName} 今天听了几次" = "How many listening sessions did I have today in ${applicationName}";
+"${applicationName} 今天完成目标了吗" = "How close am I to my listening goal in ${applicationName}";
+"${applicationName} 一共听了多久" = "What is my total listening time in ${applicationName}";
+"${applicationName} 今天最常用哪副耳机" = "Which headphones did I use most today in ${applicationName}";
+"${applicationName} 什么时候更新了聆听数据" = "When did ${applicationName} last update my listening data";

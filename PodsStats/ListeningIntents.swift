@@ -78,7 +78,7 @@ struct MostUsedHeadphoneIntent: AppIntent {
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let snapshot = try ListeningShortcutSnapshot.stored()
+        let snapshot = try ListeningShortcutSnapshot.current()
         guard let headphone = snapshot.headphones?
             .filter({ $0.todaySeconds > 0 })
             .max(by: { $0.todaySeconds < $1.todaySeconds }) else {
@@ -94,7 +94,7 @@ struct LastListeningRefreshIntent: AppIntent {
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let snapshot = try ListeningShortcutSnapshot.current()
+        let snapshot = try ListeningShortcutSnapshot.stored()
         guard let updatedAt = snapshot.updatedAt else {
             throw ListeningShortcutError.refreshRequired
         }

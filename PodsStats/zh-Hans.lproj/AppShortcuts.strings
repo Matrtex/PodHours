@@ -1,2 +1,7 @@
 "${applicationName} 今天听了多久" = "${applicationName} 今天听了多久";
 "${applicationName} 最近七天听了多久" = "${applicationName} 最近七天听了多久";
+"${applicationName} 今天听了几次" = "${applicationName} 今天听了几次";
+"${applicationName} 今天完成目标了吗" = "${applicationName} 今天完成目标了吗";
+"${applicationName} 一共听了多久" = "${applicationName} 一共听了多久";
+"${applicationName} 今天最常用哪副耳机" = "${applicationName} 今天最常用哪副耳机";
+"${applicationName} 什么时候更新了聆听数据" = "${applicationName} 什么时候更新了聆听数据";
