@@ -1,42 +1,53 @@
-# 构建与发布
+# 构建、检查与发版说明
 
-PodsStats 使用 SwiftUI 和 XcodeGen。iPhone 与 iPad 支持 iOS／iPadOS 16 及以上，Watch 伴侣支持 watchOS 10 及以上。当前源码还包含 macOS 14 和 visionOS 1 起的原生目标。使用 Xcode 26.3 或更新版本构建，设备安装所需的签名和配置文件由自己的 Apple Developer 团队提供。
+这份文档面向开发者和想自己编译打包的人。仓库使用统一的版本检查和全端发版流水线，所有平台（iOS / watchOS / macOS / visionOS / Android / Wear OS / Windows / Linux / Web）共用同一套版本号与设备目录。
 
-## 环境与工程生成
+---
 
-在 macOS 上安装 Xcode 及其命令行工具，并准备 Python 3.9 和 CMake 3.28 或更新版本。首次构建需要联网下载 XcodeGen、ZIPFoundation 与本地 Qwen 使用的 llama.cpp 源码。仓库中的 [project.yml](../project.yml) 是目标、版本号、Bundle ID 和签名能力的配置来源。
+## 一、本地快速检查
 
-在仓库根目录运行：
+修改任何代码、资源或版本号前，在仓库根目录跑一次仓库自带的静态检验脚本即可（需要 Python 3.11+ 和 Node.js）：
 
 ```bash
-xcodebuild -version
-xcrun --sdk iphoneos --show-sdk-version
-python3 --version
-cmake --version
+python tools/check_repo.py
+```
+
+它会自动帮你把关 5 件事：
+1. 检查 `project.yml`（全部 Apple 目标）、`desktop/package.json`、`android/build.gradle` 的版本号是不是完全对齐；
+2. 用 `node --check` 扫描 `server/web/*.js` 与 `desktop/main.cjs` 有没有语法错误；
+3. 检查 `server/leaderboard.py` Python 语法；
+4. 核对 1,776 款设备清单、`device-photos.json`、`device-specs.json` 与实拍文件有没有缺失或命名不合法；
+5. 检查 iOS `.lproj/Localizable.strings` 文件格式。
+
+发布新版本时，可带上期望版本号：
+
+```bash
+python tools/check_repo.py --expected-version 2.11.1
+```
+
+---
+
+## 二、各端怎么自己编？
+
+### 1. Apple 全端（iPhone / iPad / Watch / Mac / Vision Pro）
+需要一台安装 **Xcode 26.3+**（含 iOS / watchOS / macOS / visionOS SDK）以及 **CMake 3.28+** 的 Mac：
+
+```bash
 bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-`tools/prepare_project.sh` 下载锁定版本的 XcodeGen 和 llama.cpp 并校验 SHA-256，随后生成图标和 `PodsStats.xcodeproj`。Xcode 为当前 SDK 编译 CPU 推理静态库，模型权重由用户在 App 内导入。修改目标配置时编辑 `project.yml` 并重新生成工程。Xcode 通过 Swift Package Manager 解析项目锁定的 ZIPFoundation 版本。
-
-音频设备目录和型号别名分别位于 [headphone-models.txt](../server/web/headphone-models.txt) 和 [headphone-aliases.txt](../server/web/headphone-aliases.txt)。网页直接读取这两份静态资源，iPhone、iPad、Mac 和 Vision Pro 在编译时将它们打包。添加新条目时应保留已发布的标准名称，使用单独的别名行记录不同市场名称或型号编号，避免同一别名指向多款设备。涉及原厂车载方案时，应明确车系和方案，保留可能因配置或地区而变化的选装范围。
-
-网页和原生端共用 [设备照片清单](../server/web/device-photos.json) 与 [WebP 资源](../server/web/device-photos/)。照片以标准型号关联，详情页提供作者、作品出处和许可。项目仅缩放原图并转换为 WebP，各照片继续适用清单中的独立许可。扩充时核对具体型号和变体，并登记作者、许可及原始作品链接。
-
-## 编译与检查
-
-如只需要验证编译，可按 CI 的配置构建通用 iOS 目标：
+- 脚本会自动拉取并校验锁定版本的 XcodeGen 与离线 `Qwen` 所需的 `llama.cpp` 源码，然后生成完整图标与 `PodsStats.xcodeproj` 工程。
+- 如果改了目标配置或版本号，修改 [project.yml](../project.yml) 后重新跑一遍 `prepare_project.sh` 就行。
+- 只想无签名跑一次编译排查（跟 CI 一致）：
 
 ```bash
 xcodebuild -project PodsStats.xcodeproj -scheme PodsStats \
-  -configuration Release \
-  -destination 'generic/platform=iOS' \
-  -derivedDataPath build/DD \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
-  build
+  -configuration Release -destination 'generic/platform=iOS' \
+  -derivedDataPath build/DD CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
 ```
 
-构建结果位于 `build/DD/Build/Products/Release-iphoneos/PodsStats.app`，其中嵌入 iOS 小组件和 Watch 伴侣。CI 还会运行现有的独立统计检查：
+- 编译检查自带的统计引擎核心单元测试：
 
 ```bash
 mkdir -p build
@@ -44,104 +55,77 @@ swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o build/statscheck
 ./build/statscheck
 ```
 
-统计检查使用仓库已有的用例覆盖时长、日期与会话计算等逻辑。HealthKit 授权、可选健康项目读取、App Group 数据刷新、Watch 同步和系统分享需在签名设备上检查。
+> **关于真机安装和重签**：Releases 里放出的 `.ipa` 默认采用 ad-hoc 签名，装到自己 iPhone 上之前需要先重签。如果你要直接改源码用自己的开发者账号真机调试，记得在 Xcode 里把 `PodsStats`、`PodsStatsWidgets`、`PodsStatsWatch`、`PodsStatsWatchWidgets` 四个目标换成自己的开发团队、改掉 Bundle ID 前缀，并保持同一个 App Group（同步更新 [Shared/ListeningSnapshot.swift](../Shared/ListeningSnapshot.swift) 里的 `ListeningSnapshot.group`）。
 
-## 构建 macOS 和 visionOS
-
-生成工程后，选择 `PodsStatsMac` 方案在「My Mac」运行，或为 `PodsStatsVision` 方案选择已安装的 visionOS 模拟器。两个目标共享文件导入和报告代码。可用以下命令进行无签名编译检查。
-
-```bash
-for arch in arm64 x86_64; do
-  xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsMac -configuration Release \
-    -destination 'generic/platform=macOS' -derivedDataPath "build/DD-$arch" \
-    ARCHS="$arch" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build || exit 1
-  lipo -archs "build/DD-$arch/Build/Products/Release/PodsStatsMac.app/Contents/MacOS/PodsStatsMac"
-done
-xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsVision -destination 'generic/platform=visionOS' CODE_SIGNING_ALLOWED=NO build
-```
-
-`PodsStatsMac` 使用 App Sandbox 与用户选取文件权限。`PodsStatsVision` 在实体设备上读取健康记录时需要 HealthKit 签名能力及系统授权。GitHub Actions 的 [Build macOS and visionOS](../.github/workflows/build-native-platforms.yml) 可手动验证两个方案的编译。
-
-## 真机签名
-
-为 iPhone 与 Watch 构建时，在 Xcode 的 **Signing & Capabilities** 中为下表四个目标选择同一个开发者团队，并配置对应的 Bundle ID 和 provisioning profile。
-
-| Xcode 目标 | Bundle ID | 签名能力 |
-| --- | --- | --- |
-| `PodsStats` | `com.erdong97.podsstats` | HealthKit、App Groups |
-| `PodsStatsWidgets` | `com.erdong97.podsstats.widgets` | App Groups |
-| `PodsStatsWatch` | `com.erdong97.podsstats.watch` | App Groups |
-| `PodsStatsWatchWidgets` | `com.erdong97.podsstats.watch.widgets` | App Groups |
-
-自建签名时，用自己团队可注册的标识替换 Bundle ID，保持嵌套 App 和扩展的前缀关系。将 `PodsStatsWatch` 的 `WKCompanionAppBundleIdentifier` 同步设为新的 iOS 主 App Bundle ID。为四个目标配置同一个已注册的 App Group，并同步更新 [Shared/ListeningSnapshot.swift](../Shared/ListeningSnapshot.swift) 中的 `ListeningSnapshot.group`。主 App 与 iOS 小组件在 iPhone 上通过 App Group 共享快照，Watch 伴侣收到同步后向 Watch 本机的 App Group 写入快照。
-
-GitHub Release 的 iOS IPA 使用 CI 的 `codesign --sign -` 签名，不带适用于用户设备的 provisioning profile。真机安装前需要为主 App 和嵌入的三个目标重新签名。HealthKit 直读取决于主 App 的签名能力、设备数据和系统授权。
-
-## 平台与分发
-
-| 平台 | 构建目标 | 数据入口 |
-| --- | --- | --- |
-| iPhone 和 iPad | iOS、iPadOS 16 起，IPA | HealthKit 耳机音频暴露、Apple 健康 ZIP／XML。实时活动需要 iOS 16.2 或更高版本，并由系统和硬件决定展示位置。 |
-| Apple Watch | watchOS 10 起，随 IPA 安装 | 接收 iPhone 同步的摘要。 |
-| Mac | macOS 14 起，按 Apple 芯片（arm64）和 Intel（x86_64）分别提供 DMG | Apple 健康 ZIP／XML。 |
-| Apple Vision Pro | visionOS 1 起，原生 App | Apple 健康 ZIP／XML，以及 HealthKit 在该设备上提供的记录。 |
-| Windows | x64 安装版和便携版 EXE | Apple 健康 ZIP／XML。 |
-| Linux | x64 AppImage | Apple 健康 ZIP／XML。 |
-| Android | Android 6.0 起，APK。需要支持 ES Modules 和 Web Worker 的 System WebView | 文件选择器读取 Apple 健康 ZIP／XML。AudioManager 提供可用输出设备。 |
-| Wear OS | API 28 起，独立 APK | Android 手机通过 Wear OS Data Layer 发送已确认的报告摘要。 |
-| 网页 | 支持 ES Modules 和 Web Worker 的浏览器 | ZIP／XML，本机文件访问权限和音频输出选择取决于浏览器。 |
-
-`Build macOS and visionOS` 工作流按目标架构编译 App 和本地推理库，分别生成 `arm64` 与 `x86_64` 的 DMG。两个版本均使用 ad-hoc 签名。面向公开分发的 Developer ID 签名与 Apple 公证需要相应开发者团队配置。
-
-Windows 和 Linux 使用 Node.js 22，从仓库根目录执行：
+### 2. Windows 与 Linux 桌面端
+桌面端是包了网页工作台的 Electron 壳，在根目录装好依赖（Node 22）即可跑或打包：
 
 ```bash
 npm --prefix desktop ci
-npm --prefix desktop start
-npm --prefix desktop run package:win
-npm --prefix desktop run package:linux
+npm --prefix desktop start          # 本地调试运行
+npm --prefix desktop run package:win    # 打 Windows 安装版 + 便携版 EXE
+npm --prefix desktop run package:linux  # 打 Linux AppImage
 ```
 
-桌面产物写入 `desktop/dist`。Windows 构建同时生成 `-installer.exe` 安装版和 `-portable.exe` 便携版。安装向导可以选择安装范围和位置，安装后可从开始菜单启动，也可在 Windows「设置 → 应用」卸载。便携版双击即可运行。
+打包产物全在 `desktop/dist/` 下。
 
-`Build Windows and Linux` 在对应的原生 runner 上构建。Windows 的两个 EXE 分别上传。当前 Windows EXE 未配置代码签名证书。Linux 生成 AppImage。若构建便携归档，解压后运行 `PodHours/podhours-desktop`，发行版须提供 Electron 所需的桌面库和 Chromium 沙盒支持。
-
-Android 使用 JDK 17、Android SDK Platform 36、Build Tools 36.0.0 和 Gradle 8.13。Windows 上应从英文路径构建，例如 `D:\workspace\podhours-local`，AGP 会拒绝含非 ASCII 字符的项目路径。
+### 3. Android 手机与 Wear OS 手表
+需要 JDK 17、Android SDK 36 和 Gradle 8.13。**注意：在 Windows 下构建 Android，整个仓库必须放在纯英文路径里（比如 `D:\workspace\podhours-local`），不然 Android Gradle 插件会报错拒绝构建。**
 
 ```bash
 cd android
 gradle :assembleDebug :wear:assembleDebug
 ```
 
-手机和手表调试 APK 分别位于 `android/build/outputs/apk/debug/` 和 `android/wear/build/outputs/apk/debug/`。同一台构建机生成的两个调试包可一起用于联调。
+调试包会生成在 `android/build/outputs/apk/debug/` 和 `android/wear/build/outputs/apk/debug/`。要同步传摘要给手表时，手机和手表端必须由同一套签名证书签署（正式发版在 GitHub Secret 里用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 与 `PODHOURS_ANDROID_KEYSTORE_PASSWORD`）。
 
-`main` 使用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 和 `PODHOURS_ANDROID_KEYSTORE_PASSWORD` 两个 Actions secret 签署发行 APK，密钥别名为 `podhours`。分发时使用同一次成功构建的手机和手表 APK，后续版本继续使用同一密钥。曾安装本地调试包的设备需要先卸载调试包才能安装发行 APK。
+---
 
-## GitHub Actions 与发行
+## 三、设备目录和照片扩展
 
-分发文件采用 `PodHours-<版本>-<平台>-<架构>-<类型>.<扩展名>`。Actions 制品名与包的文件名去掉扩展名后相同，下载 ZIP 后得到的包可以原名上传到 Release。既有 Release 可按当时的文件名下载。
+网页端和所有客户端共用同一份设备库清单：
+- 型号主表：[server/web/headphone-models.txt](../server/web/headphone-models.txt)
+- 别名字典：[server/web/headphone-aliases.txt](../server/web/headphone-aliases.txt)
+- 照片索引：[server/web/device-photos.json](../server/web/device-photos.json) 与图片目录 [server/web/device-photos/](../server/web/device-photos/)
+- 联网参数：[server/web/device-specs.json](../server/web/device-specs.json)
 
-| 平台 | Release 附件文件名 |
-| --- | --- |
-| iPhone、iPad 和 Apple Watch | `PodHours-<版本>-ios-arm64-adhoc.ipa` |
-| Apple 芯片 Mac | `PodHours-<版本>-macos-arm64-installer.dmg` |
-| Intel 芯片 Mac | `PodHours-<版本>-macos-x86_64-installer.dmg` |
-| Android 手机 | `PodHours-<版本>-android-universal-release.apk` |
-| Wear OS | `PodHours-<版本>-wearos-universal-release.apk` |
-| Windows 安装版 | `PodHours-<版本>-windows-x86_64-installer.exe` |
-| Windows 便携版 | `PodHours-<版本>-windows-x86_64-portable.exe` |
-| Linux | `PodHours-<版本>-linux-x86_64-portable.AppImage` |
+加新设备或图之后，一定跑一遍 `python tools/check_repo.py` 确认格式、文件命名和 URL 全部合法。
 
-Android 和 Wear OS 的 `universal` 表示没有按 CPU 架构拆包。Actions 调试 APK 用 `-debug.apk` 后缀。
+---
 
-| 操作 | 结果 |
-| --- | --- |
-| 向 `main` 推送，或手动运行 **Build IPA** 且留空 `release_tag` | 生成 iOS IPA 制品。`main` 构建成功时同时更新 `dist` 分支的带版本号 IPA、日志和 `build-status.txt`。 |
-| 在 `main` 手动运行 **Build IPA**，填入与 App 版本一致的 `release_tag` | 校验 `v<CFBundleShortVersionString>`，以运行对应的 commit 创建 GitHub Release，并上传同名 IPA。 |
-| 运行 **CodeQL Advanced** | 分别分析 Actions、Python 和 Swift。Swift 先生成工程，再以 Xcode 手动构建供 CodeQL 分析。 |
+## 四、GitHub Actions 自动化与发版流程
 
-发布时同步更新 `project.yml`、`android/build.gradle`、`desktop/package.json`、`desktop/package-lock.json` 和 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。IPA 工作流当前默认使用 `macos-15-intel`。发布完成后，核对各工作流的 commit SHA、`dist` 中 `build-status.txt`、Release 标签和附件摘要。
+为了节省 CI 额度、避免日常小修改触发全套耗时打包，仓库工作流已经拆得非常清晰：
 
-`dist` 由工作流强制更新。旧 `main` 提交的重跑也有可能覆盖该分支，复验当前版本应从当前 `main` 手动运行。构建失败时优先检查 Actions 的失败步骤和可用的 `PodHours-ios-arm64-build-logs-<运行编号>` 制品。
+| 工作流文件 | 什么时候触发 | 具体干什么 |
+| --- | --- | --- |
+| [.github/workflows/check.yml](../.github/workflows/check.yml) | 每次推 `main` 或提 PR | **轻量路径检查**：跑 `check_repo.py`，然后只针对改动到的平台（Apple / Android / Desktop）跑纯语法和无打包编译检查。 |
+| [.github/workflows/release.yml](../.github/workflows/release.yml) | **推送 `v*.*.*` 标签**，或手动触发填入版本号 | **一键全端正式发版**：校验全仓版本一致并从 `RELEASE_NOTES.md` 提取更新日志 → 并行调用子工作流编译打包全 8 份平台安装产物 → 生成 `SHA256SUMS.txt` 并创建 GitHub Release。 |
+| [.github/workflows/cleanup-artifacts.yml](../.github/workflows/cleanup-artifacts.yml) | 每周日定时自动跑，也可手动演练 | 清理过期的 Artifacts 构建产物和缓存，默认每类至少保留最近 2 份、超过 7 天的自动清掉，避免仓库存储爆满。 |
+| [.github/workflows/codeql.yml](../.github/workflows/codeql.yml) | 定期 / 触发安全扫描 | 分别对 Actions、Python、Swift 代码做 CodeQL 安全分析。 |
 
-工作流定义见 [Build IPA](../.github/workflows/build-ipa.yml) 和 [CodeQL Advanced](../.github/workflows/codeql.yml)。网页版和榜单服务的部署流程见 [部署指南](DEPLOYMENT.md)。
+### 发一版正式版的操作步骤（3 步搞定）
+1. 同步修改好以下 4 个地方的版本号（和 Build 号）：
+   - [project.yml](../project.yml)（6 处版本及 Build 号）
+   - [desktop/package.json](../desktop/package.json)（`version` 字段）
+   - [android/build.gradle](../android/build.gradle)（`podHoursVersionName` 与 `podHoursVersionCode`）
+   - [RELEASE_NOTES.md](../RELEASE_NOTES.md)（最顶部按 `## PodsStats X.Y.Z` 格式写好本版更新日志）
+2. 本地跑一次确认没漏：
+   ```bash
+   python tools/check_repo.py --expected-version X.Y.Z
+   ```
+3. 提交推送 `main`，然后直接打并推版本号标签：
+   ```bash
+   git add -A && git commit -m "chore: 准备发版 X.Y.Z"
+   git push origin main
+   git tag vX.Y.Z && git push origin vX.Y.Z
+   ```
+   推送标签后 `Release` 工作流会自动启动，全部编完后就能直接在 GitHub Releases 页面看到全部安装文件：
+   - `PodHours-<版本>-ios-arm64-adhoc.ipa`
+   - `PodHours-<版本>-macos-arm64-installer.dmg` / `PodHours-<版本>-macos-x86_64-installer.dmg`
+   - `PodHours-<版本>-android-universal-release.apk` / `PodHours-<版本>-wearos-universal-release.apk`
+   - `PodHours-<版本>-windows-x86_64-installer.exe` / `PodHours-<版本>-windows-x86_64-portable.exe`
+   - `PodHours-<版本>-linux-x86_64-portable.AppImage`
+   - `SHA256SUMS.txt`
+
+网页端与后端上线步骤见 [部署说明](DEPLOYMENT.md)。
