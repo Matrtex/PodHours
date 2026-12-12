@@ -1,5 +1,6 @@
 package dev.daipai.podhours;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
@@ -251,9 +252,12 @@ public final class WorkspaceLock {
         }
     }
 
+    // 此处只校验用户在本机设置的四位应用锁 PIN，手表不收集或传输账户密码。
+    @SuppressLint("WearPasswordInput")
     private EditText pinField(int label) {
         EditText field = new EditText(activity);
         field.setHint(label);
+        field.setSaveEnabled(false);
         field.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
         if (Build.VERSION.SDK_INT >= 26) field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);

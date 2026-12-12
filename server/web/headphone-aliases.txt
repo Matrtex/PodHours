@@ -202,3 +202,48 @@ iPhone Speakers|iPhone Speaker/iPhone 扬声器
 iPad Speakers|iPad Speaker/iPad 扬声器
 Mac Built-in Speakers|Mac Speakers/Mac 内置扬声器
 Apple Vision Pro Audio Pods|Vision Pro Audio Pods/Apple Vision Pro 扬声器
+Apple EarPods (3.5 mm)|EarPods (3.5mm)/苹果有线耳机 3.5mm
+Apple EarPods (USB-C)|EarPods (USB-C)/苹果 USB-C 耳机
+Apple EarPods (Lightning)|EarPods (Lightning)/苹果闪电接口耳机
+Ray-Ban Meta Wayfarer|Ray-Ban Meta/Meta 智能眼镜
+HUAWEI Eyewear 2|华为智能眼镜 2
+Xiaomi Smart Audio Glasses 2|小米智能音频眼镜 2/小米音频眼镜
+Bang & Olufsen Beoplay H100|B&O H100/Beoplay H100
+Bang & Olufsen Beoplay H95|B&O H95/Beoplay H95
+Bang & Olufsen Beoplay EX|B&O EX/Beoplay EX
+Bang & Olufsen Beosound A1 (2nd Gen)|B&O A1/Beosound A1
+Devialet Gemini II|帝瓦雷 Gemini II
+Harman Kardon Aura Studio 4|哈曼卡顿琉璃 4/水母音箱 4
+Harman Kardon SoundSticks 4|哈曼卡顿水晶音箱 4
+Koss Porta Pro|PP/高斯 Porta Pro
+Cardo Packtalk Edge|Cardo 摩托蓝牙耳机/Packtalk Edge
+Sena 50S|Sena 50S 摩托头盔耳机
+Vimoto V9S|维迈通 V9S/摩托头盔耳机
+Bose A30 Aviation Headset|Bose A30 航空降噪耳机
+AITO M9 - HUAWEI SOUND SUPERIOR|问界 M9 华为音响
+AITO M7 - HUAWEI SOUND|问界 M7 华为音响
+AITO M5 - HUAWEI SOUND|问界 M5 华为音响
+Luxeed S7 - HUAWEI SOUND|智界 S7 华为音响
+Luxeed R7 - HUAWEI SOUND|智界 R7 华为音响
+Stelato S9 - HUAWEI SOUND SUPERIOR|享界 S9 华为音响
+Zeekr 001 - Yamaha Surround Audio|极氪 001 雅马哈音响
+Zeekr 009 - Yamaha Surround Audio|极氪 009 雅马哈音响
+Zeekr 7X - Yamaha Surround Audio|极氪 7X 雅马哈音响
+Denza D9 - Dynaudio Audio|腾势 D9 丹拿音响
+Denza Z9GT - Devialet Audio|腾势 Z9GT 帝瓦雷音响
+Yangwang U8 - Dynaudio Evidence|仰望 U8 丹拿音响
+Fangchengbao Bao 5 - Devialet Audio|方程豹 豹5 帝瓦雷音响
+Li AutoMEGA - 21-speaker Platinum Audio|理想 MEGA 音响
+Li Auto L7 - 21-speaker Dolby Atmos|理想 L7 音响
+Li Auto L8 - 21-speaker Dolby Atmos|理想 L8 音响
+Tesla Model 3 - Tesla Audio|特斯拉 Model 3 车载音响
+Tesla Model 3 Highland - 17-speaker Audio|特斯拉 Model 3 焕新版音响
+Tesla Cybertruck - 15-speaker Audio|特斯拉 Cybertruck 音响
+Range Rover - Meridian Signature Sound|路虎揽胜 英国之宝音响
+Rolls-Royce Spectre - Bespoke Audio|劳斯莱斯 闪灵 定制音响
+Car FM Bluetooth Transmitter|车载蓝牙发射器/点烟器蓝牙接收器
+Motorcycle Helmet Intercom|摩托车头盔蓝牙耳机/骑行对讲耳机
+Vinyl Turntable Bluetooth Speaker|蓝牙黑胶唱机
+White Noise Sound Machine|助眠白噪音机
+Universal Audio Apollo Twin X|UAD Apollo Twin X 声卡
+Chord Mojo 2|和弦 Mojo 2 耳放解码

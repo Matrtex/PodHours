@@ -9,6 +9,7 @@ final class ListeningReminder: ObservableObject {
     private static let enabledKey = "preferences.listeningReminder.enabled"
     private static let timeKey = "preferences.listeningReminder.minuteOfDay"
     private static let includeSummaryKey = "preferences.listeningReminder.includeSummary"
+    private static let useAIKey = "preferences.listeningReminder.useAI"
     private static let summaryContentKey = "podsstats.includes-listening-summary"
     private static let summaryCache = URL.cachesDirectory.appendingPathComponent("ListeningReminderSummary.json")
 
@@ -18,6 +19,16 @@ final class ListeningReminder: ObservableObject {
         let sessions: Int
         let averageDecibels: Double?
         let readAt: Date
+
+        var isRecent: Bool { (0...86_400).contains(Date().timeIntervalSince(readAt)) }
+
+        static func latest(for device: DeviceStats, readAt: Date, engine: StatsEngine) -> Summary? {
+            guard let day = device.library.dailyTotals.keys.max(), let date = engine.dayDate(day),
+                  let interval = engine.calendar.dateInterval(of: .day, for: date) else { return nil }
+            let stats = engine.report(for: device, in: interval.start..<interval.end)
+            return Summary(day: day, seconds: stats.totalSeconds, sessions: stats.sessionCount,
+                           averageDecibels: stats.measuredSeconds > 0 ? stats.avgDb : nil, readAt: readAt)
+        }
     }
 
     @Published private(set) var enabled: Bool
@@ -27,9 +38,14 @@ final class ListeningReminder: ObservableObject {
     @Published private(set) var failed = false
     @Published private(set) var summaryRequested = false
     @Published private(set) var includeSummary: Bool
+    @Published private(set) var useAI: Bool
+    @Published private(set) var generating = false
+    @Published private(set) var insight: String?
+    @Published private var latestSummary: Summary?
     private let center = UNUserNotificationCenter.current()
     private let defaults = UserDefaults.standard
-    private var latestSummary: Summary?
+    private var insightInput: ListeningReminderInsight?
+    private var generation: Task<Void, Never>?
     private var refreshQueued = false
 
     private init() {
@@ -39,7 +55,8 @@ final class ListeningReminder: ObservableObject {
         minuteOfDay = (0..<1440).contains(storedMinute) ? storedMinute : 20 * 60
         let includeSummary = defaults.bool(forKey: Self.includeSummaryKey)
         self.includeSummary = includeSummary
-        if includeSummary, let data = try? Data(contentsOf: Self.summaryCache) {
+        useAI = defaults.bool(forKey: Self.useAIKey)
+        if enabled, includeSummary, let data = try? Data(contentsOf: Self.summaryCache) {
             latestSummary = try? JSONDecoder().decode(Summary.self, from: data)
         }
     }
@@ -57,20 +74,34 @@ final class ListeningReminder: ObservableObject {
         defer { finishScheduling() }
 
         authorization = await center.notificationSettings().authorizationStatus
-        guard enabled, canSchedule else { return }
+        guard enabled, canSchedule else {
+            clearInsight()
+            if enabled { removeNotifications() }
+            return
+        }
+        if let latestSummary, !latestSummary.isRecent {
+            self.latestSummary = nil
+            persistSummary()
+            removeNotifications()
+        }
         let pending = await center.pendingNotificationRequests()
         let request = makeRequest(minuteOfDay)
         failed = false
-        if pending.contains(where: { matches($0, request) }) { return }
-        do {
-            try await center.add(request)
-        } catch {
-            failed = true
-            if !includeSummary, pending.contains(where: { $0.identifier == Self.scheduleID
-                && $0.content.userInfo[Self.summaryContentKey] as? Bool == true }) {
-                center.removePendingNotificationRequests(withIdentifiers: [Self.scheduleID])
+        if !pending.contains(where: { matches($0, request) }) {
+            do {
+                try await center.add(request)
+            } catch {
+                failed = true
+                // AI 替换失败时保留已排好的统计提醒；撤销摘要授权时必须清掉旧内容。
+                if request.content.userInfo[Self.summaryContentKey] == nil,
+                   pending.contains(where: { $0.identifier == Self.scheduleID
+                       && $0.content.userInfo[Self.summaryContentKey] as? Bool == true }) {
+                    center.removePendingNotificationRequests(withIdentifiers: [Self.scheduleID])
+                }
+                return
             }
         }
+        prepareInsight()
     }
 
     /// 申请通知权限与创建定时提醒分开，便于在设置中单独授权。
@@ -88,17 +119,23 @@ final class ListeningReminder: ObservableObject {
         failed = false
         defer { finishScheduling() }
         guard value else {
-            center.removePendingNotificationRequests(withIdentifiers: [Self.scheduleID])
+            removeNotifications()
+            clearInsight()
             setEnabled(false)
+            persistSummary()
             return
         }
 
         do {
             try await requestAuthorizationIfNeeded()
             guard canSchedule else { return }
-            try await center.add(makeRequest(minute))
+            let request = makeRequest(minute)
+            try await center.add(request)
             saveMinute(minute)
             setEnabled(true)
+            persistSummary()
+            if !matches(request, makeRequest(minute)) { refreshQueued = true }
+            prepareInsight()
         } catch {
             failed = true
         }
@@ -114,9 +151,16 @@ final class ListeningReminder: ObservableObject {
     }
 
     func updateSummary(_ summary: Summary?) async {
-        guard latestSummary != summary else { return }
+        guard latestSummary != summary else {
+            if summary == nil { await refresh() }
+            return
+        }
         latestSummary = summary
         guard includeSummary else { return }
+        if summary == nil {
+            clearInsight()
+            removeNotifications()
+        }
         persistSummary()
         if enabled { await refresh() }
     }
@@ -127,13 +171,66 @@ final class ListeningReminder: ObservableObject {
         defaults.set(value, forKey: Self.includeSummaryKey)
         persistSummary()
         if !value {
-            center.removeDeliveredNotifications(withIdentifiers: [Self.scheduleID])
+            clearInsight()
+            removeNotifications()
         }
         if enabled { await refresh() }
     }
 
+    func setUseAI(_ value: Bool) async {
+        guard useAI != value else { return }
+        useAI = value
+        defaults.set(value, forKey: Self.useAIKey)
+        if !value {
+            clearInsight()
+            removeNotifications()
+        }
+        if enabled { await refresh() }
+    }
+
+    private func removeNotifications() {
+        center.removePendingNotificationRequests(withIdentifiers: [Self.scheduleID])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.scheduleID])
+    }
+
+    private func clearInsight() {
+        guard insightInput != nil else { return }
+        generation?.cancel()
+        generation = nil
+        insightInput = nil
+        generating = false
+        insight = nil
+    }
+
+    func pauseAnalysis() {
+        if generating { clearInsight() }
+    }
+
+    /// 通知先使用本机统计。只有最新任务可以在生成成功后更新同一个系统提醒。
+    private func prepareInsight() {
+        guard useAI, includeSummary, let latestSummary, latestSummary.isRecent else {
+            clearInsight()
+            return
+        }
+        let input = ListeningReminderInsight(summary: latestSummary, locale: L10n.locale)
+        if insightInput == input, generating || insight != nil { return }
+        clearInsight()
+        guard UIApplication.shared.applicationState == .active, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
+        insightInput = input
+        generating = true
+        generation = Task(priority: .utility) {
+            let result = await input.generate()
+            guard !Task.isCancelled, insightInput == input else { return }
+            generating = false
+            generation = nil
+            guard let result, input.locale == L10n.locale else { return }
+            insight = result
+            await refresh()
+        }
+    }
+
     private func persistSummary() {
-        if includeSummary, let latestSummary, let data = try? JSONEncoder().encode(latestSummary) {
+        if enabled, includeSummary, let latestSummary, let data = try? JSONEncoder().encode(latestSummary) {
             // 健康摘要只写入本机缓存，不参与个人偏好备份。
             try? data.write(to: Self.summaryCache, options: [.atomic, .completeFileProtection])
         } else {
@@ -173,7 +270,7 @@ final class ListeningReminder: ObservableObject {
         let content = UNMutableNotificationContent()
         content.title = L10n.text("每日聆听总结")
         content.body = summaryBody
-        if includeSummary, latestSummary != nil {
+        if includeSummary, latestSummary?.isRecent == true {
             content.userInfo = [Self.summaryContentKey: true]
         }
         content.sound = .default
@@ -183,11 +280,14 @@ final class ListeningReminder: ObservableObject {
                                      trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: true))
     }
 
-    private var summaryBody: String {
-        guard includeSummary, let latestSummary else {
+    var summaryBody: String {
+        guard includeSummary, let latestSummary, latestSummary.isRecent else {
             return L10n.text("打开 PodsStats 查看聆听时长、次数与音量。")
         }
         let date = latestSummary.readAt.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))
+        if useAI, let insight, insightInput == ListeningReminderInsight(summary: latestSummary, locale: L10n.locale) {
+            return "\(latestSummary.day) · \(L10n.format("更新于 %@", date))\nAI · \(insight)"
+        }
         let duration = Fmt.hm(latestSummary.seconds)
         let sessions = latestSummary.sessions.formatted(.number.locale(L10n.locale))
         if let average = latestSummary.averageDecibels {
@@ -255,6 +355,14 @@ struct ListeningReminderView: View {
                     get: { reminder.includeSummary },
                     set: { value in Task { await reminder.setIncludeSummary(value) } }
                 ))
+                if reminder.includeSummary {
+                    Toggle(isOn: Binding(
+                        get: { reminder.useAI },
+                        set: { value in Task { await reminder.setUseAI(value) } }
+                    )) {
+                        Label(L10n.text("本地 AI 分析"), systemImage: "sparkles")
+                    }
+                }
                 if selectedMinute != reminder.minuteOfDay {
                     Button(L10n.text("保存")) {
                         Task { await reminder.updateTime(selectedMinute) }
@@ -264,6 +372,25 @@ struct ListeningReminderView: View {
                 Text(L10n.text("通知按本机时间发送，打开 App 后刷新聆听统计。"))
             }
             .disabled(reminder.busy)
+            if reminder.enabled && reminder.includeSummary {
+                Section {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if reminder.generating {
+                            ProgressView(L10n.text("正在生成分析…"))
+                        } else {
+                            let usesAI = reminder.insight != nil
+                            Label(L10n.text(usesAI ? "本地 AI 分析" : "本地统计"),
+                                  systemImage: usesAI ? "sparkles" : "chart.bar.fill")
+                                .foregroundStyle(ListeningTheme.accent)
+                        }
+                        Text(verbatim: reminder.summaryBody)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .privacySensitive()
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
             if reminder.authorization == .denied {
                 Section {
                     Button(L10n.text("打开通知设置")) {

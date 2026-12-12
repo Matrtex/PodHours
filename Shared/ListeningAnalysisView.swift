@@ -173,7 +173,7 @@ private struct ListeningAnalysisView: View {
                 let text: String
                 switch provider {
                 case .apple:
-                    text = try await ListeningAnalysisModel.generate(summary, locale: L10n.locale)
+                    text = try await ListeningAnalysisModel.generate(summary.modelInput, locale: L10n.locale)
                 case .qwen:
                     text = try await ListeningOfflineModel.shared.generate(summary.modelInput, locale: L10n.locale)
                 }
@@ -346,7 +346,7 @@ private struct ListeningAnalysisView: View {
 }
 
 @MainActor
-private enum ListeningAnalysisModel {
+enum ListeningAnalysisModel {
     enum Status: String {
         case ready
         case checking = "正在检查本地模型…"
@@ -390,7 +390,7 @@ private enum ListeningAnalysisModel {
         return .incompatibleSystem
     }
 
-    static func generate(_ summary: ListeningAnalysisSummary, locale: Locale) async throws -> String {
+    static func generate(_ aggregates: String, locale: Locale) async throws -> String {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
             guard status(for: locale) == .ready else { throw GenerationFailure.unavailable }
@@ -404,7 +404,7 @@ private enum ListeningAnalysisModel {
                 """
             }
             let response = try await session.respond(
-                to: Prompt { summary.modelInput },
+                to: Prompt { aggregates },
                 options: GenerationOptions(temperature: 0.2, maximumResponseTokens: 320)
             )
             try Task.checkCancellation()

@@ -19,15 +19,36 @@ final class ListeningLiveActivity: ObservableObject {
     @Published private(set) var isStopping = false
     @Published private(set) var failed = false
     private var synchronizing = false
+    private var observedID: String?
+    private var observation: Task<Void, Never>?
 
     var canStart: Bool {
         isAllowed && snapshot != nil
     }
 
     func refreshStatus() {
-        isAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
-        isRunning = !activeActivities.isEmpty
+        let allowed = ActivityAuthorizationInfo().areActivitiesEnabled
+        if isAllowed != allowed { isAllowed = allowed }
+        let current = activeActivities.first
+        if isRunning != (current != nil) { isRunning = current != nil }
+        guard observedID != current?.id else { return }
+        observation?.cancel()
+        observedID = current?.id
+        guard let current else { return }
+
+        // 用户可从锁屏直接结束活动；冷启动后也重新接管现有活动的生命周期。
+        observation = Task {
+            for await state in current.activityStateUpdates {
+                guard !Task.isCancelled, observedID == current.id else { return }
+                if state == .dismissed || state == .ended {
+                    refreshStatus()
+                    return
+                }
+            }
+        }
     }
+
+    func dismissFailure() { failed = false }
 
     func publish(day: Date, endOfDay: Date, seconds: Double, goalMinutes: Int, updatedAt: Date, language: String) {
         let state = ListeningActivityAttributes.ContentState(
@@ -41,7 +62,7 @@ final class ListeningLiveActivity: ObservableObject {
     }
 
     func start() {
-        guard let snapshot, canStart, activeActivities.isEmpty else { return }
+        guard let snapshot, canStart, !isStopping, activeActivities.isEmpty else { return }
         guard snapshot.expires > .now else {
             failed = true
             return
@@ -75,9 +96,12 @@ final class ListeningLiveActivity: ObservableObject {
     }
 
     private func publish(_ updated: Snapshot?) {
-        if snapshot != updated {
+        if snapshot == updated {
+            refreshStatus()
+            if updated != nil || !isRunning { return }
+        } else {
             snapshot = updated
-            failed = false
+            if failed { failed = false }
         }
         Task { await synchronize() }
     }
@@ -133,6 +157,14 @@ struct ListeningLiveActivityButton: View {
         .onAppear { activity.refreshStatus() }
         .onChange(of: scenePhase) { phase in
             if phase == .active { activity.refreshStatus() }
+        }
+        .alert(L10n.text("实时活动"), isPresented: Binding(
+            get: { activity.failed },
+            set: { if !$0 { activity.dismissFailure() } }
+        )) {
+            Button(L10n.text("关闭"), role: .cancel) { activity.dismissFailure() }
+        } message: {
+            Text(L10n.text("请刷新今日记录后重试。"))
         }
     }
 }

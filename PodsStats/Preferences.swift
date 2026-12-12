@@ -172,7 +172,7 @@ struct HeadphoneIcon: View {
             ? model.flatMap(HeadphoneCatalog.product(for:))?.photo?.image(maxPixelSize: 192)
             : nil
         let usesAudioMark = photo == nil && catalogImage == nil && fallbackToAudioMark
-        let photoBackground = catalogImage != nil ? Color.white : tint.opacity(0.12)
+        let photoBackground = catalogImage != nil ? tint.opacity(0.08) : tint.opacity(0.12)
         Group {
             if let photo {
                 Image(uiImage: photo)

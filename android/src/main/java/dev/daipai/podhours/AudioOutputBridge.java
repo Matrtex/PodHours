@@ -74,7 +74,7 @@ final class AudioOutputBridge {
     }
 
     void send(boolean changed) {
-        if (client == null) return;
+        if (client == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
         try {
             JSONObject event = new JSONObject()
                     .put("host", AudioOutputs.host())

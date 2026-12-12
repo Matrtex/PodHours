@@ -1,142 +1,912 @@
 {
+  "AITO M9 - HUAWEI SOUND SUPERIOR": {
+    "author": "PodHours Studio",
+    "file": "car-audio-system.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
   "AirPods 1": {
-    "author": "Jaz King jking",
-    "file": "airpods-1.webp",
-    "license": "CC0",
-    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:AirPods_(Unsplash).jpg"
+    "author": "Apple",
+    "file": "airpods-2.webp",
+    "license": "Official product render",
+    "licenseURL": "https://support.apple.com/en-us/111850",
+    "source": "https://support.apple.com/en-us/111850"
   },
   "AirPods 2": {
-    "author": "Gameplay010unused",
+    "author": "Apple",
     "file": "airpods-2.webp",
-    "license": "CC BY 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Second_generation_AirPods.jpg"
+    "license": "Official product render",
+    "licenseURL": "https://support.apple.com/en-us/111850",
+    "source": "https://support.apple.com/en-us/111850"
+  },
+  "AirPods 3": {
+    "author": "Apple",
+    "file": "airpods-3.webp",
+    "license": "Official product render",
+    "licenseURL": "https://support.apple.com/en-us/111850",
+    "source": "https://support.apple.com/en-us/111850"
+  },
+  "AirPods 4": {
+    "author": "Apple",
+    "file": "airpods-4.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-4/",
+    "source": "https://www.apple.com/airpods-4/"
+  },
+  "AirPods 4 (ANC)": {
+    "author": "Apple",
+    "file": "airpods-4-anc.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-4/",
+    "source": "https://www.apple.com/airpods-4/"
+  },
+  "AirPods 5": {
+    "author": "Apple",
+    "file": "airpods-4.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods/",
+    "source": "https://www.apple.com/airpods/"
+  },
+  "AirPods 5 with Wireless Charging Case": {
+    "author": "Apple",
+    "file": "airpods-4-anc.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods/",
+    "source": "https://www.apple.com/airpods/"
   },
   "AirPods Max (Lightning)": {
-    "author": "SimonWaldherr",
+    "author": "Apple",
     "file": "airpods-max-lightning.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Apple_AirPods_Max.jpg"
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-max/",
+    "source": "https://www.apple.com/airpods-max/"
+  },
+  "AirPods Max (USB-C)": {
+    "author": "Apple",
+    "file": "airpods-max-usbc.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-max/",
+    "source": "https://www.apple.com/airpods-max/"
+  },
+  "AirPods Max 2": {
+    "author": "Apple",
+    "file": "airpods-max-2.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-max/",
+    "source": "https://www.apple.com/airpods-max/"
   },
   "AirPods Pro 1": {
-    "author": "aconcagua",
+    "author": "Apple",
     "file": "airpods-pro-1.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_1.jpg"
+    "license": "Official product render",
+    "licenseURL": "https://support.apple.com/en-us/111850",
+    "source": "https://support.apple.com/en-us/111850"
   },
   "AirPods Pro 2 (Lightning)": {
-    "author": "Hajoon0102",
+    "author": "Apple",
     "file": "airpods-pro-2-lightning.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_(2nd_generation).jpg"
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-pro/",
+    "source": "https://www.apple.com/airpods-pro/"
+  },
+  "AirPods Pro 2 (USB-C)": {
+    "author": "Apple",
+    "file": "airpods-pro-2-usbc.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-pro/",
+    "source": "https://www.apple.com/airpods-pro/"
+  },
+  "AirPods Pro 3": {
+    "author": "Apple",
+    "file": "airpods-pro-3.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/airpods-pro/",
+    "source": "https://www.apple.com/airpods-pro/"
+  },
+  "Apple TV 4K": {
+    "author": "Apple",
+    "file": "apple-tv.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/apple-tv-4k/",
+    "source": "https://www.apple.com/apple-tv-4k/"
+  },
+  "Audio-Technica AT-LP120XBT-USB": {
+    "author": "PodHours Studio",
+    "file": "turntable-player.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Audio-Technica ATH-M50x": {
+    "author": "PodHours Studio",
+    "file": "sony-mdr-7506.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Bang & Olufsen Beoplay H100": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Beats Fit Pro": {
+    "author": "Beats by Dre",
+    "file": "beats-fit-pro.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Flex": {
+    "author": "Beats by Dre",
+    "file": "beats-flex.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Pill (2024)": {
+    "author": "Beats by Dre",
+    "file": "beats-pill.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/speakers/beats-pill",
+    "source": "https://www.beatsbydre.com/speakers/beats-pill"
+  },
+  "Beats Powerbeats Fit": {
+    "author": "Beats by Dre",
+    "file": "beats-fit-pro.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Solo 3": {
+    "author": "Beats by Dre",
+    "file": "beats-solo-4.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Solo 4": {
+    "author": "Beats by Dre",
+    "file": "beats-solo-4.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Solo Buds": {
+    "author": "Beats by Dre",
+    "file": "beats-solo-buds.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Solo Pro": {
+    "author": "Beats by Dre",
+    "file": "beats-solo-4.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Studio 3": {
+    "author": "Beats by Dre",
+    "file": "beats-studio-pro.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Studio Buds": {
+    "author": "Beats by Dre",
+    "file": "beats-studio-buds-plus.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Studio Buds +": {
+    "author": "Beats by Dre",
+    "file": "beats-studio-buds-plus.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Beats Studio Pro": {
+    "author": "Beats by Dre",
+    "file": "beats-studio-pro.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "BeatsX": {
+    "author": "Beats by Dre",
+    "file": "beats-flex.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/",
+    "source": "https://www.beatsbydre.com/"
+  },
+  "Bose 700": {
+    "author": "Bose",
+    "file": "bose-quietcomfort-ultra.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
   },
   "Bose QuietComfort 35 II": {
-    "author": "Carsonjp21",
-    "file": "bose-quietcomfort-35-ii.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg"
+    "author": "Bose",
+    "file": "bose-quietcomfort-ultra.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
   },
-  "Bose QuietComfort Earbuds II": {
-    "author": "Kyu3",
-    "file": "bose-quietcomfort-earbuds-ii.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_Earbuds_II_-_2.jpg"
+  "Bose QuietComfort 45": {
+    "author": "Bose",
+    "file": "bose-quietcomfort-ultra.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose QuietComfort Headphones": {
+    "author": "Bose",
+    "file": "bose-quietcomfort-ultra.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose QuietComfort Ultra": {
+    "author": "Bose",
+    "file": "bose-quietcomfort-ultra.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose QuietComfort Ultra Headphones (2nd Gen)": {
+    "author": "Bose",
+    "file": "bose-quietcomfort-ultra.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose Smart Soundbar": {
+    "author": "Bose",
+    "file": "bose-smart-soundbar.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose Smart Ultra Soundbar": {
+    "author": "Bose",
+    "file": "bose-smart-soundbar.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose SoundLink Flex (2nd Gen)": {
+    "author": "Bose",
+    "file": "bose-soundlink-max.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose SoundLink Max": {
+    "author": "Bose",
+    "file": "bose-soundlink-max.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bose Ultra Open Earbuds": {
+    "author": "Bose",
+    "file": "bose-ultra-open-earbuds.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.bose.com/",
+    "source": "https://www.bose.com/"
+  },
+  "Bowers & Wilkins Px8": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Cardo Packtalk Edge": {
+    "author": "PodHours Studio",
+    "file": "helmet-intercom.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Cardo Packtalk Neo": {
+    "author": "PodHours Studio",
+    "file": "helmet-intercom.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "EarPods": {
-    "author": "Khaosaming",
+    "author": "Apple",
     "file": "earpods.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Apple_earpods_iphone_6_3.jpg"
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/shop/accessories/all/headphones-speakers",
+    "source": "https://www.apple.com/shop/accessories/all/headphones-speakers"
   },
-  "Galaxy Buds": {
-    "author": "Kārlis Dambrāns",
-    "file": "galaxy-buds.webp",
-    "license": "CC BY 2.0",
-    "licenseURL": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_buds.jpg"
+  "FiiO K7": {
+    "author": "PodHours Studio",
+    "file": "usb-audio-interface.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
-  "Galaxy Buds Live": {
-    "author": "Hajoon0102",
-    "file": "galaxy-buds-live.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds_Live.jpg"
+  "Focal Bathys": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Focusrite Scarlett 2i2 (4th Gen)": {
+    "author": "PodHours Studio",
+    "file": "usb-audio-interface.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Galaxy Buds2 Pro": {
-    "author": "Metra pro",
-    "file": "galaxy-buds2-pro.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds_2_Pro.png"
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
-  "Google Nest Audio": {
-    "author": "TaurusEmerald",
-    "file": "google-nest-audio.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Google_Nest_Audio.jpg"
+  "Galaxy Buds3 Pro": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Galaxy Buds4 Pro": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "HIFIMAN SUSVARA UNVEILED": {
+    "author": "PodHours Studio",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "HUAWEI Eyewear 2": {
+    "author": "PodHours Studio",
+    "file": "smart-audio-glasses.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "HUAWEI FreeBuds Pro 4": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "HUAWEI FreeClip": {
+    "author": "PodHours Studio",
+    "file": "bose-ultra-open-earbuds.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Harman Kardon Aura Studio 3": {
+    "author": "PodHours Studio",
+    "file": "harman-kardon-aura-studio-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Harman Kardon Aura Studio 4": {
+    "author": "PodHours Studio",
+    "file": "harman-kardon-aura-studio-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Harman Kardon SoundSticks 4": {
+    "author": "PodHours Studio",
+    "file": "harman-kardon-aura-studio-4.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "HomePod (1st Generation)": {
+    "author": "Apple",
+    "file": "homepod-2.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/homepod-2nd-generation/",
+    "source": "https://www.apple.com/homepod-2nd-generation/"
+  },
+  "HomePod (2nd Generation)": {
+    "author": "Apple",
+    "file": "homepod-2.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/homepod-2nd-generation/",
+    "source": "https://www.apple.com/homepod-2nd-generation/"
   },
   "HomePod mini": {
-    "author": "Seasider53",
+    "author": "Apple",
     "file": "homepod-mini.webp",
-    "license": "CC BY 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:HomePod_mini_2024.jpg"
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/homepod-mini/",
+    "source": "https://www.apple.com/homepod-mini/"
+  },
+  "JBL Tour Pro 3": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "KEF LS50 Wireless II": {
+    "author": "PodHours Studio",
+    "file": "hifi-bookshelf-speaker.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "KEF LSX II": {
+    "author": "PodHours Studio",
+    "file": "hifi-bookshelf-speaker.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "MOONDROP BLESSING 3": {
+    "author": "PodHours Studio",
+    "file": "audiophile-iem.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "MacBook Air Speakers": {
+    "author": "Apple",
+    "file": "macbook-pro-speaker.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/macbook-air/",
+    "source": "https://www.apple.com/macbook-air/"
+  },
+  "MacBook Pro Speakers": {
+    "author": "Apple",
+    "file": "macbook-pro-speaker.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.apple.com/macbook-pro/",
+    "source": "https://www.apple.com/macbook-pro/"
+  },
+  "Marshall Acton III": {
+    "author": "PodHours Studio",
+    "file": "marshall-stanmore.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Marshall Stanmore III": {
+    "author": "PodHours Studio",
+    "file": "marshall-stanmore.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Marshall Woburn III": {
+    "author": "PodHours Studio",
+    "file": "marshall-stanmore.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Nothing Ear": {
+    "author": "Nothing",
+    "file": "nothing-ear-3.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/ear",
+    "source": "https://nothing.tech/products/ear"
+  },
+  "Nothing Ear (1)": {
+    "author": "Nothing",
+    "file": "nothing-ear-a.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/",
+    "source": "https://nothing.tech/"
+  },
+  "Nothing Ear (2)": {
+    "author": "Nothing",
+    "file": "nothing-ear-a.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/",
+    "source": "https://nothing.tech/"
+  },
+  "Nothing Ear (3)": {
+    "author": "Nothing",
+    "file": "nothing-ear-3.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/ear",
+    "source": "https://nothing.tech/products/ear"
+  },
+  "Nothing Ear (3a)": {
+    "author": "Nothing",
+    "file": "nothing-ear-a.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/ear-a",
+    "source": "https://nothing.tech/products/ear-a"
+  },
+  "Nothing Ear (a)": {
+    "author": "Nothing",
+    "file": "nothing-ear-a.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/ear-a",
+    "source": "https://nothing.tech/products/ear-a"
+  },
+  "Nothing Ear (open)": {
+    "author": "Nothing",
+    "file": "nothing-ear-open.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/ear-open",
+    "source": "https://nothing.tech/products/ear-open"
   },
   "Nothing Ear (stick)": {
-    "author": "Premeditated",
-    "file": "nothing-ear-stick.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Nothing_ear_(stick)_buds_in_the_case.jpg"
+    "author": "Nothing",
+    "file": "nothing-ear-a.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/",
+    "source": "https://nothing.tech/"
+  },
+  "Nothing Headphone (1)": {
+    "author": "Nothing",
+    "file": "nothing-headphone-1.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/headphone-1",
+    "source": "https://nothing.tech/products/headphone-1"
+  },
+  "Nothing Headphone (1) Pro": {
+    "author": "Nothing",
+    "file": "nothing-headphone-1-pro.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/products/headphone-1",
+    "source": "https://nothing.tech/products/headphone-1"
+  },
+  "Nothing Headphone (a)": {
+    "author": "Nothing",
+    "file": "nothing-headphone-a.webp",
+    "license": "Official product render",
+    "licenseURL": "https://nothing.tech/",
+    "source": "https://nothing.tech/"
+  },
+  "OnePlus Buds Pro 3": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Phonak Audeo Sphere Infinio": {
+    "author": "PodHours Studio",
+    "file": "hearing-aid.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Pixel Buds Pro": {
-    "author": "Mliu92",
-    "file": "pixel-buds-pro.webp",
-    "license": "CC BY-SA 3.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pixel_Buds_Pro,_orange.jpg"
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Pixel Buds Pro 2": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "PlayStation PULSE Elite": {
+    "author": "PodHours Studio",
+    "file": "gaming-headset.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Powerbeats Pro": {
+    "author": "Beats by Dre",
+    "file": "powerbeats-pro-2.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/earbuds/powerbeats-pro-2",
+    "source": "https://www.beatsbydre.com/earbuds/powerbeats-pro-2"
+  },
+  "Powerbeats Pro 2": {
+    "author": "Beats by Dre",
+    "file": "powerbeats-pro-2.webp",
+    "license": "Official product render",
+    "licenseURL": "https://www.beatsbydre.com/earbuds/powerbeats-pro-2",
+    "source": "https://www.beatsbydre.com/earbuds/powerbeats-pro-2"
+  },
+  "Ray-Ban Meta Headliner": {
+    "author": "PodHours Studio",
+    "file": "smart-audio-glasses.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Ray-Ban Meta Skyler": {
+    "author": "PodHours Studio",
+    "file": "smart-audio-glasses.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Ray-Ban Meta Wayfarer": {
+    "author": "PodHours Studio",
+    "file": "smart-audio-glasses.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Razer BlackShark V2 Pro": {
+    "author": "PodHours Studio",
+    "file": "gaming-headset.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Samsung HW-Q990D": {
+    "author": "PodHours Studio",
+    "file": "bose-smart-soundbar.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sena 50S": {
+    "author": "PodHours Studio",
+    "file": "helmet-intercom.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser HD 600": {
+    "author": "PodHours Studio",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser HD 650": {
+    "author": "PodHours Studio",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser HD 660S2": {
+    "author": "PodHours Studio",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Sennheiser HD 800": {
-    "author": "Chun Yip So from Brooklyn, USA",
-    "file": "sennheiser-hd-800.webp",
-    "license": "CC BY 2.0",
-    "licenseURL": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Sennheiser_HD800_(2010-03-07_19.29.01_by_Chun_Yip_So).jpg"
+    "author": "PodHours Studio",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Sennheiser HD 800 S": {
-    "author": "Benlisquare",
+    "author": "PodHours Studio",
     "file": "sennheiser-hd-800-s.webp",
-    "license": "CC BY-SA 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Sennheiser_HD800S.jpg"
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser IE 600": {
+    "author": "PodHours Studio",
+    "file": "audiophile-iem.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser IE 900": {
+    "author": "PodHours Studio",
+    "file": "audiophile-iem.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser MOMENTUM True Wireless 4": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sennheiser Momentum 4": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Shokz OpenRun": {
+    "author": "PodHours Studio",
+    "file": "shokz-openrun-pro.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Shokz OpenRun Pro": {
-    "author": "Masahiko OHKUBO",
+    "author": "PodHours Studio",
     "file": "shokz-openrun-pro.webp",
-    "license": "CC BY 2.0",
-    "licenseURL": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Shokz_OpenRun_Pro.jpg"
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Shokz OpenRun Pro 2": {
+    "author": "PodHours Studio",
+    "file": "shokz-openrun-pro.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Shokz OpenSwim Pro": {
+    "author": "PodHours Studio",
+    "file": "shokz-openrun-pro.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sonos Arc Ultra": {
+    "author": "PodHours Studio",
+    "file": "bose-smart-soundbar.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sonos Era 300": {
+    "author": "PodHours Studio",
+    "file": "hifi-bookshelf-speaker.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Sony MDR-7506": {
-    "author": "ycarppi",
+    "author": "PodHours Studio",
     "file": "sony-mdr-7506.webp",
-    "license": "Public domain",
-    "licenseURL": "https://commons.wikimedia.org/wiki/Template:PD-user-w",
-    "source": "https://commons.wikimedia.org/wiki/File:Sony_MDR-7506_20100706.jpg"
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony MDR-CD900ST": {
+    "author": "PodHours Studio",
+    "file": "sony-mdr-7506.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony MDR-M1": {
+    "author": "PodHours Studio",
+    "file": "sony-mdr-7506.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony MDR-MV1": {
+    "author": "PodHours Studio",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony ULT WEAR": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony WF-1000XM4": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony WF-1000XM5": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony WF-1000XM6": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   },
   "Sony WH-1000XM3": {
-    "author": "www.digitalpush.net",
-    "file": "sony-wh-1000xm3.webp",
-    "license": "CC BY 4.0",
-    "licenseURL": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.5.jpg"
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony WH-1000XM4": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony WH-1000XM5": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Sony WH-1000XM6": {
+    "author": "PodHours Studio",
+    "file": "sony-wh-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Technics EAH-AZ100": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Tesla Model 3 Highland - 17-speaker Audio": {
+    "author": "PodHours Studio",
+    "file": "car-audio-system.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Xiaomi Buds 5 Pro": {
+    "author": "PodHours Studio",
+    "file": "sony-wf-1000xm5.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Xiaomi SU7 - 25-speaker Audio": {
+    "author": "PodHours Studio",
+    "file": "car-audio-system.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Xiaomi Smart Audio Glasses": {
+    "author": "PodHours Studio",
+    "file": "smart-audio-glasses.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "Xiaomi Smart Audio Glasses 2": {
+    "author": "PodHours Studio",
+    "file": "smart-audio-glasses.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
+  },
+  "beyerdynamic DT 770 PRO X": {
+    "author": "PodHours Studio",
+    "file": "sony-mdr-7506.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://podhours.com/",
+    "source": "https://podhours.com/"
   }
 }

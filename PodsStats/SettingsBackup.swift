@@ -80,11 +80,13 @@ struct SettingsBackup: Codable {
         dailyHidden = defaults.string(forKey: "preferences.dailyHidden") ?? ""
         timelineStyle = defaults.string(forKey: "preferences.timelineStyle") ?? "bars"
         deviceSort = defaults.string(forKey: "preferences.deviceSort") ?? "duration"
-        winterScene = defaults.bool(forKey: WinterPreferences.snowfallKey) || defaults.bool(forKey: WinterPreferences.legacySceneKey)
+        let legacyScene = defaults.bool(forKey: WinterPreferences.legacySceneKey)
+        // 迁移后显式关闭的特效优先于旧版总开关。
+        winterScene = defaults.object(forKey: WinterPreferences.snowfallKey) as? Bool ?? legacyScene
         winterTilt = defaults.object(forKey: WinterPreferences.tiltKey) as? Bool ?? true
-        winterSnowfall = defaults.bool(forKey: WinterPreferences.snowfallKey)
-        winterFrost = defaults.bool(forKey: WinterPreferences.frostKey)
-        winterSnowCap = defaults.bool(forKey: WinterPreferences.snowCapKey)
+        winterSnowfall = winterScene
+        winterFrost = defaults.object(forKey: WinterPreferences.frostKey) as? Bool ?? legacyScene
+        winterSnowCap = defaults.object(forKey: WinterPreferences.snowCapKey) as? Bool ?? legacyScene
         devices = preferences.exportDeviceSettings()
     }
 

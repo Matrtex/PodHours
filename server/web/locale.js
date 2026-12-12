@@ -217,6 +217,7 @@ GitHub 源码|GitHub source|GitHub 原始碼|الشيفرة على GitHub
 骨传导|Bone conduction|骨傳導|توصيل عظمي
 耳夹式|Ear clip|耳夾式|مشبك الأذن
 耳挂式|Ear hook|耳掛式|خطّاف الأذن
+智能音频眼镜|Smart audio glasses|智慧音訊眼鏡|نظارات صوتية ذكية
 监听耳机|In-ear monitor|監聽耳機|سماعات مراقبة
 游戏耳机|Gaming headset|遊戲耳機|سماعات ألعاب
 车载音响|Car audio|車載音響|صوت السيارة
@@ -329,6 +330,20 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 中位数|Median|中位數|الوسيط
 搜索语言|Search languages|搜尋語言|ابحث عن لغة
 搜索配色|Search themes|搜尋配色|ابحث عن مظهر
+搜索选项|Search options|搜尋選項|ابحث في الخيارات
+产品介绍|Product overview|產品介紹|نظرة عامة على المنتج
+官方资料|Official specs|官方資料|بيانات رسمية
+综合整理|Curated summary|綜合整理|ملخّص مُنسّق
+核心参数|Key specifications|核心參數|المواصفات الأساسية
+驱动与声学|Driver & acoustics|單體與聲學|المشغّل والصوتيات
+降噪与聆听|ANC & listening|降噪與聆聽|عزل الضوضاء والاستماع
+连接与接口|Connectivity|連線與介面|الاتصال والمنافذ
+续航与供电|Battery & power|續航與供電|البطارية والطاقة
+防护与耐用|Protection|防護與耐用|الحماية والمتانة
+重量与尺寸|Weight & fit|重量與尺寸|الوزن والمقاس
+查看官网|Official site|前往官網|الموقع الرسمي
+发布与定位|Release & tier|發表與定位|الإصدار والفئة
+关闭|Close|關閉|إغلاق
 未找到匹配项|No matches found|找不到相符項目|لا توجد نتائج مطابقة
 极光白|Aurora White|極光白|أبيض الشفق
 冰川蓝|Glacier Frost|冰川藍|أزرق جليدي
@@ -348,6 +363,12 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 顶部积雪|Snow Caps|頂部積雪|تراكم الثلوج
 全部开启|Enable all|全部開啟|تفعيل الكل
 全部关闭|Disable all|全部關閉|تعطيل الكل
+休息一分钟|Take a one-minute break|休息一分鐘|استرح لدقيقة
+暂停|Pause|暫停|إيقاف مؤقت
+继续|Resume|繼續|متابعة
+重置|Reset|重設|إعادة ضبط
+休息结束|Break complete|休息結束|انتهت الاستراحة
+再休息一分钟|One more minute|再休息一分鐘|دقيقة أخرى
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];

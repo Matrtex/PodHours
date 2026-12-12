@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PodHours</string>
+    <string name="app_name" translatable="false">PodHours</string>
     <string name="audio_outputs">Audio outputs</string>
     <string name="device_action_error">This device cannot open the selected settings or link.</string>
     <string name="available_outputs">Available outputs</string>

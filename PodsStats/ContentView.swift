@@ -144,7 +144,10 @@ struct ContentView: View {
             .focusedSceneValue(\.listeningTab, $tab)
             .tint(ListeningTheme.accent)
             .background { ListeningTheme.background.ignoresSafeArea() }
-            .task(id: preferences.language) { await ListeningReminder.shared.refresh() }
+            .task(id: preferences.language) {
+                if source == .imported { await ListeningReminder.shared.updateSummary(nil) }
+                else { await ListeningReminder.shared.refresh() }
+            }
             .onReceive(ListeningReminder.shared.$summaryRequested) { requested in
                 guard requested else { return }
                 Task {
@@ -179,7 +182,11 @@ struct ContentView: View {
                 selectedDevice = ""
                 overviewDay = nil
                 refreshSnapshot()
-                if value == .health { Task { await load() } }
+                if value == .health {
+                    Task { await load() }
+                } else {
+                    Task { await ListeningReminder.shared.updateSummary(nil) }
+                }
             }
             .onChange(of: preferences.language) { _ in refreshSnapshot() }
             .onChange(of: preferences.dailyLimit) { _ in refreshSnapshot() }
@@ -197,6 +204,8 @@ struct ContentView: View {
                 if phase == .active && !requestingPermissions {
                     Task { await ListeningReminder.shared.refresh() }
                     if source == .health && hasLoaded { Task { await load() } }
+                } else if phase == .background {
+                    ListeningReminder.shared.pauseAnalysis()
                 }
             }
     }
@@ -356,18 +365,21 @@ struct ContentView: View {
         let days = healthHistoryDays
         do {
             let (rows, coverageStart) = try await reader.fetchWithCoverage(days: days)
-            let result = await Task.detached(priority: .userInitiated) {
-                StatsEngine().compute(samples: rows, countedGap: gap)
+            let readAt = Date()
+            let (result, summary) = await Task.detached(priority: .userInitiated) {
+                let engine = StatsEngine()
+                let result = engine.compute(samples: rows, countedGap: gap)
+                let summary = ListeningReminder.Summary.latest(for: result.combined, readAt: readAt, engine: engine)
+                return (result, summary)
             }.value
             health = (result, coverageStart)
             healthIncludesWeek = days == 0 || days >= 7
             if days == 0 && source == .health { LeaderboardSync.publish(result.combined) }
-            let readAt = Date()
             lastUpdated = readAt
             refreshSnapshot()
             errorText = nil
             if source == .health {
-                await updateReminderSummary(result.combined, readAt: readAt)
+                await ListeningReminder.shared.updateSummary(summary)
             }
         } catch {
             errorText = error.localizedDescription
@@ -380,19 +392,6 @@ struct ContentView: View {
 
     private func refresh() async {
         if source == .health { await load() }
-    }
-
-    private func updateReminderSummary(_ device: DeviceStats, readAt: Date) async {
-        let engine = StatsEngine()
-        guard let day = device.library.dailyTotals.keys.max(), let date = engine.dayDate(day),
-              let interval = engine.calendar.dateInterval(of: .day, for: date) else {
-            await ListeningReminder.shared.updateSummary(nil)
-            return
-        }
-        let stats = engine.report(for: device, in: interval.start..<interval.end)
-        await ListeningReminder.shared.updateSummary(.init(
-            day: day, seconds: stats.totalSeconds, sessions: stats.sessionCount,
-            averageDecibels: stats.measuredSeconds > 0 ? stats.avgDb : nil, readAt: readAt))
     }
 
     private func openDailySummary() async {

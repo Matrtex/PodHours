@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceCallback;
@@ -53,6 +54,7 @@ public final class MainActivity extends Activity {
     private WebView reportView;
     private ReportFileSaver reportSaver;
     private AudioOutputBridge audioBridge;
+    private PlaybackMeter playbackMeter;
     private WearReportSync wearSync;
     private WorkspaceLock workspaceLock;
     private AlertDialog publicOutputs;
@@ -91,6 +93,7 @@ public final class MainActivity extends Activity {
         reportView = new WebView(this);
         reportSaver = new ReportFileSaver(this);
         audioBridge = new AudioOutputBridge(this);
+        playbackMeter = new PlaybackMeter(audio);
         wearSync = new WearReportSync(this);
 
         reportPane = new FrameLayout(this);
@@ -107,7 +110,7 @@ public final class MainActivity extends Activity {
             if (l != oldL || t != oldT || r != oldR || b != oldB) layoutPanes();
         });
 
-        workspaceLock = new WorkspaceLock(this, shell, R.string.audio_outputs, this::showPublicOutputs, this::dismissDialogs);
+        workspaceLock = new WorkspaceLock(this, shell, R.string.audio_outputs, this::showPublicOutputs, this::suspendWorkspace);
         setContentView(workspaceLock.view());
         configureReportView();
         if (state == null || reportView.restoreState(state) == null) reportView.loadUrl(START_PAGE);
@@ -127,6 +130,7 @@ public final class MainActivity extends Activity {
         String origin = "https://" + HOST;
         reportSaver.install(reportView, origin);
         audioBridge.install(reportView, origin, () -> refreshOutputs(false));
+        playbackMeter.install(reportView, origin, workspaceLock);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(reportView, "PodHoursWear", Collections.singleton(origin),
                     (web, message, source, mainFrame, reply) -> {
@@ -142,6 +146,11 @@ public final class MainActivity extends Activity {
         }
 
         reportView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                playbackMeter.clear();
+            }
+
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -229,11 +238,13 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         workspaceLock.foreground();
+        playbackMeter.setForeground(true);
         refreshOutputs(false);
     }
 
     @Override
     protected void onPause() {
+        playbackMeter.setForeground(false);
         audioBridge.send(true);
         super.onPause();
     }
@@ -241,7 +252,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStop() {
         workspaceLock.background();
-        dismissDialogs();
+        suspendWorkspace();
         windowTracker.removeWindowLayoutInfoListener(windowLayoutListener);
         if (audio != null) audio.unregisterAudioDeviceCallback(audioDeviceListener);
         super.onStop();
@@ -249,6 +260,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        playbackMeter.clear();
         workspaceLock.close();
         if (fileChooser != null) fileChooser.onReceiveValue(null);
         reportPane.removeView(reportView);
@@ -348,7 +360,8 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
-    private void dismissDialogs() {
+    private void suspendWorkspace() {
+        playbackMeter.stop();
         wearSync.close();
         if (publicOutputs != null) {
             publicOutputs.dismiss();

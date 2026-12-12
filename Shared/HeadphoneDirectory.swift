@@ -8,7 +8,8 @@ enum HeadphoneCatalog {
         let name: String
         var id: String { name }
         var otherNames: [String] { HeadphoneCatalog.aliases[name, default: []] }
-        var photo: Photo? { HeadphoneCatalog.photos[name] }
+        var photo: Photo? { HeadphoneCatalog.resolvedPhoto(for: self) }
+        var spec: ProductSpec? { HeadphoneCatalog.resolvedSpec(for: self) }
         var symbol: String {
             if brand == "Apple" {
                 if name.hasPrefix("AirPods Max") { return "airpodsmax" }
@@ -54,6 +55,7 @@ enum HeadphoneCatalog {
         ]
 
         var officialSite: URL? {
+            if let specURL = spec?.url.flatMap(URL.init(string:)) { return specURL }
             if let modelPage = Self.modelSpecs[name]?.url { return URL(string: modelPage) }
             if brand == "Apple", name.hasPrefix("HomePod") { return URL(string: "https://www.apple.com/homepod/") }
             if brand == "Apple", name.hasPrefix("Apple TV") { return URL(string: "https://www.apple.com/apple-tv-4k/") }
@@ -66,12 +68,29 @@ enum HeadphoneCatalog {
         }
 
         private static let outputSites = [
-            "Bose": "https://www.bose.com/", "Denon": "https://www.denon.com/",
-            "FiiO": "https://www.fiio.com/", "Focal": "https://www.focal.com/",
-            "JBL": "https://www.jbl.com/", "Marshall": "https://www.marshall.com/",
-            "Samsung": "https://www.samsung.com/", "Sonos": "https://www.sonos.com/",
-            "Sony": "https://www.sony.com/", "Technics": "https://www.technics.com/",
-            "Xiaomi": "https://www.mi.com/global/", "Yamaha": "https://usa.yamaha.com/products/audio_visual/index.html"
+            "Audio-Technica": "https://www.audio-technica.com/",
+            "Bang & Olufsen": "https://www.bang-olufsen.com/",
+            "Bose": "https://www.bose.com/",
+            "Cardo": "https://cardosystems.com/",
+            "Denon": "https://www.denon.com/",
+            "Devialet": "https://www.devialet.com/",
+            "FiiO": "https://www.fiio.com/",
+            "Focal": "https://www.focal.com/",
+            "Focusrite": "https://focusrite.com/",
+            "Harman Kardon": "https://www.harmankardon.com/",
+            "Huawei": "https://consumer.huawei.com/",
+            "JBL": "https://www.jbl.com/",
+            "KEF": "https://www.kef.com/",
+            "Marshall": "https://www.marshall.com/",
+            "Phonak": "https://www.phonak.com/",
+            "Samsung": "https://www.samsung.com/",
+            "Sena": "https://www.sena.com/",
+            "Sonos": "https://www.sonos.com/",
+            "Sony": "https://www.sony.com/",
+            "Technics": "https://www.technics.com/",
+            "Tesla": "https://www.tesla.com/",
+            "Xiaomi": "https://www.mi.com/global/",
+            "Yamaha": "https://usa.yamaha.com/products/audio_visual/index.html"
         ]
 
         private static let headphoneSites: [String: String] = {
@@ -108,8 +127,8 @@ enum HeadphoneCatalog {
         }
     }
 
-    enum Form: String, CaseIterable, Identifiable, Hashable {
-        case buds, inEar, overEar, onEar, open, bone, clip, hook, monitor, gaming
+    enum Form: String, CaseIterable, Identifiable, Hashable, Sendable {
+        case buds, inEar, overEar, onEar, open, bone, clip, hook, glasses, monitor, gaming
         case car, speaker, soundbar, receiver, television, hearingAid, digital, builtIn
 
         var id: String { rawValue }
@@ -124,6 +143,7 @@ enum HeadphoneCatalog {
             case .bone: return L10n.text("骨传导")
             case .clip: return L10n.text("耳夹式")
             case .hook: return L10n.text("耳挂式")
+            case .glasses: return L10n.text("智能音频眼镜")
             case .monitor: return L10n.text("专业监听")
             case .gaming: return L10n.text("游戏耳麦")
             case .car: return L10n.text("车载音响")
@@ -147,6 +167,7 @@ enum HeadphoneCatalog {
             case .bone: return "waveform"
             case .clip: return "ear.and.waveform"
             case .hook: return "ear.badge.checkmark"
+            case .glasses: return "eyeglasses"
             case .monitor: return "slider.vertical.3"
             case .gaming: return "gamecontroller"
             case .car: return "car"
@@ -162,13 +183,14 @@ enum HeadphoneCatalog {
 
         var searchKeywords: String {
             switch self {
+            case .glasses: return "glasses eyewear smart audio glasses 智能眼镜 音频眼镜 眼镜"
             case .car: return "car automotive infotainment car audio 车载 车机 汽车 音响"
             case .speaker: return "speaker monitor desktop smart portable 扬声器 音箱 音响 监听音箱 桌面音箱 智能音箱"
             case .soundbar: return "soundbar home theater surround 回音壁 条形音箱 家庭影院 环绕 音响"
-            case .receiver: return "amplifier receiver stereo 功放 接收器 音响"
-            case .television: return "television TV display monitor 电视 显示器"
+            case .receiver: return "amplifier receiver stereo turntable 功放 接收器 黑胶 唱机 音响"
+            case .television: return "television TV display monitor projector 电视 显示器 投影仪"
             case .hearingAid: return "hearing aid 助听器 助听"
-            case .digital: return "digital USB HDMI AirPlay line out 数字音频 线路输出 音频接口"
+            case .digital: return "digital USB HDMI AirPlay line out DAC intercom 数字音频 线路输出 声卡 音频接口 头盔对讲"
             case .builtIn: return "built in internal speaker 内置扬声器 外放"
             default: return ""
             }
@@ -177,7 +199,103 @@ enum HeadphoneCatalog {
 
     static let unknownModel = "$unknown"
 
-    struct Photo: Decodable {
+    struct SpecFields: Decodable, Sendable {
+        let driver: String?
+        let driver_en: String?
+        let anc: String?
+        let anc_en: String?
+        let connectivity: String?
+        let connectivity_en: String?
+        let battery: String?
+        let battery_en: String?
+        let protection: String?
+        let protection_en: String?
+        let weight: String?
+        let weight_en: String?
+
+        func rows(useChinese: Bool) -> [(String, String)] {
+            let pairs: [(String, String?, String?)] = [
+                ("驱动与声学", driver, driver_en),
+                ("降噪与聆听", anc, anc_en),
+                ("连接与接口", connectivity, connectivity_en),
+                ("续航与供电", battery, battery_en),
+                ("防护与耐用", protection, protection_en),
+                ("重量与尺寸", weight, weight_en)
+            ]
+            return pairs.compactMap { label, zh, en in
+                let value = (useChinese ? zh : (en ?? zh)) ?? zh ?? en ?? ""
+                return value.isEmpty ? nil : (label, value)
+            }
+        }
+    }
+
+    struct ProductSpec: Decodable, Sendable {
+        let official: Bool
+        let release: String?
+        let url: String?
+        let defaultPhoto: String?
+        let prefix: String?
+        let zh: String
+        let en: String
+        let specs: SpecFields?
+
+        func summary(useChinese: Bool) -> String {
+            useChinese ? zh : (en.isEmpty ? zh : en)
+        }
+    }
+
+    private struct SpecCatalog: Decodable, Sendable {
+        let models: [String: ProductSpec]
+        let series: [ProductSpec]
+        let categories: [String: ProductSpec]
+        let brandFormPhotos: [String: String]?
+    }
+
+    private static let specCatalog: SpecCatalog? = {
+        guard let url = Bundle.main.url(forResource: "device-specs", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(SpecCatalog.self, from: data)
+    }()
+
+    private static func resolvedSpec(for product: Product) -> ProductSpec? {
+        guard let catalog = specCatalog else { return nil }
+        if let exact = catalog.models[product.name] {
+            return exact
+        }
+        let lowerName = product.name.lowercased()
+        var bestSeries: ProductSpec?
+        var bestLength = 0
+        for item in catalog.series {
+            guard let prefix = item.prefix?.lowercased(), !prefix.isEmpty else { continue }
+            if lowerName.contains(prefix), prefix.count > bestLength {
+                bestSeries = item
+                bestLength = prefix.count
+            }
+        }
+        if let bestSeries {
+            return bestSeries
+        }
+        return catalog.categories[product.form.rawValue]
+    }
+
+    private static func resolvedPhoto(for product: Product) -> Photo? {
+        if let exact = photos[product.name] {
+            return exact
+        }
+        let brandFormKey = "\(product.brand)|\(product.form.rawValue)"
+        let fallbackFile = specCatalog?.brandFormPhotos?[brandFormKey]
+            ?? specCatalog?.categories[product.form.rawValue]?.defaultPhoto
+        guard let file = fallbackFile, let podhoursURL = URL(string: "https://podhours.com/") else { return nil }
+        return Photo(
+            file: file,
+            author: "PodHours Studio",
+            license: "Category visual reference",
+            source: podhoursURL,
+            licenseURL: podhoursURL
+        )
+    }
+
+    struct Photo: Decodable, Sendable {
         let file: String
         let author: String
         let license: String

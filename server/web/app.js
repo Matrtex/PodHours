@@ -5,6 +5,7 @@ import { inAndroidApp } from './audio-devices.js';
 import { installImportSources, saveAndroidReport } from './import-sources.js';
 import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
 import { installWorkspaceLock } from './workspace-lock.js';
+import { installListeningBreak } from './listening-break.js';
 
 const find = (id) => document.getElementById(id);
 const scopes = { week: '周榜', month: '月榜', year: '年榜' };
@@ -25,6 +26,7 @@ let dayRequest = 0;
 let activeScope = 'month';
 let boardRequest;
 let insightsCache;
+let insightsRequest;
 let rankingRequest = 0;
 let ranking;
 let rankingBusy = false;
@@ -354,12 +356,14 @@ function setRangePreset(days) {
 }
 
 function importStatus(message, importing = false) {
+  importSources.setBusy(importing);
   localizeStatus(find('import-status'), message);
   find('import-progress').hidden = !importing;
   find('import-cancel').hidden = !importing;
 }
 
 function clearImport() {
+  importSources.clear();
   worker?.terminate();
   worker = undefined;
   report = undefined;
@@ -382,7 +386,7 @@ function clearImport() {
 }
 
 function importFile(file) {
-  if (!file) return;
+  if (!file || document.documentElement.classList.contains('workspace-restricted') || !find('import-progress').hidden) return;
   clearImport();
   const progress = find('import-progress');
   progress.value = 0;
@@ -482,13 +486,24 @@ function renderInsights(data) {
 }
 
 async function loadInsights() {
-  if (inAndroidApp) return;
+  if (inAndroidApp || insightsRequest) return;
+  const request = new AbortController();
+  insightsRequest = request;
   try {
-    insightsCache = await api('/api/v2/insights');
+    insightsCache = await api('/api/v2/insights', { signal: request.signal });
     renderInsights(insightsCache);
   } catch {
-    // 群体统计概览为辅助信息，获取失败时保持隐藏即可。
+    if (!request.signal.aborted) find('leaderboard-insights').hidden = true;
+  } finally {
+    if (insightsRequest === request) insightsRequest = undefined;
   }
+}
+
+function refreshBoard() {
+  insightsRequest?.abort();
+  insightsRequest = undefined;
+  insightsCache = undefined;
+  loadBoard(activeScope);
 }
 
 async function loadBoard(scope) {
@@ -612,7 +627,7 @@ async function joinBoard(event) {
     });
     localizeStatus(feedback, '已更新公开榜单。');
     find('ranking-consent').checked = false;
-    loadBoard(activeScope);
+    refreshBoard();
   } catch (error) {
     const messages = {
       invalid_nickname: '昵称须为 1 至 24 个字符，并且不能包含控制字符。',
@@ -652,7 +667,7 @@ async function leaveBoard() {
   localStorage.removeItem(credentialKey);
   find('ranking-delete').hidden = true;
   find('ranking-consent').checked = false;
-  loadBoard(activeScope);
+  refreshBoard();
 }
 
 function download(blob, name) {
@@ -761,7 +776,8 @@ installLanguage();
 installWorkspaceLock();
 installCatalog();
 installHeadphoneTools();
-installImportSources(importFile);
+installListeningBreak();
+const importSources = installImportSources(importFile);
 if (inAndroidApp) {
   // Android 在用户点击同步时读取当前已显示报告的汇总字段。
   window.podHoursWearSummary = () => watchSummary ?? null;
@@ -778,7 +794,12 @@ if (inAndroidApp) {
   for (const link of document.querySelectorAll('a[href="#leaderboard"], .download-link')) link.hidden = true;
   window.dispatchEvent(new Event('podhours:report-state'));
 } else {
-  loadBoard(activeScope);
+  // 离线分析或查设备无需连接排行榜服务。
+  const openBoard = () => {
+    if (location.hash === '#leaderboard') refreshBoard();
+  };
+  window.addEventListener('hashchange', openBoard);
+  openBoard();
 }
 window.addEventListener(localeEvent, () => {
   if (report) {
@@ -794,7 +815,7 @@ window.addEventListener(localeEvent, () => {
     if (day) find('calendar-chart').querySelector(`[data-day="${day}"]`)?.click();
   }
   if (ranking) showRankingPreview(ranking);
-  if (!inAndroidApp) {
+  if (!inAndroidApp && location.hash === '#leaderboard') {
     if (insightsCache) renderInsights(insightsCache);
     loadBoard(activeScope);
   }

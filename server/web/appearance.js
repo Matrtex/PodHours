@@ -82,10 +82,12 @@ function applyTheme() {
 
 // 苹果液态玻璃风格冬日雪景 Canvas 渲染器
 let winterRaf = 0;
+let lastFrame = 0;
 let pointerTilt = 0;
 let smoothedTilt = 0;
 
 function stopWinterLoop() {
+  lastFrame = 0;
   if (winterRaf) {
     cancelAnimationFrame(winterRaf);
     winterRaf = 0;
@@ -93,10 +95,16 @@ function stopWinterLoop() {
 }
 
 function drawWinterFrame(timestamp) {
-  if (!winterState.snowfall || !winterCanvas) return;
+  if (!winterState.snowfall || !winterCanvas || document.hidden) return;
+  if (!reducedMotion.matches && lastFrame && timestamp - lastFrame < 1000 / 30 - 1) {
+    winterRaf = requestAnimationFrame(drawWinterFrame);
+    return;
+  }
+  lastFrame = timestamp;
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // 大屏限制画布像素总量，避免每帧重绘整张高分屏。
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3_000_000 / Math.max(1, width * height)));
   if (winterCanvas.width !== Math.round(width * dpr) || winterCanvas.height !== Math.round(height * dpr)) {
     winterCanvas.width = Math.round(width * dpr);
     winterCanvas.height = Math.round(height * dpr);
@@ -149,7 +157,7 @@ function drawWinterFrame(timestamp) {
       ctx.fill();
 
       // 偶发柔光十字星芒，增加冬日晶莹闪烁质感
-      if (i % 6 === 0 && twinkle > 0.88) {
+      if (i % 6 === 2 && twinkle > 0.88) {
         ctx.strokeStyle = `rgba(${coreRgb}, ${alpha * 0.72})`;
         ctx.lineWidth = 0.75;
         const arm = radius * 1.15;
@@ -266,7 +274,7 @@ let glassY = 0;
 let glassRaf = 0;
 
 window.addEventListener('pointermove', (event) => {
-  if (reducedMotion.matches) return;
+  if (reducedMotion.matches || event.pointerType === 'touch') return;
   if (winterState.snowfall) {
     pointerTilt = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 1.4;
   }
@@ -297,6 +305,7 @@ window.addEventListener('resize', () => {
 
 applyTheme();
 syncWinterState();
+reducedMotion.addEventListener('change', syncWinterState);
 window.addEventListener(localeEvent, syncWinterAllLabel);
 
 deviceScheme.addEventListener('change', () => {
@@ -383,48 +392,363 @@ for (const input of document.querySelectorAll('#date-start, #date-end, #catalog-
   wrap.append(input);
 }
 
-// 原生单选框只显示一行。让可见的选项名称随内容换行，同时保留原生菜单和键盘操作。
-for (const select of document.querySelectorAll('#device-filter, .catalog-filters select, #poster-theme')) {
+// 统一全站下拉选择器样式并提供可搜索液态玻璃悬浮面板（兼容弹窗 Top Layer 与动态插入的 <select>）。
+let activeSelectController = null;
+const enhancedSelectControllers = new Set();
+
+function closeActiveSelect({ restoreFocus = false } = {}) {
+  if (!activeSelectController) return;
+  activeSelectController.close({ restoreFocus });
+}
+
+function createSearchIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('aria-hidden', 'true');
+  const circle = document.createElementNS(ns, 'circle');
+  circle.setAttribute('cx', '11');
+  circle.setAttribute('cy', '11');
+  circle.setAttribute('r', '7');
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', 'm20 20-3.5-3.5');
+  line.setAttribute('stroke-linecap', 'round');
+  svg.append(circle, line);
+  return svg;
+}
+
+export function enhanceSelect(select) {
+  if (!(select instanceof HTMLSelectElement) || select.dataset.enhancedSelect === 'true') return;
+  select.dataset.enhancedSelect = 'true';
+
   const field = document.createElement('span');
   field.className = 'select-field';
-  const value = document.createElement('span');
-  value.setAttribute('aria-hidden', 'true');
-  value.dir = 'auto';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+
+  const valueSpan = document.createElement('span');
+  valueSpan.className = 'select-value';
+  valueSpan.dir = 'auto';
+  const chevron = document.createElement('span');
+  chevron.className = 'select-chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  trigger.append(valueSpan, chevron);
+
+  select.classList.add('select-native');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
   select.before(field);
-  field.append(value, select);
-  const update = () => { value.textContent = select.selectedOptions[0]?.text ?? ''; };
-  select.addEventListener('change', update);
-  select.addEventListener('input', update);
-  new MutationObserver(update).observe(select, { childList: true, characterData: true, subtree: true });
-  update();
+  field.append(trigger, select);
+
+  const dropdown = document.createElement('div');
+  dropdown.className = 'select-dropdown';
+  dropdown.hidden = true;
+
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'menu-search-wrap';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.className = 'menu-search';
+  searchInput.autocomplete = 'off';
+  searchInput.spellcheck = false;
+  searchWrap.append(createSearchIcon(), searchInput);
+
+  const list = document.createElement('div');
+  list.className = 'menu-list';
+  list.setAttribute('role', 'listbox');
+
+  const emptyHint = document.createElement('p');
+  emptyHint.className = 'menu-empty';
+  emptyHint.hidden = true;
+
+  dropdown.append(searchWrap, list, emptyHint);
+
+  let isOpen = false;
+  let optionButtons = [];
+  let activeIndex = -1;
+
+  const syncLocalizedLabels = () => {
+    const placeholder = translate('搜索选项');
+    searchInput.placeholder = placeholder;
+    searchInput.setAttribute('aria-label', placeholder);
+    emptyHint.textContent = translate('未找到匹配项');
+  };
+
+  const updateTrigger = () => {
+    const selected = select.selectedOptions[0] ?? select.options[select.selectedIndex] ?? select.options[0];
+    valueSpan.textContent = selected ? selected.textContent.trim() : '';
+    trigger.disabled = select.disabled;
+    const labelText = select.getAttribute('aria-label');
+    if (labelText) trigger.setAttribute('aria-label', labelText);
+  };
+
+  const setActiveIndex = (nextIndex) => {
+    const visible = optionButtons.filter((btn) => !btn.hidden && !btn.disabled);
+    for (const btn of optionButtons) btn.classList.remove('is-active');
+    if (!visible.length) {
+      activeIndex = -1;
+      return;
+    }
+    const clamped = ((nextIndex % visible.length) + visible.length) % visible.length;
+    activeIndex = clamped;
+    const target = visible[clamped];
+    target.classList.add('is-active');
+    target.scrollIntoView({ block: 'nearest' });
+  };
+
+  const filterOptions = (rawQuery) => {
+    const query = rawQuery.trim().toLowerCase();
+    let visibleCount = 0;
+    const groupVisibility = new Map();
+    for (const btn of optionButtons) {
+      const text = (btn.dataset.searchText || '').toLowerCase();
+      const matched = !query || text.includes(query);
+      btn.hidden = !matched;
+      if (matched) {
+        visibleCount += 1;
+        if (btn.dataset.groupId) groupVisibility.set(btn.dataset.groupId, true);
+      }
+    }
+    for (const header of list.querySelectorAll('.select-group-label')) {
+      header.hidden = !groupVisibility.get(header.dataset.groupId);
+    }
+    emptyHint.hidden = visibleCount > 0;
+    activeIndex = -1;
+    if (visibleCount > 0 && query) {
+      setActiveIndex(0);
+    }
+  };
+
+  const buildList = () => {
+    list.replaceChildren();
+    optionButtons = [];
+    let groupSeq = 0;
+
+    const appendOption = (option, groupId = '') => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'option');
+      const label = option.textContent.trim();
+      btn.textContent = label;
+      btn.dir = 'auto';
+      btn.disabled = option.disabled;
+      btn.dataset.value = option.value;
+      btn.dataset.searchText = `${label} ${option.value}`;
+      if (groupId) btn.dataset.groupId = groupId;
+      const isSelected = option.selected || option.value === select.value;
+      btn.setAttribute('aria-selected', String(isSelected));
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        const changed = select.value !== option.value;
+        select.value = option.value;
+        updateTrigger();
+        controller.close({ restoreFocus: true });
+        if (changed) {
+          select.dispatchEvent(new Event('input', { bubbles: true }));
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      optionButtons.push(btn);
+      list.append(btn);
+    };
+
+    for (const child of select.children) {
+      if (child.tagName === 'OPTGROUP') {
+        const gid = `g-${++groupSeq}`;
+        const label = document.createElement('div');
+        label.className = 'select-group-label';
+        label.dataset.groupId = gid;
+        label.textContent = child.label;
+        list.append(label);
+        for (const opt of child.children) {
+          if (opt.tagName === 'OPTION') appendOption(opt, gid);
+        }
+      } else if (child.tagName === 'OPTION') {
+        appendOption(child);
+      }
+    }
+  };
+
+  const positionDropdown = () => {
+    const rect = field.getBoundingClientRect();
+    const margin = 12;
+    const width = Math.max(rect.width, 224);
+    const maxWidth = Math.min(360, window.innerWidth - margin * 2);
+    const finalWidth = Math.min(width, maxWidth);
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - finalWidth - margin));
+
+    dropdown.style.inlineSize = `${finalWidth}px`;
+    dropdown.style.left = `${left}px`;
+
+    const spaceBelow = window.innerHeight - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+    const preferUp = spaceBelow < 220 && spaceAbove > spaceBelow;
+    const availableHeight = Math.max(150, Math.min(350, (preferUp ? spaceAbove : spaceBelow) - 8));
+    dropdown.style.maxBlockSize = `${availableHeight}px`;
+
+    if (preferUp) {
+      dropdown.style.top = 'auto';
+      dropdown.style.bottom = `${Math.max(margin, window.innerHeight - rect.top + 8)}px`;
+    } else {
+      dropdown.style.bottom = 'auto';
+      dropdown.style.top = `${Math.max(margin, rect.bottom + 8)}px`;
+    }
+  };
+
+  const controller = {
+    field,
+    dropdown,
+    syncLocalizedLabels,
+    updateTrigger,
+    open() {
+      if (isOpen || select.disabled) return;
+      closeActiveSelect();
+      isOpen = true;
+      activeSelectController = controller;
+      syncLocalizedLabels();
+      buildList();
+      searchInput.value = '';
+      filterOptions('');
+
+      const host = select.closest('dialog') || document.body;
+      if (dropdown.parentElement !== host) host.append(dropdown);
+      dropdown.hidden = false;
+      positionDropdown();
+
+      field.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+
+      const selectedBtn = optionButtons.find((btn) => btn.getAttribute('aria-selected') === 'true');
+      if (selectedBtn) selectedBtn.scrollIntoView({ block: 'nearest' });
+
+      requestAnimationFrame(() => {
+        if (isOpen) searchInput.focus({ preventScroll: true });
+      });
+    },
+    close({ restoreFocus = false } = {}) {
+      if (!isOpen) return;
+      isOpen = false;
+      if (activeSelectController === controller) activeSelectController = null;
+      dropdown.hidden = true;
+      field.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      searchInput.value = '';
+      if (restoreFocus) trigger.focus({ preventScroll: true });
+    },
+    reposition() {
+      if (isOpen) positionDropdown();
+    },
+  };
+
+  trigger.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (isOpen) controller.close();
+    else controller.open();
+  });
+
+  trigger.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      controller.open();
+    }
+  });
+
+  searchInput.addEventListener('input', () => filterOptions(searchInput.value));
+  dropdown.addEventListener('keydown', (event) => {
+    const visible = optionButtons.filter((btn) => !btn.hidden && !btn.disabled);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (searchInput.value) {
+        searchInput.value = '';
+        filterOptions('');
+      } else {
+        controller.close({ restoreFocus: true });
+      }
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex(activeIndex + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex(activeIndex <= 0 ? visible.length - 1 : activeIndex - 1);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const target = (activeIndex >= 0 ? visible[activeIndex] : visible[0]);
+      if (target) target.click();
+    } else if (event.key === 'Tab') {
+      controller.close();
+    }
+  });
+
+  select.addEventListener('change', updateTrigger);
+  select.addEventListener('input', updateTrigger);
+  new MutationObserver(() => {
+    updateTrigger();
+    if (isOpen) {
+      buildList();
+      filterOptions(searchInput.value);
+    }
+  }).observe(select, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+
+  enhancedSelectControllers.add(controller);
+  syncLocalizedLabels();
+  updateTrigger();
 }
+
+for (const select of document.querySelectorAll('select')) {
+  enhanceSelect(select);
+}
+
+new MutationObserver((records) => {
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (!(node instanceof Element)) continue;
+      if (node.tagName === 'SELECT') enhanceSelect(node);
+      for (const nested of node.querySelectorAll('select')) enhanceSelect(nested);
+    }
+  }
+}).observe(document.body, { childList: true, subtree: true });
+
+document.addEventListener('pointerdown', (event) => {
+  if (!activeSelectController) return;
+  if (activeSelectController.field.contains(event.target) || activeSelectController.dropdown.contains(event.target)) return;
+  closeActiveSelect();
+});
+
+window.addEventListener('resize', () => activeSelectController?.reposition(), { passive: true });
+window.addEventListener('scroll', () => activeSelectController?.reposition(), { passive: true, capture: true });
+window.addEventListener(localeEvent, () => {
+  for (const ctrl of enhancedSelectControllers) {
+    ctrl.syncLocalizedLabels();
+    ctrl.updateTrigger();
+  }
+});
 
 const header = document.querySelector('.site-header');
 const headerRow = header.querySelector('.header-inner');
 const actions = header.querySelector('.header-actions');
-const download = actions.querySelector('.download-link');
-const wearSync = document.getElementById('wear-sync-button');
 const brand = header.querySelector('.brand');
 const wordmark = brand.querySelector('span');
 const logo = brand.querySelector('img');
-const indicator = header.querySelector('.language-indicator');
-const languageLabel = document.getElementById('language-name');
 
 function updateHeaderLayout() {
-  if (indicator.offsetWidth) {
-    const actionGap = parseFloat(getComputedStyle(actions).columnGap) || 8;
-    const actionsWidth = themeSummary.offsetWidth + actionGap + indicator.offsetWidth
-      + (download.hidden ? 0 : download.offsetWidth + actionGap)
-      + (!wearSync || wearSync.hidden ? 0 : wearSync.offsetWidth + actionGap);
-    const brandWidth = logo.offsetWidth + (parseFloat(getComputedStyle(brand).columnGap) || 10) + wordmark.offsetWidth;
-    const available = headerRow.clientWidth - (parseFloat(getComputedStyle(headerRow).columnGap) || 12) - actionsWidth;
-    brand.classList.toggle('icon-only', available < brandWidth);
-  }
+  // 工具栏会按系统能力插入应用锁与手表按钮，使用整组实际宽度。
+  const brandWidth = logo.offsetWidth + parseFloat(getComputedStyle(brand).columnGap) + wordmark.offsetWidth;
+  const available = headerRow.clientWidth - parseFloat(getComputedStyle(headerRow).columnGap) - actions.offsetWidth;
+  brand.classList.toggle('icon-only', available < brandWidth);
   root.style.setProperty('--header-height', `${header.offsetHeight}px`);
 }
 
 const headerObserver = new ResizeObserver(updateHeaderLayout);
-for (const element of [header, headerRow, download, wearSync, wordmark, languageLabel].filter(Boolean)) {
+for (const element of [header, headerRow, actions, wordmark]) {
   headerObserver.observe(element);
 }
 updateHeaderLayout();

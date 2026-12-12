@@ -669,3 +669,17 @@
 "应用锁设置暂时无法保存。" = "The app lock settings could not be saved.";
 "全部开启" = "Enable All";
 "全部关闭" = "Disable All";
+"智能音频眼镜" = "Smart audio glasses";
+"产品介绍" = "Product overview";
+"官方资料" = "Official specs";
+"综合整理" = "Curated summary";
+"核心参数" = "Key specifications";
+"驱动与声学" = "Driver & acoustics";
+"降噪与聆听" = "ANC & listening";
+"连接与接口" = "Connectivity";
+"续航与供电" = "Battery & power";
+"防护与耐用" = "Protection";
+"重量与尺寸" = "Weight & fit";
+"发布与定位" = "Release & tier";
+"查看官网" = "Official site";
+"关闭" = "Close";

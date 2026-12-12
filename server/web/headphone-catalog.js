@@ -9,6 +9,7 @@ const categories = {
   bone: '骨传导',
   clip: '耳夹式',
   hook: '耳挂式',
+  glasses: '智能音频眼镜',
   monitor: '监听耳机',
   gaming: '游戏耳机',
   car: '车载音响',
@@ -22,12 +23,13 @@ const categories = {
 };
 
 const categoryAliases = {
+  glasses: ['音频眼镜', '智能眼镜', 'Smart Glasses', 'Eyewear'],
   speaker: ['扬声器'],
   soundbar: ['条形音箱'],
-  receiver: ['AV Receiver', '接收机'],
-  television: ['TV'],
+  receiver: ['AV Receiver', '接收机', '黑胶唱机', 'Turntable'],
+  television: ['TV', '投影仪'],
   hearingAid: ['助听器'],
-  digital: ['数码音频'],
+  digital: ['数码音频', '声卡', 'DAC', '头盔对讲'],
   builtIn: ['内置扬声器', '设备扬声器'],
 };
 
@@ -43,6 +45,7 @@ const iconPaths = {
   bone: 'M5 17v-4a7 7 0 0 1 14 0v4M3 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM17 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z',
   clip: 'M8 5c-2-2-5 0-5 4v3a5 5 0 0 0 10 0V9M16 8c2-2 5 0 5 4v3a5 5 0 0 1-10 0v-1',
   hook,
+  glasses: 'M2 12h2m16 0h2M4 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0m10 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0m-4 0h4',
   monitor: headphones,
   gaming: `${headphones}M21 19v1a2 2 0 0 1-2 2h-4`,
   // 输出设备图标采用 Lucide，授权见 vendor/NOTICE。
@@ -59,10 +62,20 @@ const iconPaths = {
 const catalogURL = '/assets/headphone-models.txt';
 const aliasesURL = '/assets/headphone-aliases.txt';
 const photosURL = '/assets/device-photos.json';
+const specsURL = '/assets/device-specs.json';
 const favoritesKey = 'podhours.web.headphoneFavorites';
 const displayLimit = 24;
 const alphabetical = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const specFieldLabels = [
+  ['driver', '驱动与声学'],
+  ['anc', '降噪与聆听'],
+  ['connectivity', '连接与接口'],
+  ['battery', '续航与供电'],
+  ['protection', '防护与耐用'],
+  ['weight', '重量与尺寸'],
+];
 let pendingCatalog;
+let catalogSpecsData = null;
 
 function normalize(value) {
   return value.normalize('NFKD').toLowerCase().replaceAll('+', 'plus').replace(/[^\p{L}\p{N}]+/gu, '');
@@ -81,7 +94,45 @@ function parseAliases(text) {
   return aliases;
 }
 
-function parseCatalog(text, aliases, photos) {
+function resolvePhoto(brand, category, name, photos, specsData) {
+  if (Object.hasOwn(photos, name)) return photos[name];
+  const bfKey = `${brand}|${category}`;
+  const fallbackFile = specsData?.brandFormPhotos?.[bfKey]
+    ?? specsData?.categories?.[category]?.defaultPhoto
+    ?? null;
+  if (!fallbackFile) return null;
+  return {
+    file: fallbackFile,
+    author: 'PodHours Studio',
+    license: 'Category visual reference',
+    source: 'https://podhours.com/',
+    licenseURL: 'https://podhours.com/',
+  };
+}
+
+function resolveSpec(model, specsData) {
+  if (!specsData) return null;
+  if (specsData.models && Object.hasOwn(specsData.models, model.name)) {
+    return specsData.models[model.name];
+  }
+  const lowerName = model.name.toLowerCase();
+  if (Array.isArray(specsData.series)) {
+    let best = null;
+    for (const item of specsData.series) {
+      const p = (item.prefix || '').toLowerCase();
+      if (p && lowerName.includes(p) && (!best || p.length > best.prefix.length)) {
+        best = item;
+      }
+    }
+    if (best) return best;
+  }
+  if (specsData.categories && Object.hasOwn(specsData.categories, model.category)) {
+    return specsData.categories[model.category];
+  }
+  return null;
+}
+
+function parseCatalog(text, aliases, photos, specsData) {
   const entries = new Map();
   for (const rawLine of text.split(/\r?\n/u)) {
     const line = rawLine.trim();
@@ -95,7 +146,7 @@ function parseCatalog(text, aliases, photos) {
       const categoryNames = Object.keys(languages).map((language) => translate(categories[category], language));
       const search = [brand, name, category, ...categoryNames, ...(categoryAliases[category] ?? []), ...alternate]
         .map(normalize);
-      const photo = Object.hasOwn(photos, name) ? photos[name] : null;
+      const photo = resolvePhoto(brand, category, name, photos, specsData);
       entries.set(key, { brand, category, name, names, search, alternate, photo });
     }
   }
@@ -110,10 +161,10 @@ async function readCatalogFile(url) {
   return response.text();
 }
 
-async function readPhotos() {
+async function readJSON(url) {
   try {
-    const photos = JSON.parse(await readCatalogFile(photosURL));
-    return photos && typeof photos === 'object' ? photos : {};
+    const parsed = JSON.parse(await readCatalogFile(url));
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
     return {};
   }
@@ -121,12 +172,14 @@ async function readPhotos() {
 
 function loadCatalog() {
   pendingCatalog ??= (async () => {
-    const [text, aliases, photos] = await Promise.all([
+    const [text, aliases, photos, specsData] = await Promise.all([
       readCatalogFile(catalogURL),
       readCatalogFile(aliasesURL).then(parseAliases).catch(() => new Map()),
-      readPhotos(),
+      readJSON(photosURL),
+      readJSON(specsURL),
     ]);
-    const models = parseCatalog(text, aliases, photos);
+    catalogSpecsData = specsData;
+    const models = parseCatalog(text, aliases, photos, specsData);
     if (!models.length) throw new Error('The audio device catalog is empty');
     return models;
   })().catch((error) => {
@@ -258,6 +311,69 @@ export function installCatalog() {
     favorite.firstElementChild.textContent = saved ? '★' : '☆';
   }
 
+  function renderModelSpecDetails(model) {
+    const spec = resolveSpec(model, catalogSpecsData);
+    const useChinese = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+    const summaryCard = find('catalog-summary-card');
+    const sourceBadge = find('catalog-spec-source');
+    const summaryText = find('catalog-spec-desc');
+    const specsSection = find('catalog-specs-section');
+    const specsGrid = find('catalog-specs-grid');
+    const releaseRow = find('catalog-model-release-row');
+    const releaseText = find('catalog-model-release');
+    const officialLink = find('catalog-official-link');
+
+    if (!spec) {
+      summaryCard.hidden = true;
+      specsSection.hidden = true;
+      releaseRow.hidden = true;
+      officialLink.hidden = true;
+      return;
+    }
+
+    const description = (useChinese ? spec.zh : spec.en) || spec.zh || spec.en || '';
+    summaryText.textContent = description;
+    sourceBadge.textContent = t(spec.official ? '官方资料' : '综合整理');
+    summaryCard.hidden = !description;
+
+    specsGrid.replaceChildren();
+    let specCount = 0;
+    if (spec.specs && typeof spec.specs === 'object') {
+      for (const [key, labelKey] of specFieldLabels) {
+        const value = (useChinese ? spec.specs[key] : (spec.specs[`${key}_en`] || spec.specs[key])) || '';
+        if (!value) continue;
+        const card = document.createElement('div');
+        card.className = 'catalog-spec-item';
+        const label = document.createElement('span');
+        label.className = 'catalog-spec-label';
+        label.textContent = t(labelKey);
+        const val = document.createElement('span');
+        val.className = 'catalog-spec-value';
+        val.dir = 'auto';
+        val.textContent = value;
+        card.append(label, val);
+        specsGrid.append(card);
+        specCount += 1;
+      }
+    }
+    specsSection.hidden = specCount === 0;
+
+    if (spec.release) {
+      releaseText.textContent = spec.release;
+      releaseRow.hidden = false;
+    } else {
+      releaseRow.hidden = true;
+    }
+
+    if (spec.url && /^https:\/\//i.test(spec.url)) {
+      officialLink.href = spec.url;
+      officialLink.textContent = t('查看官网');
+      officialLink.hidden = false;
+    } else {
+      officialLink.hidden = true;
+    }
+  }
+
   function showModel(model) {
     viewedModel = model;
     find('catalog-model-name').textContent = model.name;
@@ -267,6 +383,7 @@ export function installCatalog() {
     find('catalog-model-aliases-row').hidden = !model.alternate.length;
     find('catalog-car-note').hidden = model.category !== 'car';
     showArtwork(find('catalog-model-icon'), model, { credit: find('catalog-photo-credit') });
+    renderModelSpecDetails(model);
     updateFavoriteButton();
     dialog.showModal();
   }
@@ -335,7 +452,10 @@ export function installCatalog() {
     }
     if (loading) status.textContent = t('正在读取音频设备目录…');
     else if (!retry.hidden) status.textContent = t('暂时无法读取音频设备目录');
-    if (dialog.open) updateFavoriteButton();
+    if (dialog.open && viewedModel) {
+      updateFavoriteButton();
+      renderModelSpecDetails(viewedModel);
+    }
     if (models) {
       const visibleCount = results.children.length;
       filter();

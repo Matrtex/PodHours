@@ -24,6 +24,9 @@ targets:
       - &devicePhotoManifest
         path: server/web/device-photos.json
         buildPhase: resources
+      - &deviceSpecManifest
+        path: server/web/device-specs.json
+        buildPhase: resources
       - &devicePhotoFolder
         path: server/web/device-photos
         type: folder
@@ -213,6 +216,7 @@ targets:
       - path: server/web/headphone-aliases.txt
         buildPhase: resources
       - *devicePhotoManifest
+      - *deviceSpecManifest
       - *devicePhotoFolder
       - *localizedUI
     dependencies: &desktopDependencies
@@ -271,6 +275,7 @@ targets:
       - path: server/web/headphone-aliases.txt
         buildPhase: resources
       - *devicePhotoManifest
+      - *deviceSpecManifest
       - *devicePhotoFolder
       - *localizedUI
     dependencies: *desktopDependencies

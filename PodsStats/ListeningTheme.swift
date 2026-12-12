@@ -16,6 +16,15 @@ enum ListeningTheme {
     static var text: Color { themeColor(\.lightText, \.darkText) }
     static var secondary: Color { themeColor(\.lightSecondary, \.darkSecondary) }
     static var accent: Color { themeColor(\.lightAccent, \.darkAccent) }
+    /// 随用户所选主色调整第二色，供首页进度环、柱状图和背景共用。
+    static var highlight: Color {
+        switch ThemeChoice.current {
+        case .frost, .ocean, .indigo, .lavender: return mint
+        case .plum, .rose, .sakura: return Color.adaptive(light: 0x6d50b4, dark: 0xb5acff)
+        case .amber: return rose
+        default: return blue
+        }
+    }
     static var accentFill: Color { accent.opacity(0.14) }
     static var calendarHigh: Color { accent }
     static let warning = Color.adaptive(light: 0xb84114, dark: 0xffb380)
@@ -106,22 +115,36 @@ private struct ListeningBackdrop: View {
     @AppStorage("preferences.wallpaperPages") private var pages = ""
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
     @Environment(\.colorScheme) private var colorScheme
+    @State private var wallpaper: UIImage?
+
+    private var selectedPhoto: Data? {
+        guard let page, !photo.isEmpty,
+              pages.split(separator: ",").contains(Substring(page.rawValue)) else { return nil }
+        return photo
+    }
 
     var body: some View {
+        let imageData = selectedPhoto
         GeometryReader { geometry in
             ZStack {
                 ListeningTheme.background
-                AmbientGlassBackdrop()
-                if let page, pages.split(separator: ",").contains(Substring(page.rawValue)),
-                   let image = UIImage(data: photo) {
-                    Image(uiImage: image).resizable().scaledToFill()
+                AmbientGlassBackdrop(aurora: ListeningTheme.aurora && imageData == nil)
+                if imageData != nil, let wallpaper {
+                    Image(uiImage: wallpaper).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped().opacity(colorScheme == .dark ? 0.28 : 0.22)
-                } else if ListeningTheme.aurora {
-                    AuroraBackdrop()
                 }
                 if winterSnowfall { WinterBackdrop() }
             }
+        }
+        .task(id: imageData) {
+            // 背景只在来源改变时解码，异步预解压结束后再次检查页面是否仍需要它。
+            guard let imageData, let image = UIImage(data: imageData) else {
+                wallpaper = nil
+                return
+            }
+            let prepared = await image.byPreparingForDisplay()
+            if !Task.isCancelled { wallpaper = prepared ?? image }
         }
         .accessibilityHidden(true)
     }
@@ -131,6 +154,7 @@ struct ListeningHeading<Trailing: View>: View {
     let title: String
     var subtitle: String? = nil
     @ViewBuilder var trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(title: String, subtitle: String? = nil, @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }) {
         self.title = title
@@ -139,7 +163,10 @@ struct ListeningHeading<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        let layout = typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
@@ -171,8 +198,9 @@ extension View {
         modifier(ListeningSummaryPanelModifier(tint: tint, highlight: highlight, cornerRadius: cornerRadius))
     }
 
-    func listeningGlassControl(tint: Color = ListeningTheme.accent, selected: Bool = false) -> some View {
-        modifier(ListeningGlassControlModifier(tint: tint, selected: selected))
+    func listeningGlassControl(tint: Color = ListeningTheme.accent, selected: Bool = false,
+                               interactive: Bool = false) -> some View {
+        modifier(ListeningGlassControlModifier(tint: tint, selected: selected, interactive: interactive))
     }
 
     func listeningTintedTile(_ tint: Color, padding: CGFloat = 13, cornerRadius: CGFloat = 19) -> some View {
@@ -266,15 +294,10 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
                     }
                 }
                 .overlay {
-                    shape.fill(
-                        LinearGradient(
-                            colors: [tint.opacity(isDark ? 0.20 : 0.15),
-                                     highlight.opacity(isDark ? 0.08 : 0.05),
-                                     .clear],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    shape.fill(LinearGradient(colors: [tint.opacity(isDark ? 0.13 : 0.08), .clear],
+                                              startPoint: .topLeading, endPoint: .bottom))
+                    shape.fill(RadialGradient(colors: [highlight.opacity(isDark ? 0.19 : 0.12), .clear],
+                                              center: .topTrailing, startRadius: 8, endRadius: 240))
                 }
             }
             .overlay {
@@ -294,12 +317,14 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
 private struct ListeningGlassControlModifier: ViewModifier {
     let tint: Color
     let selected: Bool
+    let interactive: Bool
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if #available(iOS 26, *), !reduceTransparency {
-            content.glassEffect(selected ? .regular.tint(tint.opacity(0.22)) : .regular, in: .capsule)
+            let glass = selected ? Glass.regular.tint(tint.opacity(0.22)) : Glass.regular
+            content.glassEffect(glass.interactive(interactive), in: .capsule)
         } else {
             let fill = selected
                 ? tint.opacity(colorScheme == .dark ? 0.24 : 0.16)
@@ -489,16 +514,20 @@ struct ListeningSummary: View {
     var tint = ListeningTheme.text
     @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 48
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
         VStack(alignment: .leading, spacing: 5) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(ListeningTheme.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            layout {
                 ForEach(Fmt.durationParts(seconds), id: \.unit) { part in
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(part.value, format: .number)
+                        Text(part.value, format: .number.locale(L10n.locale))
                             .font(.system(size: figureSize, weight: .bold, design: .rounded))
                             .foregroundStyle(tint)
                             .monospacedDigit()
@@ -539,9 +568,9 @@ struct ListeningActivityStrip: View {
         HStack(spacing: 3) {
             ForEach(buckets.indices, id: \.self) { hour in
                 let fraction = buckets[hour] / peak
-                let color = hour < 12 ? tint : highlight
                 Capsule()
-                    .fill(color.opacity(0.20 + 0.74 * fraction))
+                    .fill(LinearGradient(colors: [highlight, tint], startPoint: .top, endPoint: .bottom))
+                    .opacity(0.2 + 0.8 * fraction)
                     .frame(maxWidth: .infinity)
                     .frame(height: appeared || reduceMotion ? 3 + 22 * CGFloat(fraction) : 3)
                     .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.78).delay(Double(hour) * 0.014),
@@ -599,7 +628,7 @@ struct ListeningMetrics: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let count = typeSize.isAccessibilitySize ? 1 : 3
+        let count = typeSize >= .xxLarge ? 1 : 3
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: count),
                   alignment: .leading, spacing: 14) {
             ForEach(values, id: \.label) { metric in
@@ -610,7 +639,7 @@ struct ListeningMetrics: View {
                     Text(metric.value)
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(ListeningTheme.text)
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         .minimumScaleFactor(0.72)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

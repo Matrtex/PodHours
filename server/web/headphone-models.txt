@@ -240,3 +240,123 @@ Focusrite|digital|Focusrite Scarlett Solo (4th Gen)/Focusrite Scarlett 2i2 (4th 
 Generic|digital|USB Audio/HDMI Audio/DisplayPort Audio/Optical Audio/Coaxial Digital Audio/AirPlay Audio/Bluetooth Audio/Analog Line Out
 Generic|builtIn|Built-in Speakers/Built-in Receiver/Built-in Headphone Jack/Phone Speakers/Tablet Speakers/Computer Speakers/Headset Built-in Speakers
 Apple|builtIn|iPhone Speakers/iPad Speakers/Mac Built-in Speakers/Apple Vision Pro Audio Pods
+Apple|buds|Apple EarPods (3.5 mm)/Apple EarPods (Lightning)/Apple EarPods (USB-C)
+Apple|inEar|Apple In-Ear Headphones
+Apple|speaker|Apple iPod Hi-Fi
+Apple|digital|Apple AirPort Express/Apple Studio Display Speakers/Apple Pro Display XDR Audio
+Apple|builtIn|MacBook Pro Speakers/MacBook Air Speakers/iMac Built-in Speakers/Mac mini Built-in Speaker/Mac Studio Built-in Speaker
+Apple|glasses|Apple Vision Pro Audio Strap
+Ray-Ban Meta|glasses|Ray-Ban Meta Wayfarer/Ray-Ban Meta Headliner/Ray-Ban Meta Skyler
+Huawei|glasses|HUAWEI Eyewear/HUAWEI Eyewear 2
+Xiaomi|glasses|Xiaomi Smart Audio Glasses/Xiaomi Smart Audio Glasses 2
+Bose|glasses|Bose Frames Tempo/Bose Frames Tenor/Bose Frames Soprano/Bose Frames Alto/Bose Frames Rondo
+Amazon|glasses|Amazon Echo Frames (3rd Gen)
+Razer|glasses|Razer Anzu Smart Glasses
+Soundcore|glasses|Soundcore Frames
+Bang & Olufsen|overEar|Bang & Olufsen Beoplay H100/Bang & Olufsen Beoplay H95/Bang & Olufsen Beoplay HX/Bang & Olufsen Beoplay Portal/Bang & Olufsen Beoplay H9 3rd Gen
+Bang & Olufsen|inEar|Bang & Olufsen Beoplay EX/Bang & Olufsen Beoplay Eleven/Bang & Olufsen Beoplay EQ/Bang & Olufsen Beoplay E8 3rd Gen
+Bang & Olufsen|speaker|Bang & Olufsen Beosound A1 (2nd Gen)/Bang & Olufsen Beosound Explore/Bang & Olufsen Beosound A5/Bang & Olufsen Beosound Level/Bang & Olufsen Beosound Balance/Bang & Olufsen Beosound A9/Bang & Olufsen Beolab 8
+Bang & Olufsen|soundbar|Bang & Olufsen Beosound Stage/Bang & Olufsen Beosound Theatre
+Devialet|inEar|Devialet Gemini/Devialet Gemini II
+Devialet|speaker|Devialet Phantom I 108dB/Devialet Phantom II 98dB/Devialet Mania
+Devialet|soundbar|Devialet Dione
+Baseus|inEar|Baseus Bowie M2s/Baseus Bowie MA10/Baseus Bowie 30/Baseus Bowie EX
+Baseus|overEar|Baseus Bowie H1i/Baseus Bowie H1 Pro/Baseus Bowie D05
+Baseus|hook|Baseus Eli Sport 1
+Baseus|clip|Baseus AirGo AS01/Baseus MC1
+QCY|inEar|QCY HT05 MeloBuds ANC/QCY HT08 MeloBuds Pro/QCY T13/QCY T13 ANC/QCY ArcBuds
+QCY|overEar|QCY H3 ANC/QCY H3 Pro
+QCY|clip|QCY Crossky C30
+QCY|hook|QCY Crossky GTR
+UGREEN|inEar|UGREEN HiTune X6/UGREEN HiTune T6/UGREEN HiTune S3
+UGREEN|overEar|UGREEN HiTune Max5/UGREEN HiTune Max5c/UGREEN Studio Pro
+Honor|inEar|HONOR Earbuds 3 Pro/HONOR Earbuds X5/HONOR Earbuds X6/HONOR Earbuds X7/HONOR Choice Earbuds X5 Pro
+Honor|open|HONOR Earbuds Open
+vivo|inEar|vivo TWS 4/vivo TWS 4 Hi-Fi/vivo TWS 3 Pro/iQOO TWS 2
+vivo|buds|vivo TWS Air 2/iQOO TWS Air 2
+Realme|inEar|realme Buds Air 5 Pro/realme Buds Air 6/realme Buds Air 6 Pro/realme Buds T300
+Beats|inEar|Beats Powerbeats Fit 2/Beats Tour/urBeats3
+Harman Kardon|inEar|Harman Kardon FLY TWS
+Harman Kardon|overEar|Harman Kardon FLY ANC
+Harman Kardon|speaker|Harman Kardon SoundSticks 4/Harman Kardon Aura Studio 3/Harman Kardon Aura Studio 4/Harman Kardon Onyx Studio 8/Harman Kardon Onyx Studio 9/Harman Kardon Citation One/Harman Kardon Citation 200
+Harman Kardon|soundbar|Harman Kardon Citation MultiBeam 1100
+Koss|onEar|Koss Porta Pro/Koss Porta Pro Wireless/Koss KPH30i/Koss KPH40 Utility
+Koss|hook|Koss KSC75
+Philips|overEar|Philips SHP9500/Philips SHP9600/Philips Fidelio X2HR/Philips Fidelio X3/Philips Fidelio L4/Philips TAH8506
+Philips|inEar|Philips Fidelio T2/Philips TAT4556
+Grado|onEar|Grado SR60x/Grado SR80x/Grado SR125x/Grado SR225x/Grado SR325x/Grado RS1x/Grado GW100x
+Meze Audio|overEar|Meze 99 Classics/Meze 99 Neo/Meze 109 PRO/Meze LIRIC/Meze LIRIC II/Meze Empyrean II/Meze Elite
+Meze Audio|inEar|Meze Alba
+Stax|overEar|STAX SR-L300/STAX SR-L500 MK2/STAX SR-L700 MK2/STAX SR-X9000/STAX SRS-3100
+Truthear|inEar|TRUTHEAR HEXA/TRUTHEAR x Crinacle ZERO/TRUTHEAR x Crinacle ZERO:RED/TRUTHEAR NOVA/TRUTHEAR GATE
+7Hz|inEar|7Hz Timeless/7Hz Timeless II/7Hz Salnotes Zero/7Hz x Crinacle Zero:2
+KZ|inEar|KZ ZSN Pro X/KZ ZS10 Pro/KZ ZS10 Pro X/KZ Castor/KZ EDX Pro
+Thieaudio|monitor|THIEAUDIO Monarch MKII/THIEAUDIO Monarch MKIII/THIEAUDIO Hype 4/THIEAUDIO Oracle MKIII
+Dunu|inEar|DUNU Titan S/DUNU Titan S2/DUNU DaVinci/DUNU SA6 MK2
+Simgot|inEar|SIMGOT EA500/SIMGOT EA500 LM/SIMGOT EM6L/SIMGOT SuperMix 4
+TANCHJIM|inEar|TANCHJIM Origin/TANCHJIM Oxygen/TANCHJIM Tanya/TANCHJIM Bunny/TANCHJIM Mino
+Letshuoer|inEar|LETSHUOER S12 Pro/LETSHUOER S12 2024/LETSHUOER Cadenza 4
+HyperX|gaming|HyperX Cloud II/HyperX Cloud III/HyperX Cloud III Wireless/HyperX Cloud Alpha/HyperX Cloud Alpha Wireless/HyperX Cloud Stinger 2/HyperX Cloud MIX Buds
+Logitech G|gaming|Logitech G PRO X 2 LIGHTSPEED/Logitech G PRO X/Logitech G733 LIGHTSPEED/Logitech G435 LIGHTSPEED/Logitech G Astro A50 X/Logitech G Astro A40 TR
+Corsair|gaming|Corsair HS80 MAX Wireless/Corsair Virtuoso RGB Wireless XT/Corsair Virtuoso Pro
+Turtle Beach|gaming|Turtle Beach Stealth 600 Gen 3/Turtle Beach Stealth 700 Gen 3/Turtle Beach Stealth Pro
+Sony|gaming|PlayStation PULSE 3D/PlayStation PULSE Elite/PlayStation PULSE Explore
+Microsoft|gaming|Xbox Wireless Headset/Xbox Stereo Headset
+Meta|builtIn|Meta Quest 3 Built-in Audio/Meta Quest 3S Built-in Audio
+Valve|open|Valve Index Off-Ear BMR Speakers
+Generic|builtIn|Nintendo Switch Speakers/Steam Deck Speakers/ROG Ally Speakers/Smartwatch Built-in Speaker/Walkie-Talkie Speaker
+Cardo|open|Cardo Packtalk Edge/Cardo Packtalk Neo/Cardo Freecom 4X/Cardo Spirit HD
+Sena|open|Sena 50S/Sena 50R/Sena 30K/Sena Spider ST1
+Vimoto|open|Vimoto V9S/Vimoto V9X/Vimoto V10S
+Bose|monitor|Bose A30 Aviation Headset/Bose A20 Aviation Headset/Bose ProFlight Series 2
+David Clark|monitor|David Clark ONE-X/David Clark H10-13.4
+RODE|monitor|RODE NTH-100/RODE NTH-100M
+RODE|digital|RODE RØDECaster Pro II/RODE AI-1
+Audio-Technica|speaker|Audio-Technica AT-LP60XBT/Audio-Technica AT-LP120XBT-USB
+Sony|speaker|Sony PS-LX310BT/Sony SRS-XG500/Sony LinkBuds Speaker
+Ultimate Ears|speaker|UE BOOM 4/UE MEGABOOM 4/UE WONDERBOOM 4/UE EPICBOOM/UE HYPERBOOM
+Tribit|speaker|Tribit StormBox Micro 2/Tribit XSound Plus 2/Tribit StormBox Blast
+Audioengine|speaker|Audioengine A2+ Wireless/Audioengine A5+ Wireless/Audioengine HD3
+Kanto|speaker|Kanto YU2/Kanto YU4/Kanto ORA/Kanto TUK
+Klipsch|speaker|Klipsch The Fives/Klipsch The Sevens/Klipsch The Nines/Klipsch R-51PM
+Klipsch|soundbar|Klipsch Flexus Core 200
+Bowers & Wilkins|speaker|Bowers & Wilkins Zeppelin/Bowers & Wilkins Formation Wedge/Bowers & Wilkins 606 S3
+Xiaomi|speaker|Xiaomi Sound/Xiaomi Sound Pro/XiaoAI Speaker Pro/XiaoAI Speaker Art
+XGIMI|speaker|XGIMI HORIZON Ultra Harman Kardon/XGIMI RS 10 Harman Kardon/XGIMI H6 Harman Kardon
+Jabra|speaker|Jabra Speak2 55/Jabra Speak2 75
+Poly|speaker|Poly Sync 20/Poly Sync 40
+AnkerWork|speaker|AnkerWork PowerConf S3
+Chord|digital|Chord Mojo 2/Chord Hugo 2
+iFi Audio|digital|iFi ZEN DAC 3/iFi hip-dac 3/iFi GO blu/iFi xDSD Gryphon
+Topping|digital|Topping DX3 Pro+/Topping DX9/Topping E30 II
+S.M.S.L|digital|S.M.S.L SU-1/S.M.S.L DO300
+Universal Audio|digital|Universal Audio Apollo Twin X/Universal Audio Volt 2
+Audient|digital|Audient iD4 MKII/Audient iD14 MKII
+Elgato|digital|Elgato Wave XLR
+Generic|speaker|Vinyl Turntable Bluetooth Speaker/White Noise Sound Machine/Smart Alarm Clock Speaker/Projector Built-in Speaker/Conference Speakerphone
+AITO|car|AITO M5 - HUAWEI SOUND/AITO M7 - HUAWEI SOUND/AITO M9 - HUAWEI SOUND SUPERIOR
+Luxeed|car|Luxeed S7 - HUAWEI SOUND/Luxeed R7 - HUAWEI SOUND
+Stelato|car|Stelato S9 - HUAWEI SOUND SUPERIOR
+Zeekr|car|Zeekr 001 - Yamaha Surround Audio/Zeekr 007 - Yamaha Surround Audio/Zeekr 009 - Yamaha Surround Audio/Zeekr 7X - Yamaha Surround Audio
+Denza|car|Denza D9 - Dynaudio Audio/Denza Z9GT - Devialet Audio
+Yangwang|car|Yangwang U8 - Dynaudio Evidence
+Fangchengbao|car|Fangchengbao Bao 5 - Devialet Audio/Fangchengbao Bao 8 - Devialet Audio
+BYD|car|BYD Tang - Dynaudio Audio/BYD Song PLUS - Infinity Audio/BYD Yuan PLUS - Dirac Audio/BYD Dolphin Audio/BYD Seagull Audio
+NIO|car|NIO ET5 - 7.1.4 Immersive Sound/NIO ES6 - 7.1.4 Immersive Sound/NIO EC6 - 7.1.4 Immersive Sound/NIO ES8 - 7.1.4 Immersive Sound/NIO ET9 - 9.2.4 Sky Sound
+Li Auto|car|Li Auto L6 - Platinum Audio/Li Auto L7 - 21-speaker Dolby Atmos/Li Auto L8 - 21-speaker Dolby Atmos/Li Auto MEGA - 21-speaker Platinum Audio
+XPENG|car|XPENG P7+ - Xopera 2.0 Audio/XPENG G6 - Xopera Audio/XPENG X9 - Xopera 23-speaker Audio/XPENG MONA M03 - PSS Audio
+Xiaomi|car|Xiaomi SU7 - 25-speaker Audio/Xiaomi SU7 Max - 25-speaker Audio
+Tesla|car|Tesla Model 3 - Tesla Audio/Tesla Model 3 Highland - 17-speaker Audio/Tesla Model S - 22-speaker Audio/Tesla Model X - 22-speaker Audio/Tesla Cybertruck - 15-speaker Audio
+BMW|car|BMW 3 Series - Harman Kardon Surround/BMW 5 Series - Bowers & Wilkins Surround/BMW X5 - Harman Kardon Surround
+Mercedes-Benz|car|Mercedes-Benz E-Class - Burmester 4D Surround/Mercedes-Benz C-Class - Burmester 3D Surround/Mercedes-Maybach S-Class - Burmester 4D
+Audi|car|Audi A6 - Bang & Olufsen 3D Sound/Audi e-tron GT - Bang & Olufsen 3D Sound
+Land Rover|car|Range Rover - Meridian Signature Sound
+Bentley|car|Bentley Flying Spur - Naim for Bentley
+Rolls-Royce|car|Rolls-Royce Spectre - Bespoke Audio
+Cadillac|car|Cadillac LYRIQ - AKG Studio 19-Speaker Audio
+Honda|car|Honda Civic - Bose Centerpoint Audio/Honda Accord - Bose Premium Audio
+Avatr|car|Avatr 11 - Meridian Audio/Avatr 12 - Meridian Audio
+Lynk & Co|car|Lynk & Co 08 - Harman Kardon Audio/Lynk & Co 07 - Harman Kardon Audio
+Generic|car|CarPlay Wireless Audio/Android Auto Wireless Audio/Car FM Bluetooth Transmitter/Motorcycle Helmet Intercom
+Hatch|builtIn|Hatch Restore 2/Hatch Restore 3
+Marshall|speaker|Marshall Acton III/Marshall Woburn III

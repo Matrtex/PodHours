@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Local mood log, one entry per day, stored on-device only.
+/// 每天只记录一次心情，数据保存在本机。
 final class MoodStore: ObservableObject {
     static let moods: [(emoji: String, label: String)] = [
         ("😄", "开心"), ("😌", "平静"), ("🎧", "沉浸"), ("😫", "疲惫"), ("😴", "困倦"),
@@ -43,7 +43,6 @@ struct TodayView: View {
     @AppStorage("preferences.dailyOrder") private var order = ""
     @AppStorage("preferences.dailyHidden") private var hidden = ""
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var preferences: Preferences
 
     private var cal: Calendar { engine.calendar }
@@ -83,7 +82,8 @@ struct TodayView: View {
                     ListeningLiveActivityButton()
                 }
             }
-            dateNavigation
+            TodayDateControls(day: Binding(get: { displayedDay }, set: selectDay),
+                              range: dateRange, calendar: cal, anchorTitle: anchorTitle)
             AvailableReleaseBanner()
             if let errorText {
                 ListeningEmptyState(title: L10n.text("健康数据读取失败"), symbol: "exclamationmark.triangle",
@@ -117,7 +117,6 @@ struct TodayView: View {
                     .padding(.horizontal, 6)
             }
         }
-        .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.84), value: displayedDay)
         .sheet(item: $memory) { memory in
             DayDetailView(stats: memory.stats, date: memory.date)
         }
@@ -127,69 +126,9 @@ struct TodayView: View {
         }
     }
 
-    private var dateNavigation: some View {
-        let selection = Binding(get: { displayedDay }, set: selectDay)
-        let datePicker = DatePicker(L10n.text("选择日期"), selection: selection, in: dateRange, displayedComponents: .date)
-            .datePickerStyle(.compact)
-            .labelsHidden()
-            .environment(\.calendar, cal)
-            .environment(\.timeZone, cal.timeZone)
-            .environment(\.locale, L10n.locale)
-            .disabled(dateRange.lowerBound == dateRange.upperBound)
-        let previous = dayButton(offset: -1, title: "前一天", symbol: "chevron.backward")
-        let next = dayButton(offset: 1, title: "后一天", symbol: "chevron.forward")
-        let pill = HStack(spacing: 2) {
-            previous
-            datePicker
-            next
-        }
-        .padding(.horizontal, 6)
-        .listeningGlassControl()
-
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                pill
-                if !isAnchorDay { backToAnchorButton }
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            VStack(alignment: .leading, spacing: 8) {
-                pill
-                if !isAnchorDay { backToAnchorButton }
-            }
-        }
-    }
-
-    private var backToAnchorButton: some View {
-        Button {
-            selectedDay = nil
-        } label: {
-            Label(anchorTitle, systemImage: "calendar")
-                .font(.subheadline.weight(.medium))
-        }
-        .listeningActionStyle()
-    }
-
-    private func dayButton(offset: Int, title: String, symbol: String) -> some View {
-        let target = cal.date(byAdding: .day, value: offset, to: displayedDay)
-            .map { cal.startOfDay(for: $0) }
-            .flatMap { dateRange.contains($0) ? $0 : nil }
-        return Button {
-            if let target { selectDay(target) }
-        } label: {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(target == nil ? ListeningTheme.secondary : ListeningTheme.accent)
-        .disabled(target == nil)
-        .accessibilityLabel(L10n.text(title))
-    }
-
     private func selectDay(_ value: Date) {
         let day = cal.startOfDay(for: value)
-        guard dateRange.contains(day) else { return }
+        guard dateRange.contains(day), day != displayedDay else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         selectedDay = day == dateRange.upperBound ? nil : day
     }
@@ -250,29 +189,25 @@ struct TodayView: View {
             let key = difference > 0 ? "比前一天多 %@" : "比前一天少 %@"
             return L10n.format(key, Fmt.hm(abs(difference)))
         }
-        let volume = c.library.avgDb(onDay: dayKey).map { String(format: "%.1f dB", $0) } ?? "—"
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-            : AnyLayout(HStackLayout(spacing: 16))
+        let volume = c.library.avgDb(onDay: dayKey).map {
+            $0.formatted(.number.precision(.fractionLength(1)).locale(L10n.locale)) + " dB"
+        } ?? "—"
+        let accent = ListeningTheme.accent
+        let highlight = ListeningTheme.highlight
 
-        return VStack(alignment: .leading, spacing: 14) {
-            layout {
-                ListeningSummary(title: L10n.text(isToday ? "今日聆听" : "当日聆听"),
-                                 seconds: seconds, detail: comparison, tint: ListeningTheme.rose)
-                if source == .health && preferences.dailyLimit > 0 {
-                    TodayGoal(seconds: seconds, target: Double(preferences.dailyLimit) * 60,
-                              compact: !typeSize.isAccessibilitySize)
-                }
-            }
-            ListeningActivityStrip(hourly: daily.library.hourlyTotals, tint: ListeningTheme.rose,
-                                   highlight: ListeningTheme.amber)
+        return VStack(alignment: .leading, spacing: 16) {
+            TodayProgress(title: L10n.text(isToday ? "今日聆听" : "当日聆听"),
+                          seconds: seconds, comparison: comparison,
+                          goalMinutes: source == .health ? preferences.dailyLimit : 0,
+                          accent: accent, highlight: highlight)
+            ListeningActivityStrip(hourly: daily.library.hourlyTotals, tint: accent, highlight: highlight)
             ListeningMetrics(values: [
-                (L10n.text("当日次数"), "\(daily.sessionCount)"),
+                (L10n.text("当日次数"), daily.sessionCount.formatted(.number.locale(L10n.locale))),
                 (L10n.text("当日均量"), volume),
                 (L10n.text("前一日总计"), previousSeconds.map(Fmt.hm) ?? "—")
             ])
         }
-        .listeningSummaryPanel(ListeningTheme.rose, highlight: ListeningTheme.amber)
+        .listeningSummaryPanel(accent, highlight: highlight, cornerRadius: 30)
     }
 
     @ViewBuilder
@@ -305,34 +240,43 @@ struct TodayView: View {
     }
 
     private func weekCard(_ c: DeviceStats, ending now: Date) -> some View {
-        var calendar = cal
-        calendar.locale = L10n.locale
-        let today = engine.dayKey(now)
-        let labels = calendar.shortStandaloneWeekdaySymbols
-        let days: [(label: String, seconds: Double)] = (0..<7).map { i in
-            let d = cal.date(byAdding: .day, value: i - 6, to: now)!
-            return (labels[cal.component(.weekday, from: d) - 1],
-                    c.library.dailyTotals[engine.dayKey(d)] ?? 0)
+        let days = (-6...0).compactMap { offset -> TodayWeekChart.Day? in
+            guard let date = cal.date(byAdding: .day, value: offset, to: now) else { return nil }
+            // 健康读取范围之外的日期没有可比较的数据，不能当作零时长。
+            let seconds: Double? = coverageStart.map({ date < $0 }) == true
+                ? nil : c.library.dailyTotals[engine.dayKey(date), default: 0]
+            return TodayWeekChart.Day(date: date, seconds: seconds)
         }
+        let layout = typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 10))
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
-                    .listeningSectionHeading()
-                    .foregroundStyle(ListeningTheme.mint)
-                Spacer()
-                if c.library.dailyTotals.keys.contains(where: { $0 < today }) {
+            layout {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
+                        .listeningSectionHeading()
+                        .foregroundStyle(ListeningTheme.accent)
+                    if days.allSatisfy({ $0.seconds != nil }) {
+                        Text(Fmt.hm(days.compactMap(\.seconds).reduce(0, +)))
+                            .font(.system(.title2, design: .rounded, weight: .bold).monospacedDigit())
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let first = c.first, first < now {
                     Button {
                         openMemory(from: c, before: now)
                     } label: {
                         Label(L10n.text("随机回顾"), systemImage: "shuffle")
                             .font(.caption.weight(.semibold))
                     }
-                    .tint(ListeningTheme.mint)
+                    .tint(ListeningTheme.accent)
                     .listeningActionStyle()
                     .buttonBorderShape(.capsule)
                 }
             }
-            TodayWeekChart(days: days)
+            TodayWeekChart(days: days, calendar: cal) { date in
+                openDetail(for: date, from: c)
+            }
         }
         .listeningPanel()
     }
@@ -340,15 +284,106 @@ struct TodayView: View {
     private func openMemory(from device: DeviceStats, before date: Date) {
         let today = engine.dayKey(date)
         let earlierDays = device.library.dailyTotals.keys.filter { $0 < today }
-        let nextDays = earlierDays.filter { $0 != lastMemoryKey }
-        guard let key = nextDays.randomElement() ?? earlierDays.first,
-              let day = engine.dayDate(key),
-              let interval = engine.calendar.dateInterval(of: .day, for: day) else { return }
-        let stats = engine.report(for: device, in: interval.start..<interval.end)
+        let nextDays = earlierDays.lazy.filter { $0 != lastMemoryKey }
+        guard let key = nextDays.randomElement() ?? earlierDays.first, let day = engine.dayDate(key) else { return }
         lastMemoryKey = key
-        memory = Memory(id: key, date: day, stats: stats)
+        openDetail(for: day, from: device)
     }
 
+    private func openDetail(for day: Date, from device: DeviceStats) {
+        guard let interval = cal.dateInterval(of: .day, for: day) else { return }
+        let stats = engine.report(for: device, in: interval.start..<interval.end)
+        memory = Memory(id: engine.dayKey(day), date: day, stats: stats)
+    }
+}
+
+/// 日期选择和返回锚点共用一个玻璃容器，月份名称过长或开大字号时将操作移到第二行。
+private struct TodayDateControls: View {
+    @Binding var day: Date
+    let range: ClosedRange<Date>
+    let calendar: Calendar
+    let anchorTitle: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        Group {
+            if #available(iOS 26, *), !reduceTransparency {
+                GlassEffectContainer(spacing: 6) { controls }
+            } else {
+                controls
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.88), value: day == range.upperBound)
+    }
+
+    private var controls: some View {
+        let previous = dayButton(offset: -1, title: "前一天", symbol: "chevron.backward")
+        let next = dayButton(offset: 1, title: "后一天", symbol: "chevron.forward")
+        let datePicker = DatePicker(L10n.text("选择日期"), selection: $day, in: range, displayedComponents: .date)
+            .datePickerStyle(.compact)
+            .labelsHidden()
+            .environment(\.calendar, calendar)
+            .environment(\.timeZone, calendar.timeZone)
+            .environment(\.locale, L10n.locale)
+            .disabled(range.lowerBound == range.upperBound)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                previous
+                datePicker
+                next
+                anchorButton
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            HStack(spacing: 10) {
+                previous
+                datePicker
+                next
+                anchorButton.labelStyle(.iconOnly)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 10) {
+                datePicker
+                HStack(spacing: 10) {
+                    previous
+                    next
+                    anchorButton
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var anchorButton: some View {
+        if day != range.upperBound {
+            Button { day = range.upperBound } label: {
+                Label(anchorTitle, systemImage: "calendar")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .listeningActionStyle()
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .transition(.opacity)
+        }
+    }
+
+    private func dayButton(offset: Int, title: String, symbol: String) -> some View {
+        let target = calendar.date(byAdding: .day, value: offset, to: day)
+            .map { calendar.startOfDay(for: $0) }
+            .flatMap { range.contains($0) ? $0 : nil }
+        return Button {
+            if let target { day = target }
+        } label: {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(ListeningPressStyle())
+        .listeningGlassControl(interactive: target != nil)
+        .foregroundStyle(target == nil ? ListeningTheme.secondary : ListeningTheme.accent)
+        .disabled(target == nil)
+        .accessibilityLabel(L10n.text(title))
+    }
 }
 
 private struct TodayMoodCard: View {
@@ -418,45 +453,68 @@ private struct TodayMoodCard: View {
     }
 }
 
+/// 大字号和窄分屏时目标环独占一行，避免挤压最重要的聆听时长。
+private struct TodayProgress: View {
+    let title: String
+    let seconds: Double
+    let comparison: String?
+    let goalMinutes: Int
+    let accent: Color
+    let highlight: Color
+    @Environment(\.listeningContentWidth) private var width
+    @ScaledMetric(relativeTo: .body) private var pairedWidth: CGFloat = 332
+
+    var body: some View {
+        let paired = width >= pairedWidth
+        let layout = paired
+            ? AnyLayout(HStackLayout(spacing: 14))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+        layout {
+            ListeningSummary(title: title, seconds: seconds, detail: comparison, tint: accent)
+            if goalMinutes > 0 {
+                TodayGoal(seconds: seconds, target: Double(goalMinutes) * 60, compact: paired,
+                          accent: accent, highlight: highlight)
+            }
+        }
+    }
+}
+
 private struct TodayGoal: View {
     let seconds: Double
     let target: Double
     let compact: Bool
+    let accent: Color
+    let highlight: Color
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
 
     var body: some View {
         let fraction = seconds / target
         let progress = (hasAppeared || reduceMotion) ? min(fraction, 1) : 0
+        let ringColor = fraction >= 1 ? ListeningTheme.mint : accent
         let layout = compact
             ? AnyLayout(VStackLayout(spacing: 5))
             : AnyLayout(HStackLayout(spacing: 12))
 
         layout {
             ZStack {
-                if fraction >= 1 && !reduceMotion {
-                    Circle()
-                        .stroke(ListeningTheme.mint.opacity(0.32), lineWidth: 8)
-                        .blur(radius: 3)
-                }
-                Circle().stroke(ListeningTheme.amber.opacity(0.20), lineWidth: 5.5)
+                Circle().fill(ringColor.opacity(0.06))
+                Circle().stroke(ringColor.opacity(0.15), lineWidth: 6)
                 Circle()
                     .trim(from: 0, to: CGFloat(progress))
-                    .stroke(AngularGradient(colors: fraction >= 1
-                                            ? [ListeningTheme.mint, ListeningTheme.blue, ListeningTheme.mint]
-                                            : [ListeningTheme.amber, ListeningTheme.rose, ListeningTheme.amber],
-                                            center: .center),
-                            style: StrokeStyle(lineWidth: 5.5, lineCap: .round))
+                    .stroke(AngularGradient(colors: [ringColor, highlight, ringColor], center: .center),
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.8), value: progress)
+                    .animation(reduceMotion ? nil : .spring(response: 0.48, dampingFraction: 0.92), value: progress)
                 Text(fraction, format: .percent.precision(.fractionLength(0)))
-                    .font(.caption.weight(.bold).monospacedDigit())
+                    .font(.system(.subheadline, design: .rounded, weight: .bold).monospacedDigit())
                     .lineLimit(1)
-                    .minimumScaleFactor(0.65)
+                    .minimumScaleFactor(0.45)
                     .contentTransition(reduceMotion ? .identity : .numericText())
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: fraction)
                     .padding(8)
             }
-            .frame(width: 64, height: 64)
+            .frame(width: 76, height: 76)
 
             VStack(alignment: compact ? .center : .leading, spacing: 2) {
                 Text(L10n.text("每日时长目标"))
@@ -475,51 +533,84 @@ private struct TodayGoal: View {
 }
 
 private struct TodayWeekChart: View {
-    let days: [(label: String, seconds: Double)]
+    struct Day: Identifiable {
+        let date: Date
+        let seconds: Double?
+        var id: Date { date }
+        var duration: String { seconds.map(Fmt.hm) ?? "—" }
+    }
+
+    let days: [Day]
+    let calendar: Calendar
+    let openDetail: (Date) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var hasAppeared = false
 
     var body: some View {
-        let maximum = max(days.map(\.seconds).max() ?? 0, 1)
-        let height: CGFloat = 76
-        if typeSize.isAccessibilitySize {
-            VStack(spacing: 9) {
-                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                    LabeledContent(day.label, value: Fmt.hm(day.seconds))
-                        .font(.subheadline.monospacedDigit())
-                }
-            }
-        } else {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                    let isCurrent = index == days.count - 1
-                    let fraction = (hasAppeared || reduceMotion) ? day.seconds / maximum : 0
-                    let tint = isCurrent ? ListeningTheme.rose : ListeningTheme.mint
-                    let tip = isCurrent ? ListeningTheme.amber : ListeningTheme.blue
-                    VStack(spacing: 7) {
-                        Capsule()
-                            .fill(tint.opacity(0.13))
-                            .overlay(alignment: .bottom) {
-                                Capsule()
-                                    .fill(LinearGradient(colors: [tip, tint], startPoint: .top, endPoint: .bottom))
-                                    .frame(height: height * CGFloat(fraction))
-                                    .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: fraction)
-                            }
-                            .frame(width: 16, height: height)
-                        Text(day.label)
-                            .font(.caption2.weight(isCurrent ? .semibold : .regular))
-                            .foregroundStyle(isCurrent ? ListeningTheme.text : ListeningTheme.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
+        let maximum = max(days.compactMap(\.seconds).max() ?? 0, 1)
+        let list = typeSize >= .xxLarge
+        let layout = list
+            ? AnyLayout(VStackLayout(spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        let accent = ListeningTheme.accent
+        let highlight = ListeningTheme.highlight
+        layout {
+            ForEach(days) { day in
+                let current = day.date == days.last?.date
+                Button {
+                    openDetail(day.date)
+                } label: {
+                    if list {
+                        LabeledContent(Fmt.date(day.date), value: day.duration)
+                            .font(.subheadline.monospacedDigit())
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    } else {
+                        column(day, fraction: (day.seconds ?? 0) / maximum, current: current,
+                               accent: accent, highlight: highlight)
                     }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(day.label)
-                    .accessibilityValue(Fmt.hm(day.seconds))
                 }
+                .buttonStyle(ListeningPressStyle())
+                .disabled((day.seconds ?? 0) <= 0)
+                .accessibilityLabel(Fmt.date(day.date))
+                .accessibilityValue(day.seconds == nil ? L10n.text("暂无数据") : day.duration)
             }
-            .onAppear { hasAppeared = true }
         }
+        .onAppear { hasAppeared = true }
+    }
+
+    private func column(_ day: Day, fraction: Double, current: Bool, accent: Color, highlight: Color) -> some View {
+        let height: CGFloat = 78
+        let fill = current ? [highlight, accent] : [accent.opacity(0.84), accent.opacity(0.42)]
+        let progress = hasAppeared || reduceMotion ? fraction : 0
+        return VStack(spacing: 6) {
+            if day.seconds == nil {
+                Text("—").font(.caption).foregroundStyle(ListeningTheme.secondary)
+                    .frame(height: height)
+            } else {
+                Capsule()
+                    .fill(accent.opacity(0.09))
+                    .overlay(alignment: .bottom) {
+                        Capsule()
+                            .fill(LinearGradient(colors: fill, startPoint: .top, endPoint: .bottom))
+                            .frame(height: height * CGFloat(progress))
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.38), value: progress)
+                    }
+                    .frame(width: 17, height: height)
+            }
+            Text(day.date.formatted(.dateTime.weekday(.abbreviated).locale(L10n.locale)))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(ListeningTheme.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(calendar.component(.day, from: day.date), format: .number.locale(L10n.locale))
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(current ? accent : ListeningTheme.text)
+                .frame(minWidth: 26, minHeight: 26)
+                .background(accent.opacity(current ? 0.15 : 0), in: Circle())
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }

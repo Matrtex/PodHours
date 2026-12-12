@@ -160,23 +160,39 @@ struct StatsEngine {
         return analyze(device, timeline: union(timeline))
     }
 
+    /// union 和区间裁剪都保持时间片有序且互不重叠，结束时间也严格递增。
+    /// 跳过所有恰好在起点或更早结束的记录，避免切换到最近日期时遍历整段历史。
+    private func overlapping(_ timeline: [Portion], start: TimeInterval, end: TimeInterval) -> ArraySlice<Portion> {
+        guard start < end else { return timeline.prefix(0) }
+        var lower = timeline.startIndex
+        var upper = timeline.endIndex
+        while lower < upper {
+            let middle = lower + (upper - lower) / 2
+            if timeline[middle].end <= start {
+                lower = middle + 1
+            } else {
+                upper = middle
+            }
+        }
+        return timeline[lower...].prefix { $0.start < end }
+    }
+
     func report(for device: DeviceStats, in range: Range<Date>) -> DeviceStats {
         let start = range.lowerBound.timeIntervalSince1970
         let end = range.upperBound.timeIntervalSince1970
         // 区间边界先裁剪，再按实际结束时间合并会话。
-        let clipped = device.timeline.lazy.drop(while: { $0.end <= start })
-            .prefix(while: { $0.start < end }).map {
-                Portion(start: max(start, $0.start), end: min(end, $0.end), db: $0.db, name: $0.name, source: $0.source)
-            }
+        let clipped = overlapping(device.timeline, start: start, end: end).map {
+            Portion(start: max(start, $0.start), end: min(end, $0.end), db: $0.db, name: $0.name, source: $0.source)
+        }
         var report = DeviceStats(id: device.id, displayName: device.displayName, subtitle: device.subtitle, model: device.model)
         report.countedGap = device.countedGap
-        return analyze(report, timeline: Array(clipped))
+        return analyze(report, timeline: clipped)
     }
 
     func seconds(for device: DeviceStats, in range: Range<Date>, includeGaps: Bool = true) -> Double {
         let start = range.lowerBound.timeIntervalSince1970
         let end = range.upperBound.timeIntervalSince1970
-        let clipped = device.timeline.lazy.drop(while: { $0.end <= start }).prefix(while: { $0.start < end })
+        let clipped = overlapping(device.timeline, start: start, end: end)
         guard includeGaps, device.countedGap > 0 else {
             return clipped.reduce(0) { $0 + min(end, $1.end) - max(start, $1.start) }
         }

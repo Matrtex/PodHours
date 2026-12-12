@@ -8,7 +8,7 @@ import com.google.android.gms.wearable.Node;
 import com.google.android.gms.wearable.Wearable;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 
 final class WearReportSync {
@@ -38,7 +38,11 @@ final class WearReportSync {
                     for (Node node : task.getResult().getNodes()) {
                         if (node.isNearby()) nearby.add(node);
                     }
-                    nearby.sort(Comparator.comparing(Node::getDisplayName).thenComparing(Node::getId));
+                    // Android 6.0 尚无 List.sort 和 Comparator.comparing。
+                    Collections.sort(nearby, (left, right) -> {
+                        int byName = left.getDisplayName().compareTo(right.getDisplayName());
+                        return byName != 0 ? byName : left.getId().compareTo(right.getId());
+                    });
                     if (nearby.isEmpty()) announce(R.string.watch_sync_no_watch);
                     else if (nearby.size() == 1) confirm(nearby.get(0), summary);
                     else {

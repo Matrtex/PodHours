@@ -403,8 +403,8 @@ struct WinterSnowCapOverlay: View {
 
 /// 跨平台三层景深飘雪、星芒闪烁、冰霜山丘与流体珠光微珠背景画布。
 struct WinterSnowfallCanvas: View {
-    var horizontalTilt: Double = 0
-    var verticalTilt: Double = 0
+    var readTilt: () -> CGPoint = { .zero }
+    var paused = false
     var horizonBottomOffset: CGFloat = 86
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -419,6 +419,8 @@ struct WinterSnowfallCanvas: View {
         let crystalTint = isDark
             ? Color(red: 0.78, green: 0.94, blue: 1.0)
             : Color(red: 0.36, green: 0.64, blue: 0.90)
+        let suspended = paused || reduceMotion || scenePhase != .active
+        let flakeGradient = Gradient(colors: [crystalCore, crystalTint.opacity(0.48), .clear])
 
         ZStack {
             LinearGradient(
@@ -431,8 +433,11 @@ struct WinterSnowfallCanvas: View {
                 endPoint: .center
             )
 
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { context in
-                let phase = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+            TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: suspended)) { context in
+                let phase = suspended ? 0 : context.date.timeIntervalSinceReferenceDate
+                let tilt = suspended ? CGPoint.zero : readTilt()
+                let horizontalTilt = Double(tilt.x)
+                let verticalTilt = Double(tilt.y)
                 Canvas { graphics, size in
                     guard size.width > 0, size.height > 0 else { return }
 
@@ -454,14 +459,12 @@ struct WinterSnowfallCanvas: View {
 
                         let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
                         if layer == 2 {
-                            let gradient = Gradient(colors: [
-                                crystalCore.opacity(alpha * 1.15),
-                                crystalTint.opacity(alpha * 0.55),
-                                .clear
-                            ])
-                            graphics.fill(
+                            // 每个雪晶只改变局部透明度，复用同一渐变色标。
+                            var flake = graphics
+                            flake.opacity = alpha * 1.15
+                            flake.fill(
                                 Path(ellipseIn: rect),
-                                with: .radialGradient(gradient, center: CGPoint(x: x, y: y), startRadius: 0, endRadius: radius)
+                                with: .radialGradient(flakeGradient, center: CGPoint(x: x, y: y), startRadius: 0, endRadius: radius)
                             )
                             if index % 5 == 0 && twinkle > 0.88 {
                                 var star = Path()

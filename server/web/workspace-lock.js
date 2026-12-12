@@ -139,7 +139,9 @@ export function installWorkspaceLock() {
     }
     const restricted = unavailable || locked();
     const partial = configuration.scope === 'workspace';
+    const wasRestricted = document.documentElement.classList.contains('workspace-restricted');
     document.documentElement.classList.toggle('workspace-restricted', restricted);
+    if (restricted && !wasRestricted) window.dispatchEvent(new Event('podhours:workspace-locked'));
     document.documentElement.classList.toggle('workspace-screen-hidden', enabled() && document.hidden);
     const blocking = restricted && (unavailable || !partial || !publicRoutes.has(location.hash));
     document.documentElement.classList.toggle('workspace-blocking', blocking);

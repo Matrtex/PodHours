@@ -10,6 +10,7 @@ struct HeadphoneDirectoryView: View {
     @State private var brand: String?
     @State private var form: HeadphoneCatalog.Form?
     @State private var favoritesOnly = false
+    @State private var selectedProduct: HeadphoneCatalog.Product?
     @AppStorage("preferences.headphoneDirectoryFavorites") private var savedFavorites = ""
 
     init(modelOverride: String? = nil, onSelect: ((String) -> Void)? = nil) {
@@ -61,11 +62,18 @@ struct HeadphoneDirectoryView: View {
                                     }
                                 }
                             } else {
-                                NavigationLink {
-                                    HeadphoneDirectoryProductView(product: product, isFavorite: favoriteBinding(for: product))
+                                Button {
+                                    selectedProduct = product
                                 } label: {
-                                    productLabel(product)
+                                    HStack {
+                                        productLabel(product)
+                                        Spacer(minLength: 8)
+                                        Image(systemName: "info.circle")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.tertiary)
+                                    }
                                 }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
@@ -81,6 +89,17 @@ struct HeadphoneDirectoryView: View {
                     filters
                 }
             }
+        }
+        .sheet(item: $selectedProduct) { product in
+            NavigationStack {
+                HeadphoneDirectoryProductView(product: product, isFavorite: favoriteBinding(for: product))
+            }
+            #if os(iOS)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            #elseif os(macOS)
+            .frame(minWidth: 440, idealWidth: 520, minHeight: 500, idealHeight: 620)
+            #endif
         }
         #if os(macOS)
         .frame(minWidth: 480, idealWidth: 620, minHeight: 500, idealHeight: 620)
@@ -160,7 +179,12 @@ struct HeadphoneDirectoryView: View {
                         .resizable()
                         .scaledToFit()
                         .padding(3)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 8))
+                        .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(.primary.opacity(0.10), lineWidth: 0.5)
+                        }
                 } else {
                     Image(systemName: product.symbol)
                 }
@@ -203,9 +227,50 @@ struct HeadphoneDirectoryView: View {
 struct HeadphoneProductSpecifications: View {
     let product: HeadphoneCatalog.Product
 
+    private var useChinese: Bool {
+        L10n.text("产品介绍") == "产品介绍"
+    }
+
     var body: some View {
+        if let spec = product.spec {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text(L10n.text("产品介绍"))
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text(L10n.text(spec.official ? "官方资料" : "综合整理"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.accentColor.opacity(0.14), in: Capsule())
+                }
+                Text(spec.summary(useChinese: useChinese))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 4)
+
+            if let rows = spec.specs?.rows(useChinese: useChinese), !rows.isEmpty {
+                ForEach(rows, id: \.0) { row in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(L10n.text(row.0))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(row.1)
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        }
         LabeledContent(L10n.text("品牌"), value: product.brand)
         LabeledContent(L10n.text("类型"), value: product.form.title)
+        if let release = product.spec?.release, !release.isEmpty {
+            LabeledContent(L10n.text("发布与定位"), value: release)
+        }
         if product.form == .car {
             Text(L10n.text("原厂音响配置因车型版本和地区而异。"))
                 .font(.footnote)
@@ -234,7 +299,7 @@ struct HeadphoneProductSpecifications: View {
         }
         if let officialSite = product.officialSite {
             Link(destination: officialSite) {
-                Label(L10n.text("制造商产品与参数"), systemImage: "arrow.up.right")
+                Label(L10n.text("查看官网"), systemImage: "arrow.up.right")
             }
         }
     }
@@ -249,10 +314,15 @@ struct HeadphoneProductPhoto: View {
             Image(decorative: image, scale: 1)
                 .resizable()
                 .scaledToFit()
-                .padding(12)
-                .frame(height: 180)
+                .padding(14)
+                .shadow(color: .black.opacity(0.24), radius: 12, y: 6)
+                .frame(height: 196)
                 .frame(maxWidth: .infinity)
-                .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(.primary.opacity(0.12), lineWidth: 0.75)
+                }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     Link(photo.author, destination: photo.source)
@@ -274,6 +344,7 @@ struct HeadphoneProductPhoto: View {
 private struct HeadphoneDirectoryProductView: View {
     let product: HeadphoneCatalog.Product
     @Binding var isFavorite: Bool
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         List {
@@ -292,6 +363,9 @@ private struct HeadphoneDirectoryProductView: View {
         }
         .navigationTitle(L10n.text("产品资料"))
         .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(L10n.text("关闭")) { dismiss() }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button { isFavorite.toggle() } label: {
                     Label(L10n.text(isFavorite ? "取消收藏" : "收藏型号"),

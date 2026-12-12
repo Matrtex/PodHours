@@ -20,7 +20,7 @@ const contentPolicy = [
   "img-src 'self' blob:", "font-src 'self'", "worker-src 'self'", "connect-src 'self'",
   "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
-const apiRoute = /^\/api\/v2\/(?:periods|board\/(?:week|month|year)|entry(?:\/(?:week|month|year))?)$/;
+const apiRoute = /^\/api\/v2\/(?:periods|insights|board\/(?:week|month|year)|entry(?:\/(?:week|month|year))?)$/;
 const assetRoute = /^\/assets\/(?:(?:vendor|device-photos)\/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
 
 protocol.registerSchemesAsPrivileged([
