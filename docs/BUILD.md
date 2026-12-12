@@ -4,7 +4,7 @@ PodsStats 使用 SwiftUI 和 XcodeGen。iPhone 与 iPad 支持 iOS／iPadOS 16 �
 
 ## 环境与工程生成
 
-在 macOS 上安装 Xcode 及其命令行工具，并准备 Python 3.9 或更新版本。首次生成工程需要联网下载 XcodeGen 和 ZIPFoundation。仓库中的 [project.yml](../project.yml) 是目标、版本号、Bundle ID 和签名能力的配置来源。
+在 macOS 上安装 Xcode 及其命令行工具，并准备 Python 3.9 和 CMake 3.28 或更新版本。首次构建需要联网下载 XcodeGen、ZIPFoundation 与本地 Qwen 使用的 llama.cpp 源码。仓库中的 [project.yml](../project.yml) 是目标、版本号、Bundle ID 和签名能力的配置来源。
 
 在仓库根目录运行：
 
@@ -12,13 +12,16 @@ PodsStats 使用 SwiftUI 和 XcodeGen。iPhone 与 iPad 支持 iOS／iPadOS 16 �
 xcodebuild -version
 xcrun --sdk iphoneos --show-sdk-version
 python3 --version
+cmake --version
 bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-`tools/prepare_project.sh` 下载固定版本的 XcodeGen 并校验 SHA-256，随后生成图标和 `PodsStats.xcodeproj`。修改目标配置时编辑 `project.yml` 并重新生成工程。Xcode 通过 Swift Package Manager 解析项目锁定的 ZIPFoundation 版本。
+`tools/prepare_project.sh` 下载锁定版本的 XcodeGen 和 llama.cpp 并校验 SHA-256，随后生成图标和 `PodsStats.xcodeproj`。Xcode 为当前 SDK 编译 CPU 推理静态库，模型权重由用户在 App 内导入。修改目标配置时编辑 `project.yml` 并重新生成工程。Xcode 通过 Swift Package Manager 解析项目锁定的 ZIPFoundation 版本。
 
 音频设备目录和型号别名分别位于 [headphone-models.txt](../server/web/headphone-models.txt) 和 [headphone-aliases.txt](../server/web/headphone-aliases.txt)。网页直接读取这两份静态资源，iPhone、iPad、Mac 和 Vision Pro 在编译时将它们打包。添加新条目时应保留已发布的标准名称，使用单独的别名行记录不同市场名称或型号编号，避免同一别名指向多款设备。涉及原厂车载方案时，应明确车系和方案，保留可能因配置或地区而变化的选装范围。
+
+网页和原生端共用 [设备照片清单](../server/web/device-photos.json) 与 [WebP 资源](../server/web/device-photos/)。照片以标准型号关联，详情页提供作者、作品出处和许可。项目仅缩放原图并转换为 WebP，各照片继续适用清单中的独立许可。扩充时核对具体型号和变体，并登记作者、许可及原始作品链接。
 
 ## 编译与检查
 

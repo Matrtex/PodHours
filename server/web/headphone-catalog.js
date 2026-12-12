@@ -58,6 +58,7 @@ const iconPaths = {
 
 const catalogURL = '/assets/headphone-models.txt';
 const aliasesURL = '/assets/headphone-aliases.txt';
+const photosURL = '/assets/device-photos.json';
 const favoritesKey = 'podhours.web.headphoneFavorites';
 const displayLimit = 24;
 const alphabetical = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -80,7 +81,7 @@ function parseAliases(text) {
   return aliases;
 }
 
-function parseCatalog(text, aliases) {
+function parseCatalog(text, aliases, photos) {
   const entries = new Map();
   for (const rawLine of text.split(/\r?\n/u)) {
     const line = rawLine.trim();
@@ -94,7 +95,8 @@ function parseCatalog(text, aliases) {
       const categoryNames = Object.keys(languages).map((language) => translate(categories[category], language));
       const search = [brand, name, category, ...categoryNames, ...(categoryAliases[category] ?? []), ...alternate]
         .map(normalize);
-      entries.set(key, { brand, category, name, names, search, alternate });
+      const photo = Object.hasOwn(photos, name) ? photos[name] : null;
+      entries.set(key, { brand, category, name, names, search, alternate, photo });
     }
   }
   return [...entries.values()].sort((first, second) => (
@@ -108,13 +110,23 @@ async function readCatalogFile(url) {
   return response.text();
 }
 
+async function readPhotos() {
+  try {
+    const photos = JSON.parse(await readCatalogFile(photosURL));
+    return photos && typeof photos === 'object' ? photos : {};
+  } catch {
+    return {};
+  }
+}
+
 function loadCatalog() {
   pendingCatalog ??= (async () => {
-    const [text, aliases] = await Promise.all([
+    const [text, aliases, photos] = await Promise.all([
       readCatalogFile(catalogURL),
       readCatalogFile(aliasesURL).then(parseAliases).catch(() => new Map()),
+      readPhotos(),
     ]);
-    const models = parseCatalog(text, aliases);
+    const models = parseCatalog(text, aliases, photos);
     if (!models.length) throw new Error('The audio device catalog is empty');
     return models;
   })().catch((error) => {
@@ -158,6 +170,37 @@ function find(id) {
   return document.getElementById(id);
 }
 
+function showArtwork(container, model, { credit } = {}) {
+  const fallback = () => {
+    container.classList.remove('has-device-photo');
+    container.replaceChildren(icon(iconPaths[model.category]));
+    if (credit) credit.hidden = true;
+  };
+  const photo = model.photo;
+  if (!photo || !/^[a-z0-9_-]+\.(?:webp|png|jpe?g)$/i.test(photo.file)) {
+    fallback();
+    return;
+  }
+  const image = document.createElement('img');
+  image.alt = credit ? model.name : '';
+  image.loading = credit ? 'eager' : 'lazy';
+  image.decoding = 'async';
+  image.addEventListener('error', () => {
+    if (container.contains(image)) fallback();
+  }, { once: true });
+  container.classList.add('has-device-photo');
+  container.replaceChildren(image);
+  image.src = `/assets/device-photos/${photo.file}`;
+  if (credit) {
+    const [source, license] = credit.querySelectorAll('a');
+    source.href = photo.source;
+    source.textContent = photo.author;
+    license.href = photo.licenseURL;
+    license.textContent = photo.license;
+    credit.hidden = false;
+  }
+}
+
 function modelCard(model, showModel) {
   const item = document.createElement('li');
   const button = document.createElement('button');
@@ -166,7 +209,7 @@ function modelCard(model, showModel) {
 
   const symbol = document.createElement('span');
   symbol.className = 'catalog-icon';
-  symbol.append(icon(iconPaths[model.category]));
+  showArtwork(symbol, model);
   const labels = document.createElement('span');
   const title = document.createElement('strong');
   title.dir = 'auto';
@@ -223,7 +266,7 @@ export function installCatalog() {
     find('catalog-model-aliases').textContent = model.alternate.join('、');
     find('catalog-model-aliases-row').hidden = !model.alternate.length;
     find('catalog-car-note').hidden = model.category !== 'car';
-    find('catalog-model-icon').replaceChildren(icon(iconPaths[model.category]));
+    showArtwork(find('catalog-model-icon'), model, { credit: find('catalog-photo-credit') });
     updateFavoriteButton();
     dialog.showModal();
   }

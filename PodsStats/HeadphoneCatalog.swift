@@ -42,6 +42,7 @@ struct HeadphoneProductView: View {
     var body: some View {
         let unknownModel = preferences.modelOverride(for: device) == HeadphoneCatalog.unknownModel
         let model = preferences.model(for: device)
+        let product = model.flatMap(HeadphoneCatalog.product(for:))
         let title = unknownModel ? L10n.text("未知型号") : model ?? preferences.name(for: device)
         NavigationStack {
             ListeningPage {
@@ -50,13 +51,15 @@ struct HeadphoneProductView: View {
                         .frame(maxHeight: 230)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(L10n.text("耳机照片"))
+                } else if let catalogPhoto = product?.photo, let image = catalogPhoto.image(maxPixelSize: 640) {
+                    HeadphoneProductPhoto(photo: catalogPhoto, image: image)
                 } else {
                     HeadphoneIcon(device: device, model: model, size: 72, appearance: preferences.appearance(device),
                                   showsLocalPhoto: false)
                 }
                 ListeningHeading(title: title)
                 VStack(alignment: .leading, spacing: 12) {
-                    if let model, let product = HeadphoneCatalog.product(for: model) {
+                    if let product {
                         HeadphoneProductSpecifications(product: product)
                     }
                     if !device.model.isEmpty { LabeledContent(L10n.text("记录型号"), value: device.model) }

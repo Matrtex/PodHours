@@ -11,10 +11,12 @@ final class HealthKitReader {
         case unavailable
     }
 
-    /// Requests read authorization (first run shows the system prompt;
-    /// later runs are silent), then returns every headphone audio
-    /// exposure sample.
     func fetch(days: Int = 0) async throws -> [RawSample] {
+        try await fetchWithCoverage(days: days).samples
+    }
+
+    /// 查询结果携带本次实际使用的起点，供统计区分缺失历史和零时长。
+    func fetchWithCoverage(days: Int) async throws -> (samples: [RawSample], coverageStart: Date?) {
         guard HKHealthStore.isHealthDataAvailable(),
               let type = HKQuantityType.quantityType(forIdentifier: .headphoneAudioExposure) else {
             throw ReadError.unavailable
@@ -26,7 +28,8 @@ final class HealthKitReader {
         // error: it just makes the query return zero samples, by
         // HealthKit's privacy design.
         try await store.requestAuthorization(toShare: shareTypes, read: readTypes)
-        let start = days > 0 ? Calendar.current.date(byAdding: .day, value: 1 - days, to: Calendar.current.startOfDay(for: Date())) : nil
+        let calendar = Calendar.current
+        let start = days > 0 ? calendar.date(byAdding: .day, value: 1 - days, to: calendar.startOfDay(for: Date())) : nil
         let predicate = start.map { HKQuery.predicateForSamples(withStart: $0, end: nil, options: []) }
         var anchor: HKQueryAnchor?
         var saved: [UUID: RawSample] = [:]
@@ -39,7 +42,7 @@ final class HealthKitReader {
             for (id, row) in page.added { saved[id] = row }
             for id in page.deleted { saved[id] = nil }
         }
-        return Array(saved.values)
+        return (Array(saved.values), start)
     }
 
     private struct Page {

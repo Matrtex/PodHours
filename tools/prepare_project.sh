@@ -14,6 +14,19 @@ curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --ma
 printf '%s  %s\n' "$checksum" "$scratch/xcodegen.zip" | shasum -a 256 --check
 unzip -q "$scratch/xcodegen.zip" -d "$scratch"
 
+llama_commit=1579b02545274244eb159d204218d8dfab37baf0
+llama_checksum=4dbb399c78926173db017bf6305c2293193d6701def327ecb886790ec8016862
+llama_root="$PWD/build/local-ai"
+mkdir -p "$llama_root"
+if [[ ! -f "$llama_root/llama.cpp-$llama_commit/include/llama.h" ]]; then
+  curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 120 \
+    "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/$llama_commit" --output "$scratch/llama.tar.gz"
+  printf '%s  %s\n' "$llama_checksum" "$scratch/llama.tar.gz" | shasum -a 256 --check
+  tar -xzf "$scratch/llama.tar.gz" -C "$scratch"
+  mv "$scratch/llama.cpp-$llama_commit" "$llama_root/"
+fi
+ln -sfn "llama.cpp-$llama_commit" "$llama_root/source"
+
 python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconJade.appiconset/icon-1024.png jade
 python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconInk.appiconset/icon-1024.png ink

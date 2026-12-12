@@ -57,16 +57,20 @@ struct PlatformReportView: View {
     private struct FilteredReport {
         let request: ReportRequest
         let device: DeviceStats
+        let days: Int
+        let previousSeconds: Double?
     }
 
     var body: some View {
         let request = selectedRange.map { ReportRequest(deviceID: device.id, range: $0) }
-        let report: DeviceStats? = request == nil ? device : filteredReport.flatMap { $0.request == request ? $0.device : nil }
+        let filtered = filteredReport.flatMap { $0.request == request ? $0 : nil }
+        let report = request == nil ? device : filtered?.device
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(device.id.isEmpty ? L10n.text("全部耳机") : device.displayName)
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        .accessibilityAddTraits(.isHeader)
                     if let first = report?.first, let last = report?.last {
                         Text("\(displayDate(first)) – \(displayDate(last))")
                             .foregroundStyle(.secondary)
@@ -102,8 +106,9 @@ struct PlatformReportView: View {
 
                 if let report {
                     if report.totalSeconds > 0 {
-                        summary(report)
-                        ListeningAnalysisButton(report: report)
+                        summary(report, selectedDays: filtered?.days)
+                        ListeningAnalysisButton(report: report, history: device, range: request?.range,
+                                                previousSeconds: filtered?.previousSeconds)
                             .buttonStyle(.bordered)
                             .id(request)
                             .id(device.id)
@@ -135,10 +140,16 @@ struct PlatformReportView: View {
         .task(id: request) {
             guard let request else { return }
             let result = await Task.detached(priority: .userInitiated) { [device] in
-                StatsEngine().report(for: device, in: request.range)
+                let engine = StatsEngine()
+                let start = request.range.lowerBound
+                let days = max(1, engine.calendar.dateComponents([.day], from: start, to: request.range.upperBound).day ?? 1)
+                let previousStart = engine.calendar.date(byAdding: .day, value: -days, to: start)
+                let previousSeconds = previousStart.map { engine.seconds(for: device, in: $0..<start) }
+                return FilteredReport(request: request, device: engine.report(for: device, in: request.range),
+                                      days: days, previousSeconds: previousSeconds)
             }.value
             guard !Task.isCancelled else { return }
-            filteredReport = FilteredReport(request: request, device: result)
+            filteredReport = result
         }
         .fileExporter(isPresented: $exporting, document: exportDocument,
                       contentType: .commaSeparatedText, defaultFilename: "PodsStats") { result in
@@ -179,37 +190,56 @@ struct PlatformReportView: View {
         return start..<end
     }
 
-    private func summary(_ report: DeviceStats) -> some View {
-        let metrics = [
-            (L10n.text("聆听时长"), duration(report.totalSeconds)),
-            (L10n.text("活跃天数"), report.activeDayCount.formatted()),
-            (L10n.text("日均时长"), duration(report.dailyAvgSeconds)),
-            (L10n.text("平均音量"), report.measuredSeconds > 0 ? String(format: "%.1f dB", report.avgDb) : "—")
+    private func summary(_ report: DeviceStats, selectedDays: Int?) -> some View {
+        let dailyAverage = selectedDays.map { report.totalSeconds / Double($0) } ?? report.dailyAvgSeconds
+        let metrics: [(title: String, value: String, icon: String, color: Color)] = [
+            (L10n.text("聆听时长"), duration(report.totalSeconds), "clock", .teal),
+            (L10n.text("活跃天数"), report.activeDayCount.formatted(), "calendar", .blue),
+            (L10n.text("日均时长"), duration(dailyAverage), "chart.bar", .blue),
+            (L10n.text("平均音量"), report.measuredSeconds > 0 ? String(format: "%.1f dB", report.avgDb) : "—",
+             "speaker.wave.2", .orange)
         ]
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 212 : 140))],
-                         alignment: .leading, spacing: 12) {
-            ForEach(metrics, id: \.0) { title, value in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.caption).foregroundStyle(.secondary)
-                    Text(value).font(.title2.weight(.semibold).monospacedDigit())
+        let columns = typeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.adaptive(minimum: 140), spacing: 10, alignment: .topLeading)]
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+            ForEach(metrics.indices, id: \.self) { index in
+                let metric = metrics[index]
+                VStack(alignment: .leading, spacing: 6) {
+                    Label {
+                        Text(metric.title).foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: metric.icon).foregroundStyle(metric.color)
+                    }
+                    .font(.subheadline)
+                    Text(metric.value)
+                        .font(.title2.weight(.semibold).monospacedDigit())
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 12)
+                .background(metric.color.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(metric.color.opacity(0.18))
+                        .allowsHitTesting(false)
+                }
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.vertical, 8)
     }
 
     private func trend(_ report: DeviceStats) -> some View {
         let points = trendPoints(report)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.text("聆听趋势")).font(.headline)
+            heading(L10n.text("聆听趋势"), symbol: "chart.xyaxis.line", color: .blue)
             Chart(points) { point in
                 BarMark(
                     x: .value(L10n.text("日期范围"), point.date),
                     y: .value(L10n.text("聆听时长"), point.seconds / 3600)
                 )
-                .foregroundStyle(Color.accentColor.gradient)
+                .foregroundStyle(Color.blue.gradient)
                 .accessibilityLabel(displayDate(point.date))
                 .accessibilityValue(duration(point.seconds))
             }
@@ -234,11 +264,12 @@ struct PlatformReportView: View {
 
     private func milestones(_ milestones: ListeningMilestones) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(L10n.text("聆听里程碑")).font(.headline)
+            heading(L10n.text("聆听里程碑"), symbol: "trophy", color: .pink)
             ForEach(milestones.upcoming) { next in
                 ProgressView(value: next.fraction) {
                     Text(L10n.format("下一节点 · %@", milestoneTitle(next.kind)))
                 }
+                .tint(.pink)
             }
             DisclosureGroup(L10n.format("已达成 %lld 项", Int64(milestones.achievements.count))) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -263,13 +294,23 @@ struct PlatformReportView: View {
     private func breakdown(_ title: String, values: [String: Double]) -> some View {
         if !values.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).font(.headline)
+                heading(title, symbol: "square.stack", color: .teal)
                 let ordered = values.sorted { $0.value > $1.value }
                 ForEach(ordered, id: \.key) { name, seconds in
                     LabeledContent(name, value: duration(seconds))
                 }
             }
         }
+    }
+
+    private func heading(_ title: String, symbol: String, color: Color) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(color)
+        }
+        .font(.headline)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func displayDate(_ date: Date) -> String {

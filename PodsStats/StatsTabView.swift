@@ -33,6 +33,7 @@ struct StatsTabView: View {
     let devices: [DeviceStats]
     let anchor: Date
     let revision: Date?
+    let coverageStart: Date?
     @Binding var selectedID: String
     let onRefresh: () async -> Void
     @State private var period = ReportPeriod.month
@@ -63,20 +64,23 @@ struct StatsTabView: View {
         let range: Range<Date>
         let refresh: Date?
         let period: ReportPeriod
+        let coverageStart: Date?
     }
 
     private struct ReportSnapshot {
         let request: Request
         let current: DeviceStats
         let lifetime: DeviceStats
-        let previous: Double
+        let previous: Double?
         let share: Double
         let milestones: ListeningMilestones
     }
 
     var body: some View {
         let device = combined?.first == nil ? nil : devices.first { $0.id == selectedID } ?? combined
-        let request = device.map { Request(device: $0.id, range: bounds(device: $0), refresh: revision, period: period) }
+        let request = device.map {
+            Request(device: $0.id, range: bounds(device: $0), refresh: revision, period: period, coverageStart: coverageStart)
+        }
         return ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
             ListeningHeading(title: L10n.text("聆听报告"))
             if let first = combined?.first, let device, let request {
@@ -93,7 +97,7 @@ struct StatsTabView: View {
                         .tint(ListeningTheme.accent)
                 }
             } else {
-                ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar")
+                ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar", tint: ListeningTheme.mint)
             }
         }
         .coordinateSpace(name: reportViewport)
@@ -144,8 +148,14 @@ struct StatsTabView: View {
         let days = dayCount(range)
         let worker = Task.detached(priority: .userInitiated) {
             let current = isAll ? device : engine.report(for: device, in: range)
-            let priorStart = engine.calendar.date(byAdding: .day, value: -days, to: range.lowerBound)!
-            let prior = isAll ? 0 : engine.seconds(for: device, in: priorStart..<range.lowerBound)
+            let prior: Double?
+            if !isAll,
+               let priorStart = engine.calendar.date(byAdding: .day, value: -days, to: range.lowerBound),
+               request.coverageStart.map({ priorStart >= $0 }) ?? true {
+                prior = engine.seconds(for: device, in: priorStart..<range.lowerBound)
+            } else {
+                prior = nil
+            }
             let total = device.id.isEmpty ? 0 : sourceDevices.reduce(0) {
                 $0 + (isAll ? $1.totalSeconds : engine.seconds(for: $1, in: range))
             }
@@ -242,15 +252,15 @@ struct StatsTabView: View {
         let selected = period == option
         let label = Text(option.title)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(selected ? ListeningTheme.accent : ListeningTheme.secondary)
+            .foregroundStyle(selected ? ListeningTheme.mint : ListeningTheme.secondary)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
             .contentShape(Capsule())
         if #available(iOS 26, *) {
-            let glass = selected ? Glass.regular.tint(ListeningTheme.accent.opacity(0.16)) : .regular
+            let glass = selected ? Glass.regular.tint(ListeningTheme.mint.opacity(0.17)) : .regular
             label.glassEffect(glass.interactive(), in: .capsule)
         } else {
-            label.background(selected ? ListeningTheme.accentFill : ListeningTheme.background, in: Capsule())
+            label.background(selected ? ListeningTheme.mint.opacity(0.15) : ListeningTheme.background, in: Capsule())
         }
     }
 
@@ -262,7 +272,9 @@ struct StatsTabView: View {
         reportSummary(report, isUpdating: isUpdating)
         if current.totalSeconds > 0 {
             if !isUpdating {
-                ListeningAnalysisButton(report: current, previousSeconds: report.previous > 0 ? report.previous : nil)
+                ListeningAnalysisButton(report: current, history: report.lifetime, range: range,
+                                        previousSeconds: report.previous)
+                    .tint(ListeningTheme.mint)
                     .listeningActionStyle()
                     .id(report.request)
             }
@@ -294,7 +306,8 @@ struct StatsTabView: View {
                                 detail: L10n.text("占各耳机时长之和")).listeningPanel()
             }
         } else {
-            ListeningEmptyState(title: L10n.text("此周期暂无记录"), symbol: "calendar.badge.exclamationmark")
+            ListeningEmptyState(title: L10n.text("此周期暂无记录"), symbol: "calendar.badge.exclamationmark",
+                                tint: ListeningTheme.mint)
         }
         if report.request.period != .all {
             Button { period = .all } label: {
@@ -312,7 +325,8 @@ struct StatsTabView: View {
         return VStack(alignment: .leading, spacing: 7) {
             layout {
                 ListeningSummary(title: L10n.text("累计聆听"), seconds: report.current.totalSeconds,
-                                 detail: "\(Fmt.date(report.request.range.lowerBound)) – \(Fmt.date(lastDay))")
+                                 detail: "\(Fmt.date(report.request.range.lowerBound)) – \(Fmt.date(lastDay))",
+                                 tint: ListeningTheme.mint)
                 if report.current.totalSeconds > 0 || isUpdating {
                     ZStack {
                         if isUpdating {
@@ -324,7 +338,8 @@ struct StatsTabView: View {
                                     .labelStyle(.iconOnly)
                                     .frame(minWidth: 25, minHeight: 25)
                             }
-                            .listeningActionStyle()
+                            .tint(ListeningTheme.mint)
+                            .listeningActionStyle(prominent: true)
                             .buttonBorderShape(.capsule)
                             .controlSize(.large)
                         }
@@ -332,8 +347,12 @@ struct StatsTabView: View {
                     .frame(minWidth: 48, minHeight: 48)
                 }
             }
-            if report.previous > 0 {
-                let difference = (report.current.totalSeconds - report.previous) / report.previous
+            if report.current.totalSeconds > 0 {
+                ListeningActivityStrip(hourly: report.current.library.hourlyTotals, tint: ListeningTheme.blue,
+                                       highlight: ListeningTheme.mint)
+            }
+            if !isUpdating, let previous = report.previous, previous > 0 {
+                let difference = (report.current.totalSeconds - previous) / previous
                 let comparison = (difference >= 0 ? "+" : "") + difference.formatted(.percent.precision(.fractionLength(0)))
                 Label(L10n.text("与上一周期相比") + " " + comparison,
                       systemImage: difference >= 0 ? "arrow.up.right" : "arrow.down.right")
@@ -341,15 +360,16 @@ struct StatsTabView: View {
                     .foregroundStyle(ListeningTheme.secondary)
             }
         }
-        .padding(.horizontal, 3)
-        .padding(.vertical, 4)
+        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
         .contentTransition(.opacity)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: report.request)
     }
 
     private func rhythm(_ library: LibraryStats) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(L10n.text("聆听节奏")).font(.title3.weight(.semibold))
+            Label(L10n.text("聆听节奏"), systemImage: "waveform")
+                .listeningSectionHeading()
+                .foregroundStyle(ListeningTheme.blue)
             HourlyRing(hourly: library.hourlyTotals).frame(maxWidth: .infinity)
             HourlyBars(hourly: library.hourlyTotals, height: 48)
             let parts = ListeningPersona.parts(library.hourlyTotals)
@@ -369,7 +389,9 @@ struct StatsTabView: View {
 
     private func volume(_ current: DeviceStats) -> some View {
         VStack(alignment: .leading, spacing: 11) {
-            Text(L10n.text("音量分布")).font(.title3.weight(.semibold))
+            Label(L10n.text("音量分布"), systemImage: "speaker.wave.2")
+                .listeningSectionHeading()
+                .foregroundStyle(ListeningTheme.amber)
             VolumeBadge(avgDb: current.avgDb)
             VolumeScale(db: current.avgDb)
             Text(String(format: "%.0f%% ≥ 80 dB", current.ge80Percent))
@@ -379,7 +401,7 @@ struct StatsTabView: View {
                 let share = current.measuredSeconds > 0 ? bucket.seconds / current.measuredSeconds : 0
                 HStack {
                     Text(bucket.label).frame(width: 52, alignment: .leading)
-                    ProgressView(value: share).tint(index >= 3 ? ListeningTheme.warning : ListeningTheme.accent)
+                    ProgressView(value: share).tint(index >= 3 ? ListeningTheme.rose : ListeningTheme.mint)
                         .accessibilityHidden(true)
                     Text(share.formatted(.percent.precision(.fractionLength(0)))).frame(width: 42, alignment: .trailing)
                 }
@@ -392,7 +414,9 @@ struct StatsTabView: View {
 
     private func records(_ current: DeviceStats) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.text("本期纪录")).font(.title3.weight(.semibold))
+            Label(L10n.text("本期纪录"), systemImage: "trophy")
+                .listeningSectionHeading()
+                .foregroundStyle(ListeningTheme.rose)
             if let day = current.library.longestDay {
                 ListeningRecord(title: L10n.text("单日最长"), value: Fmt.hm(day.seconds), detail: Fmt.prettyDay(day.day))
             }
@@ -436,7 +460,10 @@ private struct ReportTrend: View {
         let sweepRange = canSweep ? range : nil
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(L10n.text("聆听趋势")).font(.title3.weight(.semibold))
+                Label(L10n.text("聆听趋势"), systemImage: "chart.xyaxis.line")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.mint)
+                    .accessibilityAddTraits(.isHeader)
                 Text(L10n.text(component == .day ? "按日" : component == .weekOfYear ? "按周" : "按月") + " · "
                      + L10n.text("峰值") + " " + Fmt.hm(data.map(\.seconds).max() ?? 0))
                     .font(.caption)
@@ -472,7 +499,7 @@ private struct ReportTrend: View {
     }
 
     private func chart(_ data: [TrendBucket], sweep: Double?) -> some View {
-        let accent = ListeningTheme.accent
+        let accent = ListeningTheme.mint
         let shine = colorScheme == .dark ? Color.white : ListeningTheme.text
         let center = CGFloat(sweep ?? 0) * 1.26 - 0.13
         // 光束的端点位于绘图区之外时整条线恢复原色，无需持续重绘。
@@ -485,11 +512,11 @@ private struct ReportTrend: View {
             ForEach(data) { point in
                 AreaMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
                     .interpolationMethod(.monotone)
-                    .foregroundStyle(LinearGradient(colors: [accent.opacity(0.22), accent.opacity(0.02)],
+                    .foregroundStyle(LinearGradient(colors: [accent.opacity(0.31), ListeningTheme.blue.opacity(0.04)],
                                                     startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
                     .interpolationMethod(.monotone)
-                    .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                    .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                     .foregroundStyle(line)
                     .alignsMarkStylesWithPlotArea()
             }

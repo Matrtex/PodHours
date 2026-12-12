@@ -46,12 +46,14 @@ struct DevicesView: View {
                     Button { showsAudioOutput = true } label: {
                         Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
                     }
-                    .listeningActionStyle()
+                    .listeningActionStyle(prominent: true)
+                    .tint(ListeningTheme.mint)
                 } trailing: {
                     Button { browsingCatalog = true } label: {
                         Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
                     }
                     .listeningActionStyle()
+                    .tint(ListeningTheme.blue)
                 }
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
@@ -64,10 +66,11 @@ struct DevicesView: View {
                             Label(L10n.text("对比耳机"), systemImage: "arrow.left.arrow.right")
                         }
                         .listeningActionStyle()
+                        .tint(ListeningTheme.rose)
                     }
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
-                        if !name.isEmpty { Text(name).font(.headline).accessibilityAddTraits(.isHeader) }
+                        if !name.isEmpty { Text(name).listeningSectionHeading() }
                         let groupedDevices = sections[name, default: []]
                         LazyVGrid(columns: deviceColumns(for: groupedDevices.count), alignment: .leading, spacing: 16) {
                             ForEach(groupedDevices) { device in
@@ -101,13 +104,17 @@ struct DevicesView: View {
 
     private func deviceCard(_ d: DeviceStats, total: Double) -> some View {
         let share = total > 0 ? d.totalSeconds / total : 0
+        let percentage = share.formatted(.percent.precision(.fractionLength(0)).locale(L10n.locale))
+        let model = preferences.model(for: d)
+        let appearance = preferences.appearance(d)
+        let tint = appearance.color(for: "\(d.displayName) \(model ?? d.model)")
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 layout {
-                    HeadphoneIcon(device: d, model: preferences.model(for: d), size: 24, appearance: preferences.appearance(d))
+                    HeadphoneIcon(device: d, model: model, size: 28, appearance: appearance)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(preferences.name(for: d)).font(.headline)
@@ -117,31 +124,86 @@ struct DevicesView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ListeningTheme.secondary)
                     .accessibilityHidden(true)
             }
-            HStack(spacing: 10) {
-                ProgressView(value: share).tint(ListeningTheme.accent)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: share)
-                    .accessibilityHidden(true)
-                Text(String(format: "%.0f%%", share * 100))
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(ListeningTheme.accent)
-                    .accessibilityLabel(L10n.format("佩戴时长占比 %@", String(format: "%.0f%%", share * 100)))
+            layout {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L10n.text("佩戴时长"))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                    Text(Fmt.hm(d.totalSeconds))
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .monospacedDigit()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                Text(percentage)
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(ListeningTheme.text)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(tint.opacity(0.15), in: Capsule())
+                    .accessibilityLabel(L10n.format("佩戴时长占比 %@", percentage))
             }
-            Divider().overlay(ListeningTheme.border.opacity(0.4))
-            ListeningMetrics(values: [
-                (L10n.text("佩戴时长"), Fmt.hm(d.totalSeconds)),
-                (L10n.text("佩戴次数"), "\(d.sessionCount)"),
-                (L10n.text("日均时长"), Fmt.hm(d.dailyAvgSeconds)),
-                (L10n.text("平均音量"), String(format: "%.1f dB", d.avgDb)),
-                (L10n.text("活跃天数"), "\(d.activeDayCount)")
-            ])
+            shareMeter(share, tint: tint)
+            cardMetrics(d)
         }
         .listeningPanel()
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(colors: [tint.opacity(0.45), tint.opacity(0.05)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .contentShape(Rectangle())
+    }
+
+    private func shareMeter(_ share: Double, tint: Color) -> some View {
+        let tickCount = 20
+        return HStack(spacing: 3) {
+            ForEach(0..<tickCount, id: \.self) { tick in
+                let fraction = min(1, max(0, share * Double(tickCount) - Double(tick)))
+                Capsule()
+                    .fill(tint.opacity(0.14))
+                    .overlay(alignment: .leading) {
+                        GeometryReader { geometry in
+                            Capsule()
+                                .fill(tint)
+                                .frame(width: geometry.size.width * CGFloat(fraction))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+            }
+        }
+        .frame(height: 7)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: share)
+        .accessibilityHidden(true)
+    }
+
+    private func cardMetrics(_ device: DeviceStats) -> some View {
+        let values: [(label: String, value: String)] = [
+            (L10n.text("佩戴次数"), device.sessionCount.formatted(.number.locale(L10n.locale))),
+            (L10n.text("日均时长"), Fmt.hm(device.dailyAvgSeconds)),
+            (L10n.text("平均音量"), String(format: "%.1f dB", device.avgDb)),
+            (L10n.text("活跃天数"), device.activeDayCount.formatted(.number.locale(L10n.locale)))
+        ]
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
+                            count: typeSize.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+            ForEach(values, id: \.label) { item in
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.label).font(.caption).foregroundStyle(ListeningTheme.secondary)
+                    Text(item.value).font(.subheadline.weight(.semibold).monospacedDigit())
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 
@@ -305,8 +367,11 @@ struct DeviceDetailView: View {
             } label: {
                 Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
             }
-            .listeningActionStyle()
+            .listeningActionStyle(prominent: true)
+            .tint(ListeningTheme.mint)
             Button { sharing = true } label: { Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up") }
+                .listeningActionStyle()
+                .tint(ListeningTheme.rose)
         }
         .listeningPanel()
     }

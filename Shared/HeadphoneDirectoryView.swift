@@ -151,7 +151,19 @@ struct HeadphoneDirectoryView: View {
                 Text(product.form.title).font(.caption).foregroundStyle(.secondary)
             }
         } icon: {
-            Image(systemName: product.symbol)
+            Group {
+                if let image = product.photo?.image(maxPixelSize: 128) {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(3)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 8))
+                } else {
+                    Image(systemName: product.symbol)
+                }
+            }
+            .frame(width: 44, height: 38)
+            .accessibilityHidden(true)
         }
     }
 
@@ -210,12 +222,44 @@ struct HeadphoneProductSpecifications: View {
     }
 }
 
+struct HeadphoneProductPhoto: View {
+    let photo: HeadphoneCatalog.Photo
+    let image: CGImage
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(decorative: image, scale: 1)
+                .resizable()
+                .scaledToFit()
+                .padding(12)
+                .frame(height: 180)
+                .frame(maxWidth: .infinity)
+                .background(.white, in: RoundedRectangle(cornerRadius: 12))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Link(photo.author, destination: photo.source)
+                    Link(photo.license, destination: photo.licenseURL)
+                }
+                VStack(spacing: 4) {
+                    Link(photo.author, destination: photo.source)
+                    Link(photo.license, destination: photo.licenseURL)
+                }
+            }
+            .font(.footnote)
+            .multilineTextAlignment(.center)
+        }
+    }
+}
+
 private struct HeadphoneDirectoryProductView: View {
     let product: HeadphoneCatalog.Product
     @Binding var isFavorite: Bool
 
     var body: some View {
         List {
+            if let photo = product.photo, let image = photo.image(maxPixelSize: 640) {
+                HeadphoneProductPhoto(photo: photo, image: image)
+            }
             Label {
                 Text(product.name).font(.title2.weight(.semibold))
             } icon: {

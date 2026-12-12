@@ -1,0 +1,142 @@
+{
+  "AirPods 1": {
+    "author": "Jaz King jking",
+    "file": "airpods-1.webp",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:AirPods_(Unsplash).jpg"
+  },
+  "AirPods 2": {
+    "author": "Gameplay010unused",
+    "file": "airpods-2.webp",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Second_generation_AirPods.jpg"
+  },
+  "AirPods Max (Lightning)": {
+    "author": "SimonWaldherr",
+    "file": "airpods-max-lightning.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_AirPods_Max.jpg"
+  },
+  "AirPods Pro 1": {
+    "author": "aconcagua",
+    "file": "airpods-pro-1.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_1.jpg"
+  },
+  "AirPods Pro 2 (Lightning)": {
+    "author": "Hajoon0102",
+    "file": "airpods-pro-2-lightning.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_(2nd_generation).jpg"
+  },
+  "Bose QuietComfort 35 II": {
+    "author": "Carsonjp21",
+    "file": "bose-quietcomfort-35-ii.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg"
+  },
+  "Bose QuietComfort Earbuds II": {
+    "author": "Kyu3",
+    "file": "bose-quietcomfort-earbuds-ii.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_Earbuds_II_-_2.jpg"
+  },
+  "EarPods": {
+    "author": "Khaosaming",
+    "file": "earpods.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_earpods_iphone_6_3.jpg"
+  },
+  "Galaxy Buds": {
+    "author": "Kārlis Dambrāns",
+    "file": "galaxy-buds.webp",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_buds.jpg"
+  },
+  "Galaxy Buds Live": {
+    "author": "Hajoon0102",
+    "file": "galaxy-buds-live.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds_Live.jpg"
+  },
+  "Galaxy Buds2 Pro": {
+    "author": "Metra pro",
+    "file": "galaxy-buds2-pro.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds_2_Pro.png"
+  },
+  "Google Nest Audio": {
+    "author": "TaurusEmerald",
+    "file": "google-nest-audio.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Google_Nest_Audio.jpg"
+  },
+  "HomePod mini": {
+    "author": "Seasider53",
+    "file": "homepod-mini.webp",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:HomePod_mini_2024.jpg"
+  },
+  "Nothing Ear (stick)": {
+    "author": "Premeditated",
+    "file": "nothing-ear-stick.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nothing_ear_(stick)_buds_in_the_case.jpg"
+  },
+  "Pixel Buds Pro": {
+    "author": "Mliu92",
+    "file": "pixel-buds-pro.webp",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pixel_Buds_Pro,_orange.jpg"
+  },
+  "Sennheiser HD 800": {
+    "author": "Chun Yip So from Brooklyn, USA",
+    "file": "sennheiser-hd-800.webp",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sennheiser_HD800_(2010-03-07_19.29.01_by_Chun_Yip_So).jpg"
+  },
+  "Sennheiser HD 800 S": {
+    "author": "Benlisquare",
+    "file": "sennheiser-hd-800-s.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sennheiser_HD800S.jpg"
+  },
+  "Shokz OpenRun Pro": {
+    "author": "Masahiko OHKUBO",
+    "file": "shokz-openrun-pro.webp",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shokz_OpenRun_Pro.jpg"
+  },
+  "Sony MDR-7506": {
+    "author": "ycarppi",
+    "file": "sony-mdr-7506.webp",
+    "license": "Public domain",
+    "licenseURL": "https://commons.wikimedia.org/wiki/Template:PD-user-w",
+    "source": "https://commons.wikimedia.org/wiki/File:Sony_MDR-7506_20100706.jpg"
+  },
+  "Sony WH-1000XM3": {
+    "author": "www.digitalpush.net",
+    "file": "sony-wh-1000xm3.webp",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.5.jpg"
+  }
+}

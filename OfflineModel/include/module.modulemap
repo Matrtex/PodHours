@@ -1,0 +1,4 @@
+module PodsStatsOfflineModel {
+    header "PodsStatsOfflineModel.h"
+    export *
+}

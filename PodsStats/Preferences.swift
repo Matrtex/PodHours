@@ -192,13 +192,22 @@ struct HeadphoneIcon: View {
         let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
         let icon = model.map(Fmt.symbol) ?? "headphones"
         let photo = showsLocalPhoto && loadedDevice == device.id ? localPhoto : nil
-        let usesAudioMark = photo == nil && fallbackToAudioMark
+        let catalogImage = photo == nil
+            ? model.flatMap(HeadphoneCatalog.product(for:))?.photo?.image(maxPixelSize: 192)
+            : nil
+        let usesAudioMark = photo == nil && catalogImage == nil && fallbackToAudioMark
+        let photoBackground = catalogImage != nil ? Color.white : tint.opacity(0.12)
         Group {
             if let photo {
                 Image(uiImage: photo)
                     .resizable()
                     .scaledToFit()
                     .padding(3)
+            } else if let catalogImage {
+                Image(decorative: catalogImage, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(4)
             } else if usesAudioMark {
                 ReportAudioMark()
             } else {
@@ -208,7 +217,7 @@ struct HeadphoneIcon: View {
             }
         }
         .frame(width: size + 22, height: size + 22)
-        .background(usesAudioMark ? Color.clear : tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .background(usesAudioMark ? Color.clear : photoBackground, in: RoundedRectangle(cornerRadius: 12))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityHidden(true)
         .task(id: "\(device.id)|\(photoRevision)") {
@@ -229,6 +238,7 @@ enum ReportSource: String, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var source: ReportSource
     let combined: DeviceStats?
     let devices: [DeviceStats]
@@ -249,17 +259,18 @@ struct SettingsView: View {
             ProfileEditor()
             if let combined {
                 PersonalRecords(stats: combined)
-                navigationEntry("年度报告", symbol: "calendar.badge.clock") {
+                navigationRow("年度报告", symbol: "calendar.badge.clock", tint: ListeningTheme.rose) {
                     AnnualReportView(combined: combined, devices: devices)
                 }
+                .listeningPanel(padding: 12)
             }
             VStack(alignment: .leading, spacing: 13) {
-                Text(L10n.text("数据来源")).font(.headline)
-                Picker(L10n.text("数据来源"), selection: $source) {
-                    Text(ReportSource.health.title).tag(ReportSource.health)
-                    if backup != nil { Text(ReportSource.imported.title).tag(ReportSource.imported) }
+                settingsHeading(L10n.text("数据来源"), symbol: "heart.text.square", tint: ListeningTheme.mint)
+                if typeSize.isAccessibilitySize {
+                    sourcePicker.pickerStyle(.menu)
+                } else {
+                    sourcePicker.pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
                 if let backup {
                     Text(L10n.format("导出日期 %@", Fmt.date(backup.date))).font(.caption)
                         .foregroundStyle(ListeningTheme.secondary)
@@ -277,7 +288,8 @@ struct SettingsView: View {
                 } label: {
                     Label(L10n.text("导入健康 ZIP 或 XML"), systemImage: "square.and.arrow.down")
                 }
-                .listeningActionStyle()
+                .listeningActionStyle(prominent: true)
+                .tint(ListeningTheme.mint)
                 .disabled(importing)
                 if importing { ProgressView(L10n.text("正在导入…")) }
                 if let error = importError ?? pickerError { Text(error).font(.caption).foregroundStyle(ListeningTheme.warning) }
@@ -289,15 +301,22 @@ struct SettingsView: View {
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
             }
             .listeningPanel()
-            navigationEntry("排行榜", symbol: "trophy") {
-                LeaderboardView(combined: combined)
+            VStack(spacing: 0) {
+                navigationRow("排行榜", symbol: "trophy", tint: ListeningTheme.amber) {
+                    LeaderboardView(combined: combined)
+                }
+                Divider()
+                navigationRow("聆听提醒", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
+                Divider()
+                navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
+                Divider()
+                navigationRow("小组件预览", symbol: "rectangle.grid.1x2", tint: ListeningTheme.mint) { WidgetPreviewView() }
+                Divider()
+                navigationRow("整理今日概览", symbol: "rectangle.3.group", tint: ListeningTheme.amber) { DailyLayoutView() }
             }
-            navigationEntry("聆听提醒", symbol: "bell") { ListeningReminderView() }
-            navigationEntry("设置备份", symbol: "icloud") { SettingsBackupView() }
-            navigationEntry("小组件预览", symbol: "rectangle.grid.1x2") { WidgetPreviewView() }
-            navigationEntry("整理今日概览", symbol: "rectangle.3.group") { DailyLayoutView() }
+            .listeningPanel(padding: 12)
             VStack(alignment: .leading, spacing: 13) {
-                Text(L10n.text("外观与语言")).font(.headline)
+                settingsHeading(L10n.text("外观与语言"), symbol: "paintpalette", tint: ListeningTheme.rose)
                 Picker(L10n.text("主题"), selection: $preferences.theme) {
                     ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
                 }
@@ -306,9 +325,10 @@ struct SettingsView: View {
                         Text(language.label).tag(language.code)
                     }
                 }
+                Divider()
+                navigationRow("背景与图标", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
             }
             .listeningPanel()
-            navigationEntry("背景与图标", symbol: "photo.on.rectangle") { AppearanceOptions() }
             VStack(alignment: .leading, spacing: 11) {
                 Picker(L10n.text("计入聆听空档"), selection: $countedGap) {
                     Text(L10n.text("关闭")).tag(0)
@@ -326,22 +346,16 @@ struct SettingsView: View {
             }
             .listeningPanel()
             VStack(alignment: .leading, spacing: 6) {
-                Text("PodsStats").font(.headline)
+                settingsHeading("PodsStats", symbol: "waveform", tint: ListeningTheme.blue)
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                     Text(L10n.format("版本 %@", version)).font(.caption).foregroundStyle(ListeningTheme.secondary)
                 }
                 Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
                     .font(.subheadline)
-                NavigationLink {
-                    FeedbackView().toolbar(.visible, for: .navigationBar)
-                } label: {
-                    Label(L10n.text("意见反馈"), systemImage: "bubble.left")
-                }
-                NavigationLink {
-                    AppReleaseHistoryView().toolbar(.visible, for: .navigationBar)
-                } label: {
-                    Label(L10n.text("版本记录"), systemImage: "clock.arrow.circlepath")
-                }
+                Divider()
+                navigationRow("意见反馈", symbol: "bubble.left", tint: ListeningTheme.mint) { FeedbackView() }
+                Divider()
+                navigationRow("版本记录", symbol: "clock.arrow.circlepath", tint: ListeningTheme.amber) { AppReleaseHistoryView() }
             }
             .listeningPanel()
         }
@@ -358,19 +372,46 @@ struct SettingsView: View {
         }
     }
 
-    private func navigationEntry<Destination: View>(_ title: String, symbol: String,
-                                                    @ViewBuilder destination: () -> Destination) -> some View {
+    private var sourcePicker: some View {
+        Picker(L10n.text("数据来源"), selection: $source) {
+            Text(ReportSource.health.title).tag(ReportSource.health)
+            if backup != nil { Text(ReportSource.imported.title).tag(ReportSource.imported) }
+        }
+    }
+
+    private func settingsIcon(_ symbol: String, tint: Color) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: 32, height: 32)
+            .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
+    }
+
+    private func settingsHeading(_ title: String, symbol: String, tint: Color) -> some View {
+        HStack(spacing: 12) {
+            settingsIcon(symbol, tint: tint)
+            Text(title).listeningSectionHeading()
+        }
+    }
+
+    private func navigationRow<Destination: View>(_ title: String, symbol: String, tint: Color,
+                                                  @ViewBuilder destination: () -> Destination) -> some View {
         NavigationLink {
             destination().toolbar(.visible, for: .navigationBar)
         } label: {
-            HStack {
-                Label(L10n.text(title), systemImage: symbol)
-                Spacer()
-                Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
+            HStack(spacing: 12) {
+                settingsIcon(symbol, tint: tint)
+                Text(L10n.text(title))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.secondary)
+                    .accessibilityHidden(true)
             }
-            .listeningPanel()
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ListeningPressStyle())
     }
 }

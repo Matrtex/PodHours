@@ -19,6 +19,10 @@ enum ListeningTheme {
     static var accentFill: Color { accent.opacity(0.13) }
     static var calendarHigh: Color { accent }
     static let warning = adaptive(0xa34512, 0xffb889)
+    static let rose = adaptive(0xa62b5a, 0xff94bb)
+    static let amber = adaptive(0x895105, 0xffca72)
+    static let mint = adaptive(0x146c5a, 0x73edcb)
+    static let blue = adaptive(0x3459a9, 0x98b7ff)
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32, indigo: UInt32? = nil) -> Color {
         let selected = indigo.flatMap { color in
@@ -63,7 +67,7 @@ struct ListeningPage<Content: View>: View {
                 .padding(.horizontal, horizontalPadding)
                 .padding(.top, 16)
                 .padding(.bottom, 32)
-                .frame(maxWidth: pageWidth)
+                .frame(maxWidth: pageWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
         }
@@ -138,17 +142,37 @@ struct ListeningHeading: View {
                 Text(subtitle).font(.subheadline).foregroundStyle(ListeningTheme.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 2)
     }
 }
 
 extension View {
+    func listeningSectionHeading() -> some View {
+        font(.headline)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     func listeningPanel(padding: CGFloat = 16) -> some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background(ListeningTheme.surface, in: shape)
             .overlay { shape.strokeBorder(ListeningTheme.border.opacity(0.75)).allowsHitTesting(false) }
+    }
+
+    func listeningSummaryPanel(_ tint: Color, highlight: Color) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .background {
+                shape.fill(ListeningTheme.surface)
+                    .overlay {
+                        shape.fill(LinearGradient(colors: [tint.opacity(0.18), highlight.opacity(0.07), .clear],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                    }
+            }
+            .overlay { shape.strokeBorder(tint.opacity(0.25)).allowsHitTesting(false) }
     }
 
     @ViewBuilder
@@ -193,6 +217,7 @@ struct ListeningSummary: View {
     let title: String
     let seconds: Double
     let detail: String?
+    var tint = ListeningTheme.text
     @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 49
 
     var body: some View {
@@ -205,6 +230,7 @@ struct ListeningSummary: View {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(part.value, format: .number)
                             .font(.system(size: figureSize, weight: .semibold, design: .rounded))
+                            .foregroundStyle(tint)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.55)
@@ -225,6 +251,34 @@ struct ListeningSummary: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 6)
+    }
+}
+
+struct ListeningActivityStrip: View {
+    let hourly: [Int: Double]
+    let tint: Color
+    let highlight: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
+    var body: some View {
+        let buckets = (0..<24).map { hourly[$0, default: 0] }
+        let peak = max(1, buckets.max() ?? 0)
+        HStack(spacing: 3) {
+            ForEach(buckets.indices, id: \.self) { hour in
+                let fraction = buckets[hour] / peak
+                let color = hour < 12 ? tint : highlight
+                Capsule()
+                    .fill(color.opacity(0.19 + 0.72 * fraction))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: appeared || reduceMotion ? 3 + 21 * CGFloat(fraction) : 3)
+            }
+        }
+        .frame(height: 24)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.42), value: appeared)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: buckets)
+        .onAppear { appeared = true }
+        .accessibilityHidden(true)
     }
 }
 
@@ -295,12 +349,15 @@ struct ListeningEmptyState: View {
     let title: String
     var symbol = "headphones"
     var detail: String? = nil
+    var tint = ListeningTheme.accent
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: symbol)
                 .font(.title2)
-                .foregroundStyle(ListeningTheme.accent)
+                .foregroundStyle(tint)
+                .frame(width: 47, height: 47)
+                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityHidden(true)
             Text(title).font(.headline)
             if let detail {

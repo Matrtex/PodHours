@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 
 enum HeadphoneCatalog {
     struct Product: Identifiable {
@@ -7,6 +8,7 @@ enum HeadphoneCatalog {
         let name: String
         var id: String { name }
         var otherNames: [String] { HeadphoneCatalog.aliases[name, default: []] }
+        var photo: Photo? { HeadphoneCatalog.photos[name] }
         var symbol: String {
             if brand == "Apple" {
                 if name.hasPrefix("AirPods Max") { return "airpodsmax" }
@@ -174,6 +176,30 @@ enum HeadphoneCatalog {
     }
 
     static let unknownModel = "$unknown"
+
+    struct Photo: Decodable {
+        let file: String
+        let author: String
+        let license: String
+        let source: URL
+        let licenseURL: URL
+
+        func image(maxPixelSize: Int) -> CGImage? {
+            guard let url = Bundle.main.url(forResource: file, withExtension: nil, subdirectory: "device-photos"),
+                  let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+            ] as CFDictionary)
+        }
+    }
+
+    private static let photos: [String: Photo] = {
+        guard let url = Bundle.main.url(forResource: "device-photos", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: Photo].self, from: data)) ?? [:]
+    }()
 
     private static let aliases: [String: [String]] = {
         guard let path = Bundle.main.url(forResource: "headphone-aliases", withExtension: "txt"),

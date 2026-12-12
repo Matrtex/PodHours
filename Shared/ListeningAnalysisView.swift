@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 #if canImport(FoundationModels)
 import FoundationModels
@@ -8,33 +9,50 @@ struct ListeningAnalysisButton: View {
     private let snapshot: ListeningAnalysisSummary
     @State private var isPresented = false
 
-    init(report: DeviceStats, previousSeconds: Double? = nil) {
-        snapshot = ListeningAnalysisSummary(report: report, previousSeconds: previousSeconds)
+    init(report: DeviceStats, history: DeviceStats, range: Range<Date>?, previousSeconds: Double?) {
+        snapshot = ListeningAnalysisSummary(report: report, history: history, range: range, previousSeconds: previousSeconds)
     }
 
     var body: some View {
         Button { isPresented = true } label: {
-            Label(L10n.text("本地 AI 分析"), systemImage: "sparkles")
+            Label(L10n.text("聆听分析"), systemImage: "chart.bar.xaxis")
         }
         .sheet(isPresented: $isPresented) { ListeningAnalysisView(summary: snapshot) }
     }
 }
 
 private struct ListeningAnalysisSummary {
-    private let totalMinutes: Double
-    private let activeDays: Int
-    private let sessionCount: Int
-    private let minutesPerActiveDay: Double
-    private let previousMinutes: Double?
-    private let averageDecibels: Double?
+    let totalSeconds: Double
+    let activeDays: Int
+    let reportDays: Int?
+    let sessionCount: Int
+    let activeDayAverage: Double
+    let averageSessionSeconds: Double
+    let previousSeconds: Double?
+    let historicalPeak: (day: String, seconds: Double)?
+    let averageDecibels: Double?
+    let loudFraction: Double?
 
-    init(report: DeviceStats, previousSeconds: Double?) {
-        totalMinutes = report.totalSeconds / 60
+    init(report: DeviceStats, history: DeviceStats, range: Range<Date>?, previousSeconds: Double?) {
+        totalSeconds = report.totalSeconds
         activeDays = report.activeDayCount
+        reportDays = Self.dayCount(from: range?.lowerBound ?? report.first, to: range?.upperBound ?? report.last)
         sessionCount = report.sessionCount
-        minutesPerActiveDay = report.activeDayAverage / 60
-        previousMinutes = previousSeconds.map { $0 / 60 }
+        activeDayAverage = report.activeDayAverage
+        averageSessionSeconds = report.avgSessionSeconds
+        self.previousSeconds = previousSeconds.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+        historicalPeak = history.library.longestDay
         averageDecibels = report.measuredSeconds > 0 && report.avgDb.isFinite ? report.avgDb : nil
+        loudFraction = report.measuredSeconds > 0 ? report.ge80Percent / 100 : nil
+    }
+
+    private static func dayCount(from start: Date?, to end: Date?) -> Int? {
+        guard let start, let end, end > start else { return nil }
+        let calendar = StatsEngine().calendar
+        let firstDay = calendar.startOfDay(for: start)
+        let lastDay = calendar.startOfDay(for: end.addingTimeInterval(-0.001))
+        let days = calendar.dateComponents([.day], from: firstDay, to: lastDay).day ?? 0
+        return max(1, days + 1)
     }
 
     // 只整理白名单中的聚合指标。模型输入没有日期、设备名、标识或原始记录。
@@ -42,13 +60,13 @@ private struct ListeningAnalysisSummary {
         let style = FloatingPointFormatStyle<Double>.number.locale(Locale(identifier: "en_US_POSIX"))
             .precision(.fractionLength(1)).grouping(.never)
         var rows = [
-            "Total listening minutes: \(totalMinutes.formatted(style))",
+            "Total listening minutes: \((totalSeconds / 60).formatted(style))",
             "Days with listening: \(activeDays)",
             "Listening sessions: \(sessionCount)",
-            "Mean listening minutes per active day: \(minutesPerActiveDay.formatted(style))"
+            "Mean listening minutes per active day: \((activeDayAverage / 60).formatted(style))"
         ]
-        if let previousMinutes {
-            rows.append("Total listening minutes in the previous comparison period: \(previousMinutes.formatted(style))")
+        if let previousSeconds {
+            rows.append("Total listening minutes in the previous comparison period: \((previousSeconds / 60).formatted(style))")
         }
         if let averageDecibels {
             rows.append("Measured mean headphone audio level in dB: \(averageDecibels.formatted(style))")
@@ -63,15 +81,31 @@ private struct ListeningAnalysisView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var status: ListeningAnalysisModel.Status = .checking
     @State private var phase: Phase = .idle
+    @State private var hasOfflineModel = false
+    @State private var selectingModel = false
+    @State private var confirmRemoval = false
+    @State private var importingModel: URL?
+    @State private var modelFileError: String?
+
+    private enum Provider {
+        case apple, qwen
+
+        var title: String {
+            switch self {
+            case .apple: return "Apple Intelligence"
+            case .qwen: return "Qwen2.5-0.5B-Instruct"
+            }
+        }
+    }
 
     private enum Phase {
         case idle
-        case working(UUID)
-        case finished(String)
-        case failed
+        case working(UUID, Provider)
+        case finished(String, Provider)
+        case failed(String)
 
         var attempt: UUID? {
-            if case .working(let id) = self { return id }
+            if case .working(let id, _) = self { return id }
             return nil
         }
     }
@@ -80,42 +114,16 @@ private struct ListeningAnalysisView: View {
         let attempt = phase.attempt
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    switch phase {
-                    case .idle:
-                        if status == .ready {
-                            Button(L10n.text("生成分析"), action: start)
-                                .buttonStyle(.borderedProminent)
-                        } else {
-                            Text(L10n.text(status.rawValue))
-                                .foregroundStyle(.secondary)
-                            if status.canRecheck {
-                                Button(L10n.text("重新检查"), action: checkAvailability)
-                                    .buttonStyle(.bordered)
-                            }
-                        }
-                    case .working:
-                        ProgressView(L10n.text("正在生成分析…"))
-                        Button(L10n.text("取消"), role: .cancel) { phase = .idle }
-                            .buttonStyle(.bordered)
-                    case .finished(let content):
-                        Text(verbatim: content)
-                            .textSelection(.enabled)
-                        Button(L10n.text("重新生成"), action: start)
-                            .buttonStyle(.bordered)
-                            .disabled(status != .ready)
-                    case .failed:
-                        Text(L10n.text("分析生成失败，请重试。"))
-                            .foregroundStyle(.secondary)
-                        Button(L10n.text("重试"), action: start)
-                            .buttonStyle(.borderedProminent)
-                    }
+                VStack(alignment: .leading, spacing: 24) {
+                    statisticalAnalysis
+                    Divider()
+                    modelAnalysis
                 }
                 .frame(maxWidth: 560, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(24)
             }
-            .navigationTitle(L10n.text("本地 AI 分析"))
+            .navigationTitle(L10n.text("聆听分析"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.text("关闭")) { dismiss() }
@@ -127,29 +135,187 @@ private struct ListeningAnalysisView: View {
         #endif
         .onAppear(perform: checkAvailability)
         .onChange(of: scenePhase) { updated in
-            if updated == .active { checkAvailability() }
-        }
-        .task(id: attempt) {
-            guard let attempt else { return }
-            do {
-                let text = try await ListeningAnalysisModel.generate(summary, locale: L10n.locale)
-                guard !Task.isCancelled, phase.attempt == attempt else { return }
-                phase = .finished(text)
-            } catch {
-                guard !Task.isCancelled, phase.attempt == attempt else { return }
+            if updated == .active {
                 checkAvailability()
-                phase = status == .ready ? .failed : .idle
+                Task { await refreshModelStatus() }
             }
         }
+        .task { await refreshModelStatus() }
+        .task(id: attempt) {
+            guard case .working(let id, let provider) = phase, attempt == id else { return }
+            do {
+                let text: String
+                switch provider {
+                case .apple:
+                    text = try await ListeningAnalysisModel.generate(summary, locale: L10n.locale)
+                case .qwen:
+                    text = try await ListeningOfflineModel.shared.generate(summary.modelInput, locale: L10n.locale)
+                }
+                guard !Task.isCancelled, phase.attempt == id else { return }
+                phase = .finished(text, provider)
+            } catch {
+                guard !Task.isCancelled, phase.attempt == id else { return }
+                checkAvailability()
+                if provider == .apple && status != .ready {
+                    phase = .idle
+                } else {
+                    phase = .failed((error as? ListeningOfflineModelError)?.localizedDescription
+                                    ?? L10n.text("分析生成失败，请重试。"))
+                }
+            }
+        }
+        .fileImporter(isPresented: $selectingModel, allowedContentTypes: [UTType(filenameExtension: "gguf") ?? .data]) { result in
+            switch result {
+            case .success(let url): importingModel = url
+            case .failure(let error): modelFileError = error.localizedDescription
+            }
+        }
+        .task(id: importingModel) {
+            guard let importingModel else { return }
+            do {
+                try await ListeningOfflineModel.shared.install(from: importingModel)
+                await refreshModelStatus()
+            } catch is CancellationError {
+                return
+            } catch {
+                modelFileError = error.localizedDescription
+            }
+            self.importingModel = nil
+        }
+        .confirmationDialog(L10n.text("移除 Qwen 模型"), isPresented: $confirmRemoval, titleVisibility: .visible) {
+            Button(L10n.text("移除 Qwen 模型"), role: .destructive) {
+                Task {
+                    do {
+                        try await ListeningOfflineModel.shared.remove()
+                        await refreshModelStatus()
+                    } catch {
+                        modelFileError = error.localizedDescription
+                    }
+                }
+            }
+            Button(L10n.text("取消"), role: .cancel) {}
+        }
+        .alert(L10n.text("Qwen 模型文件"), isPresented: Binding(
+            get: { modelFileError != nil },
+            set: { if !$0 { modelFileError = nil } }
+        )) {
+            Button(L10n.text("关闭")) { modelFileError = nil }
+        } message: {
+            Text(modelFileError ?? "")
+        }
+    }
+
+    private var statisticalAnalysis: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("本地统计"))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Text(L10n.text("基于已载入的聆听记录"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            LabeledContent(L10n.text("聆听时长"), value: duration(summary.totalSeconds))
+            if let prior = summary.previousSeconds {
+                let difference = (summary.totalSeconds - prior) / prior
+                LabeledContent(L10n.text("较上一等长周期"),
+                               value: difference.formatted(.percent.locale(L10n.locale)
+                                .precision(.fractionLength(1)).sign(strategy: .always(includingZero: false))))
+                LabeledContent(L10n.text("上一周期时长"), value: duration(prior))
+            }
+            LabeledContent(L10n.text("活跃天数"), value: summary.activeDays.formatted(.number.locale(L10n.locale)))
+            if let days = summary.reportDays {
+                let share = Double(summary.activeDays) / Double(days)
+                LabeledContent(L10n.text("活跃天数占比"), value: share.formatted(.percent.locale(L10n.locale)))
+            }
+            LabeledContent(L10n.text("活跃日均"), value: duration(summary.activeDayAverage))
+            if summary.sessionCount > 0 {
+                LabeledContent(L10n.text("佩戴次数"), value: summary.sessionCount.formatted(.number.locale(L10n.locale)))
+                LabeledContent(L10n.text("平均每次"), value: duration(summary.averageSessionSeconds))
+            }
+            if let peak = summary.historicalPeak {
+                LabeledContent(L10n.text("历史最长单日"), value: "\(duration(peak.seconds)) · \(peak.day)")
+            }
+            if let average = summary.averageDecibels {
+                let level = average.formatted(.number.locale(L10n.locale).precision(.fractionLength(1)))
+                LabeledContent(L10n.text("平均音量"), value: "\(level) dB")
+            }
+            if let fraction = summary.loudFraction {
+                LabeledContent(L10n.text("已测时长中 ≥80 dB"), value: fraction.formatted(.percent.locale(L10n.locale)))
+            }
+        }
+    }
+
+    private var modelAnalysis: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(L10n.text("本地 AI 分析"), systemImage: "sparkles")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            switch phase {
+            case .idle: EmptyView()
+            case .working:
+                ProgressView(L10n.text("正在生成分析…"))
+                Button(L10n.text("取消"), role: .cancel) { phase = .idle }
+                    .buttonStyle(.bordered)
+            case .finished(let content, let provider):
+                Text(provider.title).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: content)
+                    .textSelection(.enabled)
+            case .failed(let message):
+                Text(message)
+                    .foregroundStyle(.secondary)
+            }
+            if phase.attempt == nil {
+                if importingModel != nil {
+                    ProgressView(L10n.text("正在校验并导入 Qwen 模型…"))
+                } else if hasOfflineModel {
+                    Button(L10n.text("用 Qwen 生成解读")) { start(.qwen) }
+                        .buttonStyle(.borderedProminent)
+                    Button(L10n.text("移除 Qwen 模型"), role: .destructive) { confirmRemoval = true }
+                        .buttonStyle(.bordered)
+                } else {
+                    Button(L10n.text("导入 Qwen 模型")) { selectingModel = true }
+                        .buttonStyle(.bordered)
+                    Link(L10n.text("获取官方 Qwen 权重"), destination: ListeningOfflineModel.downloadPage)
+                }
+                if status == .ready {
+                    Button(L10n.text("用 Apple Intelligence 生成解读")) { start(.apple) }
+                        .buttonStyle(.bordered)
+                } else {
+                    Text(L10n.text(status.rawValue))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    if status.canRecheck {
+                        Button(L10n.text("重新检查"), action: checkAvailability)
+                            .buttonStyle(.bordered)
+                    }
+                }
+            }
+        }
+    }
+
+    private func duration(_ seconds: Double) -> String {
+        let formatter = DateComponentsFormatter()
+        var calendar = StatsEngine().calendar
+        calendar.locale = L10n.locale
+        formatter.calendar = calendar
+        formatter.allowedUnits = seconds < 60 ? [.second] : [.hour, .minute]
+        formatter.unitsStyle = .abbreviated
+        return formatter.string(from: seconds) ?? "—"
     }
 
     private func checkAvailability() {
         status = ListeningAnalysisModel.status(for: L10n.locale)
     }
 
-    private func start() {
-        checkAvailability()
-        phase = status == .ready ? .working(UUID()) : .idle
+    private func refreshModelStatus() async {
+        hasOfflineModel = await ListeningOfflineModel.shared.isInstalled()
+    }
+
+    private func start(_ provider: Provider) {
+        if provider == .apple {
+            checkAvailability()
+            guard status == .ready else { return }
+        }
+        phase = .working(UUID(), provider)
     }
 }
 
@@ -158,9 +324,9 @@ private enum ListeningAnalysisModel {
     enum Status: String {
         case ready
         case checking = "正在检查本地模型…"
-        case incompatibleSystem = "本地分析需要系统版本 26 或更高。"
+        case incompatibleSystem = "AI 解读需要系统版本 26 或更高。"
         case ineligibleDevice = "此设备暂不支持 Apple Intelligence。"
-        case intelligenceDisabled = "请在系统设置中开启 Apple Intelligence。"
+        case intelligenceDisabled = "Apple Intelligence 尚未开启或当前不可用。"
         case modelNotReady = "本地模型正在准备，请稍后重试。"
         case unsupportedLanguage = "本地模型暂不支持当前应用语言。"
         case unavailable = "本地模型暂不可用。"

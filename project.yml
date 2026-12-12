@@ -21,7 +21,17 @@ targets:
         buildPhase: resources
       - path: server/web/headphone-aliases.txt
         buildPhase: resources
+      - &devicePhotoManifest
+        path: server/web/device-photos.json
+        buildPhase: resources
+      - &devicePhotoFolder
+        path: server/web/device-photos
+        type: folder
+        buildPhase: resources
       - path: Shared
+      - path: OfflineModel/PodsStatsOfflineModel.cpp
+      - path: OfflineModel/llama.cpp-LICENSE.txt
+        buildPhase: resources
     dependencies:
       - package: ZIPFoundation
       - sdk: FoundationModels.framework
@@ -36,8 +46,8 @@ targets:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
-        CFBundleShortVersionString: "2.5.0"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "2.6.0"
+        CFBundleVersion: "8"
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "在本机分析耳机音频暴露记录，生成聆听报告。确认加入公开排行榜后，将分享昵称及各周期聆听分钟数。"
@@ -60,10 +70,26 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        HEADER_SEARCH_PATHS: &offlineModelHeaders
+          - "$(inherited)"
+          - '"$(SRCROOT)/OfflineModel/include"'
+          - '"$(SRCROOT)/build/local-ai/source/include"'
+          - '"$(SRCROOT)/build/local-ai/source/ggml/include"'
+        SWIFT_INCLUDE_PATHS: &offlineModelSwiftPath '"$(SRCROOT)/OfflineModel/include"'
+        LIBRARY_SEARCH_PATHS: &offlineModelLibraryPath '"$(TARGET_TEMP_DIR)"'
+        OTHER_LDFLAGS: &offlineModelLDFlags ["$(inherited)", "-lPodsStatsLlama", "-lc++"]
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
+    preBuildScripts: &offlineModelBuild
+      - name: Build bundled inference runtime
+        script: bash "$SRCROOT/tools/build_local_model.sh"
+        outputFiles:
+          - "$(TARGET_TEMP_DIR)/libPodsStatsLlama.a"
+        basedOnDependencyAnalysis: false
     scheme:
       build:
         targets:
@@ -82,8 +108,8 @@ targets:
     info:
       path: PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.5.0"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "2.6.0"
+        CFBundleVersion: "8"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -104,7 +130,7 @@ targets:
       - path: PodsStats/L10n.swift
       - *localizedUI
       - path: Shared
-        excludes: [AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift]
+        excludes: [AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift]
     dependencies:
       - target: PodsStatsWatchWidgets
         embed: true
@@ -112,8 +138,8 @@ targets:
       path: PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "2.5.0"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "2.6.0"
+        CFBundleVersion: "8"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
     entitlements:
@@ -137,8 +163,8 @@ targets:
     info:
       path: PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.5.0"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "2.6.0"
+        CFBundleVersion: "8"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -161,6 +187,10 @@ targets:
       - path: PodsStats/ListeningRhythmHeatmap.swift
       - path: Shared/ListeningMilestones.swift
       - path: Shared/ListeningAnalysisView.swift
+      - path: Shared/ListeningAnalysisOfflineModel.swift
+      - path: OfflineModel/PodsStatsOfflineModel.cpp
+      - path: OfflineModel/llama.cpp-LICENSE.txt
+        buildPhase: resources
       - path: Shared/AudioOutputView.swift
       - path: Shared/HeadphoneDirectory.swift
       - path: Shared/HeadphoneDirectoryView.swift
@@ -168,6 +198,8 @@ targets:
         buildPhase: resources
       - path: server/web/headphone-aliases.txt
         buildPhase: resources
+      - *devicePhotoManifest
+      - *devicePhotoFolder
       - *localizedUI
     dependencies: &desktopDependencies
       - package: ZIPFoundation
@@ -176,13 +208,20 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        HEADER_SEARCH_PATHS: *offlineModelHeaders
+        SWIFT_INCLUDE_PATHS: *offlineModelSwiftPath
+        LIBRARY_SEARCH_PATHS: *offlineModelLibraryPath
+        OTHER_LDFLAGS: *offlineModelLDFlags
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
-        MARKETING_VERSION: "2.5.0"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "2.6.0"
+        CURRENT_PROJECT_VERSION: "8"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsMac.entitlements
         SWIFT_VERSION: "5.0"
+    preBuildScripts: *offlineModelBuild
     scheme:
       build:
         targets:
@@ -199,6 +238,10 @@ targets:
       - path: PodsStats/ListeningRhythmHeatmap.swift
       - path: Shared/ListeningMilestones.swift
       - path: Shared/ListeningAnalysisView.swift
+      - path: Shared/ListeningAnalysisOfflineModel.swift
+      - path: OfflineModel/PodsStatsOfflineModel.cpp
+      - path: OfflineModel/llama.cpp-LICENSE.txt
+        buildPhase: resources
       - path: Shared/AudioOutputView.swift
       - path: Shared/HeadphoneDirectory.swift
       - path: Shared/HeadphoneDirectoryView.swift
@@ -206,19 +249,28 @@ targets:
         buildPhase: resources
       - path: server/web/headphone-aliases.txt
         buildPhase: resources
+      - *devicePhotoManifest
+      - *devicePhotoFolder
       - *localizedUI
     dependencies: *desktopDependencies
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        HEADER_SEARCH_PATHS: *offlineModelHeaders
+        SWIFT_INCLUDE_PATHS: *offlineModelSwiftPath
+        LIBRARY_SEARCH_PATHS: *offlineModelLibraryPath
+        OTHER_LDFLAGS: *offlineModelLDFlags
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
-        MARKETING_VERSION: "2.5.0"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "2.6.0"
+        CURRENT_PROJECT_VERSION: "8"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"
         SWIFT_VERSION: "5.0"
+    preBuildScripts: *offlineModelBuild
     scheme:
       build:
         targets:

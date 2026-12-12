@@ -73,7 +73,8 @@ struct TodayView: View {
             } else if errorText == nil {
                 if combined == nil {
                     ListeningEmptyState(title: L10n.text("暂无耳机聆听记录"),
-                                        detail: L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。"))
+                                        detail: L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。"),
+                                        tint: ListeningTheme.rose)
                 }
             }
             ForEach(sections) { section in
@@ -108,7 +109,9 @@ struct TodayView: View {
         case .timeline:
             if let daily {
                 VStack(alignment: .leading, spacing: 10) {
-                    sectionTitle(L10n.text("24 小时分布"))
+                    Label(L10n.text("24 小时分布"), systemImage: "waveform.path")
+                        .listeningSectionHeading()
+                        .foregroundStyle(ListeningTheme.blue)
                     DailyTimeline(stats: daily, showsSessions: false)
                     let sessions = daily.library.dailySessions[Fmt.dayKey(now), default: []]
                     if !sessions.isEmpty {
@@ -150,21 +153,21 @@ struct TodayView: View {
         return VStack(alignment: .leading, spacing: 14) {
             layout {
                 ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
-                                 seconds: todaySec, detail: comparison)
+                                 seconds: todaySec, detail: comparison, tint: ListeningTheme.rose)
                 if source == .health && preferences.dailyLimit > 0 {
                     TodayGoal(seconds: todaySec, target: Double(preferences.dailyLimit) * 60,
                               compact: !typeSize.isAccessibilitySize)
                 }
             }
-            .padding(.vertical, 6)
-            Divider()
+            ListeningActivityStrip(hourly: daily.library.hourlyTotals, tint: ListeningTheme.rose,
+                                   highlight: ListeningTheme.amber)
             ListeningMetrics(values: [
                 (L10n.text("当日次数"), "\(daily.sessionCount)"),
                 (L10n.text("当日均量"), volume),
                 (L10n.text("前一日总计"), Fmt.hm(yestSec))
             ])
         }
-        .padding(.bottom, 8)
+        .listeningSummaryPanel(ListeningTheme.rose, highlight: ListeningTheme.amber)
     }
 
     @ViewBuilder
@@ -172,7 +175,9 @@ struct TodayView: View {
         let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
         if !usedToday.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                sectionTitle(L10n.text("当日设备"))
+                Label(L10n.text("当日设备"), systemImage: "headphones")
+                    .listeningSectionHeading()
+                    .foregroundStyle(ListeningTheme.mint)
                     .padding(.bottom, 6)
                 ForEach(usedToday) { device in
                     Divider()
@@ -198,7 +203,9 @@ struct TodayView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6),
                             count: typeSize.isAccessibilitySize ? 2 : 5)
         return VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(L10n.text("今日心情"))
+            Label(L10n.text("今日心情"), systemImage: "face.smiling")
+                .listeningSectionHeading()
+                .foregroundStyle(ListeningTheme.rose)
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(MoodStore.moods.enumerated()), id: \.offset) { idx, m in
                     let isSelected = mood.entries[today] == idx
@@ -211,14 +218,14 @@ struct TodayView: View {
                             Text(m.emoji).font(.title2)
                             Text(L10n.text(m.label))
                                 .font(.caption2)
-                                .foregroundStyle(isSelected ? ListeningTheme.accent : ListeningTheme.secondary)
+                                .foregroundStyle(isSelected ? ListeningTheme.rose : ListeningTheme.secondary)
                         }
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(isSelected ? ListeningTheme.accentFill : ListeningTheme.surface,
+                        .background(isSelected ? ListeningTheme.rose.opacity(0.15) : ListeningTheme.surface,
                                     in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ListeningPressStyle())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
@@ -249,7 +256,9 @@ struct TodayView: View {
                     c.library.dailyTotals[Fmt.dayKey(d)] ?? 0)
         }
         return VStack(alignment: .leading, spacing: 12) {
-            sectionTitle(L10n.text("近 7 天"))
+            Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
+                .listeningSectionHeading()
+                .foregroundStyle(ListeningTheme.mint)
             TodayWeekChart(days: days)
             if c.library.dailyTotals.keys.contains(where: { $0 < today }) {
                 Button {
@@ -257,6 +266,7 @@ struct TodayView: View {
                 } label: {
                     Label(L10n.text("随机回顾"), systemImage: "shuffle")
                 }
+                .tint(ListeningTheme.mint)
                 .listeningActionStyle()
             }
         }
@@ -274,11 +284,6 @@ struct TodayView: View {
         memory = Memory(id: key, date: day, stats: stats)
     }
 
-    private func sectionTitle(_ title: String) -> some View {
-        Text(title)
-            .font(.headline)
-            .accessibilityAddTraits(.isHeader)
-    }
 }
 
 private struct TodayGoal: View {
@@ -297,10 +302,12 @@ private struct TodayGoal: View {
 
         layout {
             ZStack {
-                Circle().stroke(ListeningTheme.border, lineWidth: 5)
+                Circle().stroke(ListeningTheme.amber.opacity(0.2), lineWidth: 5)
                 Circle()
                     .trim(from: 0, to: CGFloat(progress))
-                    .stroke(ListeningTheme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(AngularGradient(colors: [ListeningTheme.amber, ListeningTheme.rose, ListeningTheme.amber],
+                                            center: .center),
+                            style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: progress)
                 Text(fraction, format: .percent.precision(.fractionLength(0)))
@@ -331,14 +338,7 @@ private struct TodayWeekChart: View {
     let days: [(label: String, seconds: Double)]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var colorScheme
     @State private var hasAppeared = false
-
-    private var currentDayColor: Color {
-        colorScheme == .dark
-            ? Color(red: 0.61, green: 0.74, blue: 0.88)
-            : Color(red: 0.28, green: 0.41, blue: 0.56)
-    }
 
     var body: some View {
         let maximum = max(days.map(\.seconds).max() ?? 0, 1)
@@ -355,16 +355,18 @@ private struct TodayWeekChart: View {
                 ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                     let isCurrent = index == days.count - 1
                     let fraction = (hasAppeared || reduceMotion) ? day.seconds / maximum : 0
+                    let tint = isCurrent ? ListeningTheme.rose : ListeningTheme.mint
+                    let tip = isCurrent ? ListeningTheme.amber : ListeningTheme.blue
                     VStack(spacing: 7) {
                         Capsule()
-                            .fill(ListeningTheme.border.opacity(0.42))
+                            .fill(tint.opacity(0.13))
                             .overlay(alignment: .bottom) {
                                 Capsule()
-                                    .fill(isCurrent ? currentDayColor : ListeningTheme.secondary.opacity(0.55))
+                                    .fill(LinearGradient(colors: [tip, tint], startPoint: .top, endPoint: .bottom))
                                     .frame(height: height * CGFloat(fraction))
                                     .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: fraction)
                             }
-                            .frame(width: 12, height: height)
+                            .frame(width: 16, height: height)
                         Text(day.label)
                             .font(.caption2.weight(isCurrent ? .semibold : .regular))
                             .foregroundStyle(isCurrent ? ListeningTheme.text : ListeningTheme.secondary)

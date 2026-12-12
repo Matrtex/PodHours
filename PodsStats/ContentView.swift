@@ -109,7 +109,7 @@ struct ListeningNavigationCommands: Commands {
 }
 
 struct ContentView: View {
-    @State private var health: StatsEngine.Computed?
+    @State private var health: (stats: StatsEngine.Computed, coverageStart: Date?)?
     @State private var healthIncludesWeek = false
     @State private var imported: StatsEngine.Computed?
     @State private var backup: HealthExport?
@@ -130,7 +130,7 @@ struct ContentView: View {
 
     private let reader = HealthKitReader()
 
-    private var data: StatsEngine.Computed? { source == .imported ? imported : health }
+    private var data: StatsEngine.Computed? { source == .imported ? imported : health?.stats }
 
     var body: some View {
         let combined = data.flatMap { $0.combined.totalSeconds > 0 ? $0.combined : nil }
@@ -222,7 +222,9 @@ struct ContentView: View {
                 .listeningBarBackground(for: .tabBar)
         case .reports:
             StatsTabView(combined: combined, devices: devices, anchor: anchor,
-                         revision: source == .health ? lastUpdated : backup?.date, selectedID: $selectedDevice, onRefresh: refresh)
+                         revision: source == .health ? lastUpdated : backup?.date,
+                         coverageStart: source == .health ? health?.coverageStart : nil,
+                         selectedID: $selectedDevice, onRefresh: refresh)
                 .listeningBarBackground(for: .tabBar)
         case .devices:
             DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor,
@@ -306,11 +308,11 @@ struct ContentView: View {
         let gap = countedGap
         let days = healthHistoryDays
         do {
-            let rows = try await reader.fetch(days: days)
+            let (rows, coverageStart) = try await reader.fetchWithCoverage(days: days)
             let result = await Task.detached(priority: .userInitiated) {
                 StatsEngine().compute(samples: rows, countedGap: gap)
             }.value
-            health = result
+            health = (result, coverageStart)
             healthIncludesWeek = days == 0 || days >= 7
             if days == 0 && source == .health { LeaderboardSync.publish(result.combined) }
             refreshSnapshot()

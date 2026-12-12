@@ -2,7 +2,9 @@ const themeKey = 'podhours.web.theme';
 const appearanceMenu = document.getElementById('appearance-menu');
 const choices = [...appearanceMenu.querySelectorAll('button[data-theme-choice]')];
 const themeSummary = appearanceMenu.querySelector('summary');
-const defaultTheme = 'graphite';
+const deviceScheme = window.matchMedia('(prefers-color-scheme: dark)');
+const root = document.documentElement;
+const themeColors = document.querySelectorAll('meta[name="theme-color"]');
 
 function savedTheme() {
   try {
@@ -12,24 +14,35 @@ function savedTheme() {
   }
 }
 
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+const rememberedTheme = savedTheme();
+let selectedTheme = choices.some((choice) => choice.dataset.themeChoice === rememberedTheme)
+  ? rememberedTheme
+  : 'system';
+
+function applyTheme() {
+  root.dataset.theme = selectedTheme === 'system'
+    ? (deviceScheme.matches ? 'graphite' : 'white')
+    : selectedTheme;
+  const color = getComputedStyle(root).getPropertyValue('--background').trim();
+  for (const tag of themeColors) {
+    tag.content = color;
+  }
   for (const choice of choices) {
-    choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === theme));
+    choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === selectedTheme));
   }
 }
 
-const rememberedTheme = savedTheme();
-applyTheme(choices.some((choice) => choice.dataset.themeChoice === rememberedTheme)
-  ? rememberedTheme
-  : defaultTheme);
+applyTheme();
+deviceScheme.addEventListener('change', () => {
+  if (selectedTheme === 'system') applyTheme();
+});
 
 for (const choice of choices) {
   choice.addEventListener('click', () => {
-    const theme = choice.dataset.themeChoice;
-    applyTheme(theme);
+    selectedTheme = choice.dataset.themeChoice;
+    applyTheme();
     try {
-      localStorage.setItem(themeKey, theme);
+      localStorage.setItem(themeKey, selectedTheme);
     } catch {
       // 隐私设置禁用本地存储时，配色仍可在当前页面使用。
     }

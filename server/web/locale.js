@@ -34,6 +34,8 @@ PodHours 首页|PodHours home|PodHours 首頁|الصفحة الرئيسية لـ
 iOS 下载|iOS download|iOS 下載|تنزيل iOS
 更改网页配色|Change website theme|更改網頁配色|تغيير مظهر الموقع
 网页配色|Website theme|網頁配色|مظهر الموقع
+跟随设备|Follow system|跟隨裝置|حسب إعداد الجهاز
+纯白|Pure white|純白|أبيض ناصع
 石墨|Graphite|石墨|جرافيت
 深海|Deep sea|深海|أعماق البحر
 暮色|Twilight|暮色|الشفق
@@ -75,7 +77,7 @@ iOS 下载|iOS download|iOS 下載|تنزيل iOS
 聆听趋势|Listening trends|聆聽趨勢|اتجاهات الاستماع
 聆听日历|Listening calendar|聆聽行事曆|تقويم الاستماع
 选择日期查看当天记录|Select a day to see its activity|選擇日期以查看當天記錄|اختر يومًا لعرض نشاطه
-颜色越亮，聆听时间越长|Brighter colors show longer listening times|顏色越亮，聆聽時間越長|يشير اللون الأكثر سطوعًا إلى مدة استماع أطول
+聆听时长从少到多|Listening time from shortest to longest|聆聽時長由少至多|مدة الاستماع من الأقصر إلى الأطول
 少|Less|少|أقل
 多|More|多|أكثر
 耳机分布|Headphone breakdown|耳機使用分布|توزيع الاستخدام حسب السماعة

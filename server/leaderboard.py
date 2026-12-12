@@ -13,10 +13,11 @@ from pathlib import Path
 
 DATABASE = Path(os.environ.get("PODHOURS_DB", "leaderboard.sqlite3"))
 WEB_ROOT = Path(__file__).resolve().parent / "web"
-ASSET_PATH = re.compile(r"/assets/(?:vendor/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*", re.ASCII)
+ASSET_PATH = re.compile(r"/assets/(?:(?:vendor|device-photos)/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*", re.ASCII)
 ASSET_TYPES = {
     ".css": "text/css",
     ".js": "text/javascript",
+    ".json": "application/json",
     ".mjs": "text/javascript",
     ".png": "image/png",
     ".svg": "image/svg+xml",
@@ -307,7 +308,7 @@ def application(environ, start_response):
     except sqlite3.Error:
         status = 503
         data, kind = {"error": "database_unavailable"}, "application/json"
-    if kind == "application/json":
+    if kind == "application/json" and not isinstance(data, bytes):
         data = json.dumps(data, ensure_ascii=False)
     body = data if isinstance(data, bytes) else data.encode("utf-8")
     content_type = kind if kind.startswith("image/") else f"{kind}; charset=utf-8"
