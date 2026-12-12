@@ -150,6 +150,9 @@ struct HeadphoneDirectoryView: View {
                 Text(product.name).foregroundStyle(.primary)
                 Text(product.form.title).font(.caption).foregroundStyle(.secondary)
             }
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
         } icon: {
             Group {
                 if let image = product.photo?.image(maxPixelSize: 128) {
@@ -209,7 +212,22 @@ struct HeadphoneProductSpecifications: View {
                 .foregroundStyle(.secondary)
         }
         if !product.otherNames.isEmpty {
-            LabeledContent(L10n.text("别名与型号编号"), value: product.otherNames.joined(separator: " · "))
+            let aliases = product.otherNames.joined(separator: " · ")
+            let title = L10n.text("别名与型号编号")
+            ViewThatFits(in: .horizontal) {
+                LabeledContent {
+                    Text(aliases).fixedSize()
+                } label: {
+                    Text(title).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                    Text(aliases).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         ForEach(product.parameters, id: \.0) { parameter in
             LabeledContent(L10n.text(parameter.0), value: parameter.1)
@@ -240,10 +258,12 @@ struct HeadphoneProductPhoto: View {
                     Link(photo.author, destination: photo.source)
                     Link(photo.license, destination: photo.licenseURL)
                 }
+                .fixedSize(horizontal: true, vertical: false)
                 VStack(spacing: 4) {
                     Link(photo.author, destination: photo.source)
                     Link(photo.license, destination: photo.licenseURL)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             .font(.footnote)
             .multilineTextAlignment(.center)

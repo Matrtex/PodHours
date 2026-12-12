@@ -238,8 +238,8 @@ enum ReportSource: String, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var source: ReportSource
+    @Binding var requestingPermissions: Bool
     let combined: DeviceStats?
     let devices: [DeviceStats]
     let backup: HealthExport?
@@ -266,11 +266,7 @@ struct SettingsView: View {
             }
             VStack(alignment: .leading, spacing: 13) {
                 settingsHeading(L10n.text("数据来源"), symbol: "heart.text.square", tint: ListeningTheme.mint)
-                if typeSize.isAccessibilitySize {
-                    sourcePicker.pickerStyle(.menu)
-                } else {
-                    sourcePicker.pickerStyle(.segmented)
-                }
+                sourcePicker.listeningSegmentedPicker()
                 if let backup {
                     Text(L10n.format("导出日期 %@", Fmt.date(backup.date))).font(.caption)
                         .foregroundStyle(ListeningTheme.secondary)
@@ -302,6 +298,10 @@ struct SettingsView: View {
             }
             .listeningPanel()
             VStack(spacing: 0) {
+                navigationRow("权限管理", symbol: "hand.raised", tint: ListeningTheme.blue) {
+                    PermissionSettingsView(requestingPermissions: $requestingPermissions)
+                }
+                Divider()
                 navigationRow("排行榜", symbol: "trophy", tint: ListeningTheme.amber) {
                     LeaderboardView(combined: combined)
                 }
@@ -324,11 +324,7 @@ struct SettingsView: View {
                 Picker(L10n.text("主题"), selection: $preferences.theme) {
                     ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
                 }
-                Picker(L10n.text("语言"), selection: $preferences.language) {
-                    ForEach(L10n.languages, id: \.code) { language in
-                        Text(language.label).tag(language.code)
-                    }
-                }
+                ListeningLanguagePicker(title: L10n.text("语言"), selection: $preferences.language)
                 Divider()
                 navigationRow("背景与图标", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
             }

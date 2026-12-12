@@ -1,3 +1,3 @@
 "NSHealthShareUsageDescription" = "Olvassa el a fülhallgató audió expozíció kiszámítására hallgatási jelentések ezen a műszeren . Ha csatlakozik a nyilvános vezetőség , a becenév és a hallgatási perc minden időszakban megosztják .";
-"NSMotionUsageDescription" = "Mozgassa a hógolyók eszköz billenés , amikor a téli havazás áll rendelkezésre .";
+"NSMotionUsageDescription" = "Mozgassa a hógolyók eszköz billenés , amikor a téli havazás áll rendelkezésre . Az ellenőrzés indításakor az alkalmazás a kompatibilis fejhallgató mozgását is érzékeli.";
 "NSPhotoLibraryAddUsageDescription" = "Hozzáadja a jelentéseket és a plakátok rangsorolását a Fotók , amikor úgy dönt , hogy mentse őket .";

@@ -1,6 +1,8 @@
 import { listeningPersona, openReportPoster } from './report-poster.js';
 import { bindCatalogSuggestions, installCatalog } from './headphone-catalog.js';
-import { inAndroidApp, installImportSources, saveAndroidReport } from './import-sources.js';
+import { installHeadphoneTools } from './headphone-tools.js';
+import { inAndroidApp } from './audio-devices.js';
+import { installImportSources, saveAndroidReport } from './import-sources.js';
 import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
 
 const find = (id) => document.getElementById(id);
@@ -377,7 +379,7 @@ function importFile(file) {
         return;
       }
       renderReport(data.report);
-      if (firstReport && !['#leaderboard', '#catalog'].includes(location.hash)) {
+      if (firstReport && !document.querySelector('.standalone-page:target')) {
         location.hash = 'report';
         find('report').focus({ preventScroll: true });
       }
@@ -644,6 +646,7 @@ for (const button of document.querySelectorAll('[data-range-days]')) {
 }
 find('date-reset').addEventListener('click', () => {
   deviceFilter.value = '';
+  deviceFilter.dispatchEvent(new Event('input'));
   selectRange(0);
 });
 find('export-csv').addEventListener('click', exportCsv);
@@ -656,6 +659,7 @@ find('ranking-delete').addEventListener('click', leaveBoard);
 find('ranking-delete').hidden = !getCredential();
 installLanguage();
 installCatalog();
+installHeadphoneTools();
 installImportSources(importFile);
 if (inAndroidApp) {
   // Android 在用户点击同步时读取当前已显示报告的汇总字段。

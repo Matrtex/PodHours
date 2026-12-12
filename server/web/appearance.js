@@ -59,9 +59,62 @@ appearanceMenu.addEventListener('keydown', (event) => {
   }
 });
 
-const navigation = ['import', 'report', 'catalog', 'leaderboard'].map((id) => ({
-  id,
-  link: document.getElementById(`${id}-nav`),
+function closeMenuOutside(event) {
+  if (appearanceMenu.open && !appearanceMenu.contains(event.target)) appearanceMenu.open = false;
+}
+document.addEventListener('pointerdown', closeMenuOutside);
+document.addEventListener('focusin', closeMenuOutside);
+
+// 原生单选框只显示一行。让可见的选项名称随内容换行，同时保留原生菜单和键盘操作。
+for (const select of document.querySelectorAll('#device-filter, .catalog-filters select, #poster-theme')) {
+  const field = document.createElement('span');
+  field.className = 'select-field';
+  const value = document.createElement('span');
+  value.setAttribute('aria-hidden', 'true');
+  value.dir = 'auto';
+  select.before(field);
+  field.append(value, select);
+  const update = () => { value.textContent = select.selectedOptions[0]?.text ?? ''; };
+  select.addEventListener('change', update);
+  select.addEventListener('input', update);
+  // 导入、改名和翻译时，选项文字会在原控件内更新。
+  new MutationObserver(update).observe(select, { childList: true, characterData: true, subtree: true });
+  update();
+}
+
+// 导航在长译文或放大字号下会换行，锚点需要避开整个吸顶区域。
+const header = document.querySelector('.site-header');
+const headerRow = header.querySelector('.header-inner');
+const actions = header.querySelector('.header-actions');
+const download = actions.querySelector('.download-link');
+const brand = header.querySelector('.brand');
+const wordmark = brand.querySelector('span');
+const logo = brand.querySelector('img');
+const indicator = header.querySelector('.language-indicator');
+const languageLabel = document.getElementById('language-name');
+
+function updateHeaderLayout() {
+  if (indicator.offsetWidth) {
+    // 收起文字后仍可测量其宽度，窗口变宽或换成较短的语言时即可恢复。
+    const actionGap = parseFloat(getComputedStyle(actions).columnGap);
+    const actionsWidth = themeSummary.offsetWidth + actionGap + parseFloat(getComputedStyle(indicator).minInlineSize)
+      + (download.hidden ? 0 : download.offsetWidth + actionGap);
+    const brandWidth = logo.offsetWidth + parseFloat(getComputedStyle(brand).columnGap) + wordmark.offsetWidth;
+    const available = headerRow.clientWidth - parseFloat(getComputedStyle(headerRow).columnGap) - actionsWidth;
+    brand.classList.toggle('icon-only', available < brandWidth);
+    indicator.classList.toggle('icon-only', available < brandWidth + languageLabel.offsetWidth);
+  }
+  root.style.setProperty('--header-height', `${header.offsetHeight}px`);
+}
+const headerObserver = new ResizeObserver(updateHeaderLayout);
+for (const element of [header, headerRow, download, wordmark, languageLabel]) {
+  headerObserver.observe(element);
+}
+updateHeaderLayout();
+
+const navigation = [...document.querySelectorAll('.site-nav a[href^="#"]')].map((link) => ({
+  id: link.hash.slice(1),
+  link,
 }));
 
 function updateCurrentLocation() {

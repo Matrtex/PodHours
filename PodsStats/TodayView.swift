@@ -35,6 +35,8 @@ struct TodayView: View {
     let lastUpdated: Date?
     let anchor: Date
     let source: ReportSource
+    let coverageStart: Date?
+    @Binding var selectedDay: Date?
     let onRefresh: () async -> Void
     @State private var memory: Memory?
     @State private var lastMemoryKey: String?
@@ -43,8 +45,23 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var preferences: Preferences
 
-    private var cal: Calendar { Calendar(identifier: .gregorian) }
+    private var cal: Calendar { engine.calendar }
     private let engine = StatsEngine()
+
+    private var dateRange: ClosedRange<Date> {
+        let latest = cal.startOfDay(for: anchor)
+        let earliest = cal.startOfDay(for: coverageStart ?? combined?.first ?? anchor)
+        return min(earliest, latest)...latest
+    }
+
+    private var displayedDay: Date {
+        guard let selectedDay, dateRange.contains(selectedDay) else { return dateRange.upperBound }
+        return selectedDay
+    }
+
+    private var isAnchorDay: Bool { displayedDay == dateRange.upperBound }
+    private var isToday: Bool { source == .health && isAnchorDay }
+    private var anchorTitle: String { L10n.text(source == .health ? "今天" : "导出日概览") }
 
     private struct Memory: Identifiable {
         let id: String
@@ -53,33 +70,35 @@ struct TodayView: View {
     }
 
     var body: some View {
-        let now = anchor
+        let day = displayedDay
+        let dayKey = engine.dayKey(day)
         let hiddenSections = Set(hidden.split(separator: ","))
         let sections = DailySection.ordered(order).filter { !hiddenSections.contains(Substring($0.rawValue)) }
-        let daily = dayReport(now: now, sections: sections)
-        ListeningPage(onRefresh: onRefresh, wallpaper: .today) {
-            ListeningHeading(title: L10n.text(source == .health ? "今天" : "导出日概览"), subtitle: Fmt.date(now))
+        let daily = dayReport(on: day, sections: sections)
+        ListeningPage(onRefresh: onRefresh, wallpaper: .today,
+                      loadingMessage: hasLoaded ? nil : L10n.text("正在读取健康数据…")) {
+            ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览"))
+            dateNavigation
             AvailableReleaseBanner()
             if let errorText {
                 ListeningEmptyState(title: L10n.text("健康数据读取失败"), symbol: "exclamationmark.triangle",
                                     detail: errorText)
-            }
-            if !hasLoaded {
-                ProgressView(L10n.text("正在读取健康数据…"))
-                    .tint(ListeningTheme.accent)
-                    .listeningPanel()
-            } else if errorText == nil {
-                if combined == nil {
-                    ListeningEmptyState(title: L10n.text("暂无耳机聆听记录"),
-                                        detail: L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。"),
-                                        tint: ListeningTheme.rose)
+            } else if let combined {
+                if combined.library.dailyTotals[dayKey, default: 0] == 0 {
+                    ListeningEmptyState(title: L10n.text("当日暂无耳机聆听记录"), symbol: "calendar")
                 }
+            } else {
+                ListeningEmptyState(title: L10n.text("暂无耳机聆听记录"),
+                                    detail: source == .health
+                                        ? L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。")
+                                        : nil,
+                                    tint: ListeningTheme.rose)
             }
             ForEach(sections) { section in
                 if section == .mood {
-                    if source == .health { TodayMoodCard(now: now) }
+                    if source == .health { TodayMoodCard(day: day, isToday: isToday) }
                 } else if let combined {
-                    content(combined, daily: daily, now: now, section: section)
+                    content(combined, daily: daily, day: day, section: section)
                 }
             }
             if let lastUpdated {
@@ -87,29 +106,95 @@ struct TodayView: View {
                     .font(.caption)
                     .foregroundStyle(ListeningTheme.secondary)
             }
-            if #available(iOS 16.2, *), source == .health {
+            if #available(iOS 16.2, *), isToday {
                 ListeningLiveActivityButton()
             }
             if source == .health {
-                ListeningPlacesButton(today: now, seconds: combined.map { $0.library.dailyTotals[Fmt.dayKey(now), default: 0] })
+                ListeningPlacesButton(today: day, seconds: combined.map { $0.library.dailyTotals[dayKey, default: 0] })
             }
         }
         .sheet(item: $memory) { memory in
             DayDetailView(stats: memory.stats, date: memory.date)
         }
+        .onChange(of: dateRange) { range in
+            // 读取范围缩短时清除失效日期，重新扩大范围也不会跳回旧选择。
+            if let selectedDay, !range.contains(selectedDay) { self.selectedDay = nil }
+        }
     }
 
-    private func dayReport(now: Date, sections: [DailySection]) -> DeviceStats? {
+    private var dateNavigation: some View {
+        let selection = Binding(get: { displayedDay }, set: selectDay)
+        let datePicker = DatePicker(L10n.text("选择日期"), selection: selection, in: dateRange, displayedComponents: .date)
+            .datePickerStyle(.compact)
+            .labelsHidden()
+            .environment(\.calendar, cal)
+            .environment(\.timeZone, cal.timeZone)
+            .environment(\.locale, L10n.locale)
+            .disabled(dateRange.lowerBound == dateRange.upperBound)
+        let previous = dayButton(offset: -1, title: "前一天", symbol: "chevron.backward")
+        let next = dayButton(offset: 1, title: "后一天", symbol: "chevron.forward")
+        return VStack(alignment: .leading, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    previous
+                    datePicker
+                    next
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(spacing: 4) {
+                    datePicker
+                    HStack(spacing: 20) {
+                        previous
+                        next
+                    }
+                }
+            }
+            if !isAnchorDay {
+                Button {
+                    selectedDay = nil
+                } label: {
+                    Label(anchorTitle, systemImage: "calendar")
+                }
+                .listeningActionStyle()
+            }
+        }
+    }
+
+    private func dayButton(offset: Int, title: String, symbol: String) -> some View {
+        let target = cal.date(byAdding: .day, value: offset, to: displayedDay)
+            .map { cal.startOfDay(for: $0) }
+            .flatMap { dateRange.contains($0) ? $0 : nil }
+        return Button {
+            if let target { selectDay(target) }
+        } label: {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(target == nil ? ListeningTheme.secondary : ListeningTheme.accent)
+        .disabled(target == nil)
+        .accessibilityLabel(L10n.text(title))
+    }
+
+    private func selectDay(_ value: Date) {
+        let day = cal.startOfDay(for: value)
+        guard dateRange.contains(day) else { return }
+        selectedDay = day == dateRange.upperBound ? nil : day
+    }
+
+    private func dayReport(on day: Date, sections: [DailySection]) -> DeviceStats? {
         guard let combined, sections.contains(.overview) || sections.contains(.timeline),
-              let interval = cal.dateInterval(of: .day, for: now) else { return nil }
+              let interval = cal.dateInterval(of: .day, for: day) else { return nil }
         return engine.report(for: combined, in: interval.start..<interval.end)
     }
 
     @ViewBuilder
-    private func content(_ c: DeviceStats, daily: DeviceStats?, now: Date, section: DailySection) -> some View {
+    private func content(_ c: DeviceStats, daily: DeviceStats?, day: Date, section: DailySection) -> some View {
         switch section {
         case .overview:
-            if let daily { overview(c, now: now, daily: daily) }
+            if let daily { overview(c, day: day, daily: daily) }
         case .timeline:
             if let daily {
                 VStack(alignment: .leading, spacing: 10) {
@@ -117,7 +202,7 @@ struct TodayView: View {
                         .listeningSectionHeading()
                         .foregroundStyle(ListeningTheme.blue)
                     DailyTimeline(stats: daily, showsSessions: false)
-                    let sessions = daily.library.dailySessions[Fmt.dayKey(now), default: []]
+                    let sessions = daily.library.dailySessions[engine.dayKey(day), default: []]
                     if !sessions.isEmpty {
                         DisclosureGroup(L10n.text("每次佩戴")) {
                             LazyVStack(alignment: .leading, spacing: 6) {
@@ -133,33 +218,39 @@ struct TodayView: View {
                 }
             }
         case .week:
-            weekCard(c, ending: now)
+            weekCard(c, ending: day)
         case .devices:
-            usedDevices(on: Fmt.dayKey(now))
+            usedDevices(on: engine.dayKey(day))
         case .mood:
             EmptyView()
         }
     }
 
-    private func overview(_ c: DeviceStats, now: Date, daily: DeviceStats) -> some View {
-        let today = Fmt.dayKey(now)
-        let yesterdayDate = cal.date(byAdding: .day, value: -1, to: now)!
-        let yesterday = Fmt.dayKey(yesterdayDate)
-        let todaySec = c.library.dailyTotals[today] ?? 0
-        let yestSec = c.library.dailyTotals[yesterday] ?? 0
-        let diff = todaySec - yestSec
-        let comparison = diff == 0 ? nil : L10n.format(diff > 0 ? "比昨天多 %@" : "比昨天少 %@", Fmt.hm(abs(diff)))
-        let volume = c.library.avgDb(onDay: today).map { String(format: "%.1f dB", $0) } ?? "—"
+    private func overview(_ c: DeviceStats, day: Date, daily: DeviceStats) -> some View {
+        let dayKey = engine.dayKey(day)
+        let previousDay = cal.date(byAdding: .day, value: -1, to: day)
+        let previousSeconds: Double? = previousDay.flatMap { previous in
+            if let coverageStart, previous < coverageStart { return nil }
+            return c.library.dailyTotals[engine.dayKey(previous), default: 0]
+        }
+        let seconds = c.library.dailyTotals[dayKey, default: 0]
+        let comparison = previousSeconds.flatMap { previous -> String? in
+            let difference = seconds - previous
+            guard difference != 0 else { return nil }
+            let key = difference > 0 ? "比前一天多 %@" : "比前一天少 %@"
+            return L10n.format(key, Fmt.hm(abs(difference)))
+        }
+        let volume = c.library.avgDb(onDay: dayKey).map { String(format: "%.1f dB", $0) } ?? "—"
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
             : AnyLayout(HStackLayout(spacing: 16))
 
         return VStack(alignment: .leading, spacing: 14) {
             layout {
-                ListeningSummary(title: L10n.text(source == .health ? "今日聆听" : "当日聆听"),
-                                 seconds: todaySec, detail: comparison, tint: ListeningTheme.rose)
+                ListeningSummary(title: L10n.text(isToday ? "今日聆听" : "当日聆听"),
+                                 seconds: seconds, detail: comparison, tint: ListeningTheme.rose)
                 if source == .health && preferences.dailyLimit > 0 {
-                    TodayGoal(seconds: todaySec, target: Double(preferences.dailyLimit) * 60,
+                    TodayGoal(seconds: seconds, target: Double(preferences.dailyLimit) * 60,
                               compact: !typeSize.isAccessibilitySize)
                 }
             }
@@ -168,7 +259,7 @@ struct TodayView: View {
             ListeningMetrics(values: [
                 (L10n.text("当日次数"), "\(daily.sessionCount)"),
                 (L10n.text("当日均量"), volume),
-                (L10n.text("前一日总计"), Fmt.hm(yestSec))
+                (L10n.text("前一日总计"), previousSeconds.map(Fmt.hm) ?? "—")
             ])
         }
         .listeningSummaryPanel(ListeningTheme.rose, highlight: ListeningTheme.amber)
@@ -210,7 +301,7 @@ struct TodayView: View {
         let days: [(label: String, seconds: Double)] = (0..<7).map { i in
             let d = cal.date(byAdding: .day, value: i - 6, to: now)!
             return (labels[cal.component(.weekday, from: d) - 1],
-                    c.library.dailyTotals[Fmt.dayKey(d)] ?? 0)
+                    c.library.dailyTotals[engine.dayKey(d)] ?? 0)
         }
         return VStack(alignment: .leading, spacing: 12) {
             Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
@@ -244,26 +335,27 @@ struct TodayView: View {
 }
 
 private struct TodayMoodCard: View {
-    let now: Date
+    let day: Date
+    let isToday: Bool
     @StateObject private var mood = MoodStore()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let calendar = Calendar(identifier: .gregorian)
-        let today = Fmt.dayKey(now)
+        let dayKey = Fmt.dayKey(day)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6),
                             count: typeSize.isAccessibilitySize ? 2 : 5)
         VStack(alignment: .leading, spacing: 10) {
-            Label(L10n.text("今日心情"), systemImage: "face.smiling")
+            Label(L10n.text(isToday ? "今日心情" : "当日心情"), systemImage: "face.smiling")
                 .listeningSectionHeading()
                 .foregroundStyle(ListeningTheme.rose)
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(MoodStore.moods.enumerated()), id: \.offset) { index, choice in
-                    let isSelected = mood.entries[today] == index
+                    let isSelected = mood.entries[dayKey] == index
                     Button {
                         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
-                            mood.setMood(index, forDay: today)
+                            mood.setMood(index, forDay: dayKey)
                         }
                     } label: {
                         VStack(spacing: 3) {
@@ -284,12 +376,12 @@ private struct TodayMoodCard: View {
             }
             HStack(spacing: 6) {
                 ForEach((0..<7).reversed(), id: \.self) { offset in
-                    let day = calendar.date(byAdding: .day, value: -offset, to: now)!
-                    let key = Fmt.dayKey(day)
+                    let date = calendar.date(byAdding: .day, value: -offset, to: day)!
+                    let key = Fmt.dayKey(date)
                     VStack(spacing: 2) {
                         Text(mood.entries[key].map { MoodStore.moods[$0].emoji } ?? "·")
                             .font(.caption)
-                        Text(offset == 0 ? L10n.text("今") : "\(calendar.component(.day, from: day))")
+                        Text(offset == 0 && isToday ? L10n.text("今") : "\(calendar.component(.day, from: date))")
                             .font(.caption2).foregroundStyle(ListeningTheme.secondary)
                     }
                     .frame(maxWidth: .infinity)

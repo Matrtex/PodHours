@@ -402,17 +402,23 @@ struct StatsTabView: View {
             Text(String(format: "%.0f%% ≥ 80 dB", current.ge80Percent))
                 .font(.caption).foregroundStyle(ListeningTheme.secondary)
             Divider()
-            ForEach(Array(current.library.volumeBuckets.enumerated()), id: \.offset) { index, bucket in
-                let share = current.measuredSeconds > 0 ? bucket.seconds / current.measuredSeconds : 0
-                HStack {
-                    Text(bucket.label).frame(width: 52, alignment: .leading)
-                    ProgressView(value: share).tint(index >= 3 ? ListeningTheme.rose : ListeningTheme.mint)
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 11) {
+                ForEach(Array(current.library.volumeBuckets.enumerated()), id: \.offset) { index, bucket in
+                    let share = current.measuredSeconds > 0 ? bucket.seconds / current.measuredSeconds : 0
+                    let progress = ProgressView(value: share)
+                        .tint(index >= 3 ? ListeningTheme.rose : ListeningTheme.mint)
                         .accessibilityHidden(true)
-                    Text(share.formatted(.percent.precision(.fractionLength(0)))).frame(width: 42, alignment: .trailing)
+                    GridRow {
+                        Text(bucket.label)
+                        if !typeSize.isAccessibilitySize { progress }
+                        Text(share, format: .percent.precision(.fractionLength(0)))
+                            .gridCellAnchor(.trailing)
+                    }
+                    .accessibilityElement(children: .combine)
+                    if typeSize.isAccessibilitySize { progress }
                 }
-                .font(.caption.monospacedDigit())
-                .accessibilityElement(children: .combine)
             }
+            .font(.caption.monospacedDigit())
         }
         .listeningPanel()
     }
@@ -612,6 +618,8 @@ private struct ReportCalendar: View {
     let select: (Date) -> Void
     @State private var monthSelection: TrendBucket?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.listeningContentWidth) private var pageWidth
+    @ScaledMetric(relativeTo: .caption2) private var compactDaySize: CGFloat = 21
 
     private var monthMode: Bool { dayCount > 371 }
     private var compact: Bool { !monthMode && dayCount > 60 }
@@ -624,7 +632,11 @@ private struct ReportCalendar: View {
     var body: some View {
         let cells = values()
         let nonzero = cells.map(\.seconds).filter { $0 > 0 }.sorted()
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: monthMode ? 12 : 7)
+        // 扣除面板两侧内边距与列间距，优先将一年排成完整的行。
+        let monthsPerRow = [12, 6, 4].first { count in
+            CGFloat(count) * compactDaySize + CGFloat(count - 1) * 4 <= pageWidth - 32
+        } ?? 3
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: monthMode ? monthsPerRow : 7)
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(L10n.text("聆听日历")).font(.title3.weight(.semibold))
@@ -642,10 +654,10 @@ private struct ReportCalendar: View {
                 }
             } else if compact {
                 ScrollView(.horizontal) {
-                    let rows = Array(repeating: GridItem(.fixed(21), spacing: 3), count: 7)
+                    let rows = Array(repeating: GridItem(.fixed(compactDaySize), spacing: 3), count: 7)
                     LazyHGrid(rows: rows, spacing: 3) {
-                        ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(width: 21) }
-                        ForEach(cells) { cell in cellView(cell, values: nonzero).frame(width: 21) }
+                        ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(width: compactDaySize) }
+                        ForEach(cells) { cell in cellView(cell, values: nonzero).frame(width: compactDaySize) }
                     }
                     .padding(.bottom, 8)
                 }
@@ -719,8 +731,10 @@ private struct ReportCalendar: View {
             }
         } label: {
             Text("\(number)").font(.caption2.monospacedDigit().weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(level >= 3 ? (colorScheme == .dark ? Color.black : Color.white) : ListeningTheme.text)
-                .frame(maxWidth: .infinity, minHeight: monthMode ? 29 : compact ? 21 : 39)
+                .frame(maxWidth: .infinity, minHeight: monthMode ? 29 : compact ? compactDaySize : 39)
                 .background(heatColors[level], in: RoundedRectangle(cornerRadius: 6))
                 .overlay {
                     if monthSelection?.id == cell.id {

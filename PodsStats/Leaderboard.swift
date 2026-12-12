@@ -283,7 +283,7 @@ struct LeaderboardView: View {
             Picker(L10n.text("榜单周期"), selection: $scope) {
                 ForEach(LeaderboardScope.allCases) { value in Text(value.title).tag(value) }
             }
-            .pickerStyle(.segmented)
+            .listeningSegmentedPicker()
             .disabled(working)
             if let board {
                 ListeningHeading(title: scope.title, subtitle: "\(board.period) · UTC")

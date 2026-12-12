@@ -29,9 +29,63 @@ PodHours 首页|PodHours home|PodHours 首頁|الصفحة الرئيسية لـ
 工作台|Workspace|工作區|مساحة العمل
 报告|Report|報告|التقرير
 设备目录|Devices|裝置目錄|الأجهزة
+耳机工具|Headphone tools|耳機工具|أدوات السماعات
+本机与音频输出|This device and audio outputs|本機與音訊輸出|هذا الجهاز ومخارج الصوت
+检测设备|Detect devices|偵測裝置|اكتشاف الأجهزة
+选择输出|Choose output|選擇輸出|اختيار مخرج الصوت
+系统默认输出|System default output|系統預設輸出|مخرج الصوت الافتراضي للنظام
+可用输出 · {value}|Available outputs · {value}|可用輸出 · {value}|المخارج المتاحة · {value}
+媒体输出 · {value}|Media output · {value}|媒體輸出 · {value}|مخرج الوسائط · {value}
+蓝牙设置|Bluetooth settings|藍牙設定|إعدادات Bluetooth
+查找设备|Find device|尋找裝置|العثور على الجهاز
+查找 AirPods|Find AirPods|尋找 AirPods|العثور على AirPods
+设备已变化，请重新确认输出。|Devices changed. Confirm the output again.|裝置已變更，請重新確認輸出。|تغيّرت الأجهزة. تأكد من مخرج الصوت مجددًا.
+无法读取输出，请在系统中确认。|Can’t read audio outputs. Check your system settings.|無法讀取輸出，請在系統設定中確認。|تعذّرت قراءة مخارج الصوت. تحقّق منها في إعدادات النظام.
+降噪对比|Noise cancellation|降噪比較|مقارنة إلغاء الضوضاء
+耳塞贴合|Ear tip fit|耳塞密合度|ملاءمة أطراف السماعات
+除尘护理|Cleaning and care|除塵保養|التنظيف والعناية
+保持环境声稳定，暂停音乐，按顺序手动切换耳机模式。|Keep background noise steady. Pause your music and switch modes manually in the order shown.|保持環境音穩定，暫停音樂，依序手動切換耳機模式。|حافظ على ثبات الضوضاء المحيطة وأوقف الموسيقى مؤقتًا وبدّل أوضاع السماعات يدويًا بالترتيب الموضّح.
+关闭降噪|Noise cancellation off|關閉降噪|إلغاء الضوضاء متوقف
+开启降噪|Noise cancellation on|開啟降噪|إلغاء الضوضاء مفعّل
+按听到的环境声评分，0 最安静，10 最响。|Rate the background noise you hear from 0 (quietest) to 10 (loudest).|依聽到的環境音評分，0 最安靜，10 最大聲。|قيّم الضوضاء التي تسمعها من 0 (الأهدأ) إلى 10 (الأعلى صوتًا).
+主观响度降低了 {value} 分。|Your loudness rating went down by {value}.|你感受到的音量降低了 {value} 分。|انخفض تقييمك لعلوّ الصوت بمقدار {value}.
+主观响度升高了 {value} 分。请检查模式和耳塞密封。|Your loudness rating went up by {value}. Check the mode and ear tip seal.|你感受到的音量提高了 {value} 分。請確認模式與耳塞密合度。|ارتفع تقييمك لعلوّ الصوت بمقدار {value}. تحقّق من الوضع وإحكام أطراف السماعات.
+两次评分相同。请确认降噪模式后重试。|Both ratings are the same. Check the noise cancellation mode and try again.|兩次評分相同。請確認降噪模式後再試一次。|التقييمان متساويان. تحقّق من وضع إلغاء الضوضاء وأعد المحاولة.
+重新测试|Test again|重新測試|إعادة الاختبار
+确认耳机已连接，调低音量，关闭单声道音频。|Connect your headphones, lower the volume and turn off mono audio.|確認耳機已連接，調低音量並關閉單聲道音訊。|تأكّد من توصيل السماعات واخفض مستوى الصوت وأوقف الصوت الأحادي.
+我已确认输出和音量|I’ve checked the output and volume|我已確認輸出與音量|تحقّقت من المخرج ومستوى الصوت
+分别试听两侧的低音，轻调耳塞，比较低音是否饱满、佩戴是否稳固。|Listen to each ear separately. Gently adjust the tips and check for full bass and a secure fit.|分別試聽兩側低音，輕調耳塞，確認低音是否飽滿、配戴是否穩固。|استمع إلى الجهير في كل أذن على حدة. اضبط الأطراف برفق وقارن عمق الجهير وثبات السماعات.
+左耳|Left ear|左耳|الأذن اليسرى
+右耳|Right ear|右耳|الأذن اليمنى
+试听左耳|Play left|試聽左耳|تشغيل اليسرى
+试听右耳|Play right|試聽右耳|تشغيل اليمنى
+贴合良好|Good fit|密合良好|ملاءمة جيدة
+需要调整|Needs adjustment|需要調整|تحتاج إلى ضبط
+左右两侧均已确认贴合。|You confirmed a good fit on both sides.|已確認左右兩側皆密合。|أكّدت ملاءمة السماعتين لكلتا الأذنين.
+调整耳塞角度或换个尺寸，再试听标记的一侧。|Adjust the angle or try a different tip size, then replay the marked side.|調整耳塞角度或換個尺寸，再試聽標記的一側。|اضبط زاوية الطرف أو جرّب مقاسًا آخر، ثم أعد الاستماع إلى الجانب المحدد.
+停止播放|Stop playback|停止播放|إيقاف التشغيل
+正在试听左耳…|Playing on the left…|正在試聽左耳…|جارٍ التشغيل في الأذن اليسرى…
+正在试听右耳…|Playing on the right…|正在試聽右耳…|جارٍ التشغيل في الأذن اليمنى…
+播放已停止。|Playback stopped.|播放已停止。|توقّف التشغيل.
+无法播放，请检查系统输出和浏览器音频权限。|Can’t play audio. Check the system output and browser sound permissions.|無法播放，請檢查系統輸出與瀏覽器音訊權限。|تعذّر التشغيل. تحقّق من مخرج النظام وأذونات الصوت في المتصفح.
+AirPods Pro 官方贴合度测试|Apple’s AirPods Pro fit test|AirPods Pro 官方密合度測試|اختبار الملاءمة الرسمي لسماعات AirPods Pro
+取下耳机，断开电源，检查耳塞和网罩。|Remove your headphones, disconnect power and check the tips and mesh.|取下耳機，拔除電源，檢查耳塞與網罩。|انزع السماعات وافصلها عن الطاقة وافحص الأطراف والشبكات.
+按厂商说明用柔软的干布清除表面灰尘，避免尖锐工具。|Follow the manufacturer’s instructions. Wipe away dust with a soft, dry cloth and avoid sharp tools.|依製造商指示使用柔軟的乾布清除表面灰塵，避免使用尖銳工具。|اتبع تعليمات الشركة المصنّعة. أزل الغبار بقطعة قماش ناعمة وجافة وتجنّب الأدوات الحادّة.
+确认完全干燥后装回耳塞，再连接耳机。|Let everything dry completely before refitting the tips and reconnecting your headphones.|確認完全乾燥後裝回耳塞，再連接耳機。|اترك كل الأجزاء تجف تمامًا قبل إعادة تركيب الأطراف وتوصيل السماعات.
+记录本次护理|Log cleaning|記錄本次保養|تسجيل التنظيف
+最近护理 · {value}|Last cleaned · {value}|最近保養 · {value}|آخر تنظيف · {value}
+清除护理记录|Clear cleaning record|清除保養紀錄|مسح سجل التنظيف
+仅在本次会话中保留护理时间。|The cleaning time is saved for this session only.|保養時間只會保留到這次工作階段結束。|يُحفظ وقت التنظيف لهذه الجلسة فقط.
+清洁后复听|Listen again after cleaning|清潔後再試聽|إعادة الاستماع بعد التنظيف
+AirPods 清洁指南|AirPods cleaning guide|AirPods 清潔指南|دليل تنظيف AirPods
+我已取下耳机并调低音量|I’ve taken off my headphones and lowered the volume|我已取下耳機並調低音量|نزعت السماعات وخفضت مستوى الصوت
+轻柔扫频|Gentle frequency sweep|輕柔掃頻|مسح ترددي خافت
+正在扫频…|Sweeping frequencies…|正在掃頻…|جارٍ مسح الترددات…
+扫频用于检查杂音，清除灰尘仍需手动清洁。|Use the sweep to listen for distortion. Remove dust by hand.|掃頻用於檢查雜音，清除灰塵仍需手動清潔。|استخدم المسح الترددي لسماع أي تشويش. أزل الغبار يدويًا.
+无法清除护理记录，请检查本机存储权限。|Can’t clear the cleaning record. Check local storage permissions.|無法清除保養紀錄，請檢查本機儲存權限。|تعذّر مسح سجل التنظيف. تحقّق من أذونات التخزين المحلي.
+重新检测完成。|Device scan complete.|重新偵測完成。|اكتملت إعادة فحص الأجهزة.
 排行榜|Rankings|排行榜|الصدارة
-下载 iOS 版|Download for iOS|下載 iOS 版|تنزيل إصدار iOS
-iOS 下载|iOS download|iOS 下載|تنزيل iOS
+下载应用|Download app|下載應用程式|تنزيل التطبيق
 更改网页配色|Change website theme|更改網頁配色|تغيير مظهر الموقع
 网页配色|Website theme|網頁配色|مظهر الموقع
 跟随设备|Follow system|跟隨裝置|حسب إعداد الجهاز
@@ -297,6 +351,7 @@ function browserLocale() {
 
 export function installLanguage() {
   const select = document.getElementById('site-language');
+  const languageName = document.getElementById('language-name');
   const bindings = [];
   // 只注册初始文档内的固定文案，导入数据和目录中的型号不会进入翻译词表。
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -327,6 +382,7 @@ export function installLanguage() {
     locale = select.value || browserLocale();
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+    languageName.textContent = languages[locale];
     document.title = t(title);
     for (const update of bindings) update();
     for (const node of document.querySelectorAll('[data-localize-status]')) {

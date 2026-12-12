@@ -1,3 +1,3 @@
 "NSHealthShareUsageDescription" = "Leia a exposição de áudio do fone de ouvido para calcular os relatórios de escuta neste dispositivo. Se você se juntar à tabela de classificação pública, seu apelido e minutos de escuta para cada período são compartilhados.";
-"NSMotionUsageDescription" = "Mova as bolas de neve com inclinação do dispositivo quando Winter Snowfall estiver ativado.";
+"NSMotionUsageDescription" = "Mova as bolas de neve com inclinação do dispositivo quando Winter Snowfall estiver ativado. Ao iniciar uma verificação, a aplicação também lê os movimentos dos auscultadores compatíveis.";
 "NSPhotoLibraryAddUsageDescription" = "Adiciona relatórios de escuta e cartazes de classificação para Fotos quando você optar por salvá-los.";

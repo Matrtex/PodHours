@@ -1,3 +1,3 @@
 "NSHealthShareUsageDescription" = "在此裝置上讀取耳機音訊暴露、步數、運動、睡眠與心率資料，產生聆聽及健康關聯分析。確認加入公開排行榜後，只會分享暱稱與各週期聆聽分鐘數。";
-"NSMotionUsageDescription" = "開啟冬日雪景時，使用裝置傾斜角度移動畫面中的雪球。";
+"NSMotionUsageDescription" = "開啟冬日雪景時，使用裝置傾斜角度移動畫面中的雪球。開始偵測時，也會讀取相容耳機的頭部動作資料。";
 "NSPhotoLibraryAddUsageDescription" = "將你選擇儲存的聆聽報告與排名海報加入「照片」。";

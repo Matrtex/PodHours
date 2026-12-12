@@ -4,16 +4,13 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Rect;
-import android.media.AudioAttributes;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -40,18 +37,11 @@ import androidx.window.layout.WindowInfoTracker;
 import androidx.window.layout.WindowLayoutInfo;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.ByteArrayInputStream;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
 
 public final class MainActivity extends Activity {
     private static final String HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
     private static final String START_PAGE = "https://" + HOST + "/assets/index.html";
     private static final int OPEN_HEALTH_FILE = 40;
-    private static final AudioAttributes MEDIA = new AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .build();
 
     private FrameLayout panes;
     private LinearLayout reportPane;
@@ -60,14 +50,15 @@ public final class MainActivity extends Activity {
     private TextView dialogSummary;
     private WebView reportView;
     private ReportFileSaver reportSaver;
+    private AudioOutputBridge audioBridge;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileChooser;
     private FoldingFeature fold;
     private WindowInfoTrackerCallbackAdapter windowTracker;
     private final Consumer<WindowLayoutInfo> windowLayoutListener = this::windowLayoutChanged;
     private final AudioDeviceCallback audioDeviceListener = new AudioDeviceCallback() {
-        @Override public void onAudioDevicesAdded(AudioDeviceInfo[] added) { refreshOutputs(); }
-        @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) { refreshOutputs(); }
+        @Override public void onAudioDevicesAdded(AudioDeviceInfo[] added) { refreshOutputs(true); }
+        @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) { refreshOutputs(true); }
     };
 
     @Override
@@ -82,17 +73,19 @@ public final class MainActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets safe = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
-            } else {
-                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                // 外层已经避开系统栏和键盘，只向 WebView 传递剩余边距。
+                return insets.inset(safe);
             }
-            return insets;
+            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            return insets.replaceSystemWindowInsets(0, 0, 0, 0);
         });
 
         reportView = new WebView(this);
         reportSaver = new ReportFileSaver(this);
+        audioBridge = new AudioOutputBridge(this);
         reportPane = new LinearLayout(this);
         reportPane.setOrientation(LinearLayout.VERTICAL);
         FrameLayout toolbar = new FrameLayout(this);
@@ -113,7 +106,6 @@ public final class MainActivity extends Activity {
         tools.addView(watch, new LinearLayout.LayoutParams(dp(48), dp(48)));
         ImageButton outputs = new ImageButton(this);
         outputs.setImageResource(android.R.drawable.ic_lock_silent_mode_off);
-        outputs.setImageTintList(ColorStateList.valueOf(getColor(android.R.color.black)));
         outputs.setContentDescription(getString(R.string.audio_outputs));
         if (Build.VERSION.SDK_INT >= 26) outputs.setTooltipText(getString(R.string.audio_outputs));
         outputs.setOnClickListener(view -> showOutputs());
@@ -129,7 +121,7 @@ public final class MainActivity extends Activity {
         outputPane.setVisibility(View.GONE);
         panes.addView(outputPane);
         panes.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-            if (r - l != oldR - oldL || b - t != oldB - oldT) layoutPanes();
+            if (l != oldL || t != oldT || r != oldR || b != oldB) layoutPanes();
         });
 
         setContentView(shell);
@@ -148,6 +140,7 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         reportSaver.install(reportView, "https://" + HOST);
+        audioBridge.install(reportView, "https://" + HOST, () -> refreshOutputs(false));
         reportView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -229,7 +222,18 @@ public final class MainActivity extends Activity {
         super.onStart();
         windowTracker.addWindowLayoutInfoListener(this, ContextCompat.getMainExecutor(this), windowLayoutListener);
         if (audio != null) audio.registerAudioDeviceCallback(audioDeviceListener, null);
-        refreshOutputs();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshOutputs(false);
+    }
+
+    @Override
+    protected void onPause() {
+        audioBridge.send(true);
+        super.onPause();
     }
 
     @Override
@@ -276,8 +280,9 @@ public final class MainActivity extends Activity {
             int left = Math.max(0, Math.min(width, hinge.left));
             int right = Math.max(0, Math.min(width, hinge.right));
             if (left >= dp(240) && width - right >= dp(240)) {
-                place(reportPane, 0, 0, left, height);
-                place(outputPane, right, 0, width - right, height);
+                boolean rtl = panes.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+                place(rtl ? outputPane : reportPane, 0, 0, left, height);
+                place(rtl ? reportPane : outputPane, right, 0, width - right, height);
                 outputPane.setVisibility(View.VISIBLE);
             } else {
                 if (left >= width - right) place(reportPane, 0, 0, left, height);
@@ -325,48 +330,14 @@ public final class MainActivity extends Activity {
                 .create();
         dialog.setOnDismissListener(ignored -> dialogSummary = null);
         dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view -> refreshOutputs());
-        refreshOutputs();
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view -> refreshOutputs(false));
+        refreshOutputs(false);
     }
 
-    private void refreshOutputs() {
-        if (outputSummary == null || audio == null) return;
-        Set<String> available = outputNames(Arrays.asList(audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)));
-        Set<String> media = Build.VERSION.SDK_INT >= 33
-                ? outputNames(audio.getAudioDevicesForAttributes(MEDIA))
-                : java.util.Collections.emptySet();
-        StringBuilder result = new StringBuilder();
-        if (!media.isEmpty()) {
-            result.append(getString(R.string.selected_media_outputs)).append("\n")
-                    .append(TextUtils.join("\n", media)).append("\n\n");
-        }
-        if (available.isEmpty()) result.append(getString(R.string.no_audio_outputs));
-        else result.append(getString(R.string.available_outputs)).append("\n").append(TextUtils.join("\n", available));
+    private void refreshOutputs(boolean changed) {
+        String result = audioBridge.update(new AudioOutputs(audio), changed);
         outputSummary.setText(result);
         if (dialogSummary != null) dialogSummary.setText(result);
-    }
-
-    private Set<String> outputNames(List<AudioDeviceInfo> devices) {
-        Set<String> names = new LinkedHashSet<>();
-        for (AudioDeviceInfo device : devices) {
-            String kind = getString(switch (device.getType()) {
-                case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE ->
-                        R.string.internal_output;
-                case AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET,
-                        AudioDeviceInfo.TYPE_LINE_ANALOG -> R.string.wired_output;
-                case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-                        AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER,
-                        AudioDeviceInfo.TYPE_HEARING_AID -> R.string.bluetooth_output;
-                case AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET,
-                        AudioDeviceInfo.TYPE_USB_ACCESSORY -> R.string.usb_output;
-                case AudioDeviceInfo.TYPE_HDMI, AudioDeviceInfo.TYPE_HDMI_ARC,
-                        AudioDeviceInfo.TYPE_HDMI_EARC -> R.string.hdmi_output;
-                default -> R.string.other_output;
-            });
-            String name = String.valueOf(device.getProductName()).trim();
-            names.add(name.isEmpty() || name.equals(kind) ? kind : getString(R.string.output_kind, name, kind));
-        }
-        return names;
     }
 
     private int dp(int value) {

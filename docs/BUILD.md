@@ -51,7 +51,12 @@ swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o build/statscheck
 生成工程后，选择 `PodsStatsMac` 方案在「My Mac」运行，或为 `PodsStatsVision` 方案选择已安装的 visionOS 模拟器。两个目标共享文件导入和报告代码。可用以下命令进行无签名编译检查。
 
 ```bash
-xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsMac -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
+for arch in arm64 x86_64; do
+  xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsMac -configuration Release \
+    -destination 'generic/platform=macOS' -derivedDataPath "build/DD-$arch" \
+    ARCHS="$arch" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build || exit 1
+  lipo -archs "build/DD-$arch/Build/Products/Release/PodsStatsMac.app/Contents/MacOS/PodsStatsMac"
+done
 xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsVision -destination 'generic/platform=visionOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
@@ -78,15 +83,15 @@ GitHub Release 的 `PodsStats.ipa` 使用 CI 的 `codesign --sign -` 签名，�
 | --- | --- | --- |
 | iPhone 和 iPad | iOS、iPadOS 16 起，IPA | HealthKit 耳机音频暴露、Apple 健康 ZIP／XML。实时活动需要 iOS 16.2 或更高版本，并由系统和硬件决定展示位置。 |
 | Apple Watch | watchOS 10 起，随 IPA 安装 | 接收 iPhone 同步的摘要。 |
-| Mac | macOS 14 起，原生 App 和 DMG | Apple 健康 ZIP／XML。 |
+| Mac | macOS 14 起，按 Apple 芯片（arm64）和 Intel（x86_64）分别提供 DMG | Apple 健康 ZIP／XML。 |
 | Apple Vision Pro | visionOS 1 起，原生 App | Apple 健康 ZIP／XML，以及 HealthKit 在该设备上提供的记录。 |
-| Windows | x64 便携 EXE | Apple 健康 ZIP／XML。 |
+| Windows | x64 安装版和便携版 EXE | Apple 健康 ZIP／XML。 |
 | Linux | x64 AppImage | Apple 健康 ZIP／XML。 |
 | Android | Android 6.0 起，APK。需要支持 ES Modules 和 Web Worker 的 System WebView | 文件选择器读取 Apple 健康 ZIP／XML。AudioManager 提供可用输出设备。 |
 | Wear OS | API 28 起，独立 APK | Android 手机通过 Wear OS Data Layer 发送已确认的报告摘要。 |
 | 网页 | 支持 ES Modules 和 Web Worker 的浏览器 | ZIP／XML，本机文件访问权限和音频输出选择取决于浏览器。 |
 
-`Build macOS and visionOS` 工作流的 macOS 任务生成 `PodHours.dmg`，并检查镜像和 ad-hoc 签名。面向公开分发的 Developer ID 签名与 Apple 公证需要相应开发者团队配置。
+`Build macOS and visionOS` 工作流按目标架构编译 App 和本地推理库，分别生成 `PodHours-macOS-Apple-Silicon-arm64.dmg` 与 `PodHours-macOS-Intel-x86_64.dmg`。两个版本均使用 ad-hoc 签名。面向公开分发的 Developer ID 签名与 Apple 公证需要相应开发者团队配置。
 
 Windows 和 Linux 使用 Node.js 22，从仓库根目录执行：
 
@@ -97,7 +102,9 @@ npm --prefix desktop run package:win
 npm --prefix desktop run package:linux
 ```
 
-桌面产物写入 `desktop/dist`。`Build Windows and Linux` 在对应的原生 runner 上分别生成 EXE 和 AppImage。当前便携 EXE 使用本机无证书构建。Linux 便携归档解压后运行 `PodHours/podhours-desktop`，需要发行版提供 Electron 所需的桌面库和 Chromium 沙盒支持。
+桌面产物写入 `desktop/dist`。Windows 构建同时生成 `PodHours-<版本>-windows-x64-setup.exe` 安装版和 `PodHours-<版本>-windows-x64.exe` 便携版。安装向导可以选择安装范围和位置，安装后可从开始菜单启动，也可在 Windows「设置 → 应用」卸载。便携版双击即可运行。
+
+`Build Windows and Linux` 在对应的原生 runner 上构建。Windows 任务检查两个 EXE 并上传到 `PodHours-Windows` 制品。当前 Windows EXE 未配置代码签名证书。Linux 生成 AppImage。若构建便携归档，解压后运行 `PodHours/podhours-desktop`，发行版须提供 Electron 所需的桌面库和 Chromium 沙盒支持。
 
 Android 使用 JDK 17、Android SDK Platform 36、Build Tools 36.0.0 和 Gradle 8.13。Windows 上应从英文路径构建，例如 `D:\workspace\podhours-local`，AGP 会拒绝含非 ASCII 字符的项目路径。
 

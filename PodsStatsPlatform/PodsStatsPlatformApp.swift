@@ -139,6 +139,9 @@ private struct PlatformWorkspace: View {
                             NavigationLink(value: device.id) {
                                 Label(device.displayName,
                                       systemImage: product(for: device, override: models[device.id])?.symbol ?? "headphones")
+                                    .lineLimit(nil)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .multilineTextAlignment(.leading)
                             }
                         }
                     }
@@ -184,7 +187,9 @@ private struct PlatformWorkspace: View {
                         }
                     } label: {
                         Label(L10n.text("语言"), systemImage: "globe")
+                            .labelStyle(.iconOnly)
                     }
+                    .help(L10n.text("语言"))
                     if let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
                         Button { editingDevice = device } label: {
                             Label(L10n.text("校正型号"), systemImage: "slider.horizontal.3")

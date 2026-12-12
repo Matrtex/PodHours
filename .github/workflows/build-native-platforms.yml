@@ -8,7 +8,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    name: ${{ matrix.scheme }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -16,15 +17,32 @@ jobs:
           - scheme: PodsStatsMac
             sdk: macosx
             destination: generic/platform=macOS
+            runner: macos-26
+            arch: arm64
+            artifact: PodHours-macOS-Apple-Silicon-arm64
+          - scheme: PodsStatsMac
+            sdk: macosx
+            destination: generic/platform=macOS
+            runner: macos-15-intel
+            arch: x86_64
+            artifact: PodHours-macOS-Intel-x86_64
           - scheme: PodsStatsVision
             sdk: xros
             destination: generic/platform=visionOS
+            runner: macos-26
+            arch: arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Print SDK version
-        run: xcrun --sdk "${{ matrix.sdk }}" --show-sdk-version
+      - name: Select Xcode and print SDK version
+        run: |
+          if [[ "${{ matrix.arch }}" == x86_64 ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
+          xcrun --sdk "${{ matrix.sdk }}" --show-sdk-version
       - name: Generate Xcode project
         run: bash tools/prepare_project.sh
       - name: Build
@@ -34,23 +52,14 @@ jobs:
             -configuration Release \
             -destination "${{ matrix.destination }}" \
             -derivedDataPath build/DD \
+            ARCHS="${{ matrix.arch }}" ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
-      - name: Package macOS disk image
+      - name: Package and verify native macOS disk image
         if: matrix.sdk == 'macosx'
-        run: |
-          set -euo pipefail
-          app="$PWD/build/DD/Build/Products/Release/PodsStatsMac.app"
-          test -d "$app"
-          codesign --force --sign - --entitlements Config/PodsStatsMac.entitlements --timestamp=none "$app"
-          codesign --verify --deep --strict "$app"
-          stage="$(mktemp -d)"
-          ditto "$app" "$stage/PodsStats.app"
-          ln -s /Applications "$stage/Applications"
-          hdiutil create -srcfolder "$stage" -volname PodHours -format UDZO -ov build/PodHours.dmg
-          hdiutil verify build/PodHours.dmg
+        run: bash tools/package_macos.sh "${{ matrix.arch }}" "build/${{ matrix.artifact }}.dmg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.sdk == 'macosx'
         with:
-          name: PodHours-macOS
-          path: build/PodHours.dmg
+          name: ${{ matrix.artifact }}
+          path: build/${{ matrix.artifact }}.dmg
           if-no-files-found: error

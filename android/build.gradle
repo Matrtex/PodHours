@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application' version '8.13.2'
 }
 
-ext.podHoursVersionCode = 10
-ext.podHoursVersionName = '2.8.0'
+ext.podHoursVersionCode = 11
+ext.podHoursVersionName = '2.9.0'
 ext.wearableDependency = 'com.google.android.gms:play-services-wearable:20.0.1'
 
 // 手机和手表必须使用相同的签名身份，才能通过 Wear OS 数据层交换摘要。

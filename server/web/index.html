@@ -23,6 +23,7 @@
   <title>PodHours · 耳机聆听报告</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/headphone-tools.css">
   <script type="module" data-cfasync="false" src="/assets/appearance.js"></script>
   <script type="module" data-cfasync="false" src="/assets/app.js"></script>
 </head>
@@ -38,18 +39,27 @@
         <a href="#import" id="import-nav" aria-current="location">工作台</a>
         <a href="#report" id="report-nav" hidden>报告</a>
         <a href="#catalog" id="catalog-nav">设备目录</a>
+        <a href="#tools" id="tools-nav">耳机工具</a>
         <a href="#leaderboard" id="leaderboard-nav">排行榜</a>
       </nav>
       <div class="header-actions">
-        <a class="button button-secondary button-small download-link" href="https://github.com/Matrtex/PodHours/releases/latest" title="下载 iOS 版">
+        <a class="button button-secondary button-small download-link" href="https://github.com/Matrtex/PodHours/releases/latest" title="下载应用">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5m-5 5V3"/>
           </svg>
-          <span>iOS 下载</span>
+          <span>下载应用</span>
         </a>
-        <select id="site-language" class="site-language" aria-label="网页语言">
-          <option value="">跟随浏览器</option>
-        </select>
+        <label class="language-picker">
+          <span class="language-indicator" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>
+            </svg>
+            <span id="language-name" dir="auto"></span>
+          </span>
+          <select id="site-language" class="site-language" aria-label="网页语言" title="网页语言">
+            <option value="">跟随浏览器</option>
+          </select>
+        </label>
         <details class="appearance-menu" id="appearance-menu">
           <summary aria-label="更改网页配色" title="更改网页配色">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a1.5 1.5 0 0 0 1-2.6 1.5 1.5 0 0 1 1-2.6H17a4 4 0 0 0 4-4C21 7 17 3 12 3Z"/><path d="M7.5 12h.01M10 7.5h.01M14.5 7.8h.01M17 11.5h.01" stroke-width="2.5"/></svg>
@@ -242,7 +252,7 @@
       </div>
     </section>
 
-    <section id="catalog" class="container page-section" aria-labelledby="catalog-title" tabindex="-1">
+    <section id="catalog" class="container page-section standalone-page" aria-labelledby="catalog-title" tabindex="-1">
       <header class="section-header">
         <div class="section-heading"><h2 id="catalog-title">音频设备目录</h2></div>
       </header>
@@ -260,7 +270,96 @@
       <button id="catalog-more" class="button button-secondary catalog-more" type="button" hidden>显示更多型号</button>
     </section>
 
-    <section id="leaderboard" class="container page-section leaderboard" aria-labelledby="leaderboard-title">
+    <section id="tools" class="container page-section standalone-page" aria-labelledby="tools-title" tabindex="-1">
+      <header class="section-header">
+        <h2 id="tools-title">耳机工具</h2>
+        <div class="segmented" role="group" aria-labelledby="tools-title" id="tool-modes">
+          <button type="button" aria-controls="noise-check" aria-pressed="true">降噪对比</button>
+          <button type="button" aria-controls="fit-check" aria-pressed="false">耳塞贴合</button>
+          <button type="button" aria-controls="care-check" aria-pressed="false">除尘护理</button>
+        </div>
+      </header>
+      <div class="tool-layout">
+        <aside class="tool-devices" aria-labelledby="outputs-title">
+          <h3 id="outputs-title">本机与音频输出</h3>
+          <div role="status">
+            <strong id="tool-host" dir="auto"></strong>
+            <p id="tool-output"></p>
+            <p id="tool-available" class="muted"></p>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="button button-secondary button-small" id="scan-outputs">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 6.74 3.03L21 9m0-6v6h-6m6 3a9 9 0 0 1-9 9 9 9 0 0 1-6.74-3.03L3 15m6 0H3v6"/></svg>
+              检测设备
+            </button>
+            <button type="button" class="button button-secondary button-small" id="choose-output" hidden>选择输出</button>
+            <button type="button" class="button button-secondary button-small" id="tool-bluetooth" hidden>蓝牙设置</button>
+            <button type="button" class="button button-secondary button-small" id="tool-find" hidden>查找设备</button>
+            <a href="https://www.icloud.com/find/" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer">查找 AirPods</a>
+          </div>
+          <p id="output-status" class="status-message" role="status"></p>
+        </aside>
+        <div class="tool-panels">
+          <section id="noise-check" class="tool-check" aria-labelledby="noise-title">
+            <h3 id="noise-title">降噪对比</h3>
+            <p>保持环境声稳定，暂停音乐，按顺序手动切换耳机模式。</p>
+            <p class="muted" id="noise-scale">按听到的环境声评分，0 最安静，10 最响。</p>
+            <fieldset id="anc-off" aria-describedby="noise-scale"><legend>关闭降噪</legend></fieldset>
+            <fieldset id="anc-on" aria-describedby="noise-scale" disabled><legend>开启降噪</legend></fieldset>
+            <p id="noise-result" role="status"></p>
+            <button type="button" id="noise-reset" class="button button-secondary button-small" disabled>重新测试</button>
+          </section>
+          <section id="fit-check" class="tool-check" aria-labelledby="fit-title" hidden>
+            <h3 id="fit-title">耳塞贴合</h3>
+            <p>分别试听两侧的低音，轻调耳塞，比较低音是否饱满、佩戴是否稳固。</p>
+            <p class="muted">确认耳机已连接，调低音量，关闭单声道音频。</p>
+            <label class="tool-checkbox"><input type="checkbox" id="confirm-audio" autocomplete="off"> 我已确认输出和音量</label>
+            <div class="fit-channels">
+              <fieldset data-ear="left">
+                <legend>左耳</legend>
+                <button type="button" class="button button-primary" disabled>试听左耳</button>
+              </fieldset>
+              <fieldset data-ear="right">
+                <legend>右耳</legend>
+                <button type="button" class="button button-primary" disabled>试听右耳</button>
+              </fieldset>
+            </div>
+            <div class="tool-actions">
+              <button type="button" id="stop-sample" class="button button-secondary button-small" disabled>停止播放</button>
+              <button type="button" id="fit-reset" class="button button-quiet button-small">重新测试</button>
+              <p id="sample-status" class="status-message" role="status"></p>
+            </div>
+            <p id="fit-result" role="status"></p>
+            <a href="https://support.apple.com/119849" target="_blank" rel="noopener noreferrer">AirPods Pro 官方贴合度测试</a>
+          </section>
+          <section id="care-check" class="tool-check" aria-labelledby="care-title" hidden>
+            <h3 id="care-title">除尘护理</h3>
+            <p class="muted">扫频用于检查杂音，清除灰尘仍需手动清洁。</p>
+            <label class="tool-checkbox"><input type="checkbox" id="confirm-sweep" autocomplete="off"> 我已取下耳机并调低音量</label>
+            <div class="tool-actions">
+              <button type="button" id="start-sweep" class="button button-secondary button-small" disabled>轻柔扫频</button>
+              <button type="button" id="stop-sweep" class="button button-secondary button-small" disabled>停止播放</button>
+              <p id="sweep-status" class="status-message" role="status"></p>
+            </div>
+            <label class="tool-checkbox"><input type="checkbox"> 取下耳机，断开电源，检查耳塞和网罩。</label>
+            <label class="tool-checkbox"><input type="checkbox"> 按厂商说明用柔软的干布清除表面灰尘，避免尖锐工具。</label>
+            <label class="tool-checkbox"><input type="checkbox"> 确认完全干燥后装回耳塞，再连接耳机。</label>
+            <div class="tool-actions">
+              <button type="button" id="save-care" class="button button-primary button-small" disabled>记录本次护理</button>
+              <button type="button" id="recheck-fit" class="button button-secondary button-small">清洁后复听</button>
+            </div>
+            <div id="care-history" role="status" hidden>
+              <span id="care-date"></span>
+              <button type="button" id="forget-care" class="button button-quiet button-small">清除护理记录</button>
+            </div>
+            <p id="care-status" class="status-message" role="status"></p>
+            <a href="https://support.apple.com/102672" target="_blank" rel="noopener noreferrer">AirPods 清洁指南</a>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="container page-section leaderboard standalone-page" aria-labelledby="leaderboard-title">
       <header class="section-header">
         <div class="section-heading">
           <h2 id="leaderboard-title">聆听排行榜</h2>

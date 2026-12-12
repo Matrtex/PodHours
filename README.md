@@ -29,12 +29,19 @@
 ### 在 iPhone 或 iPad 上使用
 
 1. 从 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 下载 `PodsStats.ipa`。发布包采用 ad-hoc 签名，需使用自己的签名配置重签。HealthKit、桌面小组件和 Watch 对签名能力的要求见[构建与签名](docs/BUILD.md)。
-2. 在 iPhone 上打开 App，允许读取「耳机音频暴露」。进入「今天」查看当天聆听时长，进入「统计」筛选耳机和日期。
+2. 在 iPhone 上打开 App，允许读取「耳机音频暴露」。进入「今天」查看当天聆听时长，点页首日期或两侧箭头切换日期。进入「统计」可筛选耳机和日期范围。
 3. 也可在 iPhone 的「健康 → 个人头像 → 导出所有健康数据」取得 `export.zip`，再到 PodsStats「个人」导入 ZIP 或 XML。已有的导出文件也可在 iPad 上导入。
 
 ### 在 Mac 或 Apple Vision Pro 上使用
 
-当前源码提供 macOS 14 和 visionOS 1 起的原生构建目标。两端都可在工具栏导入 Apple 健康 ZIP 或 XML，然后从侧栏选择耳机、切换统计周期或导出 CSV。Vision Pro 还可在授权后读取当前设备能访问的 HealthKit 耳机音频暴露记录。[构建与签名](docs/BUILD.md#构建-macos-和-visionos)包含对应的 Xcode 方案。
+Mac 需要 macOS 14 或更高版本。打开苹果菜单 →「关于本机」，按芯片或处理器名称选择安装包。
+
+| 「关于本机」所示硬件 | 下载安装包 |
+| --- | --- |
+| Apple M 系列芯片 | [Apple 芯片版 DMG（arm64）](https://github.com/Matrtex/PodHours/releases/latest/download/PodHours-macOS-Apple-Silicon-arm64.dmg) |
+| Intel 处理器 | [Intel 版 DMG（x86_64）](https://github.com/Matrtex/PodHours/releases/latest/download/PodHours-macOS-Intel-x86_64.dmg) |
+
+打开 DMG，将 PodsStats 拖到「应用程序」。Mac 和 Vision Pro 都可在工具栏导入 Apple 健康 ZIP 或 XML，然后从侧栏选择耳机、切换统计周期或导出 CSV。Vision Pro 支持 visionOS 1 及以上，还可在授权后读取当前设备能访问的 HealthKit 耳机音频暴露记录。[构建与签名](docs/BUILD.md#构建-macos-和-visionos)
 
 ### 在浏览器里使用
 
@@ -46,6 +53,8 @@
 
 当前源码包含 Windows、Linux 和 Android 应用。桌面端与 Android 将报告工作台打包到本机，可打开 Apple 健康 ZIP 或 XML。Android 还能查看系统公开的音频输出，在 Surface Duo 和兼容折叠设备的双屏窗口中避开铰链。各平台的数据能力和构建命令见[平台与分发](docs/BUILD.md#平台与分发)。
 
+Windows 同时提供 x64 安装版和便携版。文件名以 `-setup.exe` 结尾的安装版可选安装位置，并可通过系统设置卸载。
+
 Apple Watch 伴侣随 IPA 提供。Wear OS 手表使用独立 APK，配对 Android 手机并导入报告后即可按需发送摘要。安装和同步步骤见[使用指南](docs/USAGE.md#wear-os-手表)。
 
 ## 主要功能
@@ -55,6 +64,8 @@ Apple Watch 伴侣随 IPA 提供。Wear OS 手表使用独立 APK，配对 Andro
 | 看今天和过往 | 今天概览、日历会话、聆听时段、日均、音量和来源设备统计，支持按日期及耳机筛选。 |
 | 整理耳机 | iOS 支持校正型号、分组、合并与撤销、隐藏后恢复，也可以用相同日期范围对比两副耳机。 |
 | 查阅音频设备 | 无需导入健康数据即可按品牌、别名、型号编号和类型查目录。网页和 App 共用已收录的型号实拍，原生端可查看系统当前的音频输出。 |
+| 检测与查找 | iPhone 和 iPad 显示本机与当前输出，可记住蓝牙设备并复检。支持的 AirPods 可检查空间音频和头部动作，定位与响铃由 Apple「查找」处理。Android 手机可打开蓝牙设置和 Google 查找。 |
+| [耳机工具](docs/USAGE.md#耳机工具) | 手机、平板、电脑、网页、Vision Pro 和两种手表均可对比降噪前后听感、逐耳检查贴合、记录清洁护理。可在取下耳机后用短扫频检查杂音。 |
 | 回顾和分享 | 查看年度报告与个人纪录。网页海报提供三种配色、两种比例和中英文选项，也可下载 CSV。 |
 | 探索聆听习惯 | 查看聆听里程碑和每周节奏热图，或在 iPhone、iPad 的「今天」随机回顾一个有记录的日期。 |
 | 聆听分析 | 在本机查看统计摘要。可用 Apple Intelligence 或导入官方 Qwen 权重离线生成解读，Qwen 入口适用于国行设备。 |
@@ -80,6 +91,8 @@ Apple Watch 伴侣随 IPA 提供。Wear OS 手表使用独立 APK，配对 Andro
 | `server/leaderboard.py` | 提供网页与排行榜 API，使用 SQLite 保存公开榜单。 |
 | `project.yml`、`tools/`、`.github/workflows/` | 生成 Xcode 工程、构建 IPA 和运行 CI。 |
 
+耳机工具可独立运行，入口与播放生命周期由各平台界面管理。Apple 共用 `Shared/AudioOutputReader.swift`、`HeadphoneChecksView.swift` 和 `HeadphoneSamplePlayer.swift`，iOS 专属的动作检测在 `AppleHeadphoneTools.swift`。网页、桌面和 Android 手机复用 `server/web/` 下的 `audio-devices.js`、`headphone-tools.js` 和 `headphone-player.js`。Android 手机与 Wear OS 共用 `AudioOutputs.java`，手机通过同源消息通道提供设备快照，手表用 `HeadphoneTone.java` 直接播放。
+
 在支持的 macOS 和 Xcode 环境生成工程，然后打开 `PodsStats.xcodeproj`。
 
 ```bash
@@ -104,3 +117,22 @@ open PodsStats.xcodeproj
 本项目源自 [erdong97/podhours-local](https://github.com/erdong97/podhours-local)。[MIT 许可证](LICENSE)适用于 Matrtex 有权授权的原创贡献。上游仓库尚未刊载许可证，上游代码的授权由其权利人决定。
 
 网页随附依赖的许可证见 [第三方声明](server/web/vendor/NOTICE)。构建和服务端依赖保留各自的许可证。
+
+## Star 趋势
+
+<p align="center">
+  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="Matrtex/PodHours 的 GitHub Star 数量随时间的变化">
+    </picture>
+  </a>
+</p>
+
+## 贡献者
+
+<p align="center">
+  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="Matrtex/PodHours 贡献者头像，点击查看贡献统计">
+  </a>
+</p>

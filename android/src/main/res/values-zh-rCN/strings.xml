@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="audio_outputs">音频输出</string>
+    <string name="device_action_error">此设备无法打开所选设置或链接。</string>
     <string name="available_outputs">可用音频输出</string>
     <string name="selected_media_outputs">Android 报告的媒体输出</string>
     <string name="no_audio_outputs">Android 未报告任何音频输出。</string>

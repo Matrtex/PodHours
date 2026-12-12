@@ -52,6 +52,7 @@ struct ListeningPage<Content: View>: View {
     var onRefresh: (() async -> Void)? = nil
     var wallpaper: WallpaperPage? = nil
     var maximumWidth: CGFloat = 860
+    var loadingMessage: String? = nil
     @ViewBuilder let content: () -> Content
     @Environment(\.horizontalSizeClass) private var horizontalSize
 
@@ -60,15 +61,23 @@ struct ListeningPage<Content: View>: View {
             let horizontalPadding: CGFloat = horizontalSize == .regular ? 32 : 20
             let pageWidth = min(viewport.size.width, horizontalSize == .regular ? maximumWidth : 640)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    content()
+                if let loadingMessage {
+                    ProgressView(loadingMessage)
+                        .tint(ListeningTheme.accent)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, horizontalPadding)
+                        .frame(maxWidth: .infinity, minHeight: viewport.size.height, alignment: .center)
+                } else {
+                    LazyVStack(alignment: .leading, spacing: 18) {
+                        content()
+                    }
+                    .environment(\.listeningContentWidth, max(0, pageWidth - horizontalPadding * 2))
+                    .padding(.horizontal, horizontalPadding)
+                    .padding(.top, 16)
+                    .padding(.bottom, 32)
+                    .frame(maxWidth: pageWidth, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
-                .environment(\.listeningContentWidth, max(0, pageWidth - horizontalPadding * 2))
-                .padding(.horizontal, horizontalPadding)
-                .padding(.top, 16)
-                .padding(.bottom, 32)
-                .frame(maxWidth: pageWidth, alignment: .leading)
-                .frame(maxWidth: .infinity)
             }
         }
     }
@@ -188,6 +197,74 @@ extension View {
 
     func listeningActionStyle(prominent: Bool = false) -> some View {
         modifier(ListeningActionStyle(prominent: prominent))
+    }
+
+    func listeningSegmentedPicker() -> some View {
+        modifier(ListeningSegmentedPicker())
+    }
+}
+
+/// 分段控件无法折行，译文或字号超出可用宽度时改用系统菜单。
+private struct ListeningSegmentedPicker: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        if typeSize.isAccessibilitySize {
+            content.pickerStyle(.menu)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                content.pickerStyle(.segmented)
+                content.pickerStyle(.menu)
+            }
+        }
+    }
+}
+
+struct ListeningLanguagePicker: View {
+    let title: String
+    @Binding var selection: String
+
+    private var selectedName: String {
+        L10n.languages.first { $0.code == selection }?.label ?? selection
+    }
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) {
+                ForEach(L10n.languages, id: \.code) { language in
+                    Text(language.label).tag(language.code)
+                }
+            }
+        } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text(title)
+                    Spacer(minLength: 12)
+                    languageValue
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title)
+                    languageValue
+                }
+            }
+            .foregroundStyle(ListeningTheme.text)
+            .multilineTextAlignment(.leading)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(selectedName)
+    }
+
+    private var languageValue: some View {
+        HStack(spacing: 6) {
+            Text(selectedName)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.caption.weight(.semibold))
+        }
+        .foregroundStyle(ListeningTheme.accent)
     }
 }
 

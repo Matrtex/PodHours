@@ -73,7 +73,7 @@ struct DailyTimeline: View {
             Picker(L10n.text("24 小时分布"), selection: $style) {
                 ForEach(TimelineStyle.allCases) { Text($0.label).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .listeningSegmentedPicker()
             switch style {
             case .ring:
                 HourlyRing(hourly: stats.library.hourlyTotals)

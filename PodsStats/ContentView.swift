@@ -120,8 +120,10 @@ struct ContentView: View {
     @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
     @State private var selectedDevice = ""
     @State private var tab: ListeningTab = .today
+    @State private var overviewDay: Date?
     @State private var loading = false
     @State private var hasLoaded = false
+    @State private var requestingPermissions = false
     @State private var showReadRecovery = false
     @State private var errorText: String? = nil
     @State private var lastUpdated: Date? = nil
@@ -158,6 +160,7 @@ struct ContentView: View {
                 await restoreImport()
                 if source == .health {
                     if UserDefaults.standard.bool(forKey: "health.readInProgress") {
+                        errorText = L10n.text("上一次读取中断。可先读取较短的历史，再到个人页扩大范围。")
                         showReadRecovery = true
                     } else {
                         await load()
@@ -174,6 +177,7 @@ struct ContentView: View {
             }
             .onChange(of: source) { value in
                 selectedDevice = ""
+                overviewDay = nil
                 refreshSnapshot()
                 if value == .health { Task { await load() } }
             }
@@ -189,7 +193,8 @@ struct ContentView: View {
                 if source == .health { Task { await load() } }
             }
             .onChange(of: scenePhase) { phase in
-                if phase == .active {
+                // 连续授权弹窗会反复激活场景，避免每次关闭弹窗都读取整段健康记录。
+                if phase == .active && !requestingPermissions {
                     Task { await ListeningReminder.shared.refresh() }
                     if source == .health && hasLoaded { Task { await load() } }
                 }
@@ -227,10 +232,12 @@ struct ContentView: View {
         switch destination {
         case .today:
             TodayView(combined: combined, devices: devices,
-                      hasLoaded: source == .imported || hasLoaded,
+                      hasLoaded: source == .imported || hasLoaded || errorText != nil,
                       errorText: source == .health ? errorText : nil,
                       lastUpdated: source == .health ? lastUpdated : nil,
-                      anchor: anchor, source: source, onRefresh: refresh)
+                      anchor: anchor, source: source,
+                      coverageStart: source == .health ? health?.coverageStart : nil,
+                      selectedDay: $overviewDay, onRefresh: refresh)
                 .listeningBarBackground(for: .tabBar)
         case .reports:
             StatsTabView(combined: combined, devices: devices, anchor: anchor,
@@ -246,8 +253,9 @@ struct ContentView: View {
             }
         case .profile:
             NavigationStack {
-                SettingsView(source: $source, combined: combined, devices: devices, backup: backup, importing: importing, importFile: startImport,
-                             removeImport: removeImport, importError: importError)
+                SettingsView(source: $source, requestingPermissions: $requestingPermissions,
+                             combined: combined, devices: devices, backup: backup, importing: importing,
+                             importFile: startImport, removeImport: removeImport, importError: importError)
                     .toolbar(.hidden, for: .navigationBar)
                     .listeningBarBackground(for: .tabBar)
             }
@@ -339,6 +347,7 @@ struct ContentView: View {
     private func load() async {
         if loading { return }
         loading = true
+        if !hasLoaded { errorText = nil }
         UserDefaults.standard.set(true, forKey: "health.readInProgress")
         defer {
             UserDefaults.standard.removeObject(forKey: "health.readInProgress")
@@ -388,6 +397,7 @@ struct ContentView: View {
     }
 
     private func openDailySummary() async {
+        overviewDay = nil
         tab = .today
         if hasLoaded { await refresh() }
     }
@@ -429,6 +439,7 @@ struct ContentView: View {
                 backup = export
                 imported = data
                 selectedDevice = ""
+                overviewDay = nil
                 source = .imported
                 refreshSnapshot()
                 tab = .reports

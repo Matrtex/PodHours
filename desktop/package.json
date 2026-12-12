@@ -1,6 +1,6 @@
 {
   "name": "podhours-desktop",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "description": "Private listening reports for Windows and Linux",
   "author": "PodHours",
@@ -8,7 +8,7 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "package:win": "electron-builder --win portable --x64 --publish never",
+    "package:win": "electron-builder --win --x64 --publish never",
     "package:linux": "electron-builder --linux AppImage --x64 --publish never",
     "package:linux:archive": "electron-builder --linux tar.gz --x64 --publish never"
   },
@@ -26,9 +26,14 @@
     ],
     "directories": { "output": "dist" },
     "win": {
-      "target": "portable",
+      "target": ["portable", "nsis"],
       "icon": "../docs/images/podsstats-icon.png",
       "artifactName": "PodHours-${version}-windows-${arch}.exe"
+    },
+    "nsis": {
+      "artifactName": "PodHours-${version}-windows-${arch}-setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     },
     "linux": {
       "target": "AppImage",

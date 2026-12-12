@@ -67,31 +67,38 @@ final class HealthCorrelationReader {
     private let store = HKHealthStore()
     private let calendar = StatsEngine().calendar
 
-    func fetch(from start: Date, to end: Date, listeningByDay: [String: Double],
-               listeningSources: [String] = []) async throws -> HealthCorrelationSnapshot {
-        guard HKHealthStore.isHealthDataAvailable() else { throw ReadError.unavailable }
-        guard end > start else { throw ReadError.noData }
-
+    private static let quantityTypes: [(HKQuantityType, HKStatisticsOptions, HKUnit)] = {
         let quantities: [(HKQuantityTypeIdentifier, HKStatisticsOptions, HKUnit)] = [
             (.stepCount, .cumulativeSum, .count()),
             (.appleExerciseTime, .cumulativeSum, HKUnit.minute()),
             (.restingHeartRate, .discreteAverage, HKUnit.count().unitDivided(by: HKUnit.minute())),
             (.heartRateVariabilitySDNN, .discreteAverage, .secondUnit(with: HKMetricPrefix.milli))
         ]
-        let quantityTypes = quantities.compactMap { identifier, options, unit in
+        return quantities.compactMap { identifier, options, unit in
             HKQuantityType.quantityType(forIdentifier: identifier).map { ($0, options, unit) }
         }
-        let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
-        var readTypes = Set<HKObjectType>(quantityTypes.map { $0.0 as HKObjectType })
-        if let sleepType { readTypes.insert(sleepType) }
-        try await store.requestAuthorization(toShare: [], read: readTypes)
+    }()
+    private static let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
+
+    /// 权限管理和实际查询共用同一组只读指标。
+    static var readTypes: Set<HKObjectType> {
+        var types = Set<HKObjectType>(quantityTypes.map { $0.0 as HKObjectType })
+        if let sleepType { types.insert(sleepType) }
+        return types
+    }
+
+    func fetch(from start: Date, to end: Date, listeningByDay: [String: Double],
+               listeningSources: [String] = []) async throws -> HealthCorrelationSnapshot {
+        guard HKHealthStore.isHealthDataAvailable() else { throw ReadError.unavailable }
+        guard end > start else { throw ReadError.noData }
+        try await store.requestAuthorization(toShare: [], read: Self.readTypes)
 
         var daily: [String: [String: Double]] = [:]
         var sourceNames = Set<String>()
         sourceNames.formUnion(listeningSources.filter { !$0.isEmpty })
         var firstError: Error?
         var successfulQueries = 0
-        for (type, options, unit) in quantityTypes {
+        for (type, options, unit) in Self.quantityTypes {
             do {
                 let values = try await dailyValues(type: type, options: options, unit: unit, from: start, to: end)
                 successfulQueries += 1
@@ -100,7 +107,7 @@ final class HealthCorrelationReader {
                 if firstError == nil { firstError = error }
             }
         }
-        if let sleepType {
+        if let sleepType = Self.sleepType {
             do {
                 let sleep = try await sleepValues(type: sleepType, from: start, to: end)
                 successfulQueries += 1
@@ -228,7 +235,7 @@ struct HealthCorrelationView: View {
                     Text(L10n.text("近 30 天")).tag(30)
                     Text(L10n.text("近 90 天")).tag(90)
                 }
-                .pickerStyle(.segmented)
+                .listeningSegmentedPicker()
                 .disabled(loading)
                 .onChange(of: periodDays) { _ in
                     snapshot = nil

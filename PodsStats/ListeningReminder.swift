@@ -73,6 +73,15 @@ final class ListeningReminder: ObservableObject {
         }
     }
 
+    /// 申请通知权限与创建定时提醒分开，便于在设置中单独授权。
+    func requestAuthorizationIfNeeded() async throws {
+        authorization = await center.notificationSettings().authorizationStatus
+        if authorization == .notDetermined {
+            _ = try await center.requestAuthorization(options: [.alert, .sound])
+            authorization = await center.notificationSettings().authorizationStatus
+        }
+    }
+
     func setEnabled(_ value: Bool, minute: Int) async {
         guard !busy else { return }
         busy = true
@@ -85,11 +94,7 @@ final class ListeningReminder: ObservableObject {
         }
 
         do {
-            authorization = await center.notificationSettings().authorizationStatus
-            if authorization == .notDetermined {
-                _ = try await center.requestAuthorization(options: [.alert, .sound])
-                authorization = await center.notificationSettings().authorizationStatus
-            }
+            try await requestAuthorizationIfNeeded()
             guard canSchedule else { return }
             try await center.add(makeRequest(minute))
             saveMinute(minute)

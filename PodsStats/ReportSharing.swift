@@ -128,30 +128,15 @@ struct ReportPosterActions: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 10))
-        layout {
-            Button {
-                saving = true
-                Task { await saveToPhotos() }
-            } label: {
-                Group {
-                    if saving {
-                        ProgressView(L10n.text("正在保存…"))
-                    } else {
-                        Label(L10n.text("保存到相册"), systemImage: "arrow.down.to.line")
-                    }
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 8) { actions }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { actions }
+                    VStack(spacing: 8) { actions }
                 }
-                .frame(maxWidth: .infinity)
             }
-            .listeningActionStyle()
-            .disabled(saving)
-            ShareLink(item: image, preview: SharePreview(title, image: Image(uiImage: preview))) {
-                Label(L10n.text("分享图片"), systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .listeningActionStyle(prominent: true)
         }
         .controlSize(.large)
         .padding()
@@ -164,12 +149,35 @@ struct ReportPosterActions: View {
         }
     }
 
+    @ViewBuilder
+    private var actions: some View {
+        Button {
+            saving = true
+            Task { await saveToPhotos() }
+        } label: {
+            Group {
+                if saving {
+                    ProgressView(L10n.text("正在保存…"))
+                } else {
+                    Label(L10n.text("保存到相册"), systemImage: "arrow.down.to.line")
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .listeningActionStyle()
+        .disabled(saving)
+        ShareLink(item: image, preview: SharePreview(title, image: Image(uiImage: preview))) {
+            Label(L10n.text("分享图片"), systemImage: "square.and.arrow.up")
+                .frame(maxWidth: .infinity)
+        }
+        .listeningActionStyle(prominent: true)
+    }
+
     @MainActor
     private func saveToPhotos() async {
         defer { saving = false }
         // 从用户主动保存进入，只请求向照片图库添加文件的权限。
-        let status = PHPhotoLibrary.authorizationStatus(for: .addOnly)
-        let access = status == .notDetermined ? await PHPhotoLibrary.requestAuthorization(for: .addOnly) : status
+        let access = await AppPermissions.requestPhotoAccess()
         guard access == .authorized || access == .limited else {
             saveNotice = L10n.text("未获准添加照片。请在系统设置中允许后重试。")
             return
@@ -258,7 +266,7 @@ struct ShareReportView: View {
                 Picker(L10n.text("图片比例"), selection: $ratio) {
                     ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .listeningSegmentedPicker()
                 Picker(L10n.text("分享卡样式"), selection: $style) {
                     Text(L10n.text("主题")).tag(CardStyle.theme)
                     Text(L10n.text("钴蓝")).tag(CardStyle.blue)
@@ -267,11 +275,7 @@ struct ShareReportView: View {
                 }
                 Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
                 Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)
-                Picker(L10n.text("分享卡语言"), selection: $language) {
-                    ForEach(L10n.languages, id: \.code) { language in
-                        Text(language.label).tag(language.code)
-                    }
-                }
+                ListeningLanguagePicker(title: L10n.text("分享卡语言"), selection: $language)
                 if let activeCard {
                     Image(uiImage: activeCard.preview).resizable().scaledToFit()
                         .frame(maxWidth: 340).frame(maxWidth: .infinity)

@@ -1,3 +1,3 @@
 "NSHealthShareUsageDescription" = "Læs headphone lyd eksponering for at beregne lytterapporter om denne device. Hvis du slutter sig til den offentlige leaderboard, dit kaldenavn og lytte minutter for hver periode er shared.";
-"NSMotionUsageDescription" = "Flyt snebolde med enhed tilt , når Winter Snowfall er muligt.";
+"NSMotionUsageDescription" = "Flyt snebolde med enhed tilt , når Winter Snowfall er muligt. Når du starter en kontrol, aflæses også bevægelser fra kompatible hovedtelefoner.";
 "NSPhotoLibraryAddUsageDescription" = "Tilfører lytterapporter og ranking plakater til Fotos , når du vælger at gemme dem .";

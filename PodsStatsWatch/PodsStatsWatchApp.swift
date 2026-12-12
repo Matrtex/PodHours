@@ -37,12 +37,18 @@ private struct WatchListeningView: View {
                         .font(.footnote)
                 }
                 syncControls
+                NavigationLink {
+                    HeadphoneChecksView()
+                } label: {
+                    Label(localized("耳机工具"), systemImage: "headphones")
+                }
                 if let snapshot {
                     ForEach(snapshot.headphones ?? []) { device in
                         deviceLink(device, snapshot: snapshot)
                     }
                 }
             }
+            .lineLimit(nil)
             .navigationTitle("PodsStats")
         }
         .environment(\.locale, locale)
@@ -71,6 +77,7 @@ private struct WatchListeningView: View {
             Label(formatted("更新于 %@", date), systemImage: "clock")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -86,6 +93,8 @@ private struct WatchListeningView: View {
             .navigationTitle(device.name)
         } label: {
             Label(device.name, systemImage: device.iconName ?? "headphones")
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
         }
     }
 
@@ -122,6 +131,7 @@ private struct WatchListeningView: View {
         Label(localized(key), systemImage: symbol)
             .font(.caption2)
             .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func summary(_ title: String, _ seconds: Double?) -> some View {

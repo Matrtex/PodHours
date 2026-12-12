@@ -1,11 +1,11 @@
 import SwiftUI
 
-#if os(macOS)
-import CoreAudio
-import CoreFoundation
-#else
+#if !os(macOS)
 import AVFAudio
 import Combine
+#endif
+#if os(iOS)
+import UIKit
 #endif
 
 struct AudioOutputView: View {
@@ -13,10 +13,20 @@ struct AudioOutputView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var snapshot: AudioOutputReader.Snapshot?
     @State private var showsDirectory = false
+    #if os(iOS)
+    @AppStorage("headphoneTools.rememberedOutputs") private var storedOutputs = Data()
+
+    private var rememberedOutputs: [RememberedAudioOutput] {
+        (try? JSONDecoder().decode([RememberedAudioOutput].self, from: storedOutputs)) ?? []
+    }
+    #endif
 
     var body: some View {
         NavigationStack {
             List {
+                #if os(iOS)
+                localDeviceSection
+                #endif
                 switch snapshot {
                 case nil:
                     ProgressView()
@@ -28,11 +38,21 @@ struct AudioOutputView: View {
                         Label(L10n.text("暂无可用音频输出"), systemImage: "speaker.slash")
                             .foregroundStyle(.secondary)
                     }
-                    ForEach(outputs.indices, id: \.self) { index in
-                        outputSection(outputs[index])
-                    }
+                    ForEach(outputs) { outputSection($0) }
                 }
+                #if os(iOS)
+                if case .some(.outputs(let outputs)) = snapshot,
+                   outputs.contains(where: { isAirPods($0) }) {
+                    AirPodsToolsSection()
+                }
+                findDevicesSection
+                #endif
                 Section {
+                    NavigationLink {
+                        HeadphoneChecksView()
+                    } label: {
+                        Label(L10n.text("耳机工具"), systemImage: "headphones")
+                    }
                     Button { showsDirectory = true } label: {
                         Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
                     }
@@ -91,125 +111,102 @@ struct AudioOutputView: View {
                     LabeledContent(L10n.text("目录型号"), value: product.name)
                 }
             }
+            #if os(iOS)
+            if output.spatialAudioSupported == true {
+                Label(L10n.text("当前输出支持空间音频"), systemImage: "spatial.audio")
+            }
+            if canRemember(output), !rememberedOutputs.contains(where: { $0.id == output.id }) {
+                Button {
+                    save(rememberedOutputs + [.init(id: output.id, name: output.name, lastSeen: Date())])
+                } label: {
+                    Label(L10n.text("记住此音频输出"), systemImage: "plus.circle")
+                }
+            }
+            #endif
         }
     }
 
     private func refresh() {
         snapshot = AudioOutputReader.read()
+        #if os(iOS)
+        guard case .some(.outputs(let outputs)) = snapshot else { return }
+        let recorded = rememberedOutputs
+        let now = Date()
+        let updated = recorded.map { device in
+            guard let output = outputs.first(where: { $0.id == device.id && canRemember($0) }) else { return device }
+            return RememberedAudioOutput(id: device.id, name: output.name, lastSeen: now)
+        }
+        if updated != recorded { save(updated) }
+        #endif
     }
-}
 
-private struct AudioOutput {
-    let name: String
-    let modelIdentifier: String?
-    let connection: Connection
+    #if os(iOS)
+    private var localDeviceSection: some View {
+        Section(L10n.text("本机设备")) {
+            Label(UIDevice.current.localizedModel, systemImage: UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")
+            LabeledContent(L10n.text("系统版本"), value: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)")
+        }
+    }
 
-    enum Connection: String {
-        case builtIn = "系统内置"
-        case headphones = "有线耳机"
-        case bluetooth = "蓝牙"
-        case airPlay = "AirPlay"
-        case hdmi = "HDMI"
-        case displayPort = "DisplayPort"
-        case usb = "USB"
-        case car = "车载音频"
-        case line = "线路输出"
-        case digital = "数字音频"
-        case virtual = "虚拟输出"
-        case aggregate = "聚合音频"
-        case unknown = "未知连接"
-
-        var title: String { L10n.text(rawValue) }
-
-        var symbol: String {
-            switch self {
-            case .headphones: return "headphones"
-            case .airPlay: return "airplayaudio"
-            case .hdmi, .displayPort: return "display"
-            case .car: return "car"
-            default: return "speaker.wave.2"
+    private var findDevicesSection: some View {
+        Section {
+            Button(action: refresh) {
+                Label(L10n.text("检测已记住的设备"), systemImage: "dot.radiowaves.left.and.right")
             }
+            .disabled(rememberedOutputs.isEmpty)
+            ForEach(rememberedOutputs) { device in
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(device.name).font(.headline)
+                    Text(detectionStatus(for: device))
+                    Text(L10n.format("最近本机检测：%@", device.lastSeen.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))))
+                }
+                .font(.footnote)
+                .swipeActions {
+                    Button(role: .destructive) {
+                        save(rememberedOutputs.filter { $0.id != device.id })
+                    } label: {
+                        Label(L10n.text("移除此记住的设备"), systemImage: "trash")
+                    }
+                }
+                .contextMenu {
+                    Button(role: .destructive) {
+                        save(rememberedOutputs.filter { $0.id != device.id })
+                    } label: {
+                        Label(L10n.text("移除此记住的设备"), systemImage: "trash")
+                    }
+                }
+            }
+            Link(destination: URL(string: "https://www.icloud.com/find")!) {
+                Label(L10n.text("打开 iCloud 查找设备"), systemImage: "location")
+            }
+            Link(destination: URL(string: "https://support.apple.com/109020")!) {
+                Label(L10n.text("Apple 查找 AirPods 指南"), systemImage: "lifepreserver")
+            }
+        } header: {
+            Text(L10n.text("查找设备"))
+        } footer: {
+            Text(L10n.text("本机检测仅匹配当前音频输出。地图、查找网络和耳机响铃可在 Apple「查找 → 设备」查看。"))
         }
     }
-}
 
-private enum AudioOutputReader {
-    enum Snapshot {
-        case outputs([AudioOutput])
-        case unavailable
+    private func detectionStatus(for device: RememberedAudioOutput) -> String {
+        guard case .some(.outputs(let current)) = snapshot else { return L10n.text("无法读取音频输出") }
+        return L10n.text(current.contains { $0.id == device.id } ? "当前正在输出" : "当前输出未匹配")
     }
 
-    #if os(macOS)
-    static func read() -> Snapshot {
-        var address = property(kAudioHardwarePropertyDefaultOutputDevice)
-        var device = AudioObjectID(kAudioObjectUnknown)
-        var size = UInt32(MemoryLayout<AudioObjectID>.size)
-        let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device)
-        guard status == noErr else { return .unavailable }
-        guard device != AudioObjectID(kAudioObjectUnknown) else { return .outputs([]) }
-
-        let name = stringProperty(kAudioObjectPropertyName, of: device) ?? L10n.text("音频输出")
-        let model = stringProperty(kAudioObjectPropertyModelName, of: device)
-            ?? stringProperty(kAudioDevicePropertyModelUID, of: device)
-        return .outputs([AudioOutput(name: name, modelIdentifier: model, connection: connection(of: device))])
+    private func canRemember(_ output: AudioOutput) -> Bool {
+        !output.id.isEmpty && output.connection == .bluetooth
     }
 
-    private static func property(_ selector: AudioObjectPropertySelector) -> AudioObjectPropertyAddress {
-        AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
-                                   mElement: kAudioObjectPropertyElementMain)
+    private func isAirPods(_ output: AudioOutput) -> Bool {
+        guard output.connection == .bluetooth else { return false }
+        if let product = HeadphoneCatalog.product(for: output.name),
+           product.brand == "Apple", product.name.hasPrefix("AirPods") { return true }
+        return output.name.localizedCaseInsensitiveContains("AirPods")
     }
 
-    private static func stringProperty(_ selector: AudioObjectPropertySelector, of device: AudioObjectID) -> String? {
-        var address = property(selector)
-        guard AudioObjectHasProperty(device, &address) else { return nil }
-        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
-        var value: Unmanaged<CFString>?
-        let status = AudioObjectGetPropertyData(device, &address, 0, nil, &size, &value)
-        guard status == noErr, let value else { return nil }
-        // HAL 将 CFString 的所有权移交给读取方。
-        let text = (value.takeRetainedValue() as String).trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? nil : text
-    }
-
-    private static func connection(of device: AudioObjectID) -> AudioOutput.Connection {
-        var address = property(kAudioDevicePropertyTransportType)
-        var transport: UInt32 = 0
-        var size = UInt32(MemoryLayout<UInt32>.size)
-        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &transport) == noErr else { return .unknown }
-        switch transport {
-        case kAudioDeviceTransportTypeBuiltIn: return .builtIn
-        case kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE: return .bluetooth
-        case kAudioDeviceTransportTypeAirPlay: return .airPlay
-        case kAudioDeviceTransportTypeHDMI: return .hdmi
-        case kAudioDeviceTransportTypeDisplayPort: return .displayPort
-        case kAudioDeviceTransportTypeUSB: return .usb
-        case kAudioDeviceTransportTypeThunderbolt, kAudioDeviceTransportTypeFireWire: return .digital
-        case kAudioDeviceTransportTypeVirtual: return .virtual
-        case kAudioDeviceTransportTypeAggregate: return .aggregate
-        default: return .unknown
-        }
-    }
-    #else
-    static func read() -> Snapshot {
-        // 仅观察系统报告的输出路由，保持原有音频会话状态。
-        .outputs(AVAudioSession.sharedInstance().currentRoute.outputs.map { port in
-            AudioOutput(name: port.portName, modelIdentifier: nil, connection: connection(for: port.portType))
-        })
-    }
-
-    private static func connection(for port: AVAudioSession.Port) -> AudioOutput.Connection {
-        switch port {
-        case .builtInSpeaker, .builtInReceiver: return .builtIn
-        case .headphones: return .headphones
-        case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE: return .bluetooth
-        case .airPlay: return .airPlay
-        case .HDMI: return .hdmi
-        case .displayPort: return .displayPort
-        case .usbAudio: return .usb
-        case .carAudio: return .car
-        case .lineOut: return .line
-        default: return .unknown
-        }
+    private func save(_ devices: [RememberedAudioOutput]) {
+        if let data = try? JSONEncoder().encode(devices) { storedOutputs = data }
     }
     #endif
 }

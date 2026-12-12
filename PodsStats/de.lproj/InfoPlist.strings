@@ -1,3 +1,3 @@
 "NSHealthShareUsageDescription" = "Lesen Sie die Kopfhörer-Audiobelichtung, um Hörberichte auf diesem Gerät zu berechnen Wenn Sie der öffentlichen Rangliste beitreten, werden Ihr Spitzname und Ihre Hörminuten für jeden Zeitraum geteilt.";
-"NSMotionUsageDescription" = "Bewegen Sie die Schneebälle mit Gerätekippung, wenn Winter Snowfall aktiviert ist.";
+"NSMotionUsageDescription" = "Bewegen Sie die Schneebälle mit Gerätekippung, wenn Winter Snowfall aktiviert ist. Wenn du die Prüfung startest, liest die App auch Bewegungsdaten kompatibler Kopfhörer.";
 "NSPhotoLibraryAddUsageDescription" = "Fügt Hörberichte und Ranglistenposter zu „Fotos“ hinzu, wenn du sie speicherst.";

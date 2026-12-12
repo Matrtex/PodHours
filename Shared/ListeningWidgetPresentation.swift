@@ -73,32 +73,15 @@ struct ListeningWidgetPresentation: View {
     }
 
     @ViewBuilder private var content: some View {
-        #if os(watchOS)
-        if family == .accessoryCircular {
-            watchCircular
-        } else if family == .accessoryRectangular {
-            watchRectangular
-        } else {
-            standardContent
-        }
-        #else
-        standardContent
-        #endif
-    }
-
-    @ViewBuilder private var standardContent: some View {
         if family == .accessoryInline {
             Label("\(title) \(durationText)", systemImage: "headphones")
         } else if family == .accessoryCircular {
-            VStack(spacing: 2) {
-                Image(systemName: "headphones").font(.caption)
-                Text(durationText).font(.caption2.weight(.semibold)).minimumScaleFactor(0.65)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { AccessoryWidgetBackground() }
+            circularAccessory
+        } else if family == .accessoryRectangular {
+            rectangularAccessory
         } else {
             VStack(alignment: .leading, spacing: 5) {
-                Label(title, systemImage: "headphones").font(.caption.weight(.semibold)).lineLimit(1)
+                Label(title, systemImage: "headphones").font(.caption.weight(.semibold)).lineLimit(2)
                     .minimumScaleFactor(0.75)
                 Text(durationText).font(.title2.weight(.bold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.55)
                 trend(height: 15)
@@ -126,22 +109,25 @@ struct ListeningWidgetPresentation: View {
         }
     }
 
-    #if os(watchOS)
-    private var watchCircular: some View {
-        VStack(spacing: 1) {
-            Image(systemName: "headphones").font(.caption2)
-            ViewThatFits(in: .horizontal) {
-                Text(durationText).fixedSize()
-                if let duration, duration >= 3600 {
-                    let minutes = Int(duration / 60)
-                    VStack(spacing: 0) {
-                        Text("\(minutes / 60)h").lineLimit(1).minimumScaleFactor(0.65)
-                        Text("\(minutes % 60)m")
-                    }
+    private var circularAccessory: some View {
+        ViewThatFits {
+            VStack(spacing: 1) {
+                Image(systemName: "headphones")
+                Text(durationText)
+            }
+            .fixedSize()
+            if let duration, duration >= 3600 {
+                let minutes = Int(duration / 60)
+                VStack(spacing: 0) {
+                    Text("\(minutes / 60)h")
+                    Text("\(minutes % 60)m")
                 }
             }
-            .font(.caption2.weight(.semibold).monospacedDigit())
+            Text(durationText)
         }
+        .font(.caption2.weight(.semibold).monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.65)
         .padding(.horizontal, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { AccessoryWidgetBackground() }
@@ -149,33 +135,44 @@ struct ListeningWidgetPresentation: View {
         .accessibilityLabel("\(title) \(durationText)")
     }
 
-    private var watchRectangular: some View {
+    private var rectangularAccessory: some View {
         ViewThatFits(in: .vertical) {
+            #if os(watchOS)
             if let name = mostUsedHeadphone {
-                watchRectangle {
-                    Text("\(ListeningWidgetCopy(language: languageCode).mostUsed) · \(name)")
-                        .font(.caption2)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                accessorySummary {
+                    // 先缩短“最常用”的标记，设备名仍放不下时换成趋势图。
+                    let caption = "\(ListeningWidgetCopy(language: languageCode).mostUsed) · \(name)"
+                    ViewThatFits(in: .horizontal) {
+                        Text(caption)
+                            .font(.caption2)
+                            .fixedSize()
+                        Label(name, systemImage: "star.fill")
+                            .font(.caption2)
+                            .fixedSize()
+                            .accessibilityLabel(caption)
+                        trend(height: 8)
+                    }
                 }
             }
+            #endif
             if !series.isEmpty {
-                watchRectangle { trend(height: 8) }
+                accessorySummary { trend(height: 8) }
             }
-            watchRectangle { EmptyView() }
+            accessorySummary { EmptyView() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    private func watchRectangle<Detail: View>(@ViewBuilder detail: () -> Detail) -> some View {
+    private func accessorySummary<Detail: View>(@ViewBuilder detail: () -> Detail) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            Text(title).font(.caption2.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75)
             Text(durationText).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.65)
             detail()
         }
     }
 
+    #if os(watchOS)
     private var mostUsedHeadphone: String? {
         // 快照达到同步上限时可能省略其他耳机，保留总览以免误报最常用设备。
         guard let headphones = summary?.headphones, headphones.count < ListeningSnapshot.watchHeadphoneLimit else {

@@ -1,3 +1,3 @@
 "NSHealthShareUsageDescription" = "Lea la exposición de audio de auriculares para calcular los informes de escucha en este dispositivo. Si se une a la tabla de clasificación pública, su apodo y minutos de escucha para cada período son compartidos.";
-"NSMotionUsageDescription" = "Mueva las bolas de nieve con la inclinación del dispositivo cuando Winter Snowfall está habilitado.";
+"NSMotionUsageDescription" = "Mueva las bolas de nieve con la inclinación del dispositivo cuando Winter Snowfall está habilitado. La app también lee el movimiento de los auriculares compatibles al iniciar una comprobación.";
 "NSPhotoLibraryAddUsageDescription" = "Añade los informes de escucha y los carteles de clasificación a Fotos cuando decides guardarlos.";

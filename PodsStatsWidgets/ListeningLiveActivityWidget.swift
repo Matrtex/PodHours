@@ -19,6 +19,7 @@ struct ListeningLiveActivityWidget: Widget {
                     .font(.title3.weight(.semibold).monospacedDigit())
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
             }
             .padding()
             .widgetURL(ListeningActivityAttributes.summaryURL)
@@ -28,11 +29,13 @@ struct ListeningLiveActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     Label(summary.title, systemImage: "headphones")
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.7)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     summary.duration.font(.headline.monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     summary.details

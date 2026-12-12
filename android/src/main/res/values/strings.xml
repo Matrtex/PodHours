@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">PodHours</string>
     <string name="audio_outputs">Audio outputs</string>
+    <string name="device_action_error">This device cannot open the selected settings or link.</string>
     <string name="available_outputs">Available outputs</string>
     <string name="selected_media_outputs">Media outputs reported by Android</string>
     <string name="no_audio_outputs">Android did not report any audio outputs.</string>

@@ -1,6 +1,5 @@
 import { localeEvent, localizeStatus } from './locale.js';
-
-export const inAndroidApp = location.origin === 'https://appassets.androidplatform.net';
+import { canChooseOutput, hostName, inAndroidApp, platformName } from './audio-devices.js';
 
 export async function saveAndroidReport(blob, filename) {
   const bridge = window.PodHoursSave;
@@ -21,17 +20,6 @@ export async function saveAndroidReport(blob, filename) {
   } catch {
     localizeStatus(document.getElementById('report-export-status'), '无法保存报告。请更新 Android System WebView 或缩小文件。');
   }
-}
-
-function platformName() {
-  if (inAndroidApp) return 'Android';
-  const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
-  if (/Android/i.test(platform) || /Android/i.test(navigator.userAgent)) return 'Android';
-  if (/iPhone|iPad|iPod/i.test(platform) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)) return 'iOS / iPadOS';
-  if (/Win/i.test(platform)) return 'Windows';
-  if (/Mac/i.test(platform)) return 'macOS';
-  if (/Linux/i.test(platform)) return 'Linux';
-  return '';
 }
 
 function regionFromLocale() {
@@ -63,30 +51,12 @@ export function installImportSources(importFile) {
   const status = document.getElementById('import-source-status');
   const direct = document.getElementById('import-direct');
   const outputs = document.getElementById('import-outputs');
-  const detected = platformName();
   installGeoContext();
-  let model = '';
-  const renderPlatform = () => {
-    const label = model || detected;
-    if (label) localizeStatus(platform, '当前设备 · {value}', { value: label });
-  };
-  renderPlatform();
-  window.addEventListener(localeEvent, renderPlatform);
-  const hints = navigator.userAgentData;
-  if (typeof hints?.getHighEntropyValues === 'function') {
-    const readModel = async () => {
-      if (!sources.open) return;
-      sources.removeEventListener('toggle', readModel);
-      try {
-        const details = await hints.getHighEntropyValues(['model']);
-        if (typeof details.model === 'string') model = details.model.trim();
-        renderPlatform();
-      } catch {
-        // 权限受限或浏览器未公开机型时，继续显示原有平台名称。
-      }
-    };
-    sources.addEventListener('toggle', readModel);
+  function showHost(value) {
+    if (value) localizeStatus(platform, '当前设备 · {value}', { value });
   }
+  showHost(platformName());
+  sources.addEventListener('toggle', async () => showHost(await hostName()), { once: true });
   if (inAndroidApp) {
     localizeStatus(document.getElementById('import-history-capability'), 'Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件。');
   }
@@ -107,7 +77,7 @@ export function installImportSources(importFile) {
   }
 
   const media = navigator.mediaDevices;
-  if (!inAndroidApp && isSecureContext && typeof media?.selectAudioOutput === 'function') {
+  if (canChooseOutput) {
     outputs.hidden = false;
     outputs.addEventListener('click', async () => {
       try {

@@ -5,6 +5,7 @@ import HealthKit
 /// the same records the Health export XML contains, no export needed.
 /// Read-only: the app never writes anything to HealthKit.
 final class HealthKitReader {
+    static let exposureType = HKQuantityType.quantityType(forIdentifier: .headphoneAudioExposure)
     private let store = HKHealthStore()
 
     enum ReadError: Error {
@@ -17,8 +18,7 @@ final class HealthKitReader {
 
     /// 查询结果携带本次实际使用的起点，供统计区分缺失历史和零时长。
     func fetchWithCoverage(days: Int) async throws -> (samples: [RawSample], coverageStart: Date?) {
-        guard HKHealthStore.isHealthDataAvailable(),
-              let type = HKQuantityType.quantityType(forIdentifier: .headphoneAudioExposure) else {
+        guard HKHealthStore.isHealthDataAvailable(), let type = Self.exposureType else {
             throw ReadError.unavailable
         }
         let readTypes: Set<HKObjectType> = [type]
