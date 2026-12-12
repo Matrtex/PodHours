@@ -917,9 +917,10 @@ html[data-winter-snowcap="true"] :is(.snow-input-wrap, .select-field, .site-nav)
 }
 
 html[data-winter-snowcap="true"] .brand-mark::after {
-  inset-inline: 1px;
-  inset-block-end: calc(100% - 2px);
-  block-size: 6px;
+  inset-inline: 0;
+  inset-block-end: calc(100% - 8px);
+  block-size: 12px;
+  background: url("/assets/winter-snowcap-logo.svg") center bottom / 100% 100% no-repeat;
 }
 
 html[data-winter-snowcap="true"] :is(.download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command)::after {
