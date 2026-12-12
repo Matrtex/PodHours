@@ -9,14 +9,12 @@ struct PodsStatsPlatformApp: App {
 
     var body: some Scene {
         WindowGroup("PodsStats") {
-            let activeTheme = ThemeChoice(rawValue: themeRaw) ?? .system
             AppLockGate(lock: appLock) {
                 PlatformWorkspace(library: library, language: $language)
                     .task { await library.restore() }
             }
             .environment(\.locale, Locale(identifier: language))
             .environment(\.layoutDirection, L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight)
-            .preferredColorScheme(activeTheme.scheme)
         }
         .defaultSize(width: 1060, height: 740)
     }
