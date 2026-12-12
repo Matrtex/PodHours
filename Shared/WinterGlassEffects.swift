@@ -229,16 +229,7 @@ struct WinterFrostOverlay: View {
                     Gradient(colors: [frostFog.opacity(isDark ? 0.18 : 0.20), frostFog.opacity(0.05), .clear]),
                     center: CGPoint(x: w, y: 0),
                     startRadius: 1,
-                    endRadius: min(w * 0.34, 96)
-                )
-            )
-            graphics.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .radialGradient(
-                    Gradient(colors: [frostFog.opacity(isDark ? 0.09 : 0.11), .clear]),
-                    center: CGPoint(x: w * 0.90, y: min(h * 0.14, 18)),
-                    startRadius: 1,
-                    endRadius: min(w * 0.20, 62)
+                    endRadius: min(w * 0.36, 108)
                 )
             )
             graphics.fill(
@@ -247,129 +238,134 @@ struct WinterFrostOverlay: View {
                     Gradient(colors: [frostFog.opacity(isDark ? 0.14 : 0.16), frostFog.opacity(0.04), .clear]),
                     center: CGPoint(x: 0, y: h),
                     startRadius: 1,
-                    endRadius: min(w * 0.28, 78)
+                    endRadius: min(w * 0.24, 72)
                 )
             )
 
-            // 确定性伪随机生成仅位于右上角与左下角的非均匀斜向羽状冰晶与扇形霜尘
             func hash(_ seed: Int) -> CGFloat {
                 let x = sin(Double(seed) * 12.9898 + 78.233) * 43758.5453
                 return CGFloat(x - floor(x))
             }
 
-            var trBranches = Path()
-            let trStems: [(CGPoint, CGFloat, CGFloat)] = [
-                (CGPoint(x: w - 2, y: 2), .pi * 0.80, 32),
-                (CGPoint(x: w - 14, y: 1.5), .pi * 0.72, 24),
-                (CGPoint(x: w - 1.5, y: min(14, h * 0.26)), .pi * 0.90, 26),
-                (CGPoint(x: w - 2, y: min(26, h * 0.44)), .pi * 0.97, 17),
-                (CGPoint(x: max(w * 0.65, w - 30), y: 2), .pi * 0.62, 18)
-            ]
-            for (idx, item) in trStems.enumerated() {
-                let (origin, ang, len) = item
+            func addIceNeedle(_ path: inout Path, origin: CGPoint, angle: CGFloat, length: CGFloat, seedOffset: Int) {
                 let end = CGPoint(
-                    x: max(1, min(w - 1, origin.x + cos(ang) * len)),
-                    y: max(1, min(h - 1, origin.y + sin(ang) * len))
+                    x: max(0.5, min(w - 0.5, origin.x + cos(angle) * length)),
+                    y: max(0.5, min(h - 0.5, origin.y + sin(angle) * length))
                 )
-                trBranches.move(to: origin)
-                trBranches.addLine(to: end)
-                for step in 1...3 {
-                    let t = CGFloat(step) * 0.27
+                path.move(to: origin)
+                path.addLine(to: end)
+                let spurCount = 2 + Int(hash(seedOffset) * 2.5)
+                for k in 0..<spurCount {
+                    let t = min(0.86, max(0.18, 0.24 + CGFloat(k) * 0.24 + (hash(seedOffset + k + 1) - 0.5) * 0.1))
                     let bx = origin.x + (end.x - origin.x) * t
                     let by = origin.y + (end.y - origin.y) * t
                     for side in [-1.0, 1.0] {
-                        let sAng = ang + CGFloat(side) * (0.55 + hash(idx * 10 + step) * 0.40)
-                        let sLen = len * (0.40 - CGFloat(step) * 0.07)
-                        trBranches.move(to: CGPoint(x: bx, y: by))
-                        trBranches.addLine(to: CGPoint(
-                            x: max(1, min(w - 1, bx + cos(sAng) * sLen)),
-                            y: max(1, min(h - 1, by + sin(sAng) * sLen))
-                        ))
+                        if hash(seedOffset + k * 7 + (side > 0 ? 3 : 9)) < 0.68 {
+                            let sang = angle + CGFloat(side) * (0.64 + hash(seedOffset + k) * 0.30)
+                            let slen = length * (0.20 + hash(seedOffset + k + 5) * 0.16)
+                            path.move(to: CGPoint(x: bx, y: by))
+                            path.addLine(to: CGPoint(
+                                x: max(0.5, min(w - 0.5, bx + cos(sang) * slen)),
+                                y: max(0.5, min(h - 0.5, by + sin(sang) * slen))
+                            ))
+                        }
                     }
                 }
             }
 
+            var trCracks = Path()
+            // 沿顶部右半缘斜向下刺入的刚直冰针
+            let topStart = w * 0.58
+            for i in 0..<10 {
+                let t = CGFloat(i) / 9.0
+                let x0 = topStart + (w - topStart - 4) * t
+                let ang = CGFloat.pi * (0.56 + hash(20 + i) * 0.22)
+                let len = (7 + t * 18) * (0.8 + hash(30 + i) * 0.4)
+                addIceNeedle(&trCracks, origin: CGPoint(x: x0, y: 0.5), angle: ang, length: len, seedOffset: 100 + i * 13)
+            }
+            // 右上拐角密集交错叠织冰裂
+            for i in 0..<10 {
+                let onTop = i % 2 == 0
+                let x0 = onTop ? (w - 2 - hash(200 + i) * 28) : (w - 0.5)
+                let y0 = onTop ? 0.5 : (2 + hash(220 + i) * min(32, h * 0.45))
+                let ang = CGFloat.pi * (onTop ? (0.62 + hash(240 + i) * 0.30) : (0.78 + hash(260 + i) * 0.34))
+                let len = 12 + hash(280 + i) * 20
+                addIceNeedle(&trCracks, origin: CGPoint(x: x0, y: y0), angle: ang, length: len, seedOffset: 300 + i * 17)
+            }
+            // 沿右缘向下渐稀的短冰针
+            for i in 0..<5 {
+                let t = 1.0 - CGFloat(i) / 5.0
+                let y0 = min(h - 4, 24 + CGFloat(i) * (h * 0.14))
+                let ang = CGFloat.pi * (0.88 + hash(390 + i) * 0.24)
+                addIceNeedle(&trCracks, origin: CGPoint(x: w - 0.5, y: y0), angle: ang, length: 7 + t * 12, seedOffset: 400 + i * 11)
+            }
+
             graphics.stroke(
-                trBranches,
+                trCracks,
                 with: .radialGradient(
-                    Gradient(colors: [crystalTint.opacity(isDark ? 0.38 : 0.54), .clear]),
+                    Gradient(colors: [crystalTint.opacity(isDark ? 0.44 : 0.58), .clear]),
                     center: CGPoint(x: w, y: 0),
                     startRadius: 2,
-                    endRadius: min(w * 0.32, 74)
+                    endRadius: min(w * 0.36, 98)
                 ),
-                style: StrokeStyle(lineWidth: 0.50, lineCap: .round)
+                style: StrokeStyle(lineWidth: 0.52, lineCap: .butt)
             )
 
-            var blBranches = Path()
-            let blStems: [(CGPoint, CGFloat, CGFloat)] = [
-                (CGPoint(x: 2, y: h - 2), -.pi * 0.18, 26),
-                (CGPoint(x: 12, y: h - 1.5), -.pi * 0.28, 20),
-                (CGPoint(x: 1.5, y: max(h * 0.72, h - 14)), -.pi * 0.08, 18)
+            // 左下角扇区刚直交错冰裂纹
+            var blCracks = Path()
+            let blSeeds: [(CGPoint, CGFloat, CGFloat)] = [
+                (CGPoint(x: 1, y: h - 1), -.pi * 0.20, 26),
+                (CGPoint(x: 8, y: h - 0.5), -.pi * 0.31, 22),
+                (CGPoint(x: 0.5, y: h - 8), -.pi * 0.10, 22),
+                (CGPoint(x: 16, y: h - 0.5), -.pi * 0.38, 15),
+                (CGPoint(x: 0.5, y: max(h * 0.72, h - 18)), -.pi * 0.04, 15)
             ]
-            for (idx, item) in blStems.enumerated() {
-                let (origin, ang, len) = item
-                let end = CGPoint(
-                    x: max(1, min(w - 1, origin.x + cos(ang) * len)),
-                    y: max(1, min(h - 1, origin.y + sin(ang) * len))
-                )
-                blBranches.move(to: origin)
-                blBranches.addLine(to: end)
-                for step in 1...2 {
-                    let t = CGFloat(step) * 0.34
-                    let bx = origin.x + (end.x - origin.x) * t
-                    let by = origin.y + (end.y - origin.y) * t
-                    for side in [-1.0, 1.0] {
-                        let sAng = ang + CGFloat(side) * (0.55 + hash(50 + idx * 10 + step) * 0.35)
-                        let sLen = len * 0.34
-                        blBranches.move(to: CGPoint(x: bx, y: by))
-                        blBranches.addLine(to: CGPoint(
-                            x: max(1, min(w - 1, bx + cos(sAng) * sLen)),
-                            y: max(1, min(h - 1, by + sin(sAng) * sLen))
-                        ))
-                    }
-                }
+            for (idx, item) in blSeeds.enumerated() {
+                addIceNeedle(&blCracks, origin: item.0, angle: item.1, length: item.2, seedOffset: 500 + idx * 19)
             }
+            blCracks.move(to: CGPoint(x: 1, y: max(h * 0.7, h - 14)))
+            blCracks.addLine(to: CGPoint(x: 20, y: h - 2))
+            blCracks.move(to: CGPoint(x: 6, y: h - 0.5))
+            blCracks.addLine(to: CGPoint(x: 18, y: max(h * 0.65, h - 16)))
 
             graphics.stroke(
-                blBranches,
+                blCracks,
                 with: .radialGradient(
-                    Gradient(colors: [crystalTint.opacity(isDark ? 0.30 : 0.44), .clear]),
+                    Gradient(colors: [crystalTint.opacity(isDark ? 0.36 : 0.48), .clear]),
                     center: CGPoint(x: 0, y: h),
                     startRadius: 2,
-                    endRadius: min(w * 0.26, 58)
+                    endRadius: min(w * 0.24, 60)
                 ),
-                style: StrokeStyle(lineWidth: 0.46, lineCap: .round)
+                style: StrokeStyle(lineWidth: 0.48, lineCap: .butt)
             )
 
-            // 右上角与左下角扇形错落冰雾尘粒子
-            let trRadius = min(w * 0.26, 78)
-            let blRadius = min(w * 0.20, 62)
-            for idx in 0..<95 {
-                let theta = CGFloat.pi * (0.52 + hash(idx * 3 + 1) * 0.46)
-                let bias = 1.0 + 0.30 * sin((theta - .pi * 0.5) * 4.0)
-                let dist = pow(hash(idx * 3 + 2), 2.2) * trRadius * bias
+            // 细碎微方点冰晶雪尘
+            let trRadius = min(w * 0.32, 94)
+            let blRadius = min(w * 0.22, 62)
+            for idx in 0..<115 {
+                let theta = CGFloat.pi * (0.50 + hash(idx * 3 + 1) * 0.50)
+                let dist = pow(hash(idx * 3 + 2), 2.0) * trRadius
                 let x = w + cos(theta) * dist
                 let y = sin(theta) * (dist * min(0.85, h / max(w * 0.5, 40)))
-                guard x > 0 && y > 0 && x < w && y < h else { continue }
-                let r: CGFloat = 0.24 + hash(idx * 3 + 3) * 0.36
-                let fade = max(0.08, 1.0 - dist / max(1, trRadius))
+                guard x > 0 && y > 0 && x < w - 1 && y < h - 1 else { continue }
+                let s: CGFloat = 0.55 + hash(idx * 3 + 3) * 0.55
+                let fade = max(0.10, 1.0 - dist / max(1, trRadius))
                 graphics.fill(
-                    Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                    with: .color(crystalTint.opacity((isDark ? 0.44 : 0.56) * fade))
+                    Path(CGRect(x: x, y: y, width: s, height: s)),
+                    with: .color(crystalTint.opacity((isDark ? 0.46 : 0.58) * fade))
                 )
             }
-            for idx in 100..<160 {
-                let theta = -CGFloat.pi * (0.02 + hash(idx * 3 + 1) * 0.46)
-                let bias = 1.0 + 0.28 * cos(theta * 4.0)
-                let dist = pow(hash(idx * 3 + 2), 2.2) * blRadius * bias
+            for idx in 120..<180 {
+                let theta = -CGFloat.pi * (hash(idx * 3 + 1) * 0.50)
+                let dist = pow(hash(idx * 3 + 2), 2.1) * blRadius
                 let x = cos(theta) * dist
                 let y = h + sin(theta) * (dist * min(0.85, h / max(w * 0.5, 40)))
-                guard x > 0 && y > 0 && x < w && y < h else { continue }
-                let r: CGFloat = 0.22 + hash(idx * 3 + 3) * 0.32
-                let fade = max(0.08, 1.0 - dist / max(1, blRadius))
+                guard x > 0 && y > 0 && x < w - 1 && y < h - 1 else { continue }
+                let s: CGFloat = 0.50 + hash(idx * 3 + 3) * 0.50
+                let fade = max(0.10, 1.0 - dist / max(1, blRadius))
                 graphics.fill(
-                    Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                    with: .color(crystalTint.opacity((isDark ? 0.36 : 0.48) * fade))
+                    Path(CGRect(x: x, y: y, width: s, height: s)),
+                    with: .color(crystalTint.opacity((isDark ? 0.40 : 0.52) * fade))
                 )
             }
         }
