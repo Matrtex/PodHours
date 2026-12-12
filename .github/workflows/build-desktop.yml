@@ -1,12 +1,8 @@
 name: Build Windows and Linux
 
 on:
+  workflow_call:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "desktop/**"
-      - "server/web/**"
-      - ".github/workflows/build-desktop.yml"
 
 permissions:
   contents: read

@@ -1,6 +1,7 @@
 name: Build macOS and visionOS
 
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:

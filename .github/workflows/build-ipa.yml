@@ -1,14 +1,20 @@
 name: Build IPA
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      release_tag:
-        description: "正式发布标签，例如 v2.1.0；留空仅构建"
+      runner:
+        description: "macOS 构建环境"
         required: false
         type: string
+        default: macos-15-intel
+      push_dist:
+        description: "是否将结果同步推送到 dist 分支"
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
       runner:
         description: "macOS 构建环境"
         type: choice
@@ -18,6 +24,11 @@ on:
           - macos-26
           - macos-15
           - macos-15-intel
+      push_dist:
+        description: "将结果同步推送到 dist 分支"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -114,7 +125,7 @@ jobs:
           printf 'version=%s\nstem=%s\n' "$version" "$stem" >> "$GITHUB_OUTPUT"
 
       - name: Push result to dist branch
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && inputs.push_dist
         env:
           GH_TOKEN: ${{ github.token }}
           IPA: ${{ steps.package.outputs.stem }}.ipa
@@ -146,16 +157,3 @@ jobs:
             build.log
             stats-check.log
           if-no-files-found: ignore
-
-      - name: Publish versioned release
-        if: github.ref == 'refs/heads/main' && inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-          VERSION: ${{ steps.package.outputs.version }}
-          IPA: ${{ steps.package.outputs.stem }}.ipa
-        run: |
-          set -euo pipefail
-          test "$RELEASE_TAG" = "v$VERSION"
-          gh release create "$RELEASE_TAG" "$IPA" --target "$GITHUB_SHA" --latest \
-            --title "PodsStats $VERSION" --notes-file RELEASE_NOTES.md

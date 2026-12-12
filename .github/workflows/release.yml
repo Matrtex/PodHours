@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "发布版本号（例如 2.11.0 或 v2.11.0，须与仓库版本号一致）"
+        required: true
+        type: string
+      prerelease:
+        description: "标记为 Pre-release 预发布版本"
+        required: false
+        type: boolean
+        default: false
+      ipa_runner:
+        description: "iOS 打包 Runner"
+        required: false
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-26
+          - macos-15
+          - xcode-27
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Validate Version & Notes
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      ipa_runner: ${{ steps.meta.outputs.ipa_runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e289645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+
+      - name: Validate release version and consistency
+        id: meta
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            raw_ver="${{ inputs.version }}"
+            pre="${{ inputs.prerelease }}"
+            runner="${{ inputs.ipa_runner }}"
+          else
+            raw_ver="${GITHUB_REF_NAME}"
+            if [[ "$raw_ver" == *-* ]]; then
+              pre="true"
+            else
+              pre="false"
+            fi
+            runner="macos-15-intel"
+          fi
+
+          version="${raw_ver#v}"
+          version="${version#V}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "无效版本号格式: $raw_ver（应类似 2.11.0 或 v2.11.0）" >&2
+            exit 1
+          fi
+          tag="v$version"
+
+          python3 tools/check_repo.py --expected-version "$version"
+          python3 tools/extract_release_notes.py "$version" release-notes-generated.md
+
+          printf 'version=%s\ntag=%s\nprerelease=%s\nipa_runner=%s\n' \
+            "$version" "$tag" "$pre" "$runner" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release-notes-generated.md
+          if-no-files-found: error
+
+  ios:
+    name: Build iOS & watchOS IPA
+    needs: prepare
+    uses: ./.github/workflows/build-ipa.yml
+    with:
+      runner: ${{ needs.prepare.outputs.ipa_runner }}
+      push_dist: true
+    secrets: inherit
+
+  apple_native:
+    name: Build macOS & visionOS
+    needs: prepare
+    uses: ./.github/workflows/build-native-platforms.yml
+
+  android:
+    name: Build Android & Wear OS
+    needs: prepare
+    uses: ./.github/workflows/build-android.yml
+    with:
+      variant: release
+    secrets: inherit
+
+  desktop:
+    name: Build Windows & Linux
+    needs: prepare
+    uses: ./.github/workflows/build-desktop.yml
+
+  publish:
+    name: Publish GitHub Release (${{ needs.prepare.outputs.tag }})
+    needs: [prepare, ios, apple_native, android, desktop]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+    steps:
+      - name: Download all release artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts release-files
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D artifacts
+          find artifacts -type f ! -name 'release-notes-generated.md' -exec cp {} release-files/ \;
+          notes_file="$(find artifacts -type f -name 'release-notes-generated.md' | head -n 1)"
+          cp "$notes_file" release-notes.md
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+
+      - name: Create or update GitHub Release
+        run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$PRERELEASE" == "true" ]]; then
+            flags+=(--prerelease)
+          else
+            flags+=(--latest)
+          fi
+
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-files/* -R "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" \
+              --title "PodHours / PodsStats $VERSION" \
+              --notes-file release-notes.md \
+              "${flags[@]}"
+          else
+            gh release create "$TAG" release-files/* -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "PodHours / PodsStats $VERSION" \
+              --notes-file release-notes.md \
+              "${flags[@]}"
+          fi

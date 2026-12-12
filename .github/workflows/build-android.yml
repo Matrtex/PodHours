@@ -1,18 +1,27 @@
 name: Build Android APK
 
 on:
+  workflow_call:
+    inputs:
+      variant:
+        description: "构建类型（release 或 debug）"
+        required: false
+        type: string
+        default: release
+    secrets:
+      PODHOURS_ANDROID_KEYSTORE_BASE64:
+        required: false
+      PODHOURS_ANDROID_KEYSTORE_PASSWORD:
+        required: false
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "server/web/**"
-      - ".github/workflows/build-android.yml"
-  pull_request:
-    paths:
-      - "android/**"
-      - "server/web/**"
-      - ".github/workflows/build-android.yml"
+    inputs:
+      variant:
+        description: "构建类型"
+        type: choice
+        default: release
+        options:
+          - release
+          - debug
 
 permissions:
   contents: read
@@ -22,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      APK_VARIANT: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'release' || 'debug' }}
+      APK_VARIANT: ${{ inputs.variant || 'release' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0

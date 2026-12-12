@@ -1,0 +1,185 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      apple: ${{ steps.filter.outputs.apple }}
+      android: ${{ steps.filter.outputs.android }}
+      desktop: ${{ steps.filter.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect changed modules
+        id: filter
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            printf 'apple=true\nandroid=true\ndesktop=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          fi
+
+          if [[ -z "$base" || "$base" == "0000000000000000000000000000000000000000" ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            printf 'apple=true\nandroid=true\ndesktop=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed="$(git diff --name-only "$base" "$head")"
+          echo "$changed"
+
+          apple=false
+          android=false
+          desktop=false
+
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            case "$file" in
+              PodsStats/*|PodsStatsWidgets/*|PodsStatsWatch/*|PodsStatsWatchWidgets/*|Shared/*|OfflineModel/*|Config/*|Tests/*|project.yml|tools/prepare_project.sh|tools/make_icon.py)
+                apple=true
+                ;;
+              android/*)
+                android=true
+                ;;
+              desktop/*)
+                desktop=true
+                ;;
+              .github/workflows/check.yml)
+                apple=true
+                android=true
+                desktop=true
+                ;;
+            esac
+          done <<< "$changed"
+
+          printf 'apple=%s\nandroid=%s\ndesktop=%s\n' "$apple" "$android" "$desktop" >> "$GITHUB_OUTPUT"
+
+  web-and-assets:
+    name: Static & Assets Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e289645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+
+      - name: Run repository static checks
+        run: python3 tools/check_repo.py
+
+  apple-check:
+    name: Apple Syntax & Compile Check
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          for version in 27.2 26.6 26.3; do
+            developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
+            if [[ -d "$developer_dir" ]]; then
+              export DEVELOPER_DIR="$developer_dir"
+              echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          xcodebuild -version
+
+      - name: Verify stats engine
+        run: |
+          swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o /tmp/statscheck
+          /tmp/statscheck
+
+      - name: Generate Xcode project
+        run: bash tools/prepare_project.sh
+
+      - name: Compile iOS target without packaging
+        run: |
+          xcodebuild -project PodsStats.xcodeproj -scheme PodsStats \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DD \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
+            build
+
+  android-check:
+    name: Android Compile Check
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "8.13"
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Compile Android & Wear OS Java sources
+        working-directory: android
+        run: gradle --no-daemon :compileDebugJavaWithJavac :wear:compileDebugJavaWithJavac
+
+  desktop-check:
+    name: Desktop Sanity Check
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e289645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+      - run: node --check main.cjs
