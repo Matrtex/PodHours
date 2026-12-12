@@ -82,16 +82,20 @@ struct TodayView: View {
         let sections = DailySection.ordered(order).filter { !hiddenSections.contains(Substring($0.rawValue)) }
         let request = historicalRequest(on: day, sections: sections)
         let daily = request == nil ? library?.anchorReport : historicalReport.flatMap { $0.request == request ? $0.stats : nil }
-        ListeningPage(onRefresh: onRefresh, wallpaper: .today,
-                      loadingMessage: hasLoaded ? nil : L10n.text("正在读取健康数据…")) {
-            ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览")) {
-                if #available(iOS 16.2, *), isToday {
-                    ListeningLiveActivityButton()
+        NavigationStack {
+            ListeningPage(onRefresh: onRefresh, wallpaper: .today,
+                          loadingMessage: hasLoaded ? nil : L10n.text("正在读取健康数据…")) {
+                ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览")) {
+                    if #available(iOS 16.2, *), isToday {
+                        ListeningLiveActivityButton()
+                    }
                 }
-            }
-            TodayDateControls(day: Binding(get: { displayedDay }, set: selectDay),
-                              range: dateRange, calendar: cal, anchorTitle: anchorTitle)
-            AvailableReleaseBanner()
+                if let combined, let library {
+                    annualBanner(combined: combined, library: library)
+                }
+                TodayDateControls(day: Binding(get: { displayedDay }, set: selectDay),
+                                  range: dateRange, calendar: cal, anchorTitle: anchorTitle)
+                AvailableReleaseBanner()
             if let errorText {
                 ListeningEmptyState(title: L10n.text("健康数据读取失败"), symbol: "exclamationmark.triangle",
                                     detail: errorText)
@@ -130,6 +134,10 @@ struct TodayView: View {
                     .padding(.horizontal, 6)
             }
         }
+        .toolbar(.hidden, for: .navigationBar)
+        .listeningBarBackground(for: .tabBar)
+        }
+        .onAppear { AudioRouteBatteryMonitor.shared.queryStandardBLEBatteryIfAuthorized() }
         .task(id: request) {
             guard let request, let combined, historicalReport?.request != request else { return }
             let engine = self.engine
@@ -198,6 +206,35 @@ struct TodayView: View {
         }
     }
 
+    @ViewBuilder
+    private func annualBanner(combined: DeviceStats, library: ListeningLibrary) -> some View {
+        let year = cal.component(.year, from: anchor)
+        NavigationLink {
+            AnnualReportView(combined: combined, devices: library.devices, revision: library.revision)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "waveform.path.ecg")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.accent)
+                    .frame(width: 34, height: 34)
+                    .background(ListeningTheme.accentFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Text(L10n.text("年度收听报告"))
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(String(year))
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(ListeningTheme.secondary)
+                Image(systemName: "chevron.forward")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .listeningGlassControl(tint: ListeningTheme.accent, interactive: true)
+        }
+        .buttonStyle(ListeningPressStyle())
+    }
+
     private func overview(_ c: DeviceStats, day: Date, daily: DeviceStats) -> some View {
         let dayKey = engine.dayKey(day)
         let previousDay = cal.date(byAdding: .day, value: -1, to: day)
@@ -215,47 +252,190 @@ struct TodayView: View {
         let volume = c.library.avgDb(onDay: dayKey).map {
             $0.formatted(.number.precision(.fractionLength(1)).locale(L10n.locale)) + " dB"
         } ?? "—"
+        let topDeviceToday = (library?.devices ?? [])
+            .map { ($0, $0.library.dailyTotals[dayKey] ?? 0) }
+            .filter { $0.1 > 0 }
+            .max { $0.1 < $1.1 }?.0
         let accent = ListeningTheme.accent
         let highlight = ListeningTheme.highlight
+        let showWave = !preferences.minimalEffects && preferences.homeMotion == .musicWave && seconds > 0
+        let hourlyPoints: [GlowTrendChart.Point] = (0..<24).map { h in
+            GlowTrendChart.Point(id: h, label: h % 6 == 0 ? "\(h):00" : "", value: daily.library.hourlyTotals[h, default: 0])
+        }
 
         return VStack(alignment: .leading, spacing: 16) {
-            TodayProgress(title: L10n.text(isToday ? "今日聆听" : "当日聆听"),
-                          seconds: seconds, comparison: comparison,
-                          goalMinutes: source == .health ? preferences.dailyLimit : 0,
-                          accent: accent, highlight: highlight)
-            ListeningActivityStrip(hourly: daily.library.hourlyTotals, tint: accent, highlight: highlight)
-            ListeningMetrics(values: [
-                (L10n.text("当日次数"), daily.sessionCount.formatted(.number.locale(L10n.locale))),
-                (L10n.text("当日均量"), volume),
-                (L10n.text("前一日总计"), previousSeconds.map(Fmt.hm) ?? "—")
-            ])
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.text(isToday ? "今日耳机使用" : "当日耳机使用"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(ListeningTheme.secondary)
+                    Text(Fmt.date(day))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary.opacity(0.85))
+                }
+                Spacer()
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    preferences.usesMatrixClock.toggle()
+                } label: {
+                    Image(systemName: preferences.usesMatrixClock ? "circle.grid.3x3.fill" : "textformat.123")
+                }
+                .buttonStyle(ListeningCircleButtonStyle(size: 34))
+                .accessibilityLabel(L10n.text("切换点阵数字样式"))
+            }
+
+            // 居中高清设备实物图 + 对称动态频谱（可在设置关掉花里胡哨或切星环模式）
+            if let topDeviceToday {
+                HStack(spacing: 16) {
+                    if showWave {
+                        AudioSpectrumBars(tint: accent, highlight: highlight, active: isToday)
+                    }
+                    HeadphoneIcon(
+                        device: topDeviceToday,
+                        model: preferences.model(for: topDeviceToday),
+                        size: 52,
+                        appearance: preferences.appearance(topDeviceToday)
+                    )
+                    if showWave {
+                        AudioSpectrumBars(tint: highlight, highlight: accent, active: isToday)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+
+                Text(L10n.format("今日使用最多 · %@", preferences.name(for: topDeviceToday)))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(ListeningTheme.secondary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .listeningGlassControl(tint: accent, selected: false)
+                    .frame(maxWidth: .infinity)
+            }
+
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    MatrixDurationDisplay(
+                        seconds: seconds,
+                        tint: ListeningTheme.text,
+                        accent: accent,
+                        dotSize: 4.8,
+                        usesMatrix: preferences.usesMatrixClock
+                    )
+                    if let comparison {
+                        Text(comparison)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(accent)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if source == .health && preferences.dailyLimit > 0 {
+                    TodayGoal(seconds: seconds, target: Double(preferences.dailyLimit) * 60, compact: true,
+                              accent: accent, highlight: highlight)
+                }
+            }
+
+            if isToday {
+                LiveAudioBatteryPill()
+            }
+
+            if seconds > 0 {
+                GlowTrendChart(points: hourlyPoints, tint: highlight, highlight: accent, height: 84)
+            }
+
+            let gridCols = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
+            LazyVGrid(columns: gridCols, spacing: 10) {
+                miniMetricTile(symbol: "headphones", title: L10n.text("使用次数"),
+                               value: daily.sessionCount.formatted(.number.locale(L10n.locale)),
+                               detail: L10n.text("本日累计"), tint: accent)
+                miniMetricTile(symbol: "waveform.path", title: L10n.text("最长一次"),
+                               value: Fmt.hm(daily.longestSession),
+                               detail: L10n.text("单次连续"), tint: highlight)
+                miniMetricTile(symbol: "clock", title: L10n.text("平均时长"),
+                               value: Fmt.hm(daily.avgSessionSeconds),
+                               detail: L10n.text("单次均值"), tint: ListeningTheme.blue)
+                miniMetricTile(symbol: "speaker.wave.2", title: L10n.text("平均音量"),
+                               value: volume,
+                               detail: previousSeconds.map { L10n.format("昨日 %@", Fmt.hm($0)) } ?? L10n.text("能量加权"),
+                               tint: ListeningTheme.amber)
+            }
         }
         .listeningSummaryPanel(accent, highlight: highlight, cornerRadius: 30)
     }
 
+    private func miniMetricTile(symbol: String, title: String, value: String, detail: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(title, systemImage: symbol)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(tint)
+                .lineLimit(1)
+            Text(value)
+                .font(.system(.title3, design: .rounded, weight: .bold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Text(detail)
+                .font(.caption2)
+                .foregroundStyle(ListeningTheme.secondary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(ListeningTheme.surface.opacity(0.55), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(ListeningTheme.border.opacity(0.42), lineWidth: 0.8)
+                .allowsHitTesting(false)
+        }
+    }
+
     @ViewBuilder
     private func usedDevices(on today: String) -> some View {
-        let usedToday = (library?.devices ?? []).filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
-        if !usedToday.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(L10n.text("当日设备"), systemImage: "headphones")
+        let pairs = (library?.devices ?? [])
+            .map { ($0, $0.library.dailyTotals[today] ?? 0) }
+            .filter { $0.1 > 0 }
+            .sorted { $0.1 > $1.1 }
+        let totalToday = max(1.0, pairs.reduce(0) { $0 + $1.1 })
+        if !pairs.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(L10n.text("今日播放设备排行"), systemImage: "chart.bar.fill")
                     .listeningSectionHeading()
                     .foregroundStyle(ListeningTheme.mint)
-                    .padding(.bottom, 2)
-                ForEach(Array(usedToday.enumerated()), id: \.element.id) { index, device in
-                    if index > 0 { Divider() }
-                    let row = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                        : AnyLayout(HStackLayout(spacing: 12))
-                    row {
-                        Label(preferences.name(for: device), systemImage: Fmt.symbol(for: device.displayName))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(Fmt.hm(device.library.dailyTotals[today] ?? 0))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(ListeningTheme.secondary)
+                ForEach(Array(pairs.enumerated()), id: \.element.0.id) { index, item in
+                    let device = item.0
+                    let sec = item.1
+                    let pct = sec / totalToday
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 10) {
+                            Text("\(index + 1)")
+                                .font(.caption.weight(.bold).monospacedDigit())
+                                .foregroundStyle(ListeningTheme.secondary)
+                                .frame(width: 18)
+                            HeadphoneIcon(device: device, model: preferences.model(for: device), size: 20,
+                                          appearance: preferences.appearance(device))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(preferences.name(for: device))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                Text(Fmt.hm(sec))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(ListeningTheme.secondary)
+                            }
+                            Spacer()
+                            Text(pct, format: .percent.precision(.fractionLength(0)))
+                                .font(.caption.weight(.bold).monospacedDigit())
+                                .foregroundStyle(ListeningTheme.mint)
+                        }
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(ListeningTheme.mint.opacity(0.14))
+                                Capsule()
+                                    .fill(LinearGradient(colors: [ListeningTheme.mint, ListeningTheme.accent],
+                                                         startPoint: .leading, endPoint: .trailing))
+                                    .frame(width: max(6, geo.size.width * CGFloat(pct)))
+                            }
+                        }
+                        .frame(height: 5)
                     }
-                    .padding(.vertical, 6)
-                    .accessibilityElement(children: .combine)
+                    .padding(.vertical, 3)
                 }
             }
             .listeningPanel()
@@ -397,13 +577,10 @@ private struct TodayDateControls: View {
             if let target { day = target }
         } label: {
             Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
         }
-        .buttonStyle(ListeningPressStyle())
-        .listeningGlassControl(interactive: target != nil)
+        .buttonStyle(ListeningCircleButtonStyle(size: 38))
         .foregroundStyle(target == nil ? ListeningTheme.secondary : ListeningTheme.accent)
+        .opacity(target == nil ? 0.45 : 1)
         .disabled(target == nil)
         .accessibilityLabel(L10n.text(title))
     }

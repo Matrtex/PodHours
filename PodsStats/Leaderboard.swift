@@ -354,7 +354,9 @@ struct LeaderboardView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarTrailing) {
-                        Button(L10n.text("关闭")) { rankPoster = nil }
+                        Button { rankPoster = nil } label: { Image(systemName: "xmark") }
+                            .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                            .accessibilityLabel(L10n.text("关闭"))
                     }
                 }
             }

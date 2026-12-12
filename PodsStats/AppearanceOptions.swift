@@ -102,7 +102,6 @@ struct AppearanceOptions: View {
         .scrollContentBackground(.hidden)
         .background {
             ListeningTheme.background.ignoresSafeArea()
-            AmbientGlassBackdrop().ignoresSafeArea()
         }
         .listeningBarBackground(for: .navigationBar)
         .onAppear { icons.refresh() }

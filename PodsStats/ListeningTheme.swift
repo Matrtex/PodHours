@@ -50,6 +50,7 @@ struct ListeningPage<Content: View>: View {
     var wallpaper: WallpaperPage? = nil
     var maximumWidth: CGFloat = 860
     var loadingMessage: String? = nil
+    var usesStandaloneBackdrop = false
     @ViewBuilder let content: () -> Content
     @Environment(\.horizontalSizeClass) private var horizontalSize
 
@@ -88,7 +89,13 @@ struct ListeningPage<Content: View>: View {
             }
         }
         .foregroundStyle(ListeningTheme.text)
-        .background { ListeningBackdrop(page: wallpaper).ignoresSafeArea() }
+        .background {
+            if usesStandaloneBackdrop {
+                ListeningBackdrop(page: wallpaper).ignoresSafeArea()
+            } else {
+                Color.clear
+            }
+        }
     }
 }
 
@@ -109,11 +116,13 @@ struct ListeningColumns<Leading: View, Trailing: View>: View {
     }
 }
 
-private struct ListeningBackdrop: View {
+struct ListeningBackdrop: View {
     let page: WallpaperPage?
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
+    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
     @Environment(\.colorScheme) private var colorScheme
     @State private var wallpaper: UIImage?
 
@@ -125,16 +134,20 @@ private struct ListeningBackdrop: View {
 
     var body: some View {
         let imageData = selectedPhoto
+        let isAurora = ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue
+        let isClassic = uiStyleRaw == UIStyleMode.classic.rawValue
         GeometryReader { geometry in
             ZStack {
                 ListeningTheme.background
-                AmbientGlassBackdrop(aurora: ListeningTheme.aurora && imageData == nil)
+                if !isClassic && !minimalEffects {
+                    AmbientGlassBackdrop(aurora: isAurora && imageData == nil)
+                }
                 if imageData != nil, let wallpaper {
                     Image(uiImage: wallpaper).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped().opacity(colorScheme == .dark ? 0.28 : 0.22)
                 }
-                if winterSnowfall { WinterBackdrop() }
+                if winterSnowfall && !minimalEffects { WinterBackdrop() }
             }
         }
         .task(id: imageData) {
@@ -233,10 +246,13 @@ private struct ListeningPanelModifier: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
+        let lowGpu = reduceTransparency || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
         let specularTop = Color.white.opacity(isDark ? 0.22 : 0.85)
         let specularBottom = ListeningTheme.border.opacity(isDark ? 0.35 : 0.45)
 
@@ -244,8 +260,8 @@ private struct ListeningPanelModifier: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background {
-                if reduceTransparency {
-                    shape.fill(ListeningTheme.surface)
+                if lowGpu {
+                    shape.fill(ListeningTheme.surface.opacity(isDark ? 0.94 : 0.97))
                 } else {
                     shape.fill(.ultraThinMaterial)
                         .overlay {
@@ -261,7 +277,7 @@ private struct ListeningPanelModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .shadow(color: Color.black.opacity(isDark ? 0.26 : 0.06), radius: 16, y: 6)
+            .shadow(color: Color.black.opacity(lowGpu ? 0.08 : (isDark ? 0.22 : 0.05)), radius: lowGpu ? 6 : 14, y: 5)
     }
 }
 
@@ -272,19 +288,23 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
-        let specularTop = Color.white.opacity(isDark ? 0.32 : 0.92)
+        let lowGpu = reduceTransparency || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
+        let isAurora = !minimalEffects && (ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue)
+        let specularTop = Color.white.opacity(isDark ? 0.34 : 0.92)
 
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background {
                 Group {
-                    if reduceTransparency {
-                        shape.fill(ListeningTheme.surface)
+                    if lowGpu {
+                        shape.fill(ListeningTheme.surface.opacity(isDark ? 0.94 : 0.97))
                     } else {
                         shape.fill(.thinMaterial)
                             .overlay {
@@ -293,9 +313,9 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
                     }
                 }
                 .overlay {
-                    shape.fill(LinearGradient(colors: [tint.opacity(isDark ? 0.13 : 0.08), .clear],
+                    shape.fill(LinearGradient(colors: [tint.opacity(isAurora ? 0.22 : (isDark ? 0.13 : 0.08)), .clear],
                                               startPoint: .topLeading, endPoint: .bottom))
-                    shape.fill(RadialGradient(colors: [highlight.opacity(isDark ? 0.19 : 0.12), .clear],
+                    shape.fill(RadialGradient(colors: [highlight.opacity(isAurora ? 0.28 : (isDark ? 0.19 : 0.12)), .clear],
                                               center: .topTrailing, startRadius: 8, endRadius: 240))
                 }
             }
@@ -307,8 +327,8 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .winterCardDecoration(cornerRadius: cornerRadius)
-            .shadow(color: tint.opacity(isDark ? 0.14 : 0.09), radius: 20, y: 8)
+            .winterCardDecoration(cornerRadius: cornerRadius, enabled: !minimalEffects)
+            .shadow(color: tint.opacity(lowGpu ? 0.05 : (isDark ? 0.14 : 0.09)), radius: lowGpu ? 6 : 18, y: 7)
     }
 }
 
@@ -345,10 +365,13 @@ private struct ListeningTintedTileModifier: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
+        let lowGpu = reduceTransparency || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
         let specularTop = Color.white.opacity(isDark ? 0.24 : 0.88)
 
         content
@@ -356,8 +379,8 @@ private struct ListeningTintedTileModifier: ViewModifier {
             .padding(padding)
             .background {
                 Group {
-                    if reduceTransparency {
-                        shape.fill(ListeningTheme.surface)
+                    if lowGpu {
+                        shape.fill(ListeningTheme.surface.opacity(isDark ? 0.94 : 0.97))
                     } else {
                         shape.fill(.ultraThinMaterial)
                             .overlay {
@@ -383,7 +406,7 @@ private struct ListeningTintedTileModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .shadow(color: tint.opacity(isDark ? 0.10 : 0.06), radius: 12, y: 4)
+            .shadow(color: tint.opacity(lowGpu ? 0.04 : (isDark ? 0.10 : 0.06)), radius: lowGpu ? 5 : 12, y: 4)
     }
 }
 
@@ -477,19 +500,83 @@ struct ListeningLanguagePicker: View {
 private struct ListeningActionStyle: ViewModifier {
     let prominent: Bool
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if #available(iOS 26, *), !reduceTransparency {
             if prominent {
-                content.buttonStyle(.glassProminent)
+                content
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.glassProminent)
+                    .controlSize(.regular)
             } else {
-                content.buttonStyle(.glass)
+                content
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.glass)
+                    .controlSize(.regular)
             }
-        } else if prominent {
-            content.buttonStyle(.borderedProminent)
         } else {
-            content.buttonStyle(.bordered)
+            content
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(prominent ? Color.white : ListeningTheme.text)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .frame(minHeight: 42)
+                .background {
+                    if prominent {
+                        Capsule()
+                            .fill(LinearGradient(colors: [ListeningTheme.accent, ListeningTheme.highlight.opacity(0.85)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                    } else {
+                        Capsule()
+                            .fill(ListeningTheme.surface.opacity(colorScheme == .dark ? 0.78 : 0.92))
+                    }
+                }
+                .overlay {
+                    Capsule()
+                        .strokeBorder(prominent ? Color.white.opacity(0.28) : ListeningTheme.border.opacity(0.72), lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                .buttonStyle(ListeningPressStyle())
         }
+    }
+}
+
+/// 全局统一圆形图标按钮样式：用于顶栏、关闭钮、切歌/切卡箭头等所有独立图标操作按钮。
+struct ListeningCircleButtonStyle: ButtonStyle {
+    var size: CGFloat = 38
+    var prominent: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        let isDark = colorScheme == .dark
+        configuration.label
+            .font(.system(size: size * 0.42, weight: .semibold))
+            .foregroundStyle(prominent ? Color.white : ListeningTheme.text)
+            .frame(width: size, height: size)
+            .background {
+                if prominent {
+                    Circle().fill(ListeningTheme.accent)
+                } else {
+                    Circle().fill(ListeningTheme.surface.opacity(isDark ? 0.72 : 0.88))
+                }
+            }
+            .overlay {
+                Circle()
+                    .strokeBorder(
+                        LinearGradient(colors: [
+                            Color.white.opacity(isDark ? 0.28 : 0.90),
+                            ListeningTheme.border.opacity(0.45)
+                        ], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 1
+                    )
+                    .allowsHitTesting(false)
+            }
+            .contentShape(Circle())
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.93 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.72), value: configuration.isPressed)
     }
 }
 

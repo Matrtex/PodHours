@@ -221,6 +221,80 @@ function renderTimeMachine(report) {
 
   const summary = buildFunSummary(report);
   quoteNode.textContent = summary ? summary.quote : '';
+
+  // WHO 周暴露参考负荷计算（以 80 dB = 40 h/wk 为基准）
+  const whoPctNode = find('report-who-pct');
+  const whoFillNode = find('report-who-fill');
+  const whoHintNode = find('report-who-hint');
+  if (whoPctNode && whoFillNode && whoHintNode) {
+    const avgDb = Number.isFinite(report.avgDb) ? report.avgDb : 65;
+    const weeklyBudgetHours = 40 * (2 ** ((80 - avgDb) / 3));
+    const weeklyActualHours = (report.dailyAvgSeconds * 7) / 3600;
+    const loadPct = Math.min(100, Math.round((weeklyActualHours / Math.max(0.5, weeklyBudgetHours)) * 100));
+    whoPctNode.textContent = `${loadPct}%`;
+    whoFillNode.style.width = `${Math.max(4, loadPct)}%`;
+    whoFillNode.className = `who-safety-fill ${loadPct >= 85 ? 'is-danger' : loadPct >= 55 ? 'is-warn' : 'is-safe'}`;
+    whoHintNode.textContent = loadPct >= 85
+      ? t('本周或当前周期暴露负荷偏高，建议适度降低音量。')
+      : t('基于 WHO 模型的平均声暴露负荷处于安全范围。');
+  }
+}
+
+function renderHourlyRadar(report) {
+  const canvas = find('hour-radar-canvas');
+  const peakNode = find('hour-peak-summary');
+  if (!canvas || !peakNode) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = 148;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, size, size);
+
+  const hourly = report.hourlyTotals || {};
+  const values = Array.from({ length: 24 }, (_, h) => hourly[h] || 0);
+  const peak = Math.max(1, ...values);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#7ce8d3';
+  const mutedLine = 'rgba(148, 163, 184, 0.25)';
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const baseR = 38;
+  let bestHour = 0;
+  for (let h = 0; h < 24; h += 1) {
+    if (values[h] > values[bestHour]) bestHour = h;
+    const frac = values[h] / peak;
+    const angle = (h / 24) * Math.PI * 2 - Math.PI / 2;
+    for (let tier = 0; tier < 3; tier += 1) {
+      const r = baseR + tier * 10.5;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      const lit = frac > tier / 3;
+      const radius = lit ? (2.2 + frac * 1.9) : 1.7;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? accent : mutedLine;
+      ctx.globalAlpha = lit ? (0.42 + 0.58 * frac) : 0.7;
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = accent;
+  ctx.font = '700 13px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${String(bestHour).padStart(2, '0')}:00`, cx, cy);
+
+  const nextHour = (bestHour + 1) % 24;
+  const share = report.totalSeconds ? Math.round((values[bestHour] / report.totalSeconds) * 100) : 0;
+  peakNode.textContent = t('黄金时段：{start}–{end}（占比 {share}%）', {
+    start: `${String(bestHour).padStart(2, '0')}:00`,
+    end: `${String(nextHour).padStart(2, '0')}:00`,
+    share,
+  });
 }
 
 function renderBadges(report) {
@@ -445,6 +519,7 @@ export function renderReportFun(report, aliases) {
   if (!report || !report.totalSeconds) return;
 
   renderTimeMachine(report);
+  renderHourlyRadar(report);
   renderBadges(report);
 
   const pkPanel = find('pk-panel');

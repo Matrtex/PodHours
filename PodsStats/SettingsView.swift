@@ -2,10 +2,12 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
+    @ObservedObject private var logger = DiagnosticsLogger.shared
     @Binding var requestingPermissions: Bool
     @Binding var showDataSource: Bool
     let source: ReportSource
     let importError: String?
+    @State private var showTransparentGuide = false
 
     var body: some View {
         ListeningPage(wallpaper: .profile) {
@@ -44,12 +46,78 @@ struct SettingsView: View {
             .listeningPanel()
 
             VStack(alignment: .leading, spacing: 12) {
-                settingsHeading(L10n.text("外观与语言"), symbol: "paintpalette", tint: ListeningTheme.rose)
-                ListeningThemePicker(title: L10n.text("主题"), selection: $preferences.theme)
+                settingsHeading(L10n.text("外观、动效与性能"), symbol: "paintpalette", tint: ListeningTheme.rose)
+                ListeningThemePicker(title: L10n.text("主题配色"), selection: $preferences.theme)
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text("外观")).font(.subheadline)
+                    Picker(L10n.text("外观"), selection: $preferences.appearanceMode) {
+                        ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
+                    }
+                    .listeningSegmentedPicker()
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text("界面风格")).font(.subheadline)
+                    Picker(L10n.text("界面风格"), selection: $preferences.uiStyle) {
+                        ForEach(UIStyleMode.allCases) { Text($0.title).tag($0) }
+                    }
+                    .listeningSegmentedPicker()
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text("桌面小组件风格")).font(.subheadline)
+                    Picker(L10n.text("桌面小组件风格"), selection: $preferences.widgetStyle) {
+                        ForEach(WidgetStyleChoice.allCases) { Text($0.title).tag($0) }
+                    }
+                    .listeningSegmentedPicker()
+                    Button {
+                        showTransparentGuide.toggle()
+                    } label: {
+                        Label(L10n.text("为什么和系统「电池」小组件看起来不同？"), systemImage: "info.circle")
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.accent)
+                    }
+                    .buttonStyle(.plain)
+                    if showTransparentGuide {
+                        Text(L10n.text("这里的磨砂样式由 App 绘制。「全透明」只移除 App 底色，能否透出壁纸取决于 iOS 主屏幕自定义「透明」外观。"))
+                            .font(.caption2)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                }
+                Divider()
+                HStack {
+                    Text(L10n.text("耳机电量样式"))
+                    Spacer()
+                    Picker(L10n.text("耳机电量样式"), selection: $preferences.batteryStyle) {
+                        ForEach(BatteryDisplayStyle.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                }
+                Divider()
+                Toggle(isOn: $preferences.minimalEffects) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.text("关闭所有的花里胡哨"))
+                        Text(L10n.text("关闭动态声波、粒子星环、雪花与模糊以大幅降低发热耗电"))
+                            .font(.caption2)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                }
+                if !preferences.minimalEffects {
+                    HStack {
+                        Text(L10n.text("首页动效"))
+                        Spacer()
+                        Picker(L10n.text("首页动效"), selection: $preferences.homeMotion) {
+                            ForEach(HomeMotionStyle.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                }
+                Toggle(L10n.text("LED 点阵主时钟数字"), isOn: $preferences.usesMatrixClock)
                 Divider()
                 ListeningLanguagePicker(title: L10n.text("语言"), selection: $preferences.language)
                 Divider()
-                navigationRow("背景与图标", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
+                navigationRow("背景与图标（134 款）", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
                 Divider()
                 navigationRow("整理今日概览", symbol: "rectangle.3.group", tint: ListeningTheme.amber) { DailyLayoutView() }
                 Divider()
@@ -64,6 +132,11 @@ struct SettingsView: View {
                 }
                 Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
                     .font(.subheadline)
+                Divider()
+                navigationRow("诊断与调试日志", symbol: "stethoscope", tint: ListeningTheme.mint,
+                              detail: "\(DiagnosticsLogger.thermalLabel(logger.thermalState)) · \(logger.entries.count) 条") {
+                    DiagnosticsView()
+                }
                 Divider()
                 navigationRow("意见反馈", symbol: "bubble.left", tint: ListeningTheme.mint) { FeedbackView() }
                 Divider()
@@ -90,11 +163,12 @@ struct SettingsView: View {
     }
 
     private func navigationRow<Destination: View>(_ title: String, symbol: String, tint: Color,
+                                                  detail: String? = nil,
                                                   @ViewBuilder destination: () -> Destination) -> some View {
         NavigationLink {
             destination().toolbar(.visible, for: .navigationBar)
         } label: {
-            rowLabel(title, symbol: symbol, tint: tint)
+            rowLabel(title, symbol: symbol, tint: tint, detail: detail)
         }
         .buttonStyle(ListeningPressStyle())
     }

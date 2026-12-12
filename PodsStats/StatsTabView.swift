@@ -86,7 +86,31 @@ struct StatsTabView: View {
         }
         return NavigationStack {
             ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
-                ListeningHeading(title: L10n.text("聆听报告"))
+                ListeningHeading(title: L10n.text("聆听报告")) {
+                    HStack(spacing: 8) {
+                        if report != nil {
+                            Button { showShare = true } label: {
+                                Image(systemName: "square.and.arrow.up")
+                            }
+                            .buttonStyle(ListeningCircleButtonStyle(size: 36, prominent: true))
+                            .accessibilityLabel(L10n.text("分享报告"))
+                        }
+                        Button(action: openDataSource) {
+                            Image(systemName: "arrow.down.circle")
+                        }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 36))
+                        .accessibilityLabel(L10n.text("数据来源"))
+
+                        NavigationLink {
+                            DiagnosticsView()
+                        } label: {
+                            Image(systemName: "stethoscope")
+                        }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 36))
+                        .accessibilityLabel(L10n.text("诊断与调试日志"))
+                    }
+                }
+                leaderboardStrip
                 if let first = combined?.first, let device, let request {
                     filters(device: device, earliest: first)
                     if let report {
@@ -188,35 +212,63 @@ struct StatsTabView: View {
         return max(1, (calendar.dateComponents([.day], from: range.lowerBound, to: last).day ?? 0) + 1)
     }
 
-    private func filters(device: DeviceStats, earliest: Date) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Menu {
-                Picker(L10n.text("耳机"), selection: $selectedID) {
-                    Text(L10n.text("全部耳机")).tag("")
-                    ForEach(devices.sorted { ($0.last ?? .distantPast) > ($1.last ?? .distantPast) }) { device in
-                        Text(preferences.name(for: device)).tag(device.id)
-                    }
-                }
-            } label: {
-                HStack(spacing: 12) {
-                    let model = preferences.model(for: device)
-                    HeadphoneIcon(device: device, model: model, size: 24,
-                                  fallbackToAudioMark: device.id.isEmpty || model == nil)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(preferences.name(for: device)).font(.headline).foregroundStyle(ListeningTheme.text)
-                        if let first = device.first, let last = device.last {
-                            Text("\(Fmt.date(first)) – \(Fmt.date(last))")
-                                .font(.caption).foregroundStyle(ListeningTheme.secondary)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
+    @ViewBuilder
+    private var leaderboardStrip: some View {
+        NavigationLink {
+            LeaderboardView(combined: combined)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "trophy.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.amber)
+                    .frame(width: 34, height: 34)
+                    .background(ListeningTheme.amber.opacity(0.16), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.text("全球排行"))
+                        .font(.subheadline.weight(.semibold))
+                    Text(L10n.text("本周 · 查看榜单"))
+                        .font(.caption)
                         .foregroundStyle(ListeningTheme.secondary)
-                        .accessibilityHidden(true)
                 }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                Spacer()
+                Text(L10n.text("加入排行"))
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(ListeningTheme.background)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(ListeningTheme.text, in: Capsule())
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .listeningGlassControl(tint: ListeningTheme.amber, interactive: true)
+        }
+        .buttonStyle(ListeningPressStyle())
+    }
+
+    private func filters(device: DeviceStats, earliest: Date) -> some View {
+        let sortedDevices = devices.sorted { $0.totalSeconds > $1.totalSeconds }
+        return VStack(alignment: .leading, spacing: 12) {
+            // 横向可滚动设备切换胶囊栏（对齐参考图 6）
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    deviceSwitchChip(
+                        id: "",
+                        title: L10n.text("全部耳机"),
+                        seconds: combined?.totalSeconds ?? 0,
+                        device: combined,
+                        selected: selectedID.isEmpty
+                    )
+                    ForEach(sortedDevices) { item in
+                        deviceSwitchChip(
+                            id: item.id,
+                            title: preferences.name(for: item),
+                            seconds: item.totalSeconds,
+                            device: item,
+                            selected: selectedID == item.id
+                        )
+                    }
+                }
+                .padding(.vertical, 2)
             }
             Divider()
             ScrollView(.horizontal, showsIndicators: false) {
@@ -239,6 +291,36 @@ struct StatsTabView: View {
             }
         }
         .listeningPanel()
+    }
+
+    private func deviceSwitchChip(id: String, title: String, seconds: Double, device: DeviceStats?, selected: Bool) -> some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            selectedID = id
+        } label: {
+            HStack(spacing: 8) {
+                if let device, !id.isEmpty {
+                    HeadphoneIcon(device: device, model: preferences.model(for: device), size: 16,
+                                  appearance: preferences.appearance(device))
+                } else {
+                    Image(systemName: "headphones")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(selected ? ListeningTheme.accent : ListeningTheme.secondary)
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                    Text(Fmt.hm(seconds))
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .listeningGlassControl(tint: ListeningTheme.accent, selected: selected, interactive: true)
+        }
+        .buttonStyle(ListeningPressStyle())
     }
 
     private func periodButtons(device: DeviceStats, earliest: Date) -> some View {
@@ -309,6 +391,7 @@ struct StatsTabView: View {
             rhythm(current.library)
             ListeningRhythmHeatmap(library: current.library).listeningPanel()
             volume(current)
+            timeMachineAndWhoPanel(current)
             SourceBreakdown(values: current.library.sourceTotals)
             records(current)
             if report.share > 0 {
@@ -329,46 +412,109 @@ struct StatsTabView: View {
     }
 
     private func reportSummary(_ report: ReportSnapshot, isUpdating: Bool) -> some View {
+        let current = report.current
         let lastDay = report.request.range.upperBound.addingTimeInterval(-0.001)
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        return VStack(alignment: .leading, spacing: 7) {
-            layout {
-                ListeningSummary(title: L10n.text("累计聆听"), seconds: report.current.totalSeconds,
-                                 detail: "\(Fmt.date(report.request.range.lowerBound)) – \(Fmt.date(lastDay))",
-                                 tint: ListeningTheme.mint)
-                if report.current.totalSeconds > 0 || isUpdating {
-                    ZStack {
-                        if isUpdating {
-                            ProgressView()
-                                .tint(ListeningTheme.accent)
-                        } else {
-                            Button { showShare = true } label: {
-                                Label(L10n.text("分享报告"), systemImage: "square.and.arrow.up")
-                                    .labelStyle(.iconOnly)
-                                    .frame(minWidth: 25, minHeight: 25)
-                            }
-                            .tint(ListeningTheme.mint)
-                            .listeningActionStyle(prominent: true)
-                            .buttonBorderShape(.capsule)
-                            .controlSize(.large)
-                        }
-                    }
-                    .frame(minWidth: 48, minHeight: 48)
+        let sortedIDs = [""] + devices.sorted { $0.totalSeconds > $1.totalSeconds }.map(\.id)
+        let currentIndex = sortedIDs.firstIndex(of: selectedID) ?? 0
+        let trendPoints: [GlowTrendChart.Point] = current.library.dailyTotals.keys.sorted().suffix(24).enumerated().map { idx, key in
+            GlowTrendChart.Point(id: idx, label: String(key.suffix(5)), value: current.library.dailyTotals[key, default: 0])
+        }
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                if let first = report.lifetime.first {
+                    Text(L10n.format("首次记录 %@", Fmt.date(first)))
+                }
+                Spacer()
+                if let last = report.lifetime.last {
+                    Text(L10n.format("最近记录 %@", Fmt.date(last)))
                 }
             }
-            if report.current.totalSeconds > 0 {
-                ListeningActivityStrip(hourly: report.current.library.hourlyTotals, tint: ListeningTheme.blue,
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(ListeningTheme.secondary)
+
+            // 设备视觉展示 + 左右切换设备圆钮（参考图 6）
+            HStack {
+                if sortedIDs.count > 1 {
+                    Button {
+                        let prev = (currentIndex - 1 + sortedIDs.count) % sortedIDs.count
+                        selectedID = sortedIDs[prev]
+                    } label: {
+                        Image(systemName: "chevron.left")
+                    }
+                    .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                    .accessibilityLabel(L10n.text("上一副耳机"))
+                }
+                Spacer()
+                HeadphoneIcon(
+                    device: current,
+                    model: preferences.model(for: current),
+                    size: 56,
+                    appearance: preferences.appearance(current),
+                    fallbackToAudioMark: selectedID.isEmpty || preferences.model(for: current) == nil
+                )
+                Spacer()
+                if sortedIDs.count > 1 {
+                    Button {
+                        let next = (currentIndex + 1) % sortedIDs.count
+                        selectedID = sortedIDs[next]
+                    } label: {
+                        Image(systemName: "chevron.right")
+                    }
+                    .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                    .accessibilityLabel(L10n.text("下一副耳机"))
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(preferences.name(for: current))
+                    .font(.headline)
+                    .foregroundStyle(ListeningTheme.accent)
+                MatrixDurationDisplay(
+                    seconds: current.totalSeconds,
+                    tint: ListeningTheme.text,
+                    accent: ListeningTheme.mint,
+                    dotSize: 4.5,
+                    usesMatrix: preferences.usesMatrixClock
+                )
+                HStack(spacing: 8) {
+                    Text("\(Fmt.date(report.request.range.lowerBound)) – \(Fmt.date(lastDay))")
+                    if report.share > 0 && !selectedID.isEmpty {
+                        Text("·")
+                        Text(L10n.format("占全部 %@", report.share.formatted(.percent.precision(.fractionLength(0)))))
+                            .foregroundStyle(ListeningTheme.mint)
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(ListeningTheme.secondary)
+            }
+
+            if trendPoints.count >= 2 {
+                GlowTrendChart(points: trendPoints, tint: ListeningTheme.mint, highlight: ListeningTheme.blue, height: 92)
+            } else if current.totalSeconds > 0 {
+                ListeningActivityStrip(hourly: current.library.hourlyTotals, tint: ListeningTheme.blue,
                                        highlight: ListeningTheme.mint)
             }
-            if report.current.totalSeconds > 0 {
-                ListeningAnalysisButton(report: report.current, history: report.lifetime,
-                                        range: report.request.range, previousSeconds: report.previous)
-                    .listeningActionStyle(prominent: false)
-                    .id(report.request)
+
+            HStack(spacing: 10) {
+                if current.totalSeconds > 0 {
+                    ListeningAnalysisButton(report: current, history: report.lifetime,
+                                            range: report.request.range, previousSeconds: report.previous)
+                        .listeningActionStyle(prominent: false)
+                        .id(report.request)
+                }
+                Spacer()
+                if isUpdating {
+                    ProgressView().tint(ListeningTheme.accent)
+                } else if current.totalSeconds > 0 {
+                    Button { showShare = true } label: {
+                        Label(L10n.text("分享海报"), systemImage: "square.and.arrow.up")
+                    }
+                    .listeningActionStyle(prominent: true)
+                }
             }
+
             if !isUpdating, let previous = report.previous, previous > 0 {
-                let difference = (report.current.totalSeconds - previous) / previous
+                let difference = (current.totalSeconds - previous) / previous
                 let comparison = (difference >= 0 ? "+" : "") + difference.formatted(.percent.precision(.fractionLength(0)))
                 Label(L10n.text("与上一周期相比") + " " + comparison,
                       systemImage: difference >= 0 ? "arrow.up.right" : "arrow.down.right")
@@ -382,11 +528,47 @@ struct StatsTabView: View {
     }
 
     private func rhythm(_ library: LibraryStats) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label(L10n.text("聆听节奏"), systemImage: "waveform")
+        let busiest = ListeningPersona.busiestPart(library.hourlyTotals)
+        let peakHour = library.hourlyTotals.max { $0.value < $1.value }?.key
+        return VStack(alignment: .leading, spacing: 14) {
+            Label(L10n.text("24 小时点阵时钟与节奏"), systemImage: "waveform")
                 .listeningSectionHeading()
                 .foregroundStyle(ListeningTheme.blue)
-            HourlyRing(hourly: library.hourlyTotals).frame(maxWidth: .infinity)
+
+            HStack(spacing: 14) {
+                StarHaloRing(
+                    tint: ListeningTheme.blue,
+                    highlight: ListeningTheme.mint,
+                    hourly: library.hourlyTotals,
+                    animated: false,
+                    size: 158
+                )
+                VStack(alignment: .leading, spacing: 8) {
+                    if let peakHour {
+                        Text(L10n.text("这个时段使用最多"))
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.secondary)
+                        Text(String(format: "%02d:00–%02d:00", peakHour, (peakHour + 1) % 24))
+                            .font(.headline.monospacedDigit())
+                            .foregroundStyle(ListeningTheme.accent)
+                    }
+                    if let busiest {
+                        HStack {
+                            Text(L10n.text(busiest.label))
+                            Spacer()
+                            Text(busiest.share, format: .percent.precision(.fractionLength(0)))
+                                .font(.caption.weight(.bold).monospacedDigit())
+                                .foregroundStyle(ListeningTheme.mint)
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(ListeningTheme.mint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             HourlyBars(hourly: library.hourlyTotals, height: 48)
             let parts = ListeningPersona.parts(library.hourlyTotals)
             if !parts.isEmpty {
@@ -399,6 +581,56 @@ struct StatsTabView: View {
             let weekday = localizedCalendar.shortStandaloneWeekdaySymbols
             let days = [2, 3, 4, 5, 6, 7, 1].map { (weekday[$0 - 1], library.weekdayTotals[$0, default: 0]) }
             ListeningBars(data: days, height: 48)
+        }
+        .listeningPanel()
+    }
+
+    private func timeMachineAndWhoPanel(_ current: DeviceStats) -> some View {
+        let totalHours = current.totalSeconds / 3600.0
+        let albums = max(1, Int((current.totalSeconds / 60.0 / 45.0).rounded()))
+        let flights = totalHours / 14.0
+        let avgDb = current.avgDb > 0 ? current.avgDb : 65.0
+        // WHO 参考标准：80 dB 每周推荐上限 40 小时，每升高 3 dB 上限减半
+        let weeklyBudgetHours = 40.0 * pow(2.0, (80.0 - avgDb) / 3.0)
+        let spanRange: Range<Date> = {
+            let start = min(current.first ?? anchor, anchor)
+            let end = max(anchor, start.addingTimeInterval(86400))
+            return start..<end
+        }()
+        let weeklyActualHours = totalHours / max(1.0, Double(dayCount(spanRange)) / 7.0)
+        let whoUsage = min(1.0, weeklyActualHours / max(0.5, weeklyBudgetHours))
+
+        return VStack(alignment: .leading, spacing: 14) {
+            Label(L10n.text("聆听时光机 & WHO 护耳参考"), systemImage: "sparkles")
+                .listeningSectionHeading()
+                .foregroundStyle(ListeningTheme.accent)
+
+            ListeningMetrics(values: [
+                (L10n.text("黑胶专辑折算"), L10n.format("%lld 张", Int64(albums))),
+                (L10n.text("跨洋航程折算"), String(format: "%.1f 趟", flights)),
+                (L10n.text("WHO 推荐周上限"), weeklyBudgetHours >= 168 ? L10n.text("低风险") : String(format: "%.1f h/周", weeklyBudgetHours)),
+            ])
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(L10n.text("基于 WHO 模型的平均暴露负荷"))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                    Spacer()
+                    Text(whoUsage, format: .percent.precision(.fractionLength(0)))
+                        .font(.caption.weight(.bold).monospacedDigit())
+                        .foregroundStyle(whoUsage >= 0.85 ? ListeningTheme.rose : ListeningTheme.mint)
+                }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(ListeningTheme.border.opacity(0.25))
+                        Capsule()
+                            .fill(whoUsage >= 0.85 ? ListeningTheme.rose : ListeningTheme.mint)
+                            .frame(width: max(8, geo.size.width * CGFloat(whoUsage)))
+                    }
+                }
+                .frame(height: 6)
+            }
         }
         .listeningPanel()
     }
@@ -472,12 +704,13 @@ private struct ReportTrend: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     private let sweepDuration = 1.2
 
     var body: some View {
         let component: Calendar.Component = dayCount <= 120 ? .day : dayCount <= 840 ? .weekOfYear : .month
         let data = buckets(component)
-        let canSweep = chartVisible && scenePhase == .active && !reduceMotion && selected == nil
+        let canSweep = !minimalEffects && chartVisible && scenePhase == .active && !reduceMotion && selected == nil
             && (2...120).contains(data.count)
         let sweepRange = canSweep ? range : nil
         VStack(alignment: .leading, spacing: 12) {
@@ -789,7 +1022,9 @@ struct DayDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(L10n.text("关闭")) { dismiss() }
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                        .accessibilityLabel(L10n.text("关闭"))
                 }
             }
         }

@@ -61,6 +61,7 @@ targets:
         NSPhotoLibraryAddUsageDescription: "用于将您主动保存的聆听报告与排名海报添加到照片。"
         NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         NSMotionUsageDescription: "用于随设备倾斜移动雪景中的雪球，以及在你启动检测时读取兼容耳机的头部动作。"
+        NSBluetoothAlwaysUsageDescription: "用于在您打开设备页或检测耳机时读取支持标准蓝牙电池协议的耳机实时电量，不会在后台扫描或上传位置。"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

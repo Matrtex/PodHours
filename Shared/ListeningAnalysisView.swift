@@ -281,6 +281,7 @@ private struct ListeningAnalysisView: View {
                 ProgressView(L10n.text("正在生成分析…"))
                 Button(L10n.text("取消"), role: .cancel) { phase = .idle }
                     .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
             case .finished(let content, let provider):
                 Text(provider.title).font(.caption).foregroundStyle(.secondary)
                 Text(verbatim: content)
@@ -295,16 +296,20 @@ private struct ListeningAnalysisView: View {
                 } else if hasOfflineModel {
                     Button(L10n.text("用 Qwen 生成解读")) { start(.qwen) }
                         .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
                     Button(L10n.text("移除 Qwen 模型"), role: .destructive) { confirmRemoval = true }
                         .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
                 } else {
                     Button(L10n.text("导入 Qwen 模型")) { selectingModel = true }
                         .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
                     Link(L10n.text("获取官方 Qwen 权重"), destination: ListeningOfflineModel.downloadPage)
                 }
                 if status == .ready {
                     Button(L10n.text("用 Apple Intelligence 生成解读")) { start(.apple) }
                         .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
                 } else {
                     Text(L10n.text(status.rawValue))
                         .font(.footnote)
@@ -312,6 +317,7 @@ private struct ListeningAnalysisView: View {
                     if status.canRecheck {
                         Button(L10n.text("重新检查"), action: checkAvailability)
                             .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
                     }
                 }
             }

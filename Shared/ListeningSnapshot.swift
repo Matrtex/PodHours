@@ -14,6 +14,15 @@ struct ListeningSnapshot: Codable {
 
     static let group = "group.com.erdong97.podsstats"
     static let watchHeadphoneLimit = 12
+    static let widgetStyleKey = "preferences.widgetStyle"
+
+    static func saveWidgetStyle(_ style: String) {
+        UserDefaults(suiteName: group)?.set(style, forKey: widgetStyleKey)
+    }
+
+    static func loadWidgetStyle() -> String {
+        UserDefaults(suiteName: group)?.string(forKey: widgetStyleKey) ?? "followApp"
+    }
 
     func includesToday(_ date: Date) -> Bool {
         Calendar(identifier: .gregorian).isDate(day, inSameDayAs: date)

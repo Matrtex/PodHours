@@ -81,12 +81,8 @@ struct AvailableReleaseBanner: View {
                     dismissed = available.tag
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(ListeningTheme.secondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ListeningCircleButtonStyle(size: 32))
                 .accessibilityLabel(L10n.text("关闭"))
             }
             .listeningPanel(padding: 10)

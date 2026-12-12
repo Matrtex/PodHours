@@ -19,11 +19,7 @@ struct WidgetPreviewView: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 240 : 132), spacing: 12)],
                               spacing: 12) {
                         ForEach(WidgetMetric.allCases, id: \.self) { metric in
-                            ListeningWidgetPresentation(summary: snapshot, date: context.date,
-                                                        metric: metric, family: .systemSmall,
-                                                        language: preferences.language)
-                                .frame(minHeight: 106)
-                                .listeningPanel(padding: 14)
+                            previewTile(metric: metric, snapshot: snapshot, date: context.date)
                                 .accessibilityElement(children: .combine)
                         }
                     }
@@ -34,6 +30,40 @@ struct WidgetPreviewView: View {
                 .font(.footnote)
                 .foregroundStyle(ListeningTheme.secondary)
                 .listeningPanel()
+        }
+    }
+
+    @ViewBuilder
+    private func previewTile(metric: WidgetMetric, snapshot: ListeningSnapshot?, date: Date) -> some View {
+        let base = ListeningWidgetPresentation(summary: snapshot, date: date, metric: metric,
+                                               family: .systemSmall, language: preferences.language)
+            .frame(minHeight: 106)
+            .padding(14)
+        switch preferences.widgetStyle {
+        case .frostedLight:
+            base
+                .foregroundStyle(Color(red: 0.08, green: 0.14, blue: 0.18))
+                .background(
+                    LinearGradient(colors: [Color.white.opacity(0.92), Color(red: 0.88, green: 0.94, blue: 0.98).opacity(0.86)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                )
+        case .frostedDark:
+            base
+                .foregroundStyle(Color.white)
+                .background(
+                    LinearGradient(colors: [Color(white: 0.13), Color(white: 0.06)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                )
+        case .transparent:
+            base
+                .background(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(ListeningTheme.border.opacity(0.65), style: StrokeStyle(lineWidth: 1, dash: [4]))
+                )
+        case .followApp:
+            base.listeningPanel(padding: 0, cornerRadius: 22)
         }
     }
 }

@@ -1,5 +1,90 @@
 import SwiftUI
 import UIKit
+import WidgetKit
+
+enum AppearanceMode: String, CaseIterable, Identifiable {
+    case system, scheduled, light, dark
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .system: return L10n.text("跟随系统")
+        case .scheduled: return L10n.text("按时间")
+        case .light: return L10n.text("浅色")
+        case .dark: return L10n.text("深色")
+        }
+    }
+
+    var resolvedScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        case .scheduled:
+            let hour = Calendar.current.component(.hour, from: Date())
+            return (hour >= 7 && hour < 19) ? .light : .dark
+        }
+    }
+}
+
+enum UIStyleMode: String, CaseIterable, Identifiable {
+    case standard, classic, aurora
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .standard: return L10n.text("默认")
+        case .classic: return L10n.text("经典款")
+        case .aurora: return L10n.text("极光款")
+        }
+    }
+}
+
+enum HomeMotionStyle: String, CaseIterable, Identifiable {
+    case musicWave, starRing, minimal
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .musicWave: return L10n.text("音乐动效")
+        case .starRing: return L10n.text("星环粒子")
+        case .minimal: return L10n.text("极简静态")
+        }
+    }
+}
+
+enum WidgetStyleChoice: String, CaseIterable, Identifiable {
+    case followApp, frostedLight, frostedDark, transparent
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .followApp: return L10n.text("跟随 App")
+        case .frostedLight: return L10n.text("系统磨砂白")
+        case .frostedDark: return L10n.text("系统磨砂黑")
+        case .transparent: return L10n.text("全透明")
+        }
+    }
+}
+
+enum BatteryDisplayStyle: String, CaseIterable, Identifiable {
+    case horizontal, vertical
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .horizontal: return L10n.text("横向电池")
+        case .vertical: return L10n.text("纵向电量")
+        }
+    }
+}
+
+struct CustomDisplayDevice: Codable, Identifiable, Equatable {
+    let id: String
+    var name: String
+    var model: String
+    var color: String
+}
 
 @MainActor
 final class Preferences: ObservableObject {
@@ -9,9 +94,42 @@ final class Preferences: ObservableObject {
     @Published var theme = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.theme") ?? "") ?? .system {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "preferences.theme") }
     }
+    @Published var appearanceMode = AppearanceMode(rawValue: UserDefaults.standard.string(forKey: "preferences.appearanceMode") ?? "") ?? .system {
+        didSet { UserDefaults.standard.set(appearanceMode.rawValue, forKey: "preferences.appearanceMode") }
+    }
+    @Published var uiStyle = UIStyleMode(rawValue: UserDefaults.standard.string(forKey: "preferences.uiStyle") ?? "") ?? .standard {
+        didSet { UserDefaults.standard.set(uiStyle.rawValue, forKey: "preferences.uiStyle") }
+    }
+    @Published var homeMotion = HomeMotionStyle(rawValue: UserDefaults.standard.string(forKey: "preferences.homeMotion") ?? "") ?? .musicWave {
+        didSet { UserDefaults.standard.set(homeMotion.rawValue, forKey: "preferences.homeMotion") }
+    }
+    @Published var widgetStyle = WidgetStyleChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.widgetStyle") ?? "") ?? .followApp {
+        didSet {
+            UserDefaults.standard.set(widgetStyle.rawValue, forKey: "preferences.widgetStyle")
+            ListeningSnapshot.saveWidgetStyle(widgetStyle.rawValue)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+    @Published var batteryStyle = BatteryDisplayStyle(rawValue: UserDefaults.standard.string(forKey: "preferences.batteryStyle") ?? "") ?? .horizontal {
+        didSet { UserDefaults.standard.set(batteryStyle.rawValue, forKey: "preferences.batteryStyle") }
+    }
+    @Published var minimalEffects = UserDefaults.standard.bool(forKey: "preferences.minimalEffects") {
+        didSet {
+            UserDefaults.standard.set(minimalEffects, forKey: "preferences.minimalEffects")
+            DiagnosticsLogger.shared.record(.perf, category: "Effects", "切换省电/关闭花里胡哨：\(minimalEffects ? "开启" : "关闭")")
+        }
+    }
+    @Published var usesMatrixClock: Bool = (UserDefaults.standard.object(forKey: "preferences.usesMatrixClock") as? Bool) ?? true {
+        didSet { UserDefaults.standard.set(usesMatrixClock, forKey: "preferences.usesMatrixClock") }
+    }
     @Published var dailyLimit = UserDefaults.standard.integer(forKey: "preferences.dailyLimit") {
         didSet { UserDefaults.standard.set(dailyLimit, forKey: "preferences.dailyLimit") }
     }
+    @Published private(set) var customDevices: [CustomDisplayDevice] = {
+        guard let data = UserDefaults.standard.data(forKey: "preferences.customDisplayDevices"),
+              let list = try? JSONDecoder().decode([CustomDisplayDevice].self, from: data) else { return [] }
+        return list
+    }()
     @Published private(set) var models = UserDefaults.standard.dictionary(forKey: "preferences.models") as? [String: String] ?? [:]
     @Published private(set) var names = UserDefaults.standard.dictionary(forKey: "preferences.deviceNames") as? [String: String] ?? [:]
     @Published private var colors = UserDefaults.standard.dictionary(forKey: "preferences.deviceColors") as? [String: String] ?? [:]
@@ -95,6 +213,26 @@ final class Preferences: ObservableObject {
     func setModel(_ name: String, for device: DeviceStats) {
         models[device.id] = name.isEmpty ? nil : name
         UserDefaults.standard.set(models, forKey: "preferences.models")
+    }
+
+    func addCustomDisplayDevice(name: String, model: String, color: DeviceColor) {
+        let cleaned = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(48))
+        guard !cleaned.isEmpty else { return }
+        let entry = CustomDisplayDevice(id: "custom-display-\(UUID().uuidString)", name: cleaned, model: model, color: color.rawValue)
+        customDevices.append(entry)
+        saveCustomDevices()
+        DiagnosticsLogger.shared.record(.info, category: "Devices", "添加外观展示设备：\(cleaned)")
+    }
+
+    func removeCustomDisplayDevice(id: String) {
+        customDevices.removeAll { $0.id == id }
+        saveCustomDevices()
+    }
+
+    private func saveCustomDevices() {
+        if let data = try? JSONEncoder().encode(customDevices) {
+            UserDefaults.standard.set(data, forKey: "preferences.customDisplayDevices")
+        }
     }
 
     func name(for device: DeviceStats) -> String {

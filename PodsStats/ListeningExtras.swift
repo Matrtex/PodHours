@@ -53,9 +53,43 @@ struct DailyLayoutView: View {
     }
 }
 
+final class SessionTagStore: ObservableObject {
+    static let shared = SessionTagStore()
+    static let presets: [(id: String, icon: String, label: String)] = [
+        ("commute", "tram.fill", "通勤"),
+        ("work", "briefcase.fill", "工作"),
+        ("study", "book.fill", "学习"),
+        ("sport", "figure.run", "运动"),
+        ("sleep", "moon.zzz.fill", "睡前"),
+        ("chill", "music.note.house.fill", "娱乐"),
+    ]
+    @Published private(set) var tags: [String: String] = [:]
+    private let key = "listening.sessionTags.v1"
+
+    private init() {
+        if let data = UserDefaults.standard.data(forKey: key),
+           let decoded = try? JSONDecoder().decode([String: String].self, from: data) {
+            tags = decoded
+        }
+    }
+
+    func tag(for sessionStart: Date) -> String? {
+        tags[String(Int(sessionStart.timeIntervalSince1970))]
+    }
+
+    func setTag(_ tagID: String?, for sessionStart: Date) {
+        let k = String(Int(sessionStart.timeIntervalSince1970))
+        if let tagID { tags[k] = tagID } else { tags[k] = nil }
+        if let data = try? JSONEncoder().encode(tags) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+}
+
 struct DailyTimeline: View {
     let stats: DeviceStats
     var showsSessions = true
+    @ObservedObject private var tagStore = SessionTagStore.shared
     @AppStorage("preferences.timelineStyle") private var style = TimelineStyle.bars
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -96,8 +130,36 @@ struct DailyTimeline: View {
                 let sessions = stats.library.dailySessions.values.flatMap { $0 }.sorted { $0.start < $1.start }
                 if !sessions.isEmpty { Text(L10n.text("每次佩戴")).font(.headline) }
                 ForEach(Array(sessions.enumerated()), id: \.offset) { _, session in
-                    ListeningRecord(title: "\(Fmt.time(session.start)) – \(Fmt.time(session.end))",
-                                    value: Fmt.hm(session.duration), detail: session.deviceName)
+                    let currentTag = tagStore.tag(for: session.start)
+                    let preset = SessionTagStore.presets.first { $0.id == currentTag }
+                    HStack(alignment: .center, spacing: 8) {
+                        ListeningRecord(title: "\(Fmt.time(session.start)) – \(Fmt.time(session.end))",
+                                        value: Fmt.hm(session.duration), detail: session.deviceName)
+                        Menu {
+                            ForEach(SessionTagStore.presets, id: \.id) { item in
+                                Button {
+                                    tagStore.setTag(currentTag == item.id ? nil : item.id, for: session.start)
+                                } label: {
+                                    Label(L10n.text(item.label), systemImage: item.icon)
+                                }
+                            }
+                            if currentTag != nil {
+                                Button(L10n.text("清除标签"), role: .destructive) {
+                                    tagStore.setTag(nil, for: session.start)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: preset?.icon ?? "tag")
+                                Text(L10n.text(preset?.label ?? "标签"))
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(preset != nil ? ListeningTheme.accent : ListeningTheme.secondary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .listeningGlassControl(tint: ListeningTheme.accent, selected: preset != nil, interactive: true)
+                        }
+                    }
                 }
             }
         }

@@ -16,7 +16,7 @@ struct DevicesView: View {
     @State private var sheet: DeviceSheet?
 
     private enum DeviceSheet: String, Identifiable {
-        case organize, catalog, output, tools
+        case organize, catalog, output, tools, addCustom
         var id: Self { self }
     }
 
@@ -32,26 +32,29 @@ struct DevicesView: View {
         NavigationStack {
             ListeningPage(onRefresh: onRefresh, wallpaper: .devices, maximumWidth: 1120) {
                 ListeningHeading(title: L10n.text("设备")) {
-                    Menu {
-                        Picker(L10n.text("排序"), selection: $sort) {
-                            ForEach(DeviceSort.allCases) { Text($0.title).tag($0) }
+                    HStack(spacing: 8) {
+                        Button { sheet = .addCustom } label: {
+                            Image(systemName: "plus")
                         }
-                        Button { sheet = .organize } label: { Label(L10n.text("整理设备"), systemImage: "square.stack") }
-                    } label: {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(width: 40, height: 40)
-                            .listeningGlassControl()
+                        .buttonStyle(ListeningCircleButtonStyle(size: 36))
+                        .accessibilityLabel(L10n.text("添加耳机"))
+
+                        Menu {
+                            Picker(L10n.text("排序"), selection: $sort) {
+                                ForEach(DeviceSort.allCases) { Text($0.title).tag($0) }
+                            }
+                            Button { sheet = .organize } label: { Label(L10n.text("整理设备"), systemImage: "square.stack") }
+                        } label: {
+                            Image(systemName: "line.3.horizontal.decrease")
+                        }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 36))
+                        .accessibilityLabel(L10n.text("整理设备"))
+                        .disabled(rawDevices.isEmpty)
                     }
-                    .accessibilityLabel(L10n.text("整理设备"))
-                    .disabled(rawDevices.isEmpty)
                 }
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
-                    ListeningSummary(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds,
-                                     detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)),
-                                     tint: ListeningTheme.mint)
-                        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
+                    devicesHeroStage(combined: combined, deviceSeconds: deviceSeconds)
                     deviceActionHub
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
@@ -72,6 +75,7 @@ struct DevicesView: View {
                     deviceActionHub
                     ListeningEmptyState(title: L10n.text("暂无设备"))
                 }
+                customDisplayDevicesSection
             }
             .toolbar(.hidden, for: .navigationBar)
             .listeningBarBackground(for: .tabBar)
@@ -80,15 +84,145 @@ struct DevicesView: View {
                 case .organize: DeviceOrganizationView(devices: rawDevices)
                 case .catalog: HeadphoneDirectoryView()
                 case .output: AudioOutputView()
+                case .addCustom: AddCustomDisplayDeviceSheet()
                 case .tools:
                     NavigationStack {
                         HeadphoneChecksView()
                             .toolbar {
                                 ToolbarItem(placement: .cancellationAction) {
-                                    Button(L10n.text("关闭")) { sheet = nil }
+                                    Button { sheet = nil } label: { Image(systemName: "xmark") }
+                                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                                        .accessibilityLabel(L10n.text("关闭"))
                                 }
                             }
                     }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func devicesHeroStage(combined: DeviceStats, deviceSeconds: Double) -> some View {
+        let showRing = !preferences.minimalEffects && preferences.homeMotion != .minimal
+        VStack(spacing: 16) {
+            ZStack {
+                StarHaloRing(
+                    tint: ListeningTheme.mint,
+                    highlight: ListeningTheme.blue,
+                    animated: showRing,
+                    size: 184
+                )
+                VStack(spacing: 6) {
+                    Image(systemName: "music.note")
+                        .font(.system(size: 32, weight: .semibold))
+                        .foregroundStyle(ListeningTheme.mint)
+                    MatrixDurationDisplay(
+                        seconds: combined.totalSeconds,
+                        tint: ListeningTheme.text,
+                        accent: ListeningTheme.mint,
+                        dotSize: 3.8,
+                        usesMatrix: preferences.usesMatrixClock
+                    )
+                    Text(L10n.format("%lld 副已读取设备", Int64(devices.count)))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            if !orderedDevices.isEmpty {
+                TabView {
+                    ForEach(orderedDevices.prefix(6)) { device in
+                        let share = deviceSeconds > 0 ? device.totalSeconds / deviceSeconds : 0
+                        let model = preferences.model(for: device)
+                        let appearance = preferences.appearance(device)
+                        let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
+                        NavigationLink {
+                            DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                        } label: {
+                            VStack(spacing: 10) {
+                                HStack {
+                                    Text("AUTO-DETECTED")
+                                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                        .foregroundStyle(tint)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(tint.opacity(0.16), in: Capsule())
+                                    Spacer()
+                                    Text(share, format: .percent.precision(.fractionLength(0)))
+                                        .font(.caption.weight(.bold).monospacedDigit())
+                                        .foregroundStyle(ListeningTheme.secondary)
+                                }
+                                HeadphoneIcon(device: device, model: model, size: 54, appearance: appearance)
+                                Text(preferences.name(for: device))
+                                    .font(.headline)
+                                    .lineLimit(1)
+                                Text(Fmt.hm(device.totalSeconds))
+                                    .font(.title3.weight(.bold).monospacedDigit())
+                                    .foregroundStyle(tint)
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity)
+                            .listeningTintedTile(tint, padding: 14, cornerRadius: 24)
+                        }
+                        .buttonStyle(ListeningPressStyle())
+                        .padding(.horizontal, 4)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .automatic))
+                .frame(height: 238)
+            }
+
+            LiveAudioBatteryPill()
+        }
+        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
+    }
+
+    @ViewBuilder
+    private var customDisplayDevicesSection: some View {
+        if !preferences.customDevices.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Label(L10n.text("外观展示设备"), systemImage: "sparkles.rectangle.stack")
+                        .listeningSectionHeading()
+                        .foregroundStyle(ListeningTheme.blue)
+                    Spacer()
+                    Button { sheet = .addCustom } label: {
+                        Label(L10n.text("添加"), systemImage: "plus")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .listeningActionStyle()
+                }
+                ForEach(preferences.customDevices) { custom in
+                    let appearance = DeviceColor(rawValue: custom.color) ?? .automatic
+                    let tint = appearance.color(for: "\(custom.name) \(custom.model)")
+                    let pseudo = DeviceStats(
+                        id: custom.id, displayName: custom.name, model: custom.model,
+                        subtitle: L10n.text("外观展示（不计入健康统计）"),
+                        totalSeconds: 0, measuredSeconds: 0, activeDayCount: 0, sessionCount: 0,
+                        avgSessionSeconds: 0, longestSession: 0, dailyAvgSeconds: 0,
+                        activeDayAverage: 0, avgDb: 0, ge80Percent: 0, first: nil, last: nil,
+                        monthly: [], library: LibraryStats()
+                    )
+                    HStack(spacing: 12) {
+                        HeadphoneIcon(device: pseudo, model: custom.model.isEmpty ? nil : custom.model,
+                                      size: 28, appearance: appearance)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(custom.name).font(.headline)
+                            Text(custom.model.isEmpty ? L10n.text("自定义外观设备") : custom.model)
+                                .font(.caption)
+                                .foregroundStyle(ListeningTheme.secondary)
+                        }
+                        Spacer()
+                        Button(role: .destructive) {
+                            preferences.removeCustomDisplayDevice(id: custom.id)
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                        .accessibilityLabel(L10n.text("移除"))
+                    }
+                    .listeningTintedTile(tint, padding: 14, cornerRadius: 18)
                 }
             }
         }
@@ -284,7 +418,13 @@ private struct DeviceOrganizationView: View {
                 .buttonStyle(.borderless)
             }
             .navigationTitle(L10n.text("整理设备"))
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L10n.text("关闭")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                        .accessibilityLabel(L10n.text("关闭"))
+                }
+            }
             .confirmationDialog(L10n.text("恢复显示"), isPresented: Binding(
                 get: { recovery != nil }, set: { if !$0 { recovery = nil } }
             ), presenting: recovery) { device in
@@ -399,14 +539,24 @@ struct DeviceDetailView: View {
             )) {
                 ForEach(DeviceColor.allCases) { Text($0.title).tag($0) }
             }
+            Button { showingProduct = true } label: {
+                Label(L10n.text("编辑设备图片与参数"), systemImage: "photo.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .listeningActionStyle()
+
             Button {
                 showReport(device)
             } label: {
                 Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
+                    .frame(maxWidth: .infinity)
             }
             .listeningActionStyle(prominent: true)
             .tint(ListeningTheme.mint)
-            Button { sharing = true } label: { Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up") }
+            Button { sharing = true } label: {
+                Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
                 .listeningActionStyle()
                 .tint(ListeningTheme.rose)
         }
@@ -474,5 +624,47 @@ struct DeviceDetailView: View {
             HourlyBars(hourly: device.library.hourlyTotals, height: 48)
         }
         .listeningPanel()
+    }
+}
+
+private struct AddCustomDisplayDeviceSheet: View {
+    @EnvironmentObject private var preferences: Preferences
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var model = ""
+    @State private var color = DeviceColor.automatic
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(L10n.text("设备信息")) {
+                    TextField(L10n.text("设备名称（例如 AirPods 4）"), text: $name)
+                    TextField(L10n.text("型号或品牌（可选）"), text: $model)
+                    Picker(L10n.text("配色外观"), selection: $color) {
+                        ForEach(DeviceColor.allCases) { Text($0.title).tag($0) }
+                    }
+                }
+                Section {
+                    Label(L10n.text("手动添加仅用于外观展示和收藏，不会生成或补造 Apple 健康聆听历史。"), systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+            }
+            .navigationTitle(L10n.text("添加外观设备"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.text("添加")) {
+                        preferences.addCustomDisplayDevice(name: name, model: model, color: color)
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
     }
 }

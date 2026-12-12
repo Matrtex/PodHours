@@ -67,8 +67,18 @@ struct ContentView: View {
     @State private var requestingPermissions = false
     @State private var showReadRecovery = false
     @State private var errorText: String? = nil
+    @State private var lastLoadedAt: Date? = nil
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var preferences: Preferences
+
+    private var currentWallpaperPage: WallpaperPage {
+        switch tab {
+        case .today: return .today
+        case .reports: return .report
+        case .devices: return .devices
+        case .profile: return .profile
+        }
+    }
 
     private let reader = HealthKitReader()
 
@@ -88,10 +98,10 @@ struct ContentView: View {
         let devices = data?.devices ?? []
         let anchor = source == .imported ? (data?.observedAt ?? Date()) : Date()
         listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
-            .id("\(preferences.theme.rawValue)|\(preferences.language)")
+            .id("\(preferences.theme.rawValue)|\(preferences.language)|\(preferences.uiStyle.rawValue)")
             .focusedSceneValue(\.listeningTab, $tab)
             .tint(ListeningTheme.accent)
-            .background { ListeningTheme.background.ignoresSafeArea() }
+            .background { ListeningBackdrop(page: currentWallpaperPage).ignoresSafeArea() }
             .task(id: preferences.language) {
                 if source == .imported { await ListeningReminder.shared.updateSummary(nil) }
                 else { await ListeningReminder.shared.refresh() }
@@ -161,10 +171,17 @@ struct ContentView: View {
                 if source == .health { Task { await load() } }
             }
             .onChange(of: scenePhase) { phase in
-                // 连续授权弹窗会反复激活场景，避免每次关闭弹窗都读取整段健康记录。
+                // 连续授权弹窗或切回前台时加入 180 秒冷却防抖，防止反复全量扫描 HealthKit 引发设备发热。
                 if phase == .active && !requestingPermissions {
                     Task { await ListeningReminder.shared.refresh() }
-                    if source == .health && hasLoaded { Task { await load() } }
+                    if source == .health && hasLoaded {
+                        let elapsed = lastLoadedAt.map { Date().timeIntervalSince($0) } ?? .infinity
+                        if elapsed >= 180 {
+                            Task { await load() }
+                        } else {
+                            DiagnosticsLogger.shared.record(.perf, category: "HealthKit", "切回前台跳过全量重扫（距上次读取 \(Int(elapsed))s）")
+                        }
+                    }
                 } else if phase == .background {
                     ListeningReminder.shared.pauseAnalysis()
                 }
@@ -271,11 +288,15 @@ struct ContentView: View {
             let gap = countedGap
             let days = healthHistoryDays
             do {
+                let readStart = ContinuousClock.now
                 let (rows, coverageStart) = try await reader.fetchWithCoverage(days: days)
+                let readMs = Int(readStart.duration(to: .now).components.seconds * 1000)
+                    + Int(readStart.duration(to: .now).components.attoseconds / 1_000_000_000_000_000)
                 guard source == .health, !Task.isCancelled else { return }
                 if gap != countedGap || days != healthHistoryDays { continue }
                 let readAt = Date()
                 let layout = organization
+                let computeStart = ContinuousClock.now
                 let (result, summary) = await Task.detached(priority: .userInitiated) {
                     let engine = StatsEngine()
                     let stats = engine.compute(samples: rows, countedGap: gap)
@@ -285,9 +306,13 @@ struct ContentView: View {
                     let summary = ListeningReminder.Summary.latest(in: result, engine: engine)
                     return (result, summary)
                 }.value
+                let computeMs = Int(computeStart.duration(to: .now).components.seconds * 1000)
+                    + Int(computeStart.duration(to: .now).components.attoseconds / 1_000_000_000_000_000)
                 guard source == .health, !Task.isCancelled else { return }
                 if gap != countedGap || days != healthHistoryDays { continue }
                 library = result
+                lastLoadedAt = Date()
+                DiagnosticsLogger.shared.updateHealthMetrics(sampleCount: rows.count, readMs: readMs, computeMs: computeMs)
                 if days == 0 { LeaderboardSync.publish(result.stats.combined) }
                 errorText = nil
                 hasLoaded = true
@@ -297,6 +322,7 @@ struct ContentView: View {
             } catch {
                 guard source == .health else { return }
                 errorText = error.localizedDescription
+                DiagnosticsLogger.shared.record(.error, category: "HealthKit", error.localizedDescription)
                 hasLoaded = true
             }
             if gap == countedGap && days == healthHistoryDays { return }

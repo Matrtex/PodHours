@@ -12,6 +12,7 @@ import { installWorkspaceLock } from './workspace-lock.js';
 import { installListeningBreak } from './listening-break.js';
 import { generateSampleListeningData } from './sample-data.js';
 import { installReportFun, receiveDeviceCompare, renderReportFun } from './report-fun.js';
+import { installDiagnosticsUI, logDiag, setDiagMetric } from './diagnostics.js';
 
 const dayMs = 86_400_000;
 const dateFormats = new Map();
@@ -145,6 +146,86 @@ function columns(container, points, formatLabel = (key) => key) {
   }));
 }
 
+let trendStyle = 'wave';
+
+function renderGlowWaveChart(container, points, formatLabel, peak) {
+  const w = 600;
+  const h = 152;
+  const padX = 14;
+  const padY = 16;
+  const plotW = w - padX * 2;
+  const plotH = h - padY * 2;
+  const step = points.length > 1 ? plotW / (points.length - 1) : plotW;
+  const coords = points.map(([key, seconds], idx) => ({
+    key,
+    seconds,
+    x: points.length > 1 ? padX + idx * step : w / 2,
+    y: padY + plotH - Math.max(4, (seconds / peak) * plotH),
+  }));
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.classList.add('glow-wave-svg');
+
+  const defs = document.createElementNS(ns, 'defs');
+  const grad = document.createElementNS(ns, 'linearGradient');
+  grad.id = 'wave-area-grad';
+  grad.setAttribute('x1', '0');
+  grad.setAttribute('y1', '0');
+  grad.setAttribute('x2', '0');
+  grad.setAttribute('y2', '1');
+  const s1 = document.createElementNS(ns, 'stop');
+  s1.setAttribute('offset', '0%');
+  s1.setAttribute('stop-color', 'var(--accent)');
+  s1.setAttribute('stop-opacity', '0.38');
+  const s2 = document.createElementNS(ns, 'stop');
+  s2.setAttribute('offset', '100%');
+  s2.setAttribute('stop-color', 'var(--accent)');
+  s2.setAttribute('stop-opacity', '0');
+  grad.append(s1, s2);
+  defs.append(grad);
+  svg.append(defs);
+
+  let d = `M ${coords[0].x} ${coords[0].y}`;
+  for (let i = 1; i < coords.length; i += 1) {
+    const midX = (coords[i - 1].x + coords[i].x) / 2;
+    d += ` C ${midX} ${coords[i - 1].y}, ${midX} ${coords[i].y}, ${coords[i].x} ${coords[i].y}`;
+  }
+  const fillD = `${d} L ${coords.at(-1).x} ${h - 6} L ${coords[0].x} ${h - 6} Z`;
+
+  const area = document.createElementNS(ns, 'path');
+  area.setAttribute('d', fillD);
+  area.setAttribute('fill', 'url(#wave-area-grad)');
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', d);
+  line.setAttribute('fill', 'none');
+  line.setAttribute('stroke', 'var(--accent)');
+  line.setAttribute('stroke-width', '3');
+  line.setAttribute('stroke-linecap', 'round');
+  line.classList.add('glow-wave-stroke');
+  svg.append(area, line);
+
+  for (const pt of coords) {
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', String(pt.x));
+    dot.setAttribute('cy', String(pt.y));
+    dot.setAttribute('r', '5');
+    dot.classList.add('glow-wave-dot');
+    const tipText = `${formatLabel(pt.key)} · ${duration(pt.seconds)}`;
+    dot.addEventListener('pointerenter', () => showChartTooltip(dot, tipText));
+    dot.addEventListener('pointerleave', hideChartTooltip);
+    svg.append(dot);
+  }
+
+  const labels = element('div', undefined, 'glow-wave-ticks');
+  const firstLabel = formatLabel(points[0][0]);
+  const midLabel = points.length > 2 ? formatLabel(points[Math.floor(points.length / 2)][0]) : '';
+  const lastLabel = formatLabel(points.at(-1)[0]);
+  labels.append(element('span', firstLabel), element('span', midLabel), element('span', lastLabel));
+  container.replaceChildren(svg, labels);
+}
+
 function renderTrend(value, bounds) {
   const container = find('trend-chart');
   if (!bounds.start || !bounds.end) {
@@ -180,7 +261,12 @@ function renderTrend(value, bounds) {
       }
     }
   }
-  columns(container, points, (key) => dateLabel(key, true));
+  const peak = Math.max(...points.map(([, seconds]) => seconds), 1);
+  if (trendStyle === 'wave' && points.length >= 3) {
+    renderGlowWaveChart(container, points, (key) => dateLabel(key, true), peak);
+  } else {
+    columns(container, points, (key) => dateLabel(key, true));
+  }
 }
 
 function clockTime(value) {
@@ -422,13 +508,14 @@ function renderImportSummary() {
   find('loaded-report-summary').textContent = isSampleReport ? `${base} · ${t('示例数据')}` : base;
 }
 
-function attachWorkerHandlers(current, { sampleMode = false } = {}) {
+function attachWorkerHandlers(current, { sampleMode = false, startedAt = performance.now() } = {}) {
   current.onmessage = ({ data }) => {
     if (worker !== current) return;
     const progress = find('import-progress');
     if (data.type === 'progress') {
       progress.value = Number(data.progress) * progress.max;
     } else if (data.type === 'error') {
+      logDiag('ERROR', sampleMode ? 'SampleWorker' : 'ImportWorker', data.message);
       if (data.operation === 'import' || data.operation === 'sample') {
         clearImport();
         importStatus(data.message);
@@ -440,6 +527,10 @@ function attachWorkerHandlers(current, { sampleMode = false } = {}) {
     } else if (data.type === 'result') {
       const firstReport = data.requestId === undefined;
       if (firstReport) {
+        const elapsed = Math.max(1, Math.round(performance.now() - startedAt));
+        setDiagMetric({ lastImportMs: elapsed, lastSampleCount: data.report.sessionCount || 0, isSample: sampleMode });
+        logDiag('PERF', sampleMode ? 'SampleReport' : 'HealthImport',
+          `报告生成完成：${data.report.devices.length} 副耳机，${data.report.sessionCount} 次会话，耗时 ${elapsed} ms`);
         importStatus(sampleMode ? '当前正在浏览内置示例报告（模拟 180 天记录，不参与公开榜单）。' : '已完成本地分析。');
         deviceFilter.replaceChildren(new Option(t('全部耳机'), ''), ...data.report.devices
           .map(({ id, name }) => new Option(deviceName(id, name), id)));
@@ -475,9 +566,10 @@ function importFile(file) {
   const progress = find('import-progress');
   progress.value = 0;
   importStatus('正在本地读取健康文件…', true);
+  const startedAt = performance.now();
   const current = new Worker('/assets/import.js', { type: 'module' });
   worker = current;
-  attachWorkerHandlers(current, { sampleMode: false });
+  attachWorkerHandlers(current, { sampleMode: false, startedAt });
   current.postMessage({ type: 'import', file });
 }
 
@@ -486,9 +578,10 @@ function loadSampleReport() {
   clearImport();
   isSampleReport = true;
   importStatus('正在载入示例报告…', true);
+  const startedAt = performance.now();
   const current = new Worker('/assets/import.js', { type: 'module' });
   worker = current;
-  attachWorkerHandlers(current, { sampleMode: true });
+  attachWorkerHandlers(current, { sampleMode: true, startedAt });
   const sample = generateSampleListeningData();
   current.postMessage({ type: 'sample', rows: sample.rows, exportDate: sample.exportDate });
 }
@@ -589,9 +682,19 @@ find('date-reset').addEventListener('click', () => {
 find('export-csv').addEventListener('click', exportCsv);
 find('export-image').addEventListener('click', exportImage);
 find('load-sample-report')?.addEventListener('click', loadSampleReport);
+for (const btn of document.querySelectorAll('[data-trend-style]')) {
+  btn.addEventListener('click', () => {
+    trendStyle = btn.dataset.trendStyle;
+    for (const item of document.querySelectorAll('[data-trend-style]')) {
+      item.setAttribute('aria-pressed', String(item === btn));
+    }
+    if (report) renderTrend(report, dateBounds(report));
+  });
+}
 installLanguage();
 enhanceControls(document);
 installWorkspaceLock();
+installDiagnosticsUI();
 installLeaderboard();
 installCatalog();
 installHeadphoneTools();

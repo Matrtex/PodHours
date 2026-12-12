@@ -482,20 +482,18 @@ struct WinterSnowfallCanvas: View {
             ? Color(red: 0.78, green: 0.94, blue: 1.0)
             : Color(red: 0.36, green: 0.64, blue: 0.90)
         let suspended = paused || reduceMotion || scenePhase != .active
-        let flakeGradient = Gradient(colors: [crystalCore, crystalTint.opacity(0.48), .clear])
-
         ZStack {
             LinearGradient(
                 colors: [
-                    frostHighlight.opacity(isDark ? 0.18 : 0.14),
-                    frostHighlight.opacity(isDark ? 0.06 : 0.04),
+                    frostHighlight.opacity(isDark ? 0.16 : 0.12),
+                    frostHighlight.opacity(isDark ? 0.05 : 0.03),
                     .clear
                 ],
                 startPoint: .top,
                 endPoint: .center
             )
 
-            TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: suspended)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 12.0, paused: suspended)) { context in
                 let phase = suspended ? 0 : context.date.timeIntervalSinceReferenceDate
                 let tilt = suspended ? CGPoint.zero : readTilt()
                 let horizontalTilt = Double(tilt.x)
@@ -503,44 +501,25 @@ struct WinterSnowfallCanvas: View {
                 Canvas { graphics, size in
                     guard size.width > 0, size.height > 0 else { return }
 
-                    for index in 0..<88 {
+                    for index in 0..<36 {
                         let layer = index % 3
                         let seed = Double(index) * 1.37
-                        let depthFactor = layer == 0 ? 0.45 : (layer == 1 ? 0.85 : 1.35)
+                        let depthFactor = layer == 0 ? 0.45 : (layer == 1 ? 0.85 : 1.3)
                         let baseX = size.width * (Double((index * 197 + 41) % 499) / 499.0)
-                        let sway = (8.0 * depthFactor) * sin(phase * (0.45 + Double(index % 4) * 0.12) + seed)
-                        let wind = horizontalTilt * size.width * 0.16 * depthFactor
+                        let sway = (7.0 * depthFactor) * sin(phase * (0.42 + Double(index % 4) * 0.11) + seed)
+                        let wind = horizontalTilt * size.width * 0.14 * depthFactor
                         let x = (baseX + sway + wind + size.width * 2).truncatingRemainder(dividingBy: size.width + 24) - 12
 
-                        let speed = (10.0 + Double((index * 7) % 11)) * depthFactor
+                        let speed = (10.0 + Double((index * 7) % 10)) * depthFactor
                         let y = (Double(index * 173) + phase * speed).truncatingRemainder(dividingBy: size.height + 36) - 18
 
-                        let radius: CGFloat = layer == 0 ? 1.8 : (layer == 1 ? 3.2 : 6.2)
-                        let twinkle = 0.76 + 0.24 * sin(phase * 1.4 + seed * 2.1)
-                        let alpha = (layer == 0 ? 0.34 : (layer == 1 ? 0.48 : 0.28)) * twinkle
+                        let radius: CGFloat = layer == 0 ? 1.8 : (layer == 1 ? 3.0 : 4.8)
+                        let twinkle = 0.78 + 0.22 * sin(phase * 1.2 + seed * 2.1)
+                        let alpha = (layer == 0 ? 0.34 : (layer == 1 ? 0.46 : 0.32)) * twinkle
 
                         let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-                        if layer == 2 {
-                            // 每个雪晶只改变局部透明度，复用同一渐变色标。
-                            var flake = graphics
-                            flake.opacity = alpha * 1.15
-                            flake.fill(
-                                Path(ellipseIn: rect),
-                                with: .radialGradient(flakeGradient, center: CGPoint(x: x, y: y), startRadius: 0, endRadius: radius)
-                            )
-                            if index % 5 == 0 && twinkle > 0.88 {
-                                var star = Path()
-                                let arm = radius * 1.15
-                                star.move(to: CGPoint(x: x - arm, y: y))
-                                star.addLine(to: CGPoint(x: x + arm, y: y))
-                                star.move(to: CGPoint(x: x, y: y - arm))
-                                star.addLine(to: CGPoint(x: x, y: y + arm))
-                                graphics.stroke(star, with: .color(crystalCore.opacity(alpha * 0.8)), lineWidth: 0.8)
-                            }
-                        } else {
-                            let color = (index % 2 == 0 ? crystalCore : crystalTint).opacity(alpha)
-                            graphics.fill(Path(ellipseIn: rect), with: .color(color))
-                        }
+                        let color = (index % 2 == 0 ? crystalCore : crystalTint).opacity(alpha)
+                        graphics.fill(Path(ellipseIn: rect), with: .color(color))
                     }
 
                     let horizonY = max(40, size.height - horizonBottomOffset)
@@ -640,11 +619,13 @@ private struct WinterCardDecorationModifier: ViewModifier {
             .overlay {
                 if enabled && winterFrost {
                     WinterFrostOverlay(cornerRadius: cornerRadius)
+                        .drawingGroup()
                 }
             }
             .overlay(alignment: .top) {
                 if enabled && winterSnowCap {
                     WinterSnowCapOverlay(cornerRadius: cornerRadius, height: capHeight)
+                        .drawingGroup()
                         .offset(y: capOffset)
                 }
             }

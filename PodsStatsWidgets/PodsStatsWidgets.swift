@@ -30,12 +30,32 @@ private struct ListeningWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
+        let style = ListeningSnapshot.loadWidgetStyle()
         let content = ListeningWidgetPresentation(summary: entry.summary, date: entry.date, metric: metric, family: family)
         #if os(watchOS)
         content.containerBackground(.background, for: .widget)
         #else
         if #available(iOSApplicationExtension 17, *) {
-            content.containerBackground(.background, for: .widget)
+            switch style {
+            case "frostedLight":
+                content
+                    .foregroundStyle(Color(red: 0.08, green: 0.14, blue: 0.18))
+                    .containerBackground(for: .widget) {
+                        LinearGradient(colors: [Color.white.opacity(0.92), Color(red: 0.88, green: 0.94, blue: 0.98).opacity(0.86)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+            case "frostedDark":
+                content
+                    .foregroundStyle(Color.white)
+                    .containerBackground(for: .widget) {
+                        LinearGradient(colors: [Color(white: 0.12), Color(white: 0.05)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+            case "transparent":
+                content.containerBackground(.clear, for: .widget)
+            default:
+                content.containerBackground(.background, for: .widget)
+            }
         } else {
             content.padding(family == .systemSmall || family == .systemMedium ? 14 : 0)
         }

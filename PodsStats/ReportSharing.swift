@@ -208,25 +208,42 @@ struct ShareReportView: View {
     let title: String
     let lifetime: DeviceStats
     var heading = "聆听报告"
-    @State private var ratio = CardRatio.story
-    @State private var style = CardStyle.theme
-    @State private var hideDevice = true
-    @State private var includesPersona = true
-    @State private var language = L10n.language
-    @State private var renderedCard: RenderedCard?
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
-
     private enum CardStyle: String, Identifiable, CaseIterable {
-        case theme, blue, plum, ink
+        case aurora, matrix, deviceCard, winterFrost, vinyl
         var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .aurora: return L10n.text("暗夜极光")
+            case .matrix: return L10n.text("LED 点阵")
+            case .deviceCard: return L10n.text("设备档案")
+            case .winterFrost: return L10n.text("冬日霜雪")
+            case .vinyl: return L10n.text("黑胶唱片")
+            }
+        }
+
         var colors: [Color] {
             switch self {
-            case .theme: return [ListeningTheme.accent.opacity(0.34), ListeningTheme.accent.opacity(0.12)]
-            case .blue: return [Color(red: 0.12, green: 0.26, blue: 0.55), Color(red: 0.05, green: 0.12, blue: 0.25)]
-            case .plum: return [Color(red: 0.36, green: 0.20, blue: 0.48), Color(red: 0.18, green: 0.10, blue: 0.24)]
-            case .ink: return [Color(white: 0.24), Color(white: 0.07)]
+            case .aurora: return [Color(red: 0.08, green: 0.22, blue: 0.38), Color(red: 0.06, green: 0.08, blue: 0.16)]
+            case .matrix: return [Color(red: 0.11, green: 0.13, blue: 0.24), Color(red: 0.04, green: 0.05, blue: 0.09)]
+            case .deviceCard: return [ListeningTheme.accent.opacity(0.38), Color(red: 0.07, green: 0.09, blue: 0.14)]
+            case .winterFrost: return [Color(red: 0.85, green: 0.92, blue: 0.98), Color(red: 0.65, green: 0.81, blue: 0.94)]
+            case .vinyl: return [Color(red: 0.15, green: 0.13, blue: 0.10), Color(red: 0.05, green: 0.04, blue: 0.04)]
             }
+        }
+
+        var accent: Color {
+            switch self {
+            case .aurora: return Color(red: 0.48, green: 0.91, blue: 0.83)
+            case .matrix: return Color(red: 0.72, green: 0.65, blue: 1.0)
+            case .deviceCard: return ListeningTheme.accent
+            case .winterFrost: return Color(red: 0.06, green: 0.36, blue: 0.66)
+            case .vinyl: return Color(red: 0.94, green: 0.77, blue: 0.48)
+            }
+        }
+
+        var textColor: Color {
+            self == .winterFrost ? Color(red: 0.06, green: 0.14, blue: 0.22) : .white
         }
     }
 
@@ -235,9 +252,9 @@ struct ShareReportView: View {
         var id: Self { self }
         var height: CGFloat {
             switch self {
-            case .square: return 360
-            case .portrait: return 480
-            case .story: return 640
+            case .square: return 380
+            case .portrait: return 500
+            case .story: return 650
             }
         }
     }
@@ -257,33 +274,48 @@ struct ShareReportView: View {
         let preview: UIImage
     }
 
+    @State private var ratio = CardRatio.story
+    @State private var style = CardStyle.aurora
+    @State private var hideDevice = false
+    @State private var includesPersona = true
+    @State private var language = L10n.language
+    @State private var renderedCard: RenderedCard?
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject private var preferences: Preferences
+
     var body: some View {
         let request = CardRequest(ratio: ratio, style: style, hidesDevice: hideDevice,
                                   includesPersona: includesPersona, language: language, colorScheme: colorScheme)
         let activeCard = renderedCard.flatMap { $0.request == request ? $0 : nil }
         return NavigationStack {
             ListeningPage {
-                Picker(L10n.text("图片比例"), selection: $ratio) {
-                    ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
+                VStack(alignment: .leading, spacing: 12) {
+                    Picker(L10n.text("图片比例"), selection: $ratio) {
+                        ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .listeningSegmentedPicker()
+                    Picker(L10n.text("分享卡样式"), selection: $style) {
+                        ForEach(CardStyle.allCases) { Text($0.title).tag($0) }
+                    }
+                    .listeningSegmentedPicker()
+                    Divider()
+                    Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
+                    Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)
+                    ListeningLanguagePicker(title: L10n.text("分享卡语言"), selection: $language)
                 }
-                .listeningSegmentedPicker()
-                Picker(L10n.text("分享卡样式"), selection: $style) {
-                    Text(L10n.text("主题")).tag(CardStyle.theme)
-                    Text(L10n.text("钴蓝")).tag(CardStyle.blue)
-                    Text(L10n.text("暮紫")).tag(CardStyle.plum)
-                    Text(L10n.text("墨黑")).tag(CardStyle.ink)
-                }
-                Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
-                Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)
-                ListeningLanguagePicker(title: L10n.text("分享卡语言"), selection: $language)
+                .listeningPanel()
+
                 if let activeCard {
                     Image(uiImage: activeCard.preview).resizable().scaledToFit()
                         .frame(maxWidth: 340).frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .shadow(color: Color.black.opacity(0.28), radius: 18, y: 8)
                         .accessibilityLabel(L10n.text("分享卡预览"))
                 }
                 ShareLink(item: csv, preview: SharePreview("PodsStats.csv")) {
                     Label(L10n.text("导出每日汇总 CSV"), systemImage: "tablecells")
+                        .frame(maxWidth: .infinity)
                 }
                 .listeningActionStyle()
             }
@@ -296,7 +328,9 @@ struct ShareReportView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(L10n.text("关闭")) { dismiss() }
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                        .accessibilityLabel(L10n.text("关闭"))
                 }
             }
         }
@@ -324,34 +358,118 @@ struct ShareReportView: View {
         let range = [report.first, report.last].compactMap { $0 }.map {
             $0.formatted(.dateTime.year().month(.abbreviated).day().locale(locale))
         }.joined(separator: " – ")
-        let card = VStack(alignment: .leading, spacing: 15) {
-            Label("PodsStats", systemImage: "headphones").font(.headline)
-            Spacer()
-            Text(headline).font(.title2.weight(.semibold))
-            Text(Fmt.hm(report.totalSeconds))
-                .font(.system(size: 46, weight: .bold, design: .rounded)).minimumScaleFactor(0.55).lineLimit(1)
-            if !request.hidesDevice { Text(title).font(.headline).lineLimit(1) }
-            Text(range).font(.footnote).foregroundStyle(.white.opacity(0.8))
-            if request.includesPersona {
-                Text(persona.title).font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.9))
-            }
-            Spacer()
-            HStack(spacing: 22) {
-                stat(L10n.text("佩戴次数", language: request.language), "\(report.sessionCount)")
-                stat(L10n.text("活跃天数", language: request.language), "\(report.activeDayCount)")
-                stat(L10n.text("平均音量", language: request.language), String(format: "%.1f dB", report.avgDb))
-            }
+        let trendPoints: [GlowTrendChart.Point] = report.library.dailyTotals.keys.sorted().suffix(18).enumerated().map { idx, k in
+            GlowTrendChart.Point(id: idx, label: String(k.suffix(5)), value: report.library.dailyTotals[k, default: 0])
         }
-        .padding(28)
+        let modelName = !request.hidesDevice ? (preferences.model(for: report) ?? report.model) : nil
+        let devicePhoto = modelName.flatMap { HeadphoneCatalog.product(for: $0)?.photo?.image(maxPixelSize: 320) }
+        let accent = request.style.accent
+        let ink = request.style.textColor
+        let muted = ink.opacity(0.72)
+
+        let card = ZStack {
+            LinearGradient(colors: request.style.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [accent.opacity(0.35), .clear], center: .topTrailing, startRadius: 10, endRadius: 240)
+            RadialGradient(colors: [accent.opacity(0.18), .clear], center: .bottomLeading, startRadius: 10, endRadius: 220)
+
+            if request.style == .vinyl {
+                Circle()
+                    .strokeBorder(accent.opacity(0.16), lineWidth: 1.5)
+                    .frame(width: 240, height: 240)
+                    .offset(x: 130, y: -150)
+            } else if request.style == .matrix {
+                StarHaloRing(tint: accent, highlight: .white, animated: false, size: 220)
+                    .opacity(0.55)
+                    .offset(x: 90, y: -80)
+            }
+
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .strokeBorder(ink.opacity(0.18), lineWidth: 1)
+                .padding(14)
+
+            VStack(alignment: .leading, spacing: request.ratio == .square ? 10 : 14) {
+                HStack {
+                    Label("PodHours", systemImage: "headphones")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(ink)
+                    Spacer()
+                    Text(headline)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(accent.opacity(0.18), in: Capsule())
+                }
+
+                if !request.hidesDevice {
+                    HStack(spacing: 12) {
+                        if let devicePhoto {
+                            Image(decorative: devicePhoto, scale: 1)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 48, height: 48)
+                                .padding(6)
+                                .background(ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(title)
+                                .font(.headline)
+                                .foregroundStyle(ink)
+                                .lineLimit(1)
+                            if !range.isEmpty {
+                                Text(range).font(.caption2).foregroundStyle(muted)
+                            }
+                        }
+                    }
+                } else if !range.isEmpty {
+                    Text(range).font(.caption).foregroundStyle(muted)
+                }
+
+                Spacer(minLength: 4)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text("累计聆听时长", language: request.language))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(muted)
+                    MatrixDurationDisplay(
+                        seconds: report.totalSeconds,
+                        tint: ink,
+                        accent: accent,
+                        dotSize: request.ratio == .square ? 3.8 : 4.5,
+                        usesMatrix: request.style == .matrix || request.style == .aurora
+                    )
+                    if request.includesPersona {
+                        Text("✦ \(persona.title)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(accent)
+                            .lineLimit(1)
+                    }
+                }
+
+                if trendPoints.count >= 2 && request.ratio != .square {
+                    GlowTrendChart(points: trendPoints, tint: accent, highlight: ink, height: 74)
+                }
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 10) {
+                    statCard(L10n.text("佩戴次数", language: request.language), "\(report.sessionCount)", ink: ink, muted: muted)
+                    statCard(L10n.text("活跃天数", language: request.language), "\(report.activeDayCount)", ink: ink, muted: muted)
+                    statCard(L10n.text("平均音量", language: request.language), String(format: "%.1f dB", report.avgDb), ink: ink, muted: muted)
+                }
+
+                HStack {
+                    Text("podhours.daipai.dev")
+                    Spacer()
+                    Text("On-Device Privacy")
+                }
+                .font(.caption2)
+                .foregroundStyle(muted.opacity(0.8))
+            }
+            .padding(26)
+        }
         .frame(width: 360, height: request.ratio.height, alignment: .leading)
-        .foregroundStyle(.white)
-        .background {
-            ZStack {
-                Color(white: 0.055)
-                LinearGradient(colors: request.style.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            }
-        }
+
         let renderer = ImageRenderer(content: card
             .environment(\.locale, locale)
             .environment(\.layoutDirection, L10n.isRightToLeft(request.language) ? .rightToLeft : .leftToRight)
@@ -364,11 +482,14 @@ struct ShareReportView: View {
         renderedCard = RenderedCard(request: request, image: ReportImage(data: data), preview: preview)
     }
 
-    private func stat(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1)
-            Text(label).font(.caption).foregroundStyle(.white.opacity(0.76))
+    private func statCard(_ label: String, _ value: String, ink: Color, muted: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(ink).lineLimit(1)
+            Text(label).font(.caption2).foregroundStyle(muted).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 9)
+        .background(ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

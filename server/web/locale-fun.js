@@ -69,6 +69,7 @@ const rows = `
 至少需要 2 副耳机才有对比数据|At least 2 devices needed|至少需要 2 副耳機才有對比資料|يلزم جهازان على الأقل للمقارنة
 当前报告仅有单副耳机记录，试着用「体验示例报告」对比多副耳机吧！|Only one device appears in this report. Try the sample report to compare multiple headphones!|目前報告僅有單副耳機記錄，試著用「體驗範例報告」對比多副耳機吧！|يحتوي هذا التقرير على جهاز واحد فقط. جرّب التقرير التجريبي لمقارنة عدة سماعات!
 冬日霜雪|Winter Frost|冬日霜雪|صقيع الشتاء
+点阵霓虹|Dot Matrix Neon|點陣霓虹|نيون نقطي
 苹果液态玻璃|Liquid Glass|蘋果液態玻璃|الزجاج السائل
 黑胶唱片机|Vinyl Record|黑膠唱片機|أسطوانة فينيل
 附带勋章与时光机金句|Include badge & milestone quote|附帶勳章與時光機金句|تضمين الشارة واقتباس آلة الزمن
@@ -171,6 +172,28 @@ WHO 每日安全聆听预算|WHO daily safe listening budget|WHO 每日安全聆
 选好范围与场景，转动抽签选一副今日佩戴的设备|Pick a pool and scene, then spin to choose today’s pair|選好範圍與場景，轉動抽籤選一副今日配戴的裝置|اختر النطاق والسيناريو ثم أدر القرعة لاختيار سماعة اليوم
 开始抽签|Spin now|開始抽籤|أدر القرعة
 查看详情|View details|檢視詳情|عرض التفاصيل
+极简省电（停动效）|Minimal / Power saver|極簡省電（停動效）|وضع توفير الطاقة
+波浪曲线|Wave|波浪曲線|منحنى موجي
+柱图|Bars|柱圖|أعمدة
+WHO 暴露负荷|WHO exposure load|WHO 暴露負荷|حمل التعرض (WHO)
+本周或当前周期暴露负荷偏高，建议适度降低音量。|Exposure load is elevated this period — consider nudging the volume down.|本週或目前週期暴露負荷偏高，建議適度降低音量。|حمل التعرض مرتفع في هذه الفترة — يُنصح بخفض مستوى الصوت قليلًا.
+基于 WHO 模型的平均声暴露负荷处于安全范围。|Estimated acoustic exposure is within WHO safe listening range.|基於 WHO 模型的平均聲暴露負荷處於安全範圍。|التعرض الصوتي المقدّر ضمن النطاق الآمن وفق نموذج WHO.
+黄金时段：{start}–{end}（占比 {share}%）|Peak hour: {start}–{end} ({share}%)|黃金時段：{start}–{end}（佔比 {share}%）|ساعة الذروة: {start}–{end} ({share}%)
+系统诊断与性能日志|System diagnostics & logs|系統診斷與效能日誌|تشخيص النظام والسجلات
+诊断日志|Diagnostics|診斷日誌|سجل التشخيص
+关闭诊断|Close diagnostics|關閉診斷|إغلاق التشخيص
+运行模式|Render mode|執行模式|وضع العرض
+省电极简模式|Minimal power saver|省電極簡模式|توفير الطاقة
+液态玻璃标准|Liquid Glass standard|液態玻璃標準|الزجاج السائل القياسي
+最近分析耗时|Last analysis time|最近分析耗時|وقت آخر تحليل
+LocalStorage 占用|LocalStorage usage|LocalStorage 佔用|استخدام LocalStorage
+日志条数|Log entries|日誌條數|عدد السجلات
+暂无诊断日志。|No diagnostic logs yet.|暫無診斷日誌。|لا توجد سجلات تشخيص بعد.
+复制诊断日志|Copy logs|複製診斷日誌|نسخ السجل
+已复制诊断文本|Copied!|已複製診斷文字|تم النسخ!
+复制受限，请直接导出 .log|Clipboard blocked — export .log instead|複製受限，請直接匯出 .log|الحافظة محظورة — صدّر ملف .log
+导出 .log|Export .log|匯出 .log|تصدير .log
+清空日志|Clear logs|清空日誌|مسح السجل
 `.trim().split('\n');
 
 export const funMessages = new Map(

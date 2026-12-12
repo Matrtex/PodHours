@@ -1,6 +1,7 @@
 import { translate, localeEvent } from './locale.js';
 
 const themeKey = 'podhours.web.theme';
+const minimalKey = 'podhours.web.minimalEffects';
 const legacyWinterKey = 'podhours.web.winter';
 const winterKeys = {
   snowfall: 'podhours.web.winter.snowfall',
@@ -18,6 +19,7 @@ const winterButtons = {
   snowcap: document.getElementById('winter-snowcap-toggle'),
 };
 const winterAllButton = document.getElementById('winter-all-toggle');
+const minimalToggleButton = document.getElementById('minimal-effects-toggle');
 const winterCanvas = document.getElementById('winter-canvas');
 const themeSummary = appearanceMenu.querySelector('summary');
 const deviceScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -63,6 +65,7 @@ const winterState = {
   frost: readWinterFlag(winterKeys.frost),
   snowcap: readWinterFlag(winterKeys.snowcap),
 };
+let minimalEffects = readStorage(minimalKey) === 'true';
 
 function activeThemeName() {
   return selectedTheme === 'system'
@@ -98,7 +101,7 @@ function stopWinterLoop() {
 }
 
 function drawWinterFrame(timestamp) {
-  if (!winterState.snowfall || !winterCanvas || document.hidden) return;
+  if (!winterState.snowfall || minimalEffects || !winterCanvas || document.hidden) return;
   if (!reducedMotion.matches && lastFrame && timestamp - lastFrame < 1000 / 30 - 1) {
     winterRaf = requestAnimationFrame(drawWinterFrame);
     return;
@@ -255,17 +258,21 @@ function syncWinterAllLabel() {
 }
 
 function syncWinterState() {
-  root.dataset.winterSnowfall = String(winterState.snowfall);
-  root.dataset.winterFrost = String(winterState.frost);
-  root.dataset.winterSnowcap = String(winterState.snowcap);
+  root.dataset.minimalEffects = String(minimalEffects);
+  root.dataset.winterSnowfall = String(!minimalEffects && winterState.snowfall);
+  root.dataset.winterFrost = String(!minimalEffects && winterState.frost);
+  root.dataset.winterSnowcap = String(!minimalEffects && winterState.snowcap);
+  minimalToggleButton?.setAttribute('aria-pressed', String(minimalEffects));
   for (const [part, button] of Object.entries(winterButtons)) {
-    button?.setAttribute('aria-pressed', String(winterState[part]));
+    button?.setAttribute('aria-pressed', String(!minimalEffects && winterState[part]));
+    if (button) button.disabled = minimalEffects;
   }
   syncWinterAllLabel();
   if (!winterCanvas) return;
-  winterCanvas.hidden = !winterState.snowfall;
+  const runSnow = !minimalEffects && winterState.snowfall;
+  winterCanvas.hidden = !runSnow;
   stopWinterLoop();
-  if (winterState.snowfall && !document.hidden) {
+  if (runSnow && !document.hidden) {
     winterRaf = requestAnimationFrame(drawWinterFrame);
   }
 }
@@ -277,7 +284,7 @@ let glassY = 0;
 let glassRaf = 0;
 
 window.addEventListener('pointermove', (event) => {
-  if (reducedMotion.matches || event.pointerType === 'touch') return;
+  if (minimalEffects || reducedMotion.matches || event.pointerType === 'touch') return;
   if (winterState.snowfall) {
     pointerTilt = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 1.4;
   }
@@ -359,11 +366,21 @@ for (const [part, button] of Object.entries(winterButtons)) {
 }
 
 winterAllButton?.addEventListener('click', () => {
+  if (minimalEffects) {
+    minimalEffects = false;
+    writeStorage(minimalKey, 'false');
+  }
   const enableAll = !(winterState.snowfall && winterState.frost && winterState.snowcap);
   for (const part of Object.keys(winterKeys)) {
     winterState[part] = enableAll;
     writeStorage(winterKeys[part], String(enableAll));
   }
+  syncWinterState();
+});
+
+minimalToggleButton?.addEventListener('click', () => {
+  minimalEffects = !minimalEffects;
+  writeStorage(minimalKey, String(minimalEffects));
   syncWinterState();
 });
 

@@ -2,9 +2,10 @@ import { formatDuration, formatNumber, languages, locale, localizeStatus, transl
 import { buildFunSummary } from './report-fun.js';
 
 const themes = {
-  dusk: { colors: ['#344777', '#12182b', '#0b111e'], accent: '#c2d2ff', text: '#f6f7fb', muted: '#d8dbe4' },
-  moss: { colors: ['#34564c', '#182c27', '#101d1a'], accent: '#cee9be', text: '#f6f7fb', muted: '#d8dbe4' },
-  ember: { colors: ['#703c38', '#362321', '#251816'], accent: '#ffd0b7', text: '#f6f7fb', muted: '#d8dbe4' },
+  dusk: { colors: ['#344777', '#12182b', '#0b111e'], accent: '#c2d2ff', text: '#f6f7fb', muted: '#d8dbe4', kind: 'aurora' },
+  moss: { colors: ['#34564c', '#182c27', '#101d1a'], accent: '#cee9be', text: '#f6f7fb', muted: '#d8dbe4', kind: 'aurora' },
+  ember: { colors: ['#703c38', '#362321', '#251816'], accent: '#ffd0b7', text: '#f6f7fb', muted: '#d8dbe4', kind: 'aurora' },
+  neon: { colors: ['#1c1836', '#101223', '#070810'], accent: '#b79cff', text: '#f7f6ff', muted: '#c2bce6', kind: 'neon' },
   frost: { colors: ['#dce9f7', '#b6d2ee', '#8ab4dc'], accent: '#0b4f8c', text: '#0f2030', muted: '#33526e', kind: 'frost' },
   glass: { colors: ['#0e2b45', '#134c57', '#0b1929'], accent: '#7ce8d3', text: '#f3f7fa', muted: '#b9d4dd', kind: 'glass' },
   vinyl: { colors: ['#1f1c18', '#141210', '#090807'], accent: '#f0c57b', text: '#f8f2e7', muted: '#cbbba3', kind: 'vinyl' },
@@ -59,8 +60,89 @@ function paintHourlyChart(context, values, { x, y, width, height, accent, rtl })
   context.globalAlpha = 1;
 }
 
+function paintGlowWaveTrend(context, dailyTotals, { x, y, width, height, accent, rtl }) {
+  const keys = Object.keys(dailyTotals || {}).sort().slice(-24);
+  if (keys.length < 3) return false;
+  const values = keys.map((k) => dailyTotals[k] || 0);
+  const peak = Math.max(1, ...values);
+  const step = width / (values.length - 1);
+  const pts = values.map((val, idx) => ({
+    x: rtl ? x + width - idx * step : x + idx * step,
+    y: y + height - Math.max(6, (val / peak) * (height - 14)) - 4,
+  }));
+
+  context.save();
+  context.beginPath();
+  context.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i += 1) {
+    const midX = (pts[i - 1].x + pts[i].x) / 2;
+    context.bezierCurveTo(midX, pts[i - 1].y, midX, pts[i].y, pts[i].x, pts[i].y);
+  }
+  const fillPath = new Path2D();
+  fillPath.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i += 1) {
+    const midX = (pts[i - 1].x + pts[i].x) / 2;
+    fillPath.bezierCurveTo(midX, pts[i - 1].y, midX, pts[i].y, pts[i].x, pts[i].y);
+  }
+  fillPath.lineTo(pts[pts.length - 1].x, y + height);
+  fillPath.lineTo(pts[0].x, y + height);
+  fillPath.closePath();
+
+  const area = context.createLinearGradient(0, y, 0, y + height);
+  area.addColorStop(0, `${accent}55`);
+  area.addColorStop(1, `${accent}00`);
+  context.fillStyle = area;
+  context.fill(fillPath);
+
+  context.shadowColor = accent;
+  context.shadowBlur = 18;
+  context.strokeStyle = accent;
+  context.lineWidth = 4.5;
+  context.lineCap = 'round';
+  context.stroke();
+  context.shadowBlur = 0;
+
+  // 峰值发光圆点
+  const best = pts.reduce((a, b) => (b.y < a.y ? b : a));
+  context.fillStyle = '#ffffff';
+  context.beginPath();
+  context.arc(best.x, best.y, 7, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = accent;
+  context.lineWidth = 3;
+  context.stroke();
+  context.restore();
+  return true;
+}
+
 function paintPosterDecoration(context, style, width, height, square) {
   context.save();
+  if (style.kind === 'neon') {
+    const cx = width - 210;
+    const cy = square ? 230 : 320;
+    const halo = context.createRadialGradient(cx, cy, 20, cx, cy, 260);
+    halo.addColorStop(0, 'rgba(183, 156, 255, 0.34)');
+    halo.addColorStop(1, 'rgba(183, 156, 255, 0)');
+    context.fillStyle = halo;
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = 'rgba(183, 156, 255, 0.42)';
+    for (let ring = 0; ring < 2; ring += 1) {
+      const count = ring === 0 ? 28 : 20;
+      const r = ring === 0 ? 128 : 164;
+      for (let i = 0; i < count; i += 1) {
+        const ang = (i / count) * Math.PI * 2;
+        context.beginPath();
+        context.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, ring === 0 ? 3.5 : 2.2, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+  } else if (style.kind === 'aurora') {
+    const glow = context.createRadialGradient(width * 0.85, height * 0.16, 15, width * 0.85, height * 0.16, 440);
+    glow.addColorStop(0, `${style.accent}36`);
+    glow.addColorStop(1, `${style.accent}00`);
+    context.fillStyle = glow;
+    context.fillRect(0, 0, width, height);
+  }
   if (style.kind === 'frost') {
     // 顶部柔和雪丘曲线与角落冰晶雪花
     context.fillStyle = 'rgba(255, 255, 255, 0.52)';
@@ -178,6 +260,16 @@ function paintPoster(canvas, report, bounds, theme, ratio, language, includeFun 
   label(dateRange, leading, y.range, square ? 28 : 34, muted);
   label(text.hourly, leading, y.chartLabel, square ? 25 : 31, muted);
   paintHourlyChart(context, report.hourlyTotals, { x: left, y: y.chart, width, height: y.chartHeight, accent: style.accent, rtl });
+  if (!square) {
+    paintGlowWaveTrend(context, report.dailyTotals, {
+      x: left,
+      y: y.values - 250,
+      width,
+      height: 112,
+      accent: style.accent,
+      rtl,
+    });
+  }
   const timeLabelsY = y.chart + y.chartHeight + (square ? 31 : 41);
   context.textAlign = 'center';
   for (const hour of [0, 6, 12, 18]) {
@@ -194,11 +286,24 @@ function paintPoster(canvas, report, bounds, theme, ratio, language, includeFun 
     [text.averageLevel, Number.isFinite(report.avgDb)
       ? `${formatNumber(report.avgDb, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, language)} dB` : '—'],
   ];
+  const cardGap = 18;
+  const cardWidth = (width - cardGap * (metrics.length - 1)) / metrics.length;
   metrics.forEach(([caption, value], index) => {
-    const offset = index * width / metrics.length;
-    const x = rtl ? right - offset : left + offset;
-    label(value, x, y.values, square ? 47 : 64, light, 700, width / metrics.length - 16);
-    label(caption, x, y.labels, square ? 25 : 34, muted, 500, width / metrics.length - 16);
+    const cx = left + index * (cardWidth + cardGap);
+    const cy = y.values - (square ? 48 : 66);
+    const ch = square ? 108 : 138;
+    context.save();
+    context.fillStyle = style.kind === 'frost' ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.075)';
+    context.strokeStyle = style.kind === 'frost' ? 'rgba(15, 32, 48, 0.14)' : 'rgba(255, 255, 255, 0.16)';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.roundRect(cx, cy, cardWidth, ch, 24);
+    context.fill();
+    context.stroke();
+    context.restore();
+    const x = rtl ? cx + cardWidth - 22 : cx + 22;
+    label(value, x, y.values + (square ? 6 : 10), square ? 40 : 54, light, 750, cardWidth - 40);
+    label(caption, x, y.labels + (square ? 2 : 6), square ? 23 : 30, muted, 500, cardWidth - 40);
   });
 
   if (includeFun) {

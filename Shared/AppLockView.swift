@@ -64,6 +64,7 @@ private struct AppUnlockView: View {
                         Label(L10n.text("系统身份验证"), systemImage: "person.badge.key")
                     }
                     .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
                     .disabled(lock.authenticating)
                 }
                 #endif
@@ -78,6 +79,7 @@ private struct AppUnlockView: View {
                                 .onSubmit(unlock)
                             Button(L10n.text("解锁"), action: unlock)
                                 .buttonStyle(.bordered)
+                                .buttonBorderShape(.capsule)
                                 .disabled(!AppLock.isPIN(pin))
                         }
                     }
@@ -86,6 +88,7 @@ private struct AppUnlockView: View {
                 if !lock.ready {
                     Button(L10n.text("重试")) { lock.read() }
                         .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
                 }
                 AppLockMessage()
                 if lock.ready && lock.scope == .listening {

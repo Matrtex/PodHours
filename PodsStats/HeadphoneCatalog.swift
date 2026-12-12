@@ -35,7 +35,7 @@ struct HeadphoneProductView: View {
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.dismiss) private var dismiss
     @AppStorage(HeadphonePhotoStore.revisionKey) private var photoRevision = ""
-    @State private var selection: PhotosPickerItem?
+    @State private var showingEditor = false
     @State private var photo: UIImage?
     @State private var photoError = false
 
@@ -67,49 +67,52 @@ struct HeadphoneProductView: View {
                     if let last = device.last { LabeledContent(L10n.text("最近使用"), value: Fmt.date(last)) }
                 }
                 .listeningPanel()
-                PhotosPicker(selection: $selection, matching: .images) {
-                    Label(L10n.text("选择耳机照片"), systemImage: "photo")
-                }
-                if photo != nil {
-                    Button(L10n.text("移除耳机照片"), role: .destructive) {
-                        do {
-                            try FileManager.default.removeItem(at: HeadphonePhotoStore.url(for: device.id))
-                            photo = nil
-                            selection = nil
-                            photoRevision = UUID().uuidString
-                        } catch { photoError = true }
+                HStack(spacing: 10) {
+                    Button {
+                        showingEditor = true
+                    } label: {
+                        Label(L10n.text("编辑设备图片"), systemImage: "photo.badge.plus")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .listeningActionStyle(prominent: true)
+
+                    if photo != nil {
+                        Button(role: .destructive) {
+                            do {
+                                try FileManager.default.removeItem(at: HeadphonePhotoStore.url(for: device.id))
+                                photo = nil
+                                photoRevision = UUID().uuidString
+                            } catch { photoError = true }
+                        } label: {
+                            Label(L10n.text("移除耳机照片"), systemImage: "trash")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .listeningActionStyle()
                     }
                 }
             }
             .navigationTitle(L10n.text("产品资料"))
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.text("关闭")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 32))
+                        .accessibilityLabel(L10n.text("关闭"))
+                }
+            }
+        }
+        .sheet(isPresented: $showingEditor) {
+            DevicePhotoEditorView(
+                deviceID: device.id,
+                fallbackSymbol: model.map(Fmt.symbol) ?? "headphones",
+                initialPhoto: photo
+            ) { saved in
+                photo = saved
+                photoRevision = UUID().uuidString
+            }
         }
         .task(id: photoRevision) {
             let bytes = await HeadphonePhotoStore.load(device.id)
             if !Task.isCancelled { photo = bytes.flatMap { UIImage(data: $0) } }
-        }
-        .task(id: selection) {
-            guard let selection else { return }
-            do {
-                guard let data = try await selection.loadTransferable(type: Data.self),
-                      let source = CGImageSourceCreateWithData(data as CFData, nil),
-                      let preview = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                        kCGImageSourceCreateThumbnailFromImageAlways: true,
-                        kCGImageSourceCreateThumbnailWithTransform: true,
-                        kCGImageSourceThumbnailMaxPixelSize: 800
-                      ] as CFDictionary),
-                      let jpeg = UIImage(cgImage: preview).jpegData(compressionQuality: 0.82) else {
-                    photoError = true
-                    return
-                }
-                guard !Task.isCancelled else { return }
-                try jpeg.write(to: HeadphonePhotoStore.url(for: device.id, createDirectory: true),
-                               options: [.atomic, .completeFileProtection])
-                photo = UIImage(data: jpeg)
-                photoRevision = UUID().uuidString
-            } catch {
-                if !Task.isCancelled { photoError = true }
-            }
         }
         .alert(L10n.text("无法更新耳机照片"), isPresented: $photoError) { Button(L10n.text("关闭")) {} }
     }

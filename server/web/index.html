@@ -116,6 +116,11 @@
                 <span>顶部积雪</span>
                 <em class="winter-switch-dot" aria-hidden="true"></em>
               </button>
+              <button type="button" id="minimal-effects-toggle" class="winter-toggle" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span>极简省电（停动效）</span>
+                <em class="winter-switch-dot" aria-hidden="true"></em>
+              </button>
             </div>
           </div>
         </details>
@@ -277,7 +282,13 @@
 
         <div class="report-grid">
           <section class="glass-panel metric-panel trend-panel" aria-labelledby="trend-title">
-            <h3 id="trend-title">聆听趋势</h3>
+            <div class="metric-panel-head">
+              <h3 id="trend-title">聆听趋势</h3>
+              <div class="segmented segmented-compact" role="group" aria-label="趋势图表样式">
+                <button type="button" data-trend-style="wave" aria-pressed="true">波浪曲线</button>
+                <button type="button" data-trend-style="bars" aria-pressed="false">柱图</button>
+              </div>
+            </div>
             <div id="trend-chart" class="trend-chart"></div>
           </section>
           <section class="glass-panel metric-panel calendar-panel" aria-labelledby="calendar-title">
@@ -300,8 +311,12 @@
             <h3 id="device-title">耳机分布</h3>
             <div id="device-chart" class="metric-bars"></div>
           </section>
-          <section class="glass-panel metric-panel" aria-labelledby="hour-title">
+          <section class="glass-panel metric-panel hour-panel" aria-labelledby="hour-title">
             <h3 id="hour-title">聆听时段</h3>
+            <div class="hour-radar-box">
+              <canvas id="hour-radar-canvas" width="148" height="148" aria-label="24 小时聆听雷达分布"></canvas>
+              <p id="hour-peak-summary" class="hour-peak-pill"></p>
+            </div>
             <div id="hour-chart" class="trend-chart"></div>
           </section>
           <section class="glass-panel metric-panel" aria-labelledby="weekday-title">
@@ -341,6 +356,16 @@
             </div>
             <div id="timemachine-grid" class="timemachine-grid"></div>
             <p id="timemachine-quote" class="timemachine-quote"></p>
+            <div class="report-who-box">
+              <div class="lab-readout-row">
+                <span class="muted">WHO 暴露负荷</span>
+                <strong id="report-who-pct">–</strong>
+              </div>
+              <div class="who-safety-track" aria-hidden="true">
+                <div id="report-who-fill" class="who-safety-fill is-safe"></div>
+              </div>
+              <p id="report-who-hint" class="muted"></p>
+            </div>
           </section>
 
           <section id="badges-panel" class="glass-panel badges-panel" aria-labelledby="badges-title">
@@ -777,6 +802,7 @@
             <option value="dusk">暮色靛蓝</option>
             <option value="moss">沉静森林</option>
             <option value="ember">暖焰</option>
+            <option value="neon">点阵霓虹</option>
             <option value="frost">冬日霜雪</option>
             <option value="glass">苹果液态玻璃</option>
             <option value="vinyl">黑胶唱片机</option>
@@ -788,6 +814,22 @@
         <button id="poster-download" type="button" class="button button-primary">下载图片</button>
         <button id="poster-share" type="button" class="button button-secondary" hidden>系统分享</button>
         <p id="poster-status" class="status-message" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="diagnostics-dialog" class="poster-dialog device-dialog diag-dialog" aria-labelledby="diagnostics-title">
+    <header>
+      <h2 id="diagnostics-title">系统诊断与性能日志</h2>
+      <form method="dialog"><button type="submit" class="button button-quiet" aria-label="关闭诊断">×</button></form>
+    </header>
+    <div class="diag-body">
+      <dl id="diag-summary" class="diag-summary"></dl>
+      <div id="diag-list" class="diag-list"></div>
+      <div class="diag-actions">
+        <button id="diag-copy" type="button" class="button button-secondary button-small">复制诊断日志</button>
+        <button id="diag-download" type="button" class="button button-primary button-small">导出 .log</button>
+        <button id="diag-clear" type="button" class="button button-quiet button-small">清空日志</button>
       </div>
     </div>
   </dialog>
@@ -819,6 +861,7 @@
             <li><a href="https://github.com/Matrtex/PodHours/blob/main/RELEASE_NOTES.md">更新日志</a></li>
             <li><a href="https://github.com/Matrtex/PodHours">GitHub 源码</a></li>
             <li><a href="https://github.com/Matrtex/PodHours/issues">问题反馈</a></li>
+            <li><button id="open-diagnostics" type="button" class="text-button footer-diag-btn">诊断日志</button></li>
           </ul>
         </div>
       </div>
