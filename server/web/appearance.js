@@ -1,8 +1,23 @@
+import { translate, localeEvent } from './locale.js';
+
 const themeKey = 'podhours.web.theme';
-const winterKey = 'podhours.web.winter';
+const legacyWinterKey = 'podhours.web.winter';
+const winterKeys = {
+  snowfall: 'podhours.web.winter.snowfall',
+  frost: 'podhours.web.winter.frost',
+  snowcap: 'podhours.web.winter.snowcap',
+};
+const lightThemes = new Set(['white', 'frost', 'sakura', 'lavender', 'mint']);
 const appearanceMenu = document.getElementById('appearance-menu');
 const choices = [...appearanceMenu.querySelectorAll('button[data-theme-choice]')];
-const winterToggle = document.getElementById('winter-toggle');
+const themeSearch = document.getElementById('theme-search');
+const themeEmpty = document.getElementById('theme-empty');
+const winterButtons = {
+  snowfall: document.getElementById('winter-snowfall-toggle'),
+  frost: document.getElementById('winter-frost-toggle'),
+  snowcap: document.getElementById('winter-snowcap-toggle'),
+};
+const winterAllButton = document.getElementById('winter-all-toggle');
 const winterCanvas = document.getElementById('winter-canvas');
 const themeSummary = appearanceMenu.querySelector('summary');
 const deviceScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -30,11 +45,21 @@ function writeStorage(key, value) {
   }
 }
 
+function readWinterFlag(key) {
+  const stored = readStorage(key);
+  if (stored === 'true' || stored === 'false') return stored === 'true';
+  return readStorage(legacyWinterKey) === 'true';
+}
+
 const rememberedTheme = readStorage(themeKey);
 let selectedTheme = choices.some((choice) => choice.dataset.themeChoice === rememberedTheme)
   ? rememberedTheme
   : 'system';
-let winterEnabled = readStorage(winterKey) === 'true';
+const winterState = {
+  snowfall: readWinterFlag(winterKeys.snowfall),
+  frost: readWinterFlag(winterKeys.frost),
+  snowcap: readWinterFlag(winterKeys.snowcap),
+};
 
 function activeThemeName() {
   return selectedTheme === 'system'
@@ -43,7 +68,9 @@ function activeThemeName() {
 }
 
 function applyTheme() {
-  root.dataset.theme = activeThemeName();
+  const themeName = activeThemeName();
+  root.dataset.theme = themeName;
+  root.dataset.scheme = lightThemes.has(themeName) ? 'light' : 'dark';
   const color = getComputedStyle(root).getPropertyValue('--background').trim();
   for (const tag of themeColors) {
     tag.content = color;
@@ -66,7 +93,7 @@ function stopWinterLoop() {
 }
 
 function drawWinterFrame(timestamp) {
-  if (!winterEnabled || !winterCanvas) return;
+  if (!winterState.snowfall || !winterCanvas) return;
   const width = window.innerWidth;
   const height = window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -81,7 +108,7 @@ function drawWinterFrame(timestamp) {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, width, height);
 
-  const isLight = root.dataset.theme === 'white';
+  const isLight = root.dataset.scheme === 'light';
   const phase = reducedMotion.matches ? 0 : timestamp * 0.001;
   smoothedTilt = smoothedTilt * 0.92 + pointerTilt * 0.08;
 
@@ -210,12 +237,24 @@ function drawWinterFrame(timestamp) {
   }
 }
 
+function syncWinterAllLabel() {
+  if (!winterAllButton) return;
+  const allEnabled = winterState.snowfall && winterState.frost && winterState.snowcap;
+  winterAllButton.textContent = translate(allEnabled ? '全部关闭' : '全部开启');
+}
+
 function syncWinterState() {
-  winterToggle?.setAttribute('aria-pressed', String(winterEnabled));
+  root.dataset.winterSnowfall = String(winterState.snowfall);
+  root.dataset.winterFrost = String(winterState.frost);
+  root.dataset.winterSnowcap = String(winterState.snowcap);
+  for (const [part, button] of Object.entries(winterButtons)) {
+    button?.setAttribute('aria-pressed', String(winterState[part]));
+  }
+  syncWinterAllLabel();
   if (!winterCanvas) return;
-  winterCanvas.hidden = !winterEnabled;
+  winterCanvas.hidden = !winterState.snowfall;
   stopWinterLoop();
-  if (winterEnabled && !document.hidden) {
+  if (winterState.snowfall && !document.hidden) {
     winterRaf = requestAnimationFrame(drawWinterFrame);
   }
 }
@@ -228,7 +267,7 @@ let glassRaf = 0;
 
 window.addEventListener('pointermove', (event) => {
   if (reducedMotion.matches) return;
-  if (winterEnabled) {
+  if (winterState.snowfall) {
     pointerTilt = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 1.4;
   }
   const panel = event.target instanceof Element ? event.target.closest('.glass-panel') : null;
@@ -253,15 +292,39 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('resize', () => {
-  if (winterEnabled && reducedMotion.matches) drawWinterFrame(0);
+  if (winterState.snowfall && reducedMotion.matches) drawWinterFrame(0);
 });
 
 applyTheme();
 syncWinterState();
+window.addEventListener(localeEvent, syncWinterAllLabel);
 
 deviceScheme.addEventListener('change', () => {
   if (selectedTheme === 'system') applyTheme();
-  if (winterEnabled && reducedMotion.matches) drawWinterFrame(0);
+  if (winterState.snowfall && reducedMotion.matches) drawWinterFrame(0);
+});
+
+function filterThemes(rawQuery) {
+  const q = (rawQuery ?? '').trim().toLowerCase();
+  let visibleCount = 0;
+  for (const choice of choices) {
+    const hay = `${choice.textContent} ${choice.dataset.searchTags ?? ''}`.toLowerCase();
+    const matched = !q || hay.includes(q);
+    choice.hidden = !matched;
+    if (matched) visibleCount += 1;
+  }
+  if (themeEmpty) themeEmpty.hidden = visibleCount > 0;
+}
+
+themeSearch?.addEventListener('input', () => filterThemes(themeSearch.value));
+appearanceMenu.addEventListener('toggle', () => {
+  if (appearanceMenu.open && themeSearch) {
+    filterThemes(themeSearch.value);
+    requestAnimationFrame(() => themeSearch.focus({ preventScroll: true }));
+  } else if (!appearanceMenu.open && themeSearch && themeSearch.value) {
+    themeSearch.value = '';
+    filterThemes('');
+  }
 });
 
 for (const choice of choices) {
@@ -269,21 +332,37 @@ for (const choice of choices) {
     selectedTheme = choice.dataset.themeChoice;
     applyTheme();
     writeStorage(themeKey, selectedTheme);
-    if (winterEnabled && reducedMotion.matches) drawWinterFrame(0);
+    if (winterState.snowfall && reducedMotion.matches) drawWinterFrame(0);
     appearanceMenu.open = false;
     themeSummary.focus();
   });
 }
 
-winterToggle?.addEventListener('click', () => {
-  winterEnabled = !winterEnabled;
-  writeStorage(winterKey, String(winterEnabled));
+for (const [part, button] of Object.entries(winterButtons)) {
+  button?.addEventListener('click', () => {
+    winterState[part] = !winterState[part];
+    writeStorage(winterKeys[part], String(winterState[part]));
+    syncWinterState();
+  });
+}
+
+winterAllButton?.addEventListener('click', () => {
+  const enableAll = !(winterState.snowfall && winterState.frost && winterState.snowcap);
+  for (const part of Object.keys(winterKeys)) {
+    winterState[part] = enableAll;
+    writeStorage(winterKeys[part], String(enableAll));
+  }
   syncWinterState();
 });
 
 appearanceMenu.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && appearanceMenu.open) {
     event.preventDefault();
+    if (event.target === themeSearch && themeSearch.value) {
+      themeSearch.value = '';
+      filterThemes('');
+      return;
+    }
     appearanceMenu.open = false;
     themeSummary.focus();
   }
@@ -294,6 +373,15 @@ function closeMenuOutside(event) {
 }
 document.addEventListener('pointerdown', closeMenuOutside);
 document.addEventListener('focusin', closeMenuOutside);
+
+// 为独立文本与日期输入框包一层微容器，使其在开启结冰/积雪时呈现统一边框霜纹与顶部雪帽。
+for (const input of document.querySelectorAll('#date-start, #date-end, #catalog-search, #ranking-nickname, #device-alias')) {
+  if (input.parentElement?.classList.contains('snow-input-wrap')) continue;
+  const wrap = document.createElement('span');
+  wrap.className = 'snow-input-wrap';
+  input.before(wrap);
+  wrap.append(input);
+}
 
 // 原生单选框只显示一行。让可见的选项名称随内容换行，同时保留原生菜单和键盘操作。
 for (const select of document.querySelectorAll('#device-filter, .catalog-filters select, #poster-theme')) {
@@ -325,13 +413,12 @@ const languageLabel = document.getElementById('language-name');
 function updateHeaderLayout() {
   if (indicator.offsetWidth) {
     const actionGap = parseFloat(getComputedStyle(actions).columnGap) || 8;
-    const actionsWidth = themeSummary.offsetWidth + actionGap + parseFloat(getComputedStyle(indicator).minInlineSize)
+    const actionsWidth = themeSummary.offsetWidth + actionGap + indicator.offsetWidth
       + (download.hidden ? 0 : download.offsetWidth + actionGap)
       + (!wearSync || wearSync.hidden ? 0 : wearSync.offsetWidth + actionGap);
     const brandWidth = logo.offsetWidth + (parseFloat(getComputedStyle(brand).columnGap) || 10) + wordmark.offsetWidth;
     const available = headerRow.clientWidth - (parseFloat(getComputedStyle(headerRow).columnGap) || 12) - actionsWidth;
     brand.classList.toggle('icon-only', available < brandWidth);
-    indicator.classList.toggle('icon-only', available < brandWidth + languageLabel.offsetWidth);
   }
   root.style.setProperty('--header-height', `${header.offsetHeight}px`);
 }

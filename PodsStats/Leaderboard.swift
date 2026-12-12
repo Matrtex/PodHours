@@ -383,7 +383,7 @@ struct LeaderboardView: View {
             Text(L10n.text(entry == nil ? "加入榜单" : "更新我的条目")).font(.headline)
             if let currentSubmission, currentSubmission.results.values.contains(where: { $0.minutes > 0 }) {
                 TextField(L10n.text("公开昵称"), text: $nickname)
-                    .textFieldStyle(.roundedBorder)
+                    .listeningFrostInput(cornerRadius: 12)
                     .disabled(working)
                 ListeningMetrics(values: LeaderboardScope.allCases.compactMap { period in
                     currentSubmission.results[period.rawValue].map { (period.title, Fmt.hm(Double($0.minutes) * 60)) }

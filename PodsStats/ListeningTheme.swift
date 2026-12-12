@@ -2,40 +2,27 @@ import SwiftUI
 import UIKit
 
 enum ListeningTheme {
-    private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
-    static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
+    static var aurora: Bool { ThemeChoice.current == .aurora }
 
-    static var background: Color {
-        lavender ? adaptive(0xf4effa, 0x140e1a) : adaptive(0xeef3f6, 0x0b0f14, indigo: 0x0e1326)
+    private static func themeColor(_ lightKeyPath: KeyPath<ThemeChoice.Palette, UInt32>,
+                                   _ darkKeyPath: KeyPath<ThemeChoice.Palette, UInt32>) -> Color {
+        let palette = ThemeChoice.current.palette
+        return Color.adaptive(light: palette[keyPath: lightKeyPath], dark: palette[keyPath: darkKeyPath])
     }
-    static var surface: Color { adaptive(0xffffff, 0x161b22, indigo: 0x181f3d) }
-    static var border: Color { adaptive(0xd4dde2, 0x2d3540, indigo: 0x4b568a) }
-    static var text: Color { adaptive(0x101f22, 0xf3f6fa, indigo: 0xf2f3ff) }
-    static var secondary: Color { adaptive(0x4b5e63, 0x9aa7b8, indigo: 0xbfc7e7) }
-    static var accent: Color {
-        if aurora { return adaptive(0x0c7b6d, 0x7ce8d3) }
-        if lavender { return adaptive(0x6b42ad, 0xd8b4fe) }
-        return adaptive(0x087a69, 0x7ce8d3, indigo: 0x9cb0ff)
-    }
+
+    static var background: Color { themeColor(\.lightBg, \.darkBg) }
+    static var surface: Color { themeColor(\.lightSurface, \.darkSurface) }
+    static var border: Color { themeColor(\.lightBorder, \.darkBorder) }
+    static var text: Color { themeColor(\.lightText, \.darkText) }
+    static var secondary: Color { themeColor(\.lightSecondary, \.darkSecondary) }
+    static var accent: Color { themeColor(\.lightAccent, \.darkAccent) }
     static var accentFill: Color { accent.opacity(0.14) }
     static var calendarHigh: Color { accent }
-    static let warning = adaptive(0xb84114, 0xffb380)
-    static let rose = adaptive(0xb02759, 0xff8fbb)
-    static let amber = adaptive(0x9a5804, 0xffcb6b)
-    static let mint = adaptive(0x0b7b66, 0x7ce8d3)
-    static let blue = adaptive(0x2d58b2, 0x8bb4ff)
-
-    private static func adaptive(_ light: UInt32, _ dark: UInt32, indigo: UInt32? = nil) -> Color {
-        let selected = indigo.flatMap { color in
-            UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.indigo.rawValue ? color : nil
-        }
-        return Color(uiColor: UIColor { trait in
-            let color = selected ?? (trait.userInterfaceStyle == .dark ? dark : light)
-            return UIColor(red: CGFloat((color >> 16) & 255) / 255,
-                           green: CGFloat((color >> 8) & 255) / 255,
-                           blue: CGFloat(color & 255) / 255, alpha: 1)
-        })
-    }
+    static let warning = Color.adaptive(light: 0xb84114, dark: 0xffb380)
+    static let rose = Color.adaptive(light: 0xb02759, dark: 0xff8fbb)
+    static let amber = Color.adaptive(light: 0x9a5804, dark: 0xffcb6b)
+    static let mint = Color.adaptive(light: 0x0b7b66, dark: 0x7ce8d3)
+    static let blue = Color.adaptive(light: 0x2d58b2, dark: 0x8bb4ff)
 }
 
 private struct ListeningContentWidthKey: EnvironmentKey {
@@ -117,7 +104,7 @@ private struct ListeningBackdrop: View {
     let page: WallpaperPage?
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
-    @AppStorage("preferences.winterScene") private var winterScene = false
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -133,7 +120,7 @@ private struct ListeningBackdrop: View {
                 } else if ListeningTheme.aurora {
                     AuroraBackdrop()
                 }
-                if page == .today && winterScene { WinterBackdrop() }
+                if winterSnowfall { WinterBackdrop() }
             }
         }
         .accessibilityHidden(true)
@@ -246,6 +233,7 @@ private struct ListeningPanelModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
+            .winterCardDecoration(cornerRadius: cornerRadius)
             .shadow(color: Color.black.opacity(isDark ? 0.26 : 0.06), radius: 16, y: 6)
     }
 }
@@ -297,6 +285,7 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
+            .winterCardDecoration(cornerRadius: cornerRadius)
             .shadow(color: tint.opacity(isDark ? 0.14 : 0.09), radius: 20, y: 8)
     }
 }
@@ -370,6 +359,7 @@ private struct ListeningTintedTileModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
+            .winterCardDecoration(cornerRadius: cornerRadius)
             .shadow(color: tint.opacity(isDark ? 0.10 : 0.06), radius: 12, y: 4)
     }
 }
@@ -390,51 +380,74 @@ private struct ListeningSegmentedPicker: ViewModifier {
     }
 }
 
+struct ListeningThemePicker: View {
+    let title: String
+    @Binding var selection: ThemeChoice
+    @State private var showsPicker = false
+
+    var body: some View {
+        Button { showsPicker = true } label: {
+            HStack(spacing: 10) {
+                Text(title)
+                Spacer(minLength: 12)
+                HStack(spacing: 6) {
+                    let colors = selection.previewColors
+                    Circle()
+                        .fill(LinearGradient(colors: [colors.0, colors.1],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 16, height: 16)
+                        .overlay { Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 0.7) }
+                    Text(selection.title)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                }
+                .foregroundStyle(ListeningTheme.accent)
+            }
+            .foregroundStyle(ListeningTheme.text)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showsPicker) {
+            SearchableThemePickerView(selection: $selection)
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(selection.title)
+    }
+}
+
 struct ListeningLanguagePicker: View {
     let title: String
     @Binding var selection: String
+    @State private var showsPicker = false
 
     private var selectedName: String {
         L10n.languages.first { $0.code == selection }?.label ?? selection
     }
 
     var body: some View {
-        Menu {
-            Picker(title, selection: $selection) {
-                ForEach(L10n.languages, id: \.code) { language in
-                    Text(language.label).tag(language.code)
+        Button { showsPicker = true } label: {
+            HStack {
+                Text(title)
+                Spacer(minLength: 12)
+                HStack(spacing: 6) {
+                    Image(systemName: "globe")
+                        .imageScale(.medium)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
                 }
-            }
-        } label: {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    Text(title)
-                    Spacer(minLength: 12)
-                    languageValue
-                }
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(title)
-                    languageValue
-                }
+                .foregroundStyle(ListeningTheme.accent)
             }
             .foregroundStyle(ListeningTheme.text)
-            .multilineTextAlignment(.leading)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showsPicker) {
+            SearchableLanguagePickerView(selection: $selection)
+        }
         .accessibilityLabel(title)
         .accessibilityValue(selectedName)
-    }
-
-    private var languageValue: some View {
-        HStack(spacing: 6) {
-            Text(selectedName)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.caption.weight(.semibold))
-        }
-        .foregroundStyle(ListeningTheme.accent)
     }
 }
 

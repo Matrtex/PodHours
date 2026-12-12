@@ -6,15 +6,22 @@ struct PodsStatsPlatformApp: App {
     @StateObject private var library = PlatformLibrary()
     @StateObject private var appLock = AppLock()
     @AppStorage(L10n.languageKey) private var language = L10n.language
+    @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+
+    init() {
+        WinterPreferences.migrateIfNeeded()
+    }
 
     var body: some Scene {
         WindowGroup("PodsStats") {
+            let activeTheme = ThemeChoice(rawValue: themeRaw) ?? .system
             AppLockGate(lock: appLock) {
                 PlatformWorkspace(library: library, language: $language)
                     .task { await library.restore() }
             }
             .environment(\.locale, Locale(identifier: language))
             .environment(\.layoutDirection, L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight)
+            .preferredColorScheme(activeTheme.scheme)
         }
         .defaultSize(width: 1060, height: 740)
     }
@@ -118,6 +125,8 @@ private struct PlatformWorkspace: View {
     @State private var showsDirectory = false
     @State private var showsAudioOutput = false
     @State private var showsAppLock = false
+    @State private var showsAppearancePopover = false
+    @State private var showsLanguageSheet = false
     @State private var editingDevice: DeviceStats?
     @AppStorage("preferences.platformHeadphoneModels") private var savedModels = Data()
 
@@ -186,17 +195,25 @@ private struct PlatformWorkspace: View {
                     Button { showsDirectory = true } label: {
                         Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
                     }
-                    Menu {
-                        Picker(L10n.text("语言"), selection: $language) {
-                            ForEach(L10n.languages, id: \.code) { option in
-                                Text(option.label).tag(option.code)
-                            }
-                        }
-                    } label: {
+                    Button { showsAppearancePopover = true } label: {
+                        Label(L10n.text("主题"), systemImage: "paintpalette")
+                            .labelStyle(.iconOnly)
+                    }
+                    .help(L10n.text("主题"))
+                    .popover(isPresented: $showsAppearancePopover) {
+                        PlatformAppearanceControl()
+                    }
+                    Button { showsLanguageSheet = true } label: {
                         Label(L10n.text("语言"), systemImage: "globe")
                             .labelStyle(.iconOnly)
                     }
                     .help(L10n.text("语言"))
+                    .sheet(isPresented: $showsLanguageSheet) {
+                        SearchableLanguagePickerView(selection: $language)
+                            #if os(macOS)
+                            .frame(minWidth: 360, minHeight: 420)
+                            #endif
+                    }
                     if let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
                         Button { editingDevice = device } label: {
                             Label(L10n.text("校正型号"), systemImage: "slider.horizontal.3")
@@ -278,6 +295,68 @@ private struct PlatformWorkspace: View {
             Button(L10n.text("关闭")) { library.error = nil }
         } message: {
             Text(library.error ?? "")
+        }
+    }
+}
+
+private struct PlatformAppearanceControl: View {
+    @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
+    @AppStorage(WinterPreferences.frostKey) private var winterFrost = false
+    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = false
+    @State private var showsThemePicker = false
+
+    private var activeTheme: ThemeChoice { ThemeChoice(rawValue: themeRaw) ?? .system }
+    private var allWinterEnabled: Bool { winterSnowfall && winterFrost && winterSnowCap }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button { showsThemePicker = true } label: {
+                HStack(spacing: 10) {
+                    let colors = activeTheme.previewColors
+                    Circle()
+                        .fill(LinearGradient(colors: [colors.0, colors.1],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 20, height: 20)
+                    Text(activeTheme.title)
+                    Spacer()
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+
+            Divider()
+
+            HStack {
+                Text(L10n.text("冬季特效")).font(.subheadline.weight(.semibold))
+                Spacer()
+                Button(L10n.text(allWinterEnabled ? "全部关闭" : "全部开启")) {
+                    let enable = !allWinterEnabled
+                    winterSnowfall = enable
+                    winterFrost = enable
+                    winterSnowCap = enable
+                }
+                .font(.caption)
+            }
+
+            Toggle(L10n.text("雪花飘落"), isOn: $winterSnowfall)
+            Toggle(L10n.text("边缘结冰"), isOn: $winterFrost)
+            Toggle(L10n.text("顶部积雪"), isOn: $winterSnowCap)
+        }
+        .padding(16)
+        .frame(width: 260)
+        .sheet(isPresented: $showsThemePicker) {
+            SearchableThemePickerView(selection: Binding(
+                get: { activeTheme },
+                set: { themeRaw = $0.rawValue }
+            ))
+            #if os(macOS)
+            .frame(minWidth: 360, minHeight: 440)
+            #endif
         }
     }
 }

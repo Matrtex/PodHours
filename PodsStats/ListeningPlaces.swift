@@ -342,6 +342,7 @@ private struct ListeningPlaceEditor: View {
             Form {
                 Section {
                     TextField(L10n.text("搜索城市"), text: $query)
+                        .listeningFrostInput(cornerRadius: 10)
                         .submitLabel(.search)
                         .onSubmit(search)
                     Button(action: search) { Label(L10n.text("搜索城市"), systemImage: "magnifyingglass") }
@@ -390,6 +391,7 @@ private struct ListeningPlaceEditor: View {
                 Section {
                     TextField(L10n.text("手记"), text: $entry.note, axis: .vertical)
                         .lineLimit(3...6)
+                        .listeningFrostInput(cornerRadius: 10)
                         .onChange(of: entry.note) { value in
                             if value.count > 300 { entry.note = String(value.prefix(300)) }
                         }

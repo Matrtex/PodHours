@@ -61,6 +61,9 @@ struct SettingsBackup: Codable {
     let deviceSort: String
     let winterScene: Bool
     let winterTilt: Bool?
+    let winterSnowfall: Bool?
+    let winterFrost: Bool?
+    let winterSnowCap: Bool?
     let devices: DeviceSettings
 
     @MainActor
@@ -77,8 +80,11 @@ struct SettingsBackup: Codable {
         dailyHidden = defaults.string(forKey: "preferences.dailyHidden") ?? ""
         timelineStyle = defaults.string(forKey: "preferences.timelineStyle") ?? "bars"
         deviceSort = defaults.string(forKey: "preferences.deviceSort") ?? "duration"
-        winterScene = defaults.bool(forKey: "preferences.winterScene")
-        winterTilt = defaults.object(forKey: "preferences.winterTilt") as? Bool ?? true
+        winterScene = defaults.bool(forKey: WinterPreferences.snowfallKey) || defaults.bool(forKey: WinterPreferences.legacySceneKey)
+        winterTilt = defaults.object(forKey: WinterPreferences.tiltKey) as? Bool ?? true
+        winterSnowfall = defaults.bool(forKey: WinterPreferences.snowfallKey)
+        winterFrost = defaults.bool(forKey: WinterPreferences.frostKey)
+        winterSnowCap = defaults.bool(forKey: WinterPreferences.snowCapKey)
         devices = preferences.exportDeviceSettings()
     }
 
@@ -113,8 +119,11 @@ struct SettingsBackup: Codable {
         defaults.set(dailyHidden, forKey: "preferences.dailyHidden")
         defaults.set(timelineStyle, forKey: "preferences.timelineStyle")
         defaults.set(deviceSort, forKey: "preferences.deviceSort")
-        defaults.set(winterScene, forKey: "preferences.winterScene")
-        if let winterTilt { defaults.set(winterTilt, forKey: "preferences.winterTilt") }
+        defaults.set(winterScene, forKey: WinterPreferences.legacySceneKey)
+        defaults.set(winterSnowfall ?? winterScene, forKey: WinterPreferences.snowfallKey)
+        defaults.set(winterFrost ?? winterScene, forKey: WinterPreferences.frostKey)
+        defaults.set(winterSnowCap ?? winterScene, forKey: WinterPreferences.snowCapKey)
+        if let winterTilt { defaults.set(winterTilt, forKey: WinterPreferences.tiltKey) }
         defaults.set(countedGap, forKey: "preferences.countedGap")
         defaults.set(healthHistoryDays, forKey: "preferences.healthHistoryDays")
         preferences.restoreDeviceSettings(devices)

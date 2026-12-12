@@ -10,6 +10,10 @@ struct PodsStatsApp: App {
     @StateObject private var appLock = AppLock()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        WinterPreferences.migrateIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             AppLockGate(lock: appLock) { ContentView() }

@@ -14,6 +14,20 @@ export const languages = {
   ar: 'العربية',
 };
 
+const languageSearchAliases = {
+  'zh-CN': '简体中文 chinese simplified cn 汉语 中文',
+  'zh-TW': '繁體中文 繁体中文 traditional tw hk 台湾 香港',
+  en: 'english 英文 英语 us uk',
+  ja: '日本語 japanese 日文 日语 jp',
+  ko: '한국어 korean 韩文 韩语 朝鲜语 kr',
+  fr: 'français french 法文 法语 france',
+  de: 'deutsch german 德文 德语 germany',
+  es: 'español spanish 西班牙文 西班牙语 spain',
+  'pt-BR': 'português brasil portuguese 葡萄牙文 葡萄牙语 巴西 brazil',
+  ru: 'русский russian 俄文 俄语 russia',
+  ar: 'العربية arabic 阿拉伯文 阿拉伯语',
+};
+
 const localeKey = 'podhours.web.language';
 export let locale = 'zh-CN';
 export const localeEvent = 'podhours:language';
@@ -313,6 +327,27 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 参与人数|Participants|參與人數|المشاركون
 平均时长|Average|平均時長|المتوسط
 中位数|Median|中位數|الوسيط
+搜索语言|Search languages|搜尋語言|ابحث عن لغة
+搜索配色|Search themes|搜尋配色|ابحث عن مظهر
+未找到匹配项|No matches found|找不到相符項目|لا توجد نتائج مطابقة
+极光白|Aurora White|極光白|أبيض الشفق
+冰川蓝|Glacier Frost|冰川藍|أزرق جليدي
+樱花雾|Sakura Mist|櫻花霧|ضباب الساكورا
+薰衣草|Lavender Mist|薰衣草|ضباب اللافندر
+薄荷冰|Mint Ice|薄荷冰|ثلج النعناع
+石墨黑|Graphite|石墨黑|جرافيت
+深海蓝|Ocean Deep|深海藍|أزرق المحيط
+暮色紫|Plum Twilight|暮色紫|أرجواني الغسق
+午夜靛|Midnight Indigo|午夜靛|نيلي منتصف الليل
+松林绿|Pine Forest|松林綠|أخضر الصنوبر
+琥珀金|Amber Gold|琥珀金|كهرماني ذهبي
+玫瑰夜|Rose Night|玫瑰夜|ورد الليل
+冬季特效|Winter Effects|冬季特效|تأثيرات الشتاء
+雪花飘落|Snowfall|雪花飄落|تساقط الثلوج
+边缘结冰|Frost Edges|邊緣結冰|صقيع الحواف
+顶部积雪|Snow Caps|頂部積雪|تراكم الثلوج
+全部开启|Enable all|全部開啟|تفعيل الكل
+全部关闭|Disable all|全部關閉|تعطيل الكل
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];
@@ -361,7 +396,10 @@ function browserLocale() {
 export function installLanguage() {
   const picker = document.getElementById('language-picker');
   const summary = picker.querySelector('summary');
-  const list = picker.querySelector('.language-options');
+  const panel = picker.querySelector('.language-options');
+  const list = document.getElementById('language-list') ?? panel;
+  const searchInput = document.getElementById('language-search');
+  const emptyState = document.getElementById('language-empty');
   const languageName = document.getElementById('language-name');
   const bindings = [];
   // 只注册初始文档内的固定文案，导入数据和目录中的型号不会进入翻译词表。
@@ -385,8 +423,11 @@ export function installLanguage() {
     const choice = document.createElement('button');
     choice.type = 'button';
     choice.dataset.language = code;
+    choice.dataset.searchTags = `${code} ${name} ${languageSearchAliases[code] ?? ''}`;
     choice.lang = code;
-    choice.textContent = name;
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = name;
+    choice.append(labelSpan);
     list.append(choice);
   }
   const choices = [...list.querySelectorAll('button[data-language]')];
@@ -396,6 +437,18 @@ export function installLanguage() {
     if (Object.hasOwn(languages, saved)) selectedLanguage = saved;
   } catch {
     // 隐私模式下仍可切换当前页面的语言。
+  }
+
+  function filterLanguages(rawQuery) {
+    const q = (rawQuery ?? '').trim().toLowerCase();
+    let visibleCount = 0;
+    for (const choice of choices) {
+      const hay = `${choice.textContent} ${choice.dataset.searchTags ?? ''}`.toLowerCase();
+      const matched = !q || hay.includes(q);
+      choice.hidden = !matched;
+      if (matched) visibleCount += 1;
+    }
+    if (emptyState) emptyState.hidden = visibleCount > 0;
   }
 
   function apply() {
@@ -409,12 +462,24 @@ export function installLanguage() {
     }
     document.title = t(title);
     for (const update of bindings) update();
+    summary.title = `${t('网页语言')} · ${languages[locale]}`;
     for (const node of document.querySelectorAll('[data-localize-status]')) {
       const { source, parts } = statusCopy.get(node);
       node.textContent = t(source, parts);
     }
     window.dispatchEvent(new Event(localeEvent));
   }
+
+  searchInput?.addEventListener('input', () => filterLanguages(searchInput.value));
+  picker.addEventListener('toggle', () => {
+    if (picker.open && searchInput) {
+      filterLanguages(searchInput.value);
+      requestAnimationFrame(() => searchInput.focus({ preventScroll: true }));
+    } else if (!picker.open && searchInput && searchInput.value) {
+      searchInput.value = '';
+      filterLanguages('');
+    }
+  });
 
   list.addEventListener('click', (event) => {
     const choice = event.target.closest('button[data-language]');
@@ -431,27 +496,38 @@ export function installLanguage() {
   });
 
   picker.addEventListener('keydown', (event) => {
-    const index = choices.indexOf(event.target);
-    const last = choices.length - 1;
+    const visibleChoices = choices.filter((item) => !item.hidden);
+    const inSearch = event.target === searchInput;
+    if (event.key === 'Escape' && picker.open) {
+      event.preventDefault();
+      if (inSearch && searchInput.value) {
+        searchInput.value = '';
+        filterLanguages('');
+        return;
+      }
+      picker.open = false;
+      summary.focus();
+      return;
+    }
+    if (!visibleChoices.length) return;
+    const index = visibleChoices.indexOf(event.target);
+    const last = visibleChoices.length - 1;
     let next;
     switch (event.key) {
-      case 'ArrowDown': next = (index + 1) % choices.length; break;
-      case 'ArrowUp': next = index <= 0 ? last : index - 1; break;
-      case 'Home': if (index >= 0) next = 0; break;
-      case 'End': if (index >= 0) next = last; break;
-      case 'Escape':
-        if (picker.open) {
-          event.preventDefault();
-          picker.open = false;
-          summary.focus();
-        }
-        return;
+      case 'ArrowDown':
+        next = inSearch ? 0 : (index + 1) % visibleChoices.length;
+        break;
+      case 'ArrowUp':
+        next = inSearch ? last : (index <= 0 ? last : index - 1);
+        break;
+      case 'Home': if (!inSearch && index >= 0) next = 0; break;
+      case 'End': if (!inSearch && index >= 0) next = last; break;
       default: return;
     }
     if (next === undefined) return;
     event.preventDefault();
     picker.open = true;
-    choices[next].focus();
+    visibleChoices[next].focus();
   });
 
   function closeOutside(event) {

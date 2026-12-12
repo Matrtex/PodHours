@@ -251,6 +251,7 @@ struct ProfileEditor: View {
             VStack(alignment: .leading, spacing: 5) {
                 TextField(L10n.text("昵称"), text: $nickname)
                     .font(.headline)
+                    .listeningFrostInput(cornerRadius: 12)
                     .onChange(of: nickname) { value in
                         if value.count > 24 { nickname = String(value.prefix(24)) }
                     }

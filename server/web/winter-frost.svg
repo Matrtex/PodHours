@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140" preserveAspectRatio="xMaxYMin slice">
+  <defs>
+    <radialGradient id="frostGlowTR" cx="96%" cy="4%" r="68%">
+      <stop offset="0%" stop-color="#eaf6ff" stop-opacity="0.28"/>
+      <stop offset="35%" stop-color="#b6deff" stop-opacity="0.11"/>
+      <stop offset="72%" stop-color="#9ad0fc" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#9ad0fc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="frostGlowEdge" cx="100%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#dff2ff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#dff2ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- 柔和右上冷雾光晕 -->
+  <rect width="260" height="140" fill="url(#frostGlowTR)"/>
+  <rect width="260" height="140" fill="url(#frostGlowEdge)"/>
+  <!-- 极细微晶枝纹理，模拟截图一右上角冰花玻璃质感 -->
+  <g stroke="#edf7ff" stroke-linecap="round" fill="none">
+    <g opacity="0.26" stroke-width="0.6">
+      <path d="M 258,4 L 228,28 M 244,15 L 241,28 M 238,20 L 226,18"/>
+      <path d="M 258,18 L 222,42 M 242,29 L 238,41 M 234,34 L 222,33"/>
+      <path d="M 244,3 L 214,20 M 230,11 L 224,4"/>
+      <path d="M 259,36 L 236,56 M 248,46 L 246,57"/>
+      <path d="M 258,56 L 242,74"/>
+    </g>
+    <g opacity="0.16" stroke-width="0.45">
+      <path d="M 256,10 L 245,8 M 252,24 L 244,21 M 255,44 L 247,42 M 234,16 L 231,24 M 220,26 L 214,23"/>
+    </g>
+  </g>
+  <!-- 高密度微小冰尘星点（贴边密实、向内渐散，还原细腻霜花雾气） -->
+  <g fill="#f4faff">
+    <circle cx="252" cy="9" r="0.85" opacity="0.58"/>
+    <circle cx="243" cy="7" r="0.6" opacity="0.48"/>
+    <circle cx="235" cy="12" r="0.7" opacity="0.42"/>
+    <circle cx="249" cy="19" r="0.9" opacity="0.52"/>
+    <circle cx="239" cy="22" r="0.55" opacity="0.40"/>
+    <circle cx="228" cy="14" r="0.65" opacity="0.34"/>
+    <circle cx="221" cy="21" r="0.55" opacity="0.28"/>
+    <circle cx="212" cy="10" r="0.6" opacity="0.26"/>
+    <circle cx="204" cy="18" r="0.5" opacity="0.20"/>
+    <circle cx="254" cy="30" r="0.8" opacity="0.46"/>
+    <circle cx="246" cy="35" r="0.6" opacity="0.38"/>
+    <circle cx="236" cy="38" r="0.55" opacity="0.30"/>
+    <circle cx="225" cy="32" r="0.5" opacity="0.24"/>
+    <circle cx="253" cy="48" r="0.75" opacity="0.40"/>
+    <circle cx="245" cy="53" r="0.55" opacity="0.30"/>
+    <circle cx="234" cy="49" r="0.5" opacity="0.22"/>
+    <circle cx="255" cy="64" r="0.7" opacity="0.34"/>
+    <circle cx="247" cy="71" r="0.55" opacity="0.24"/>
+    <circle cx="251" cy="84" r="0.6" opacity="0.22"/>
+    <circle cx="242" cy="62" r="0.45" opacity="0.18"/>
+    <circle cx="216" cy="40" r="0.45" opacity="0.18"/>
+    <circle cx="196" cy="8" r="0.5" opacity="0.18"/>
+    <circle cx="184" cy="14" r="0.45" opacity="0.14"/>
+  </g>
+</svg>

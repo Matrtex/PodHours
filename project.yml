@@ -136,7 +136,7 @@ targets:
       - path: PodsStats/L10n.swift
       - *localizedUI
       - path: Shared
-        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift]
+        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift]
     dependencies:
       - target: PodsStatsWatchWidgets
         embed: true
@@ -196,6 +196,7 @@ targets:
       - path: PodsStats/L10n.swift
       - path: PodsStats/ListeningRhythmHeatmap.swift
       - path: Shared/ListeningMilestones.swift
+      - path: Shared/WinterGlassEffects.swift
       - path: Shared/ListeningAnalysisView.swift
       - path: Shared/ListeningAnalysisOfflineModel.swift
       - path: OfflineModel/PodsStatsOfflineModel.cpp
@@ -253,6 +254,7 @@ targets:
       - path: PodsStats/L10n.swift
       - path: PodsStats/ListeningRhythmHeatmap.swift
       - path: Shared/ListeningMilestones.swift
+      - path: Shared/WinterGlassEffects.swift
       - path: Shared/ListeningAnalysisView.swift
       - path: Shared/ListeningAnalysisOfflineModel.swift
       - path: OfflineModel/PodsStatsOfflineModel.cpp
@@ -282,8 +284,8 @@ targets:
         LIBRARY_SEARCH_PATHS: *offlineModelLibraryPath
         OTHER_LDFLAGS: *offlineModelLDFlags
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
-        INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         MARKETING_VERSION: "2.10.0"
         CURRENT_PROJECT_VERSION: "12"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision

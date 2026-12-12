@@ -20,19 +20,38 @@ enum WallpaperPage: String, CaseIterable, Identifiable {
 struct AppearanceOptions: View {
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
-    @AppStorage("preferences.winterScene") private var winterScene = false
-    @AppStorage("preferences.winterTilt") private var winterTilt = true
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
+    @AppStorage(WinterPreferences.frostKey) private var winterFrost = false
+    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = false
+    @AppStorage(WinterPreferences.tiltKey) private var winterTilt = true
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var icons = AppIconSelection.shared
     @State private var selection: PhotosPickerItem?
     @State private var error: String?
 
+    private var allWinterEnabled: Bool { winterSnowfall && winterFrost && winterSnowCap }
+
     var body: some View {
         Form {
-            Section(L10n.text("季节外观")) {
-                Toggle(L10n.text("冬日雪景"), isOn: $winterScene)
-                if winterScene {
+            Section {
+                Toggle(L10n.text("雪花飘落"), isOn: $winterSnowfall)
+                if winterSnowfall {
                     Toggle(L10n.text("倾斜手机移动雪球"), isOn: $winterTilt)
+                }
+                Toggle(L10n.text("边缘结冰"), isOn: $winterFrost)
+                Toggle(L10n.text("顶部积雪"), isOn: $winterSnowCap)
+            } header: {
+                HStack {
+                    Text(L10n.text("冬季特效"))
+                    Spacer()
+                    Button(L10n.text(allWinterEnabled ? "全部关闭" : "全部开启")) {
+                        let enable = !allWinterEnabled
+                        winterSnowfall = enable
+                        winterFrost = enable
+                        winterSnowCap = enable
+                    }
+                    .font(.caption.weight(.semibold))
+                    .textCase(nil)
                 }
             }
             Section(L10n.text("自选背景")) {

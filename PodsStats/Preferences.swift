@@ -2,30 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
-enum ThemeChoice: String, CaseIterable, Identifiable {
-    case indigo, system, light, dark, lavender, aurora
-    var id: Self { self }
-
-    var scheme: ColorScheme? {
-        switch self {
-        case .system: return nil
-        case .light, .lavender: return .light
-        case .indigo, .dark, .aurora: return .dark
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .indigo: return L10n.text("靛蓝")
-        case .system: return L10n.text("跟随系统")
-        case .light: return L10n.text("浅色")
-        case .dark: return L10n.text("深色")
-        case .lavender: return L10n.text("暮紫")
-        case .aurora: return L10n.text("极光")
-        }
-    }
-}
-
 @MainActor
 final class Preferences: ObservableObject {
     @Published var language = L10n.language {
@@ -302,9 +278,8 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 settingsHeading(L10n.text("外观与语言"), symbol: "paintpalette", tint: ListeningTheme.rose)
-                Picker(L10n.text("主题"), selection: $preferences.theme) {
-                    ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
-                }
+                ListeningThemePicker(title: L10n.text("主题"), selection: $preferences.theme)
+                Divider()
                 ListeningLanguagePicker(title: L10n.text("语言"), selection: $preferences.language)
                 Divider()
                 navigationRow("背景与图标", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
