@@ -30,8 +30,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "8.13"
-      - name: Install Android SDK
-        run: sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Build Android and Wear OS debug APKs
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         working-directory: android
