@@ -22,10 +22,16 @@ final class ListeningReminder: ObservableObject {
 
         var isRecent: Bool { (0...86_400).contains(Date().timeIntervalSince(readAt)) }
 
-        static func latest(for device: DeviceStats, readAt: Date, engine: StatsEngine) -> Summary? {
-            guard let day = device.library.dailyTotals.keys.max(), let date = engine.dayDate(day),
-                  let interval = engine.calendar.dateInterval(of: .day, for: date) else { return nil }
-            let stats = engine.report(for: device, in: interval.start..<interval.end)
+        static func latest(in library: ListeningLibrary, engine: StatsEngine) -> Summary? {
+            guard let device = library.combined, let day = device.library.dailyTotals.keys.max() else { return nil }
+            let readAt = library.observedAt
+            let stats: DeviceStats
+            if day == engine.dayKey(readAt), let current = library.anchorReport {
+                stats = current
+            } else {
+                guard let date = engine.dayDate(day), let interval = engine.calendar.dateInterval(of: .day, for: date) else { return nil }
+                stats = engine.report(for: device, in: interval.start..<interval.end)
+            }
             return Summary(day: day, seconds: stats.totalSeconds, sessions: stats.sessionCount,
                            averageDecibels: stats.measuredSeconds > 0 ? stats.avgDb : nil, readAt: readAt)
         }

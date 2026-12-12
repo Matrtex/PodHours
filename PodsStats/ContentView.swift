@@ -83,7 +83,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        let combined = data.flatMap { $0.stats.combined.totalSeconds > 0 ? $0.stats.combined : nil }
+        let combined = data?.combined
         let rawDevices = data?.stats.devices ?? []
         let devices = data?.devices ?? []
         let anchor = source == .imported ? (data?.observedAt ?? Date()) : Date()
@@ -201,19 +201,17 @@ struct ContentView: View {
                          rawDevices: [DeviceStats], anchor: Date) -> some View {
         switch destination {
         case .today:
-            TodayView(combined: combined, devices: devices,
+            TodayView(library: data,
                       hasLoaded: source == .imported ? data != nil : hasLoaded || errorText != nil,
                       errorText: source == .health ? errorText : nil,
-                      lastUpdated: source == .health ? data?.observedAt : nil,
                       anchor: anchor, source: source,
-                      coverageStart: data?.coverageStart,
                       selectedDay: $overviewDay, onRefresh: refresh, openDataSource: openDataSource)
                 .listeningBarBackground(for: .tabBar)
         case .reports:
             StatsTabView(combined: combined, devices: devices, anchor: anchor,
                          revision: data?.revision,
                          coverageStart: data?.coverageStart,
-                         selectedID: $selectedDevice, onRefresh: refresh)
+                         selectedID: $selectedDevice, onRefresh: refresh, openDataSource: openDataSource)
         case .devices:
             DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor,
                         revision: data?.revision, onRefresh: refresh) { device in
@@ -284,7 +282,7 @@ struct ContentView: View {
                     let result = ListeningLibrary(source: .health, observedAt: readAt, coverageStart: coverageStart,
                                                   includesWeek: days == 0 || days >= 7, gap: gap,
                                                   stats: stats, organization: layout)
-                    let summary = ListeningReminder.Summary.latest(for: stats.combined, readAt: readAt, engine: engine)
+                    let summary = ListeningReminder.Summary.latest(in: result, engine: engine)
                     return (result, summary)
                 }.value
                 guard source == .health, !Task.isCancelled else { return }

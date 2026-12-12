@@ -28,17 +28,15 @@ final class MoodStore: ObservableObject {
 }
 
 struct TodayView: View {
-    let combined: DeviceStats?
-    let devices: [DeviceStats]
+    let library: ListeningLibrary?
     let hasLoaded: Bool
     let errorText: String?
-    let lastUpdated: Date?
     let anchor: Date
     let source: ReportSource
-    let coverageStart: Date?
     @Binding var selectedDay: Date?
     let onRefresh: () async -> Void
     let openDataSource: () -> Void
+    @State private var historicalReport: (request: DayRequest, stats: DeviceStats)?
     @State private var memory: Memory?
     @State private var lastMemoryKey: String?
     @AppStorage("preferences.dailyOrder") private var order = ""
@@ -46,6 +44,8 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var preferences: Preferences
 
+    private var combined: DeviceStats? { library?.combined }
+    private var coverageStart: Date? { library?.coverageStart }
     private var cal: Calendar { engine.calendar }
     private let engine = StatsEngine()
 
@@ -64,6 +64,11 @@ struct TodayView: View {
     private var isToday: Bool { source == .health && isAnchorDay }
     private var anchorTitle: String { L10n.text(source == .health ? "今天" : "导出日概览") }
 
+    private struct DayRequest: Equatable {
+        let revision: UUID
+        let interval: DateInterval
+    }
+
     private struct Memory: Identifiable {
         let id: String
         let date: Date
@@ -75,7 +80,8 @@ struct TodayView: View {
         let dayKey = engine.dayKey(day)
         let hiddenSections = Set(hidden.split(separator: ","))
         let sections = DailySection.ordered(order).filter { !hiddenSections.contains(Substring($0.rawValue)) }
-        let daily = dayReport(on: day, sections: sections)
+        let request = historicalRequest(on: day, sections: sections)
+        let daily = request == nil ? library?.anchorReport : historicalReport.flatMap { $0.request == request ? $0.stats : nil }
         ListeningPage(onRefresh: onRefresh, wallpaper: .today,
                       loadingMessage: hasLoaded ? nil : L10n.text("正在读取健康数据…")) {
             ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览")) {
@@ -117,12 +123,21 @@ struct TodayView: View {
                     content(combined, daily: daily, day: day, section: section)
                 }
             }
-            if let lastUpdated {
+            if source == .health, let lastUpdated = library?.observedAt {
                 Label(L10n.format("更新于 %@", Fmt.updated(lastUpdated)), systemImage: "clock")
                     .font(.caption)
                     .foregroundStyle(ListeningTheme.secondary)
                     .padding(.horizontal, 6)
             }
+        }
+        .task(id: request) {
+            guard let request, let combined, historicalReport?.request != request else { return }
+            let engine = self.engine
+            let stats = await Task.detached(priority: .userInitiated) {
+                engine.report(for: combined, in: request.interval.start..<request.interval.end)
+            }.value
+            guard !Task.isCancelled else { return }
+            historicalReport = (request, stats)
         }
         .sheet(item: $memory) { memory in
             DayDetailView(stats: memory.stats, date: memory.date)
@@ -140,10 +155,11 @@ struct TodayView: View {
         selectedDay = day == dateRange.upperBound ? nil : day
     }
 
-    private func dayReport(on day: Date, sections: [DailySection]) -> DeviceStats? {
-        guard let combined, sections.contains(.overview) || sections.contains(.timeline),
+    private func historicalRequest(on day: Date, sections: [DailySection]) -> DayRequest? {
+        guard let library, sections.contains(.overview) || sections.contains(.timeline),
+              !cal.isDate(day, inSameDayAs: library.observedAt),
               let interval = cal.dateInterval(of: .day, for: day) else { return nil }
-        return engine.report(for: combined, in: interval.start..<interval.end)
+        return DayRequest(revision: library.revision, interval: interval)
     }
 
     @ViewBuilder
@@ -219,7 +235,7 @@ struct TodayView: View {
 
     @ViewBuilder
     private func usedDevices(on today: String) -> some View {
-        let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
+        let usedToday = (library?.devices ?? []).filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
         if !usedToday.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label(L10n.text("当日设备"), systemImage: "headphones")

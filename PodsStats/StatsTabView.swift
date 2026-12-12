@@ -36,6 +36,7 @@ struct StatsTabView: View {
     let coverageStart: Date?
     @Binding var selectedID: String
     let onRefresh: () async -> Void
+    let openDataSource: () -> Void
     @State private var period = ReportPeriod.month
     @State private var from = Date()
     @State private var through = Date()
@@ -101,6 +102,10 @@ struct StatsTabView: View {
                     }
                 } else {
                     ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar", tint: ListeningTheme.mint)
+                    Button(action: openDataSource) {
+                        Label(L10n.text("数据来源"), systemImage: "square.and.arrow.down")
+                    }
+                    .listeningActionStyle(prominent: true)
                     ReportDestinations(combined: nil, devices: [], revision: revision)
                 }
             }

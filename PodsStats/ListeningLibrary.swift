@@ -30,15 +30,18 @@ struct DeviceOrganization: Equatable {
 
 /// 一次读取生成一份快照。导出日期相同的不同文件和重新分组的结果也有独立版本。
 struct ListeningLibrary {
-    let revision = UUID()
+    private(set) var revision = UUID()
     let source: ReportSource
     let observedAt: Date
     let coverageStart: Date?
     let includesWeek: Bool
     let gap: Int
     let stats: StatsEngine.Computed
-    let organization: DeviceOrganization
-    let devices: [DeviceStats]
+    let anchorReport: DeviceStats?
+    private(set) var organization: DeviceOrganization
+    private(set) var devices: [DeviceStats]
+
+    var combined: DeviceStats? { stats.combined.totalSeconds > 0 ? stats.combined : nil }
 
     init(source: ReportSource, observedAt: Date, coverageStart: Date? = nil, includesWeek: Bool = true,
          gap: Int, stats: StatsEngine.Computed, organization: DeviceOrganization) {
@@ -50,6 +53,13 @@ struct ListeningLibrary {
         self.stats = stats
         self.organization = organization
         devices = organization.apply(to: stats.devices)
+        // 首页、提醒和伴侣端共用后台计算的读取日或导出日快照。
+        let engine = StatsEngine()
+        if stats.combined.totalSeconds > 0, let day = engine.calendar.dateInterval(of: .day, for: observedAt) {
+            anchorReport = engine.report(for: stats.combined, in: day.start..<day.end)
+        } else {
+            anchorReport = nil
+        }
     }
 
     init(export: HealthExport, gap: Int, organization: DeviceOrganization) {
@@ -58,7 +68,10 @@ struct ListeningLibrary {
     }
 
     func reorganized(using layout: DeviceOrganization) -> Self {
-        Self(source: source, observedAt: observedAt, coverageStart: coverageStart, includesWeek: includesWeek,
-             gap: gap, stats: stats, organization: layout)
+        var updated = self
+        updated.revision = UUID()
+        updated.organization = layout
+        updated.devices = layout.apply(to: stats.devices)
+        return updated
     }
 }

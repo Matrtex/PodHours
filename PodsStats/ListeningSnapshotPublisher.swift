@@ -14,16 +14,14 @@ struct ListeningSnapshotPublisher {
         let observedAt = library?.observedAt
         let day = engine.calendar.startOfDay(for: observedAt ?? Date())
         do {
-            if let device = library?.stats.combined, device.totalSeconds > 0,
-               let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
-                let stats = engine.report(for: device, in: day..<end)
+            if let library, let device = library.combined, let stats = library.anchorReport {
                 let dayKeys = (-6...0).map { offset in
                     engine.calendar.date(byAdding: .day, value: offset, to: day).map(engine.dayKey)
                 }
                 func recentTotals(for library: LibraryStats) -> [Double] {
                     dayKeys.map { key in key.flatMap { library.dailyTotals[$0] } ?? 0 }
                 }
-                let includesWeek = library?.includesWeek == true
+                let includesWeek = library.includesWeek
                 var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds,
                                                  dailySeconds: includesWeek ? recentTotals(for: device.library) : [],
                                                  hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
@@ -31,7 +29,7 @@ struct ListeningSnapshotPublisher {
                                                  language: preferences.language)
                 snapshot.updatedAt = observedAt
                 snapshot.dailyGoalMinutes = source == .health && preferences.dailyLimit > 0 ? preferences.dailyLimit : nil
-                snapshot.headphones = (library?.devices ?? []).prefix(ListeningSnapshot.watchHeadphoneLimit).map {
+                snapshot.headphones = library.devices.prefix(ListeningSnapshot.watchHeadphoneLimit).map {
                     ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
                                                 todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
                                                 totalSeconds: $0.totalSeconds,

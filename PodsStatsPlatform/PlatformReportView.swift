@@ -56,20 +56,23 @@ struct PlatformReportView: View {
 
     private struct ReportRequest: Hashable {
         let deviceID: String
-        let range: Range<Date>
+        let period: Period
+        let range: Range<Date>?
     }
 
     private struct FilteredReport {
         let request: ReportRequest
         let device: DeviceStats
-        let days: Int
+        let days: Int?
         let previousSeconds: Double?
+        let trend: [TrendPoint]
+        let milestones: ListeningMilestones
     }
 
     var body: some View {
-        let request = selectedRange.map { ReportRequest(deviceID: device.id, range: $0) }
+        let request = ReportRequest(deviceID: device.id, period: period, range: selectedRange)
         let filtered = filteredReport.flatMap { $0.request == request ? $0 : nil }
-        let report = request == nil ? device : filtered?.device
+        let report = filtered?.device
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -109,20 +112,19 @@ struct PlatformReportView: View {
                     }
                 }
 
-                if let report {
+                if let report, let filtered {
                     if report.totalSeconds > 0 {
-                        summary(report, selectedDays: filtered?.days)
-                        ListeningAnalysisButton(report: report, history: device, range: request?.range,
-                                                previousSeconds: filtered?.previousSeconds)
+                        summary(report, selectedDays: filtered.days)
+                        ListeningAnalysisButton(report: report, history: device, range: request.range,
+                                                previousSeconds: filtered.previousSeconds)
                             .buttonStyle(.borderedProminent)
                             .tint(.teal)
                             .id(request)
-                            .id(device.id)
-                        trend(report)
+                        trend(filtered.trend)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true))
                         ListeningRhythmHeatmap(library: report.library)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
-                        milestones(ListeningMilestones(dailyTotals: report.library.dailyTotals))
+                        milestones(filtered.milestones)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         breakdown(L10n.text("来源设备"), values: report.library.sourceTotals)
                     } else {
@@ -169,15 +171,9 @@ struct PlatformReportView: View {
             .disabled((report?.totalSeconds ?? 0) == 0)
         }
         .task(id: request) {
-            guard let request else { return }
+            guard filteredReport?.request != request else { return }
             let result = await Task.detached(priority: .userInitiated) { [device] in
-                let engine = StatsEngine()
-                let start = request.range.lowerBound
-                let days = max(1, engine.calendar.dateComponents([.day], from: start, to: request.range.upperBound).day ?? 1)
-                let previousStart = engine.calendar.date(byAdding: .day, value: -days, to: start)
-                let previousSeconds = previousStart.map { engine.seconds(for: device, in: $0..<start) }
-                return FilteredReport(request: request, device: engine.report(for: device, in: request.range),
-                                      days: days, previousSeconds: previousSeconds)
+                Self.makeReport(for: device, request: request)
             }.value
             guard !Task.isCancelled else { return }
             filteredReport = result
@@ -284,9 +280,8 @@ struct PlatformReportView: View {
         }
     }
 
-    private func trend(_ report: DeviceStats) -> some View {
-        let points = trendPoints(report)
-        return VStack(alignment: .leading, spacing: 10) {
+    private func trend(_ points: [TrendPoint]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             heading(L10n.text("聆听趋势"), symbol: "chart.xyaxis.line", color: .blue)
             Chart(points) { point in
                 BarMark(
@@ -302,7 +297,29 @@ struct PlatformReportView: View {
         }
     }
 
-    private func trendPoints(_ report: DeviceStats) -> [TrendPoint] {
+    // 周期统计、趋势日期解析与里程碑在同一个后台任务中完成，外观刷新直接复用。
+    nonisolated private static func makeReport(for device: DeviceStats, request: ReportRequest) -> FilteredReport {
+        let report: DeviceStats
+        let days: Int?
+        let previousSeconds: Double?
+        if let range = request.range {
+            let engine = StatsEngine()
+            let count = max(1, engine.calendar.dateComponents([.day], from: range.lowerBound, to: range.upperBound).day ?? 1)
+            let start = engine.calendar.date(byAdding: .day, value: -count, to: range.lowerBound)
+            report = engine.report(for: device, in: range)
+            days = count
+            previousSeconds = start.map { engine.seconds(for: device, in: $0..<range.lowerBound) }
+        } else {
+            report = device
+            days = nil
+            previousSeconds = nil
+        }
+        return FilteredReport(request: request, device: report, days: days, previousSeconds: previousSeconds,
+                              trend: trendPoints(report, period: request.period),
+                              milestones: ListeningMilestones(dailyTotals: report.library.dailyTotals))
+    }
+
+    nonisolated private static func trendPoints(_ report: DeviceStats, period: Period) -> [TrendPoint] {
         let date = DateFormatter()
         date.calendar = Calendar(identifier: .gregorian)
         date.locale = Locale(identifier: "en_US_POSIX")
