@@ -816,6 +816,12 @@ input[type="date"], input[type="text"], select {
   .page-section { margin-block-start: 34px; scroll-margin-block-start: 115px; }
   #import { scroll-margin-block-start: 101px; }
   .section-header { margin-block-end: 12px; }
+  .segmented button {
+    min-inline-size: 0;
+    padding-inline: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .leaderboard-grid, .report-grid { grid-template-columns: minmax(0, 1fr); }
   .leaderboard-state { min-block-size: 128px; }
   .session-panel { grid-column: auto; }
