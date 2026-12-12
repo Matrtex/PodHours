@@ -460,11 +460,11 @@ struct WinterSnowfallCanvas: View {
                 Canvas { graphics, size in
                     guard size.width > 0, size.height > 0 else { return }
 
-                    for index in 0..<42 {
+                    for index in 0..<88 {
                         let layer = index % 3
                         let seed = Double(index) * 1.37
                         let depthFactor = layer == 0 ? 0.45 : (layer == 1 ? 0.85 : 1.35)
-                        let baseX = size.width * (Double((index * 139 + 29) % 499) / 499.0)
+                        let baseX = size.width * (Double((index * 197 + 41) % 499) / 499.0)
                         let sway = (8.0 * depthFactor) * sin(phase * (0.45 + Double(index % 4) * 0.12) + seed)
                         let wind = horizontalTilt * size.width * 0.16 * depthFactor
                         let x = (baseX + sway + wind + size.width * 2).truncatingRemainder(dividingBy: size.width + 24) - 12
@@ -474,7 +474,7 @@ struct WinterSnowfallCanvas: View {
 
                         let radius: CGFloat = layer == 0 ? 1.8 : (layer == 1 ? 3.2 : 6.2)
                         let twinkle = 0.76 + 0.24 * sin(phase * 1.4 + seed * 2.1)
-                        let alpha = (layer == 0 ? 0.28 : (layer == 1 ? 0.42 : 0.24)) * twinkle
+                        let alpha = (layer == 0 ? 0.34 : (layer == 1 ? 0.48 : 0.28)) * twinkle
 
                         let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
                         if layer == 2 {

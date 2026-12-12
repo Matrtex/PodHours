@@ -1,8 +1,10 @@
 .workspace-lock-command {
+  position: relative;
   inline-size: var(--control-size);
   flex: none;
   padding-inline: 0;
   justify-content: center;
+  border-radius: var(--radius-pill);
 }
 
 .workspace-lock {

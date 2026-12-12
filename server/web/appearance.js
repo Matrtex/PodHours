@@ -134,7 +134,7 @@ function drawWinterFrame(timestamp) {
   ctx.fillRect(0, 0, width, height * 0.45);
 
   // 三层景深雪晶粒子（远景细雪、中景柔雪、近景 Bokeh 光斑）
-  const count = Math.min(54, Math.max(28, Math.round(width / 28)));
+  const count = Math.min(125, Math.max(64, Math.round(width / 12)));
   for (let i = 0; i < count; i += 1) {
     const layer = i % 3;
     const depth = layer === 0 ? 0.45 : (layer === 1 ? 0.85 : 1.35);
@@ -145,9 +145,9 @@ function drawWinterFrame(timestamp) {
     const x = ((baseX + sway + wind) % (width + 32) + (width + 32)) % (width + 32) - 16;
     const speed = (12 + ((i * 7) % 12)) * depth;
     const y = (i * 173 + phase * speed) % (height + 36) - 18;
-    const radius = layer === 0 ? 1.7 : (layer === 1 ? 3.1 : 6.4);
+    const radius = layer === 0 ? 1.7 : (layer === 1 ? 3.2 : 6.4);
     const twinkle = 0.74 + 0.26 * Math.sin(phase * 1.4 + seed * 2.1);
-    const alpha = (layer === 0 ? 0.26 : (layer === 1 ? 0.40 : 0.22)) * twinkle;
+    const alpha = (layer === 0 ? 0.34 : (layer === 1 ? 0.48 : 0.28)) * twinkle;
 
     if (layer === 2) {
       const bokeh = ctx.createRadialGradient(x, y, 0, x, y, radius);

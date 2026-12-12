@@ -49,8 +49,8 @@ targets:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
-        CFBundleShortVersionString: "2.11.0"
-        CFBundleVersion: "13"
+        CFBundleShortVersionString: "2.11.1"
+        CFBundleVersion: "14"
         CFBundleURLTypes:
           - CFBundleURLName: com.erdong97.podsstats.today
             CFBundleURLSchemes: [podsstats]
@@ -117,8 +117,8 @@ targets:
     info:
       path: PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.11.0"
-        CFBundleVersion: "13"
+        CFBundleShortVersionString: "2.11.1"
+        CFBundleVersion: "14"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -147,8 +147,8 @@ targets:
       path: PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "2.11.0"
-        CFBundleVersion: "13"
+        CFBundleShortVersionString: "2.11.1"
+        CFBundleVersion: "14"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
     entitlements:
@@ -172,8 +172,8 @@ targets:
     info:
       path: PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.11.0"
-        CFBundleVersion: "13"
+        CFBundleShortVersionString: "2.11.1"
+        CFBundleVersion: "14"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -235,8 +235,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_CFBundleIconFile: PodsStats.icns
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
-        MARKETING_VERSION: "2.11.0"
-        CURRENT_PROJECT_VERSION: "13"
+        MARKETING_VERSION: "2.11.1"
+        CURRENT_PROJECT_VERSION: "14"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsMac.entitlements
         SWIFT_VERSION: "5.0"
@@ -291,8 +291,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
-        MARKETING_VERSION: "2.11.0"
-        CURRENT_PROJECT_VERSION: "13"
+        MARKETING_VERSION: "2.11.1"
+        CURRENT_PROJECT_VERSION: "14"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"

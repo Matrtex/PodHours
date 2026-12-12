@@ -35,7 +35,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#import" aria-label="PodHours 首页">
-        <img src="/assets/favicon.svg" width="28" height="28" alt="">
+        <span class="brand-mark"><img src="/assets/favicon.svg" width="28" height="28" alt=""></span>
         <span>PodHours</span>
       </a>
       <nav class="site-nav" aria-label="主要导航">
@@ -53,11 +53,10 @@
           </svg>
           <span>同步手表</span>
         </button>
-        <a class="button button-secondary button-small download-link" href="https://github.com/Matrtex/PodHours/releases/latest" title="下载应用">
+        <a class="button button-secondary button-small download-link icon-only" href="https://github.com/Matrtex/PodHours/releases/latest" aria-label="下载应用" title="下载应用">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5m-5 5V3"/>
           </svg>
-          <span>下载应用</span>
         </a>
         <details class="language-picker" id="language-picker">
           <summary class="language-indicator icon-only" aria-label="网页语言" title="网页语言">
@@ -595,8 +594,40 @@
   </dialog>
 
   <footer class="container site-footer">
-    <span class="footer-brand">PodHours</span>
-    <a href="https://github.com/Matrtex/PodHours">GitHub 源码</a>
+    <div class="glass-panel footer-shell">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="footer-brand-row">
+            <img src="/assets/favicon.svg" width="26" height="26" alt="">
+            <span class="footer-brand">PodHours</span>
+            <span class="footer-version">v2.11.1</span>
+          </div>
+          <p class="footer-summary">从 Apple 健康导入记录，回看聆听时长、最常用的耳机和每天的使用习惯。</p>
+        </div>
+        <div class="footer-col">
+          <h3>功能视图</h3>
+          <ul class="footer-links">
+            <li><a href="#import">工作台</a></li>
+            <li><a href="#catalog">设备目录</a></li>
+            <li><a href="#tools">耳机工具</a></li>
+            <li><a href="#leaderboard">排行榜</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>多端与开源</h3>
+          <ul class="footer-links">
+            <li><a href="https://github.com/Matrtex/PodHours/releases">下载应用</a></li>
+            <li><a href="https://github.com/Matrtex/PodHours/blob/main/RELEASE_NOTES.md">更新日志</a></li>
+            <li><a href="https://github.com/Matrtex/PodHours">GitHub 源码</a></li>
+            <li><a href="https://github.com/Matrtex/PodHours/issues">问题反馈</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>本地分析 Apple 健康耳机记录 · 覆盖 1,776 款音频设备 · 支持 11 种语言</span>
+        <span>PodHours · Open Source</span>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

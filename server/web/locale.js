@@ -363,6 +363,11 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 顶部积雪|Snow Caps|頂部積雪|تراكم الثلوج
 全部开启|Enable all|全部開啟|تفعيل الكل
 全部关闭|Disable all|全部關閉|تعطيل الكل
+功能视图|Views|功能檢視|الأقسام
+多端与开源|Apps & Source|多端與開源|التطبيقات والمصدر
+更新日志|Release notes|更新日誌|ملاحظات الإصدار
+问题反馈|Feedback|問題回報|الإبلاغ عن مشكلة
+本地分析 Apple 健康耳机记录 · 覆盖 1,776 款音频设备 · 支持 11 种语言|Local Apple Health headphone analytics · 1,776 audio devices · 11 languages|本機分析 Apple 健康耳機記錄 · 涵蓋 1,776 款音訊裝置 · 支援 11 種語言|تحليل محلي لسجلات سماعات Apple Health · ١٧٧٦ جهازًا · ١١ لغة
 休息一分钟|Take a one-minute break|休息一分鐘|استرح لدقيقة
 暂停|Pause|暫停|إيقاف مؤقت
 继续|Resume|繼續|متابعة
