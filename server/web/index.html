@@ -85,6 +85,14 @@
           </svg>
           原始健康数据仅在当前浏览器内处理
         </p>
+        <details class="export-help" id="import-sources">
+          <summary>设备和数据来源</summary>
+          <p id="import-platform" class="muted"></p>
+          <p id="import-history-capability">系统没有向网页公开耳机聆听历史。请选择支持的 Apple 健康导出文件。</p>
+          <button id="import-direct" class="button button-secondary button-small" type="button" hidden>从文件系统打开</button>
+          <button id="import-outputs" class="button button-secondary button-small" type="button" hidden>查询音频输出</button>
+          <p id="import-source-status" role="status"></p>
+        </details>
         <details class="export-help" open>
           <summary>从 iPhone 导出健康数据</summary>
           <ol class="export-steps">
@@ -117,6 +125,7 @@
           </button>
         </div>
       </header>
+      <p id="report-export-status" class="status-message" role="status"></p>
 
       <div class="filter-bar panel">
         <div class="segmented date-presets" role="group" aria-label="日期快捷选择">

@@ -10,6 +10,7 @@ struct DevicesView: View {
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
     @State private var organizing = false
@@ -42,18 +43,12 @@ struct DevicesView: View {
                     .accessibilityLabel(L10n.text("整理设备"))
                     .disabled(rawDevices.isEmpty)
                 }
-                ListeningColumns {
-                    Button { showsAudioOutput = true } label: {
-                        Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
+                if #available(iOS 26, *), !reduceTransparency {
+                    GlassEffectContainer(spacing: 12) {
+                        deviceActions
                     }
-                    .listeningActionStyle(prominent: true)
-                    .tint(ListeningTheme.mint)
-                } trailing: {
-                    Button { browsingCatalog = true } label: {
-                        Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
-                    }
-                    .listeningActionStyle()
-                    .tint(ListeningTheme.blue)
+                } else {
+                    deviceActions
                 }
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
@@ -93,6 +88,35 @@ struct DevicesView: View {
             .sheet(isPresented: $browsingCatalog) { HeadphoneDirectoryView() }
             .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
         }
+    }
+
+    @ViewBuilder
+    private var deviceActions: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) { audioOutputAction; catalogAction }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { audioOutputAction; catalogAction }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 10) { audioOutputAction; catalogAction }
+            }
+        }
+    }
+
+    private var audioOutputAction: some View {
+        Button { showsAudioOutput = true } label: {
+            Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
+        }
+        .listeningActionStyle(prominent: true)
+        .tint(ListeningTheme.mint)
+    }
+
+    private var catalogAction: some View {
+        Button { browsingCatalog = true } label: {
+            Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
+        }
+        .listeningActionStyle()
+        .tint(ListeningTheme.blue)
     }
 
     private func deviceColumns(for deviceCount: Int) -> [GridItem] {
@@ -148,7 +172,10 @@ struct DevicesView: View {
                     .background(tint.opacity(0.15), in: Capsule())
                     .accessibilityLabel(L10n.format("佩戴时长占比 %@", percentage))
             }
-            shareMeter(share, tint: tint)
+            DeviceShareMeter(share: share, tint: tint)
+                .frame(height: 7)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: share)
+                .accessibilityHidden(true)
             cardMetrics(d)
         }
         .listeningPanel()
@@ -162,28 +189,6 @@ struct DevicesView: View {
                 .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
-    }
-
-    private func shareMeter(_ share: Double, tint: Color) -> some View {
-        let tickCount = 20
-        return HStack(spacing: 3) {
-            ForEach(0..<tickCount, id: \.self) { tick in
-                let fraction = min(1, max(0, share * Double(tickCount) - Double(tick)))
-                Capsule()
-                    .fill(tint.opacity(0.14))
-                    .overlay(alignment: .leading) {
-                        GeometryReader { geometry in
-                            Capsule()
-                                .fill(tint)
-                                .frame(width: geometry.size.width * CGFloat(fraction))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-            }
-        }
-        .frame(height: 7)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: share)
-        .accessibilityHidden(true)
     }
 
     private func cardMetrics(_ device: DeviceStats) -> some View {
@@ -202,6 +207,40 @@ struct DevicesView: View {
                     Text(item.value).font(.subheadline.weight(.semibold).monospacedDigit())
                 }
                 .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+private struct DeviceShareMeter: View, Animatable {
+    var share: Double
+    let tint: Color
+    @Environment(\.layoutDirection) private var direction
+
+    var animatableData: Double {
+        get { share }
+        set { share = newValue }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let count = 20
+            let gap = min(3, size.width / 40)
+            let width = (size.width - gap * CGFloat(count - 1)) / CGFloat(count)
+            let rtl = direction == .rightToLeft
+            for tick in 0..<count {
+                let index = rtl ? count - 1 - tick : tick
+                let x = CGFloat(index) * (width + gap)
+                let rect = CGRect(x: x, y: 0, width: width, height: size.height)
+                context.fill(Path(roundedRect: rect, cornerRadius: min(width, size.height) / 2),
+                             with: .color(tint.opacity(0.14)))
+                let fraction = CGFloat(min(1, max(0, share * Double(count) - Double(tick))))
+                if fraction > 0 {
+                    let fillWidth = width * fraction
+                    let fill = CGRect(x: rtl ? rect.maxX - fillWidth : x, y: 0, width: fillWidth, height: size.height)
+                    context.fill(Path(roundedRect: fill, cornerRadius: min(fillWidth, size.height) / 2),
+                                 with: .color(tint))
+                }
             }
         }
     }

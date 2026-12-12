@@ -10,7 +10,7 @@
   <a href="https://github.com/Matrtex/PodHours/actions/workflows/build-ipa.yml"><img alt="Build IPA" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/build-ipa.yml?branch=main&amp;style=flat-square&amp;label=Build%20IPA"></a>
   <a href="LICENSE"><img alt="MIT，仅适用于有权授权的原创贡献" src="https://img.shields.io/badge/MIT-%E5%8E%9F%E5%88%9B%E8%B4%A1%E7%8C%AE-525E6A?style=flat-square"></a>
 
-  <p><a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下载 IPA</strong></a> · <a href="https://podhours.daipai.dev/"><strong>打开网页版</strong></a> · <a href="#快速开始">快速开始</a> · <a href="#界面预览">界面预览</a> · <a href="#开发与部署">开发与部署</a> · <a href="#文档索引">文档索引</a></p>
+  <p><a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下载应用</strong></a> · <a href="https://podhours.daipai.dev/"><strong>打开网页版</strong></a> · <a href="#快速开始">快速开始</a> · <a href="#界面预览">界面预览</a> · <a href="#开发与部署">开发与部署</a> · <a href="#文档索引">文档索引</a></p>
 </div>
 
 ## 界面预览
@@ -42,6 +42,12 @@
 
 只想看榜单时，可直接进入「排行榜」。参榜时由你确认公开的昵称和各周期汇总分钟数。原始健康文件始终由浏览器本地处理。
 
+### 在 Windows、Linux 和 Android 上使用
+
+当前源码包含 Windows、Linux 和 Android 应用。桌面端与 Android 将报告工作台打包到本机，可打开 Apple 健康 ZIP 或 XML。Android 还能查看系统公开的音频输出，在 Surface Duo 和兼容折叠设备的双屏窗口中避开铰链。各平台的数据能力和构建命令见[平台与分发](docs/BUILD.md#平台与分发)。
+
+Apple Watch 伴侣随 IPA 提供。Wear OS 手表使用独立 APK，配对 Android 手机并导入报告后即可按需发送摘要。安装和同步步骤见[使用指南](docs/USAGE.md#wear-os-手表)。
+
 ## 主要功能
 
 | 场景 | 可用操作 |
@@ -53,8 +59,11 @@
 | 探索聆听习惯 | 查看聆听里程碑和每周节奏热图，或在 iPhone、iPad 的「今天」随机回顾一个有记录的日期。 |
 | 聆听分析 | 在本机查看统计摘要。可用 Apple Intelligence 或导入官方 Qwen 权重离线生成解读，Qwen 入口适用于国行设备。 |
 | 设置聆听计划 | 自定每日目标和提醒时间。用 Siri 或快捷指令查询最近一次保存在本机的今日或近七天时长。 |
-| 随手查看 | 支持 iPhone 主屏幕、锁屏小组件，以及 Apple Watch 伴侣和表盘组件。 |
-| 换机和参榜 | 个人设置可手动备份到 iCloud 云盘。公开榜单提供周、月、年榜，可在原设备或浏览器更新和退出。 |
+| 随时看今日进度 | 在支持的 iPhone 上手动开启锁屏实时活动和灵动岛显示。每日总结通知可选显示最近有记录的一天及数据更新时间。 |
+| 记录聆听地点 | 在「今天」添加城市手记，查看地图和当前天气、空气质量，并附上当日已读取的时长。 |
+| 随手查看 | 支持 iPhone 主屏幕和锁屏小组件、Apple Watch 伴侣及表盘组件、Wear OS 聆听摘要。 |
+| 自定义外观 | iPhone 和 iPad 可以预览并切换 133 款主屏幕图标。 |
+| 换机和参榜 | 个人设置可手动导出，也可选择 iCloud 云盘或本机文件夹自动备份。公开榜单提供周、月、年榜。 |
 
 功能表涵盖当前源码。最新正式包具备的功能以 [Release 发布记录](https://github.com/Matrtex/PodHours/releases/latest)为准。操作位置、统计口径和隐私说明见[使用指南](docs/USAGE.md)。
 
@@ -66,6 +75,7 @@
 | `PodsStatsPlatform/` | Mac 与 Vision Pro 的原生报告窗口。 |
 | `PodsStatsWatch/`、`PodsStatsWidgets/`、`Shared/` | Watch 伴侣、桌面及表盘组件、共享快照。 |
 | `server/web/` | 静态网页工作台，在 Web Worker 内解析健康文件和计算报告。 |
+| `desktop/` · `android/` | 离线打包报告工作台的 Windows、Linux 和 Android 应用。 |
 | `server/leaderboard.py` | 提供网页与排行榜 API，使用 SQLite 保存公开榜单。 |
 | `project.yml`、`tools/`、`.github/workflows/` | 生成 Xcode 工程、构建 IPA 和运行 CI。 |
 

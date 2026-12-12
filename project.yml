@@ -46,8 +46,12 @@ targets:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
-        CFBundleShortVersionString: "2.6.0"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "2.7.0"
+        CFBundleVersion: "9"
+        CFBundleURLTypes:
+          - CFBundleURLName: com.erdong97.podsstats.today
+            CFBundleURLSchemes: [podsstats]
+        NSSupportsLiveActivities: true
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "在本机分析耳机音频暴露记录，生成聆听报告。确认加入公开排行榜后，将分享昵称及各周期聆听分钟数。"
@@ -105,11 +109,12 @@ targets:
         includes: ["*.lproj/Localizable.strings"]
       - path: Shared/ListeningSnapshot.swift
       - path: Shared/ListeningWidgetPresentation.swift
+      - path: Shared/ListeningActivityAttributes.swift
     info:
       path: PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.6.0"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "2.7.0"
+        CFBundleVersion: "9"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -138,8 +143,8 @@ targets:
       path: PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "2.6.0"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "2.7.0"
+        CFBundleVersion: "9"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
     entitlements:
@@ -163,8 +168,8 @@ targets:
     info:
       path: PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.6.0"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "2.7.0"
+        CFBundleVersion: "9"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -181,6 +186,8 @@ targets:
     platform: macOS
     sources:
       - path: PodsStatsPlatform
+      - path: build/icons/PodsStats.icns
+        buildPhase: resources
       - path: PodsStats/Stats.swift
       - path: PodsStats/HealthExport.swift
       - path: PodsStats/L10n.swift
@@ -215,9 +222,10 @@ targets:
         LIBRARY_SEARCH_PATHS: *offlineModelLibraryPath
         OTHER_LDFLAGS: *offlineModelLDFlags
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
+        INFOPLIST_KEY_CFBundleIconFile: PodsStats.icns
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
-        MARKETING_VERSION: "2.6.0"
-        CURRENT_PROJECT_VERSION: "8"
+        MARKETING_VERSION: "2.7.0"
+        CURRENT_PROJECT_VERSION: "9"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsMac.entitlements
         SWIFT_VERSION: "5.0"
@@ -264,8 +272,8 @@ targets:
         OTHER_LDFLAGS: *offlineModelLDFlags
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
-        MARKETING_VERSION: "2.6.0"
-        CURRENT_PROJECT_VERSION: "8"
+        MARKETING_VERSION: "2.7.0"
+        CURRENT_PROJECT_VERSION: "9"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"

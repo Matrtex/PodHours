@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+ext.podHoursVersionCode = 9
+ext.podHoursVersionName = '2.7.0'
+ext.wearableDependency = 'com.google.android.gms:play-services-wearable:20.0.1'
+
+// 手机和手表必须使用相同的签名身份，才能通过 Wear OS 数据层交换摘要。
+def distributionKeystore = providers.environmentVariable('PODHOURS_ANDROID_KEYSTORE')
+if (distributionKeystore.isPresent()) {
+    def distributionPassword = providers.environmentVariable('PODHOURS_ANDROID_KEYSTORE_PASSWORD').get()
+    allprojects {
+        plugins.withId('com.android.application') {
+            android {
+                signingConfigs {
+                    distribution {
+                        storeFile file(distributionKeystore.get())
+                        storePassword distributionPassword
+                        keyAlias 'podhours'
+                        keyPassword distributionPassword
+                    }
+                }
+                buildTypes.release.signingConfig = signingConfigs.distribution
+            }
+        }
+    }
+}
+
+android {
+    namespace 'dev.daipai.podhours'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'dev.daipai.podhours'
+        minSdk 23
+        targetSdk 36
+        versionCode podHoursVersionCode
+        versionName podHoursVersionName
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDir '../server/web'
+        main.java.srcDir 'shared/src/main/java'
+        main.res.srcDir 'shared/src/main/res'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.15.0'
+    implementation 'androidx.window:window-java:1.5.1'
+    implementation wearableDependency
+}

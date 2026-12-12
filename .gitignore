@@ -7,10 +7,13 @@
 /PodsStatsWatch/PodsStatsWatch.entitlements
 /PodsStatsWatch/Assets.xcassets/*.appiconset/icon-1024.png
 /PodsStatsWatchWidgets/
-/PodsStats/Assets.xcassets/*.appiconset/icon-1024.png
+/PodsStats/Assets.xcassets/*.appiconset/icon-*.png
 /PodsStats/Assets.xcassets/PodIcon*.appiconset/
+/PodsStats/Assets.xcassets/IconPreview-*.imageset/
 /Payload/
 /*.ipa
 /*.log
 __pycache__/
 .DS_Store
+/desktop/dist/
+/desktop/node_modules/

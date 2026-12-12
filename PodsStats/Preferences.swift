@@ -306,7 +306,7 @@ struct SettingsView: View {
                     LeaderboardView(combined: combined)
                 }
                 Divider()
-                navigationRow("聆听提醒", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
+                navigationRow("每日聆听总结", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
                 Divider()
                 navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
                 Divider()

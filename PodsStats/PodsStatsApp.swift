@@ -1,9 +1,12 @@
+import Combine
 import SwiftUI
 
 @main
 struct PodsStatsApp: App {
+    @UIApplicationDelegateAdaptor(ListeningReminderDelegate.self) private var reminderDelegate
     @StateObject private var preferences = Preferences()
     @StateObject private var releaseHistory = AppReleaseHistory()
+    @StateObject private var automaticBackup = AutomaticSettingsBackup()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -11,13 +14,26 @@ struct PodsStatsApp: App {
             ContentView()
                 .environmentObject(preferences)
                 .environmentObject(releaseHistory)
+                .environmentObject(automaticBackup)
                 .environment(\.locale, Locale(identifier: preferences.language))
                 .environment(\.layoutDirection, L10n.isRightToLeft(preferences.language) ? .rightToLeft : .leftToRight)
                 .preferredColorScheme(preferences.theme.scheme)
                 .task(id: scenePhase) {
-                    if scenePhase == .active { await releaseHistory.refresh() }
+                    if scenePhase == .active {
+                        automaticBackup.update(preferences: preferences, retry: true)
+                        await releaseHistory.refresh()
+                    }
+                }
+                .onReceive(UserDefaults.standardChangePublisher) { _ in
+                    if scenePhase == .active { automaticBackup.update(preferences: preferences) }
                 }
         }
         .commands { ListeningNavigationCommands() }
     }
+}
+
+private extension UserDefaults {
+    static let standardChangePublisher = NotificationCenter.default
+        .publisher(for: didChangeNotification, object: standard)
+        .debounce(for: .seconds(1), scheduler: RunLoop.main)
 }

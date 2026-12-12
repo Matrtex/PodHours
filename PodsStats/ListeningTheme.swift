@@ -186,18 +186,26 @@ extension View {
         }
     }
 
-    @ViewBuilder
     func listeningActionStyle(prominent: Bool = false) -> some View {
-        if #available(iOS 26, *) {
+        modifier(ListeningActionStyle(prominent: prominent))
+    }
+}
+
+private struct ListeningActionStyle: ViewModifier {
+    let prominent: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *), !reduceTransparency {
             if prominent {
-                buttonStyle(.glassProminent)
+                content.buttonStyle(.glassProminent)
             } else {
-                buttonStyle(.glass)
+                content.buttonStyle(.glass)
             }
         } else if prominent {
-            buttonStyle(.borderedProminent)
+            content.buttonStyle(.borderedProminent)
         } else {
-            buttonStyle(.bordered)
+            content.buttonStyle(.bordered)
         }
     }
 }
@@ -219,6 +227,7 @@ struct ListeningSummary: View {
     let detail: String?
     var tint = ListeningTheme.text
     @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 49
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -234,6 +243,8 @@ struct ListeningSummary: View {
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.55)
+                            .contentTransition(reduceMotion ? .identity : .numericText())
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: part.value)
                         Text(part.unit)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(ListeningTheme.secondary)

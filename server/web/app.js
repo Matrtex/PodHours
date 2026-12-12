@@ -1,5 +1,6 @@
 import { listeningPersona, openReportPoster } from './report-poster.js';
 import { bindCatalogSuggestions, installCatalog } from './headphone-catalog.js';
+import { inAndroidApp, installImportSources, saveAndroidReport } from './import-sources.js';
 import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
 
 const find = (id) => document.getElementById(id);
@@ -15,6 +16,7 @@ const deviceAliasInput = find('device-alias');
 const suggestDeviceNames = bindCatalogSuggestions(deviceDialog, deviceAliasInput);
 let worker;
 let report;
+let watchSummary;
 let requestId = 0;
 let dayRequest = 0;
 let activeScope = 'month';
@@ -202,6 +204,16 @@ function renderCalendar(value, bounds) {
 function renderReport(value) {
   report = value;
   const bounds = dateBounds(value);
+  if (inAndroidApp) {
+    watchSummary = value.totalSeconds > 0 && bounds.start && bounds.end ? {
+      start: bounds.start,
+      end: bounds.end,
+      seconds: Math.ceil(value.totalSeconds),
+      activeDays: value.activeDayCount,
+      sessions: value.sessionCount,
+      averageDb: Number.isFinite(value.avgDb) ? Math.round(value.avgDb) : null,
+    } : undefined;
+  }
   const selectedDevice = value.devices.find(({ id }) => id === deviceFilter.value);
   find('report-title').textContent = selectedDevice
     ? `${deviceName(selectedDevice.id, selectedDevice.name)} · ${t('聆听报告')}`
@@ -312,6 +324,7 @@ function clearImport() {
   worker?.terminate();
   worker = undefined;
   report = undefined;
+  watchSummary = undefined;
   deviceAliases.clear();
   if (deviceDialog.open) deviceDialog.close();
   ranking = undefined;
@@ -357,9 +370,9 @@ function importFile(file) {
           .map(({ id, name }) => new Option(deviceName(id, name), id)));
         find('report').hidden = false;
         find('report-nav').hidden = false;
-        find('ranking-form').hidden = false;
+        find('ranking-form').hidden = inAndroidApp;
         find('ranking-import-link').hidden = true;
-        refreshRankingPreview();
+        if (!inAndroidApp) refreshRankingPreview();
       } else if (data.requestId !== requestId) {
         return;
       }
@@ -546,6 +559,10 @@ async function leaveBoard() {
 }
 
 function download(blob, name) {
+  if (inAndroidApp) {
+    saveAndroidReport(blob, name);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const link = element('a');
   link.href = url;
@@ -639,7 +656,17 @@ find('ranking-delete').addEventListener('click', leaveBoard);
 find('ranking-delete').hidden = !getCredential();
 installLanguage();
 installCatalog();
-loadBoard(activeScope);
+installImportSources(importFile);
+if (inAndroidApp) {
+  // Android 在用户点击同步时读取当前已显示报告的汇总字段。
+  window.podHoursWearSummary = () => watchSummary ?? null;
+  find('leaderboard-nav').hidden = true;
+  find('leaderboard').hidden = true;
+  find('ranking-import-link').hidden = true;
+  for (const link of document.querySelectorAll('a[href="#leaderboard"], .download-link')) link.hidden = true;
+} else {
+  loadBoard(activeScope);
+}
 window.addEventListener(localeEvent, () => {
   if (report) {
     const day = find('calendar-chart').querySelector('[aria-pressed="true"]')?.dataset.day;
@@ -653,5 +680,5 @@ window.addEventListener(localeEvent, () => {
     if (day) find('calendar-chart').querySelector(`[data-day="${day}"]`)?.click();
   }
   if (ranking) showRankingPreview(ranking);
-  loadBoard(activeScope);
+  if (!inAndroidApp) loadBoard(activeScope);
 });

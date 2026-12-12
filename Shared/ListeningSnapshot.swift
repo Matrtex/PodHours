@@ -9,9 +9,15 @@ struct ListeningSnapshot: Codable {
     let sessions: Int
     let language: String
     var headphones: [Headphone]? = nil
+    var updatedAt: Date? = nil
+    var dailyGoalMinutes: Int? = nil
 
     static let group = "group.com.erdong97.podsstats"
     static let watchHeadphoneLimit = 12
+
+    func includesToday(_ date: Date) -> Bool {
+        Calendar(identifier: .gregorian).isDate(day, inSameDayAs: date)
+    }
 
     struct Headphone: Codable, Identifiable {
         let id: String

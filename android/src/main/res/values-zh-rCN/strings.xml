@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_outputs">音频输出</string>
+    <string name="available_outputs">可用音频输出</string>
+    <string name="selected_media_outputs">Android 报告的媒体输出</string>
+    <string name="no_audio_outputs">Android 未报告任何音频输出。</string>
+    <string name="open_file_error">找不到系统文件选择器。</string>
+    <string name="save_file_error">无法保存聆听报告。</string>
+    <string name="close">关闭</string>
+    <string name="refresh">刷新</string>
+    <string name="internal_output">系统内置</string>
+    <string name="wired_output">有线音频</string>
+    <string name="bluetooth_output">蓝牙音频</string>
+    <string name="usb_output">USB 音频</string>
+    <string name="hdmi_output">HDMI 音频</string>
+    <string name="other_output">其他音频输出</string>
+    <string name="output_kind">%1$s · %2$s</string>
+    <string name="watch_sync_action">同步到 Wear OS</string>
+    <string name="watch_sync_no_report">请先导入含聆听记录的 Apple 健康报告。</string>
+    <string name="watch_sync_unavailable">Wear OS 同步需要 Google Play 服务和已配对的手表。</string>
+    <string name="watch_sync_no_watch">附近未发现已配对且安装 PodHours 的手表。</string>
+    <string name="watch_sync_choose">选择手表</string>
+    <string name="watch_sync_confirm_title">发送聆听摘要？</string>
+    <string name="watch_sync_consent">通过 Wear OS Data Layer 将 %2$s 至 %3$s 的聆听汇总发送到 %1$s。手表在本机保留最近一份摘要。</string>
+    <string name="watch_sync_send">发送摘要</string>
+    <string name="watch_sync_done">摘要已保存在手表上。</string>
+    <string name="watch_sync_failed">未能确认手表已保存摘要。</string>
+</resources>

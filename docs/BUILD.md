@@ -72,6 +72,44 @@ xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsVision -destination 'ge
 
 GitHub Release 的 `PodsStats.ipa` 使用 CI 的 `codesign --sign -` 签名，不带适用于用户设备的 provisioning profile。真机安装前需要为主 App 和嵌入的三个目标重新签名。HealthKit 直读取决于主 App 的签名能力、设备数据和系统授权。
 
+## 平台与分发
+
+| 平台 | 构建目标 | 数据入口 |
+| --- | --- | --- |
+| iPhone 和 iPad | iOS、iPadOS 16 起，IPA | HealthKit 耳机音频暴露、Apple 健康 ZIP／XML。实时活动需要 iOS 16.2 或更高版本，并由系统和硬件决定展示位置。 |
+| Apple Watch | watchOS 10 起，随 IPA 安装 | 接收 iPhone 同步的摘要。 |
+| Mac | macOS 14 起，原生 App 和 DMG | Apple 健康 ZIP／XML。 |
+| Apple Vision Pro | visionOS 1 起，原生 App | Apple 健康 ZIP／XML，以及 HealthKit 在该设备上提供的记录。 |
+| Windows | x64 便携 EXE | Apple 健康 ZIP／XML。 |
+| Linux | x64 AppImage | Apple 健康 ZIP／XML。 |
+| Android | Android 6.0 起，APK。需要支持 ES Modules 和 Web Worker 的 System WebView | 文件选择器读取 Apple 健康 ZIP／XML。AudioManager 提供可用输出设备。 |
+| Wear OS | API 28 起，独立 APK | Android 手机通过 Wear OS Data Layer 发送已确认的报告摘要。 |
+| 网页 | 支持 ES Modules 和 Web Worker 的浏览器 | ZIP／XML，本机文件访问权限和音频输出选择取决于浏览器。 |
+
+`Build macOS and visionOS` 工作流的 macOS 任务生成 `PodHours.dmg`，并检查镜像和 ad-hoc 签名。面向公开分发的 Developer ID 签名与 Apple 公证需要相应开发者团队配置。
+
+Windows 和 Linux 使用 Node.js 22，从仓库根目录执行：
+
+```bash
+npm --prefix desktop ci
+npm --prefix desktop start
+npm --prefix desktop run package:win
+npm --prefix desktop run package:linux
+```
+
+桌面产物写入 `desktop/dist`。`Build Windows and Linux` 在对应的原生 runner 上分别生成 EXE 和 AppImage。当前便携 EXE 使用本机无证书构建。Linux 便携归档解压后运行 `PodHours/podhours-desktop`，需要发行版提供 Electron 所需的桌面库和 Chromium 沙盒支持。
+
+Android 使用 JDK 17、Android SDK Platform 36、Build Tools 36.0.0 和 Gradle 8.13。Windows 上应从英文路径构建，例如 `D:\workspace\podhours-local`，AGP 会拒绝含非 ASCII 字符的项目路径。
+
+```bash
+cd android
+gradle :assembleDebug :wear:assembleDebug
+```
+
+手机和手表调试 APK 分别位于 `android/build/outputs/apk/debug/` 和 `android/wear/build/outputs/apk/debug/`。同一台构建机生成的两个调试包可一起用于联调。
+
+`main` 使用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 和 `PODHOURS_ANDROID_KEYSTORE_PASSWORD` 两个 Actions secret 签署发行 APK，密钥别名为 `podhours`。分发时使用同一次成功构建的手机和手表 APK，后续版本继续使用同一密钥。曾安装本地调试包的设备需要先卸载调试包才能安装发行 APK。
+
 ## GitHub Actions 与发行
 
 | 操作 | 结果 |
@@ -80,7 +118,7 @@ GitHub Release 的 `PodsStats.ipa` 使用 CI 的 `codesign --sign -` 签名，�
 | 在 `main` 手动运行 **Build IPA**，填入与 App 版本一致的 `release_tag` | 校验 `v<CFBundleShortVersionString>`，以运行对应的 commit 创建 GitHub Release，并上传 `PodsStats.ipa`。 |
 | 运行 **CodeQL Advanced** | 分别分析 Actions、Python 和 Swift。Swift 先生成工程，再以 Xcode 手动构建供 CodeQL 分析。 |
 
-发布时同步更新 `project.yml` 四个目标的 `CFBundleShortVersionString`、`CFBundleVersion`，以及 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。工作流当前默认使用 `macos-15-intel`。发布完成后，核对 Actions 的 commit SHA、`dist` 中 `build-status.txt` 的 commit SHA，以及 Release 标签和 IPA 附件。
+发布时同步更新 `project.yml`、`android/build.gradle`、`desktop/package.json`、`desktop/package-lock.json` 和 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。IPA 工作流当前默认使用 `macos-15-intel`。发布完成后，核对各工作流的 commit SHA、`dist` 中 `build-status.txt`、Release 标签和附件摘要。
 
 `dist` 由工作流强制更新。旧 `main` 提交的重跑也有可能覆盖该分支，复验当前版本应从当前 `main` 手动运行。构建失败时优先检查 Actions 的失败步骤和可用的 `Build-logs` 制品。
 

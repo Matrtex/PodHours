@@ -1,0 +1,41 @@
+{
+  "name": "podhours-desktop",
+  "version": "2.7.0",
+  "private": true,
+  "description": "Private listening reports for Windows and Linux",
+  "author": "PodHours",
+  "desktopName": "dev.daipai.podhours.desktop",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-builder --win portable --x64 --publish never",
+    "package:linux": "electron-builder --linux AppImage --x64 --publish never",
+    "package:linux:archive": "electron-builder --linux tar.gz --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.daipai.podhours",
+    "productName": "PodHours",
+    "files": ["main.cjs", "package.json"],
+    "extraResources": [
+      { "from": "../server/web", "to": "web" },
+      { "from": "../LICENSE", "to": "LICENSE" }
+    ],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": "portable",
+      "icon": "../docs/images/podsstats-icon.png",
+      "artifactName": "PodHours-${version}-windows-${arch}.exe"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "../docs/images/podsstats-icon.png",
+      "category": "Utility",
+      "syncDesktopName": true,
+      "artifactName": "PodHours-${version}-linux-${arch}.${ext}"
+    }
+  }
+}

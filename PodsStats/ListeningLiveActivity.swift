@@ -1,0 +1,140 @@
+import ActivityKit
+import SwiftUI
+
+@available(iOS 16.2, *)
+@MainActor
+final class ListeningLiveActivity: ObservableObject {
+    static let shared = ListeningLiveActivity()
+    private typealias LiveActivity = Activity<ListeningActivityAttributes>
+
+    private struct Snapshot: Equatable {
+        let day: Date
+        let expires: Date
+        let state: ListeningActivityAttributes.ContentState
+    }
+
+    @Published private var snapshot: Snapshot?
+    @Published private(set) var isAllowed = false
+    @Published private(set) var isRunning = false
+    @Published private(set) var isStopping = false
+    @Published private(set) var failed = false
+    private var synchronizing = false
+
+    var canStart: Bool {
+        isAllowed && snapshot != nil
+    }
+
+    func refreshStatus() {
+        isAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
+        isRunning = !activeActivities.isEmpty
+    }
+
+    func publish(day: Date, endOfDay: Date, seconds: Double, goalMinutes: Int, updatedAt: Date, language: String) {
+        let state = ListeningActivityAttributes.ContentState(
+            seconds: seconds, goalMinutes: goalMinutes, updatedAt: updatedAt, language: language)
+        let expires = min(endOfDay, updatedAt.addingTimeInterval(30 * 60))
+        publish(Snapshot(day: day, expires: expires, state: state))
+    }
+
+    func clear() {
+        publish(nil)
+    }
+
+    func start() {
+        guard let snapshot, canStart, activeActivities.isEmpty else { return }
+        guard snapshot.expires > .now else {
+            failed = true
+            return
+        }
+        do {
+            _ = try LiveActivity.request(attributes: ListeningActivityAttributes(day: snapshot.day),
+                                         content: content(for: snapshot), pushType: nil)
+            failed = false
+        } catch {
+            failed = true
+        }
+        refreshStatus()
+    }
+
+    func stop() async {
+        guard !isStopping else { return }
+        isStopping = true
+        for activity in activeActivities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+        isStopping = false
+        refreshStatus()
+    }
+
+    private var activeActivities: [LiveActivity] {
+        LiveActivity.activities.filter { $0.activityState == .active || $0.activityState == .stale }
+    }
+
+    private func content(for snapshot: Snapshot) -> ActivityContent<ListeningActivityAttributes.ContentState> {
+        ActivityContent(state: snapshot.state, staleDate: snapshot.expires)
+    }
+
+    private func publish(_ updated: Snapshot?) {
+        if snapshot != updated {
+            snapshot = updated
+            failed = false
+        }
+        Task { await synchronize() }
+    }
+
+    private func synchronize() async {
+        guard !synchronizing else { return }
+        synchronizing = true
+        defer { synchronizing = false }
+
+        // 设置、数据来源和 HealthKit 刷新可连续触发更新。串行应用最新快照。
+        var applied: Snapshot?
+        repeat {
+            applied = snapshot
+            for activity in activeActivities {
+                if let applied, applied.day == activity.attributes.day {
+                    await activity.update(content(for: applied))
+                } else {
+                    await activity.end(nil, dismissalPolicy: .immediate)
+                }
+            }
+        } while applied != snapshot
+        refreshStatus()
+    }
+}
+
+@available(iOS 16.2, *)
+struct ListeningLiveActivityButton: View {
+    @ObservedObject private var activity = ListeningLiveActivity.shared
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        Group {
+            if activity.isRunning || activity.canStart {
+                VStack(alignment: .leading, spacing: 4) {
+                    Button {
+                        if activity.isRunning {
+                            Task { await activity.stop() }
+                        } else {
+                            activity.start()
+                        }
+                    } label: {
+                        Label(L10n.text(activity.isRunning ? "结束实时活动" : "在锁屏显示今日聆听"),
+                              systemImage: activity.isRunning ? "stop.circle" : "waveform")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(activity.isStopping)
+                    if activity.failed {
+                        Text(L10n.text("请刷新今日记录后重试。"))
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.warning)
+                    }
+                }
+            }
+        }
+        .onAppear { activity.refreshStatus() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { activity.refreshStatus() }
+        }
+    }
+}

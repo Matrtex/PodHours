@@ -16,13 +16,15 @@ enum WallpaperPage: String, CaseIterable, Identifiable {
     }
 }
 
+@MainActor
 struct AppearanceOptions: View {
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
     @AppStorage("preferences.winterScene") private var winterScene = false
     @AppStorage("preferences.winterTilt") private var winterTilt = true
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var icons = AppIconSelection.shared
     @State private var selection: PhotosPickerItem?
-    @State private var activeIcon = UIApplication.shared.alternateIconName
     @State private var error: String?
 
     var body: some View {
@@ -53,15 +55,34 @@ struct AppearanceOptions: View {
             }
             if UIApplication.shared.supportsAlternateIcons {
                 Section(L10n.text("应用图标")) {
-                    icon("默认", name: nil, color: .blue)
-                    icon("翡翠绿", name: "AppIconJade", color: .teal)
-                    icon("墨黑", name: "AppIconInk", color: .gray)
-                    icon("暮紫", name: "AppIconPlum", color: .purple)
-                    NavigationLink(L10n.text("浏览图标分类")) { iconGallery }
+                    icon("默认", name: nil)
+                    icon("翡翠绿", name: "AppIconJade")
+                    icon("墨黑", name: "AppIconInk")
+                    icon("暮紫", name: "AppIconPlum")
+                    NavigationLink {
+                        AppIconGallery(icons: icons)
+                    } label: {
+                        HStack {
+                            if let name = icons.activeIcon, name.hasPrefix("PodIcon") {
+                                AppIconPreview(name: name, size: 36)
+                            }
+                            Text(L10n.text("浏览图标分类"))
+                            Spacer()
+                            if icons.isSwitching {
+                                ProgressView().controlSize(.small)
+                            } else if icons.activeIcon?.hasPrefix("PodIcon") == true {
+                                Image(systemName: "checkmark").accessibilityHidden(true)
+                            }
+                        }
+                    }
                 }
             }
         }
         .navigationTitle(L10n.text("背景与图标"))
+        .onAppear { icons.refresh() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { icons.refresh() }
+        }
         .task(id: selection) {
             guard let selection else { return }
             do {
@@ -88,68 +109,121 @@ struct AppearanceOptions: View {
         )) { Button(L10n.text("关闭")) {} }
     }
 
-    private func icon(_ title: String, name: String?, color: Color) -> some View {
-        Button { selectIcon(name) } label: {
+    private func icon(_ title: String, name: String?) -> some View {
+        Button { icons.select(name) { error = $0 } } label: {
             HStack {
-                iconPreview(color)
+                AppIconPreview(name: name, size: 36)
                 Text(L10n.text(title))
                 Spacer()
-                if activeIcon == name { Image(systemName: "checkmark").accessibilityHidden(true) }
+                if icons.activeIcon == name { Image(systemName: "checkmark").accessibilityHidden(true) }
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .accessibilityAddTraits(activeIcon == name ? .isSelected : [])
+        .disabled(icons.isSwitching)
+        .accessibilityAddTraits(icons.activeIcon == name ? .isSelected : [])
     }
+}
 
-    private var iconGallery: some View {
-        let families = [
-            ("红色", 0.00, 0.16), ("暖色", 0.08, 0.19), ("绿色", 0.24, 0.42),
-            ("青色", 0.43, 0.55), ("蓝色", 0.54, 0.69), ("紫色", 0.70, 0.92)
-        ]
-        return ListeningPage {
-            ForEach(Array(families.enumerated()), id: \.offset) { number, family in
-                Text(L10n.text(family.0)).font(.headline).accessibilityAddTraits(.isHeader)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 54), spacing: 8)], spacing: 10) {
-                    ForEach(number * 22..<min(number * 22 + 22, 129), id: \.self) { index in
-                        let tone = index % 22
-                        let hue = family.1 + (family.2 - family.1) * Double(tone % 11) / 10
-                        let color = Color(hue: hue, saturation: tone < 11 ? 0.74 : 0.47, brightness: 0.55)
-                        let name = String(format: "PodIcon%03d", index + 1)
-                        Button { selectIcon(name) } label: {
-                            iconPreview(color)
-                                .overlay(alignment: .bottomTrailing) {
-                                    if activeIcon == name {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(.white).font(.caption).padding(2)
-                                    }
-                                }
-                                .frame(width: 54, height: 49)
+@MainActor
+private struct AppIconGallery: View {
+    @ObservedObject var icons: AppIconSelection
+    @State private var error: String?
+
+    private let families = ["红色", "暖色", "绿色", "青色", "蓝色", "紫色"]
+    private let iconsPerFamily = 22
+    private let iconCount = 129
+
+    var body: some View {
+        ListeningPage {
+            ForEach(Array(families.enumerated()), id: \.offset) { index, family in
+                let start = index * iconsPerFamily
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L10n.text(family)).font(.headline).accessibilityAddTraits(.isHeader)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 8)], spacing: 8) {
+                        ForEach(start..<min(start + iconsPerFamily, iconCount), id: \.self) { icon in
+                            choice(
+                                String(format: "PodIcon%03d", icon + 1),
+                                label: L10n.format("%@ %lld", L10n.text(family), Int64(icon - start + 1))
+                            )
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(L10n.format("%@ %lld", L10n.text(family.0), Int64(tone + 1)))
-                        .accessibilityAddTraits(activeIcon == name ? .isSelected : [])
                     }
                 }
             }
         }
         .navigationTitle(L10n.text("应用图标"))
-    }
-
-    private func selectIcon(_ name: String?) {
-        guard activeIcon != name else { return }
-        Task {
-            do {
-                try await UIApplication.shared.setAlternateIconName(name)
-                activeIcon = UIApplication.shared.alternateIconName
-            } catch {
-                self.error = error.localizedDescription
+        .toolbar {
+            if icons.isSwitching {
+                ToolbarItem(placement: .primaryAction) { ProgressView().controlSize(.small) }
             }
         }
+        .alert(error ?? "", isPresented: Binding(
+            get: { error != nil }, set: { if !$0 { error = nil } }
+        )) { Button(L10n.text("关闭")) {} }
     }
 
-    private func iconPreview(_ color: Color) -> some View {
-        Text("P").font(.headline.bold()).foregroundStyle(.white)
-            .frame(width: 36, height: 36)
-            .background(color.gradient, in: RoundedRectangle(cornerRadius: 9))
+    private func choice(_ name: String, label: String) -> some View {
+        let selected = icons.activeIcon == name
+        return Button { icons.select(name) { error = $0 } } label: {
+            AppIconPreview(name: name, size: 48)
+                .overlay(alignment: .bottomTrailing) {
+                    if selected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(.white, .black)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(icons.isSwitching)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct AppIconPreview: View {
+    let name: String?
+    let size: CGFloat
+
+    var body: some View {
+        Image("IconPreview-\(name ?? "AppIcon")")
+            .resizable()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
             .accessibilityHidden(true)
+    }
+}
+
+@MainActor
+private final class AppIconSelection: ObservableObject {
+    static let shared = AppIconSelection()
+
+    @Published private(set) var activeIcon = UIApplication.shared.alternateIconName
+    @Published private(set) var isSwitching = false
+
+    func refresh() {
+        activeIcon = UIApplication.shared.alternateIconName
+    }
+
+    // 系统应用图标状态在窗口间共享，同一时间只提交一次切换。
+    func select(_ name: String?, onFailure: @escaping (String) -> Void) {
+        guard UIApplication.shared.supportsAlternateIcons, !isSwitching else { return }
+        refresh()
+        guard activeIcon != name else { return }
+        isSwitching = true
+        Task {
+            defer {
+                refresh()
+                isSwitching = false
+            }
+            do {
+                try await UIApplication.shared.setAlternateIconName(name)
+            } catch {
+                onFailure(error.localizedDescription)
+            }
+        }
     }
 }

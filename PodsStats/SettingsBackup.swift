@@ -218,6 +218,7 @@ struct SettingsBackupView: View {
 
     var body: some View {
         Form {
+            AutomaticSettingsBackupSection()
             Section {
                 Button(action: prepareExport) {
                     Label(L10n.text("导出设置备份"), systemImage: "square.and.arrow.up")

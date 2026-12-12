@@ -32,14 +32,20 @@ struct ListeningWidgetPresentation: View {
 
     private var days: [Double] {
         guard let summary, !summary.dailySeconds.isEmpty else { return [] }
+        #if os(watchOS)
+        guard summary.includesToday(date) else { return [] }
+        #endif
         let offset = min(7, dayOffset)
         return Array(summary.dailySeconds.dropFirst(offset)) + Array(repeating: 0, count: offset)
     }
 
     private var duration: Double? {
         guard let summary else { return nil }
+        #if os(watchOS)
+        guard summary.includesToday(date) else { return nil }
+        #endif
         switch metric {
-        case .today, .hours: return dayOffset == 0 ? summary.todaySeconds : 0
+        case .today, .hours: return summary.includesToday(date) ? summary.todaySeconds : 0
         case .week:
             let recent = days
             return recent.isEmpty ? nil : recent.reduce(0, +)
@@ -50,7 +56,7 @@ struct ListeningWidgetPresentation: View {
     private var series: [Double] {
         switch metric {
         case .today, .week, .total: return days
-        case .hours: return dayOffset == 0 ? summary?.hourlySeconds ?? [] : []
+        case .hours: return summary?.includesToday(date) == true ? summary?.hourlySeconds ?? [] : []
         }
     }
 
@@ -178,7 +184,7 @@ struct ListeningWidgetPresentation: View {
         let totals: [Double]
         switch metric {
         case .today:
-            guard dayOffset == 0 else { return nil }
+            guard summary?.includesToday(date) == true else { return nil }
             totals = headphones.map(\.todaySeconds)
         case .week:
             guard !days.isEmpty, dayOffset < 7 else { return nil }

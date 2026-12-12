@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="android_wear_capabilities">
+        <item>podhours_listening_summary</item>
+    </string-array>
+    <string name="app_name">PodHours</string>
+    <string name="watch_empty">No synced listening summary</string>
+    <string name="watch_duration">%1$s h %2$s m</string>
+    <string name="watch_short_duration">&lt; 1 min</string>
+    <string name="watch_range">%1$s\n%2$s</string>
+    <string name="watch_active_days">Active days · %1$s</string>
+    <string name="watch_sessions">Sessions · %1$s</string>
+    <string name="watch_average_level">Average · %1$s dB</string>
+    <string name="watch_clear">Clear summary</string>
+    <string name="watch_clear_confirm">Clear listening summary?</string>
+</resources>

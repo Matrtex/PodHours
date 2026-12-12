@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PodHours</string>
+    <string name="audio_outputs">Audio outputs</string>
+    <string name="available_outputs">Available outputs</string>
+    <string name="selected_media_outputs">Media outputs reported by Android</string>
+    <string name="no_audio_outputs">Android did not report any audio outputs.</string>
+    <string name="open_file_error">No system file picker is available.</string>
+    <string name="save_file_error">Could not save the listening report.</string>
+    <string name="close">Close</string>
+    <string name="refresh">Refresh</string>
+    <string name="internal_output">Built-in audio</string>
+    <string name="wired_output">Wired audio</string>
+    <string name="bluetooth_output">Bluetooth audio</string>
+    <string name="usb_output">USB audio</string>
+    <string name="hdmi_output">HDMI audio</string>
+    <string name="other_output">Other audio output</string>
+    <string name="output_kind">%1$s · %2$s</string>
+    <string name="watch_sync_action">Sync to Wear OS</string>
+    <string name="watch_sync_no_report">Import an Apple Health report with listening data first.</string>
+    <string name="watch_sync_unavailable">Wear OS sync requires Google Play services and a paired watch.</string>
+    <string name="watch_sync_no_watch">No nearby paired watch with PodHours installed.</string>
+    <string name="watch_sync_choose">Choose a watch</string>
+    <string name="watch_sync_confirm_title">Send listening summary?</string>
+    <string name="watch_sync_consent">Share listening totals for %2$s to %3$s with %1$s over the Wear OS Data Layer. The watch keeps the latest summary locally.</string>
+    <string name="watch_sync_send">Send summary</string>
+    <string name="watch_sync_done">Summary saved on your watch.</string>
+    <string name="watch_sync_failed">Could not confirm that the watch saved the summary.</string>
+</resources>

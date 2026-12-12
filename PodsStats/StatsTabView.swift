@@ -43,8 +43,10 @@ struct StatsTabView: View {
     @State private var day: Day?
     @State private var showShare = false
     @State private var viewportHeight: CGFloat = 0
+    @Namespace private var periodSelection
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
     private let engine = StatsEngine()
     private var localizedCalendar: Calendar {
@@ -207,7 +209,7 @@ struct StatsTabView: View {
             }
             Divider()
             ScrollView(.horizontal, showsIndicators: false) {
-                if #available(iOS 26, *) {
+                if #available(iOS 26, *), !reduceTransparency {
                     GlassEffectContainer(spacing: 6) {
                         periodButtons(device: device, earliest: earliest)
                     }
@@ -241,10 +243,11 @@ struct StatsTabView: View {
                 } label: {
                     periodLabel(option)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ListeningPressStyle())
                 .accessibilityAddTraits(period == option ? .isSelected : [])
             }
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.82), value: period)
     }
 
     @ViewBuilder
@@ -256,11 +259,13 @@ struct StatsTabView: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
             .contentShape(Capsule())
-        if #available(iOS 26, *) {
-            let glass = selected ? Glass.regular.tint(ListeningTheme.mint.opacity(0.17)) : .regular
-            label.glassEffect(glass.interactive(), in: .capsule)
+        if selected, #available(iOS 26, *), !reduceTransparency {
+            label.glassEffect(.regular.tint(ListeningTheme.mint.opacity(0.17)), in: .capsule)
+                .glassEffectID("report-period-selection", in: periodSelection)
+        } else if selected {
+            label.background(ListeningTheme.mint.opacity(0.15), in: Capsule())
         } else {
-            label.background(selected ? ListeningTheme.mint.opacity(0.15) : ListeningTheme.background, in: Capsule())
+            label
         }
     }
 

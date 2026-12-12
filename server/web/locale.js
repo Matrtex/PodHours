@@ -231,6 +231,17 @@ PodHours-聆听人格.png|PodHours-listening-persona.png|PodHours-聆聽人格.p
 当前浏览器无法绘制海报。|This browser couldn't draw the poster.|目前的瀏覽器無法繪製海報。|تعذّر رسم الملصق في هذا المتصفح.
 无法生成图片，请重新选择海报样式。|Couldn't make the image. Choose a different poster style.|無法產生圖片，請改選其他海報樣式。|تعذّر إنشاء الصورة. اختر نمطًا آخر للملصق.
 系统分享暂不可用，可以下载图片。|Sharing is unavailable. Download the image to save it.|目前無法使用系統分享，可下載圖片。|المشاركة غير متاحة. يمكنك تنزيل الصورة لحفظها.
+设备和数据来源|Device and data sources|裝置與資料來源|الجهاز ومصادر البيانات
+系统没有向网页公开耳机聆听历史。请选择支持的 Apple 健康导出文件。|System headphone listening history is unavailable to websites. Choose a supported Apple Health export.|系統未向網頁開放耳機聆聽記錄。請選擇支援的 Apple 健康匯出檔案。|لا يتيح النظام لمواقع الويب سجل الاستماع عبر سماعات الرأس. اختر ملف تصدير مدعومًا من Apple Health.
+从文件系统打开|Open from the file system|從檔案系統開啟|فتح من نظام الملفات
+查询音频输出|Check audio output|查詢音訊輸出|عرض مخرج الصوت
+当前设备 · {value}|Current device · {value}|目前裝置 · {value}|الجهاز الحالي · {value}
+已授权的音频输出 · {value}|Authorized audio output · {value}|已授權的音訊輸出 · {value}|مخرج الصوت المصرح به · {value}
+无法从文件系统打开。请使用上方的文件选择器。|Couldn't open the file system picker. Use the file button above.|無法從檔案系統開啟。請使用上方的檔案選擇器。|تعذّر فتح منتقي الملفات. استخدم زر اختيار الملفات أعلاه.
+浏览器未提供音频输出名称。|The browser didn't provide a name for this audio output.|瀏覽器未提供音訊輸出名稱。|لم يقدّم المتصفح اسمًا لمخرج الصوت.
+浏览器未能授予音频输出访问权限。|The browser could not grant access to an audio output.|瀏覽器未能授予音訊輸出存取權限。|تعذّر على المتصفح منح إذن الوصول إلى مخرج الصوت.
+Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件。|Android does not expose headphone listening history. You can import an Apple Health export.|Android 未開放耳機聆聽記錄介面。可匯入 Apple 健康匯出檔案。|لا يوفّر Android واجهة لسجل الاستماع عبر سماعات الرأس. يمكنك استيراد ملف من Apple Health.
+无法保存报告。请更新 Android System WebView 或缩小文件。|Couldn't save the report. Update Android System WebView or try a smaller file.|無法儲存報告。請更新 Android System WebView 或縮小檔案。|تعذّر حفظ التقرير. حدّث Android System WebView أو جرّب ملفًا أصغر.
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];

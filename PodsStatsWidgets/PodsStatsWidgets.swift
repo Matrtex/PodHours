@@ -80,6 +80,9 @@ struct PodsStatsWidgets: WidgetBundle {
         #if os(iOS)
         ListeningWidget<TotalKind>()
         ListeningWidget<HoursKind>()
+        if #available(iOSApplicationExtension 16.2, *) {
+            ListeningLiveActivityWidget()
+        }
         #endif
     }
 }

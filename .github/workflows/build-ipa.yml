@@ -66,6 +66,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
             build 2>&1 | tee build.log
 
+      - name: Verify alternate app icons
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+
+          app = Path("build/DD/Build/Products/Release-iphoneos/PodsStats.app")
+          icons = plistlib.loads((app / "Info.plist").read_bytes())
+          expected = {"AppIconJade", "AppIconInk", "AppIconPlum"} | {
+              f"PodIcon{index:03}" for index in range(1, 130)
+          }
+          for key in ("CFBundleIcons", "CFBundleIcons~ipad"):
+              # iPad 未生成专用清单时使用通用图标清单。
+              alternate = icons.get(key, icons.get("CFBundleIcons", {})).get("CFBundleAlternateIcons", {})
+              missing = expected - alternate.keys()
+              if missing:
+                  raise SystemExit(f"{key} is missing alternate icons: {', '.join(sorted(missing))}")
+          print(f"Verified {len(expected)} alternate icons for iPhone and iPad.")
+          PY
+
       - name: Ad-hoc sign with entitlements
         run: |
           APP=$(find build/DD/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)

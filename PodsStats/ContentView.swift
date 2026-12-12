@@ -143,6 +143,17 @@ struct ContentView: View {
             .tint(ListeningTheme.accent)
             .background { ListeningTheme.background.ignoresSafeArea() }
             .task(id: preferences.language) { await ListeningReminder.shared.refresh() }
+            .onReceive(ListeningReminder.shared.$summaryRequested) { requested in
+                guard requested else { return }
+                Task {
+                    if ListeningReminder.shared.takeSummaryRequest() { await openDailySummary() }
+                }
+            }
+            .onOpenURL { url in
+                if #available(iOS 16.2, *), url == ListeningActivityAttributes.summaryURL {
+                    Task { await openDailySummary() }
+                }
+            }
             .task {
                 await restoreImport()
                 if source == .health {
@@ -167,6 +178,7 @@ struct ContentView: View {
                 if value == .health { Task { await load() } }
             }
             .onChange(of: preferences.language) { _ in refreshSnapshot() }
+            .onChange(of: preferences.dailyLimit) { _ in refreshSnapshot() }
             .onChange(of: countedGap) { _ in
                 Task {
                     await restoreImport()
@@ -247,10 +259,13 @@ struct ContentView: View {
     }
 
     private func refreshSnapshot() {
+        refreshLiveActivity()
         let engine = StatsEngine()
-        let day = engine.calendar.startOfDay(for: Date())
+        let observedAt = source == .health ? lastUpdated : backup?.date
+        let day = engine.calendar.startOfDay(for: observedAt ?? Date())
         do {
-            if let device = data?.combined, let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
+            if let device = data?.combined, device.totalSeconds > 0,
+               let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
                 let stats = engine.report(for: device, in: day..<end)
                 let dayKeys = (-6...0).map { offset in
                     engine.calendar.date(byAdding: .day, value: offset, to: day).map(engine.dayKey)
@@ -264,7 +279,8 @@ struct ContentView: View {
                                                  hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
                                                  totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
                                                  language: preferences.language)
-                try snapshot.save()
+                snapshot.updatedAt = observedAt
+                snapshot.dailyGoalMinutes = source == .health && preferences.dailyLimit > 0 ? preferences.dailyLimit : nil
                 snapshot.headphones = organizedDevices(data?.devices ?? []).prefix(ListeningSnapshot.watchHeadphoneLimit).map {
                     ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
                                                 todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
@@ -272,6 +288,7 @@ struct ContentView: View {
                                                 dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
                                                 iconName: preferences.model(for: $0).map(Fmt.symbol))
                 }
+                try snapshot.save()
                 WatchSummarySync.shared.publish(snapshot)
             } else {
                 try ListeningSnapshot.clear()
@@ -282,6 +299,28 @@ struct ContentView: View {
             // 小组件缓存写入失败时保留上一份可用快照。
             print("Listening widget snapshot: \(error.localizedDescription)")
         }
+    }
+
+    private func refreshLiveActivity() {
+        guard #available(iOS 16.2, *) else { return }
+        let activity = ListeningLiveActivity.shared
+        let engine = StatsEngine()
+        let now = Date()
+        guard source == .health else {
+            activity.clear()
+            return
+        }
+        // 冷启动等待 HealthKit 读取时，系统仍可显示未过期的上一份快照。
+        guard let lastUpdated else { return }
+        guard engine.calendar.isDate(lastUpdated, inSameDayAs: now),
+              let day = engine.calendar.dateInterval(of: .day, for: now),
+              let device = health?.stats.combined, device.totalSeconds > 0 else {
+            activity.clear()
+            return
+        }
+        let seconds = device.library.dailyTotals[engine.dayKey(now), default: 0]
+        activity.publish(day: day.start, endOfDay: day.end, seconds: seconds, goalMinutes: preferences.dailyLimit,
+                         updatedAt: lastUpdated, language: preferences.language)
     }
 
     private func organizedDevices(_ devices: [DeviceStats]) -> [DeviceStats] {
@@ -315,9 +354,13 @@ struct ContentView: View {
             health = (result, coverageStart)
             healthIncludesWeek = days == 0 || days >= 7
             if days == 0 && source == .health { LeaderboardSync.publish(result.combined) }
+            let readAt = Date()
+            lastUpdated = readAt
             refreshSnapshot()
-            lastUpdated = Date()
             errorText = nil
+            if source == .health {
+                await updateReminderSummary(result.combined, readAt: readAt)
+            }
         } catch {
             errorText = error.localizedDescription
         }
@@ -331,6 +374,24 @@ struct ContentView: View {
         if source == .health { await load() }
     }
 
+    private func updateReminderSummary(_ device: DeviceStats, readAt: Date) async {
+        let engine = StatsEngine()
+        guard let day = device.library.dailyTotals.keys.max(), let date = engine.dayDate(day),
+              let interval = engine.calendar.dateInterval(of: .day, for: date) else {
+            await ListeningReminder.shared.updateSummary(nil)
+            return
+        }
+        let stats = engine.report(for: device, in: interval.start..<interval.end)
+        await ListeningReminder.shared.updateSummary(.init(
+            day: day, seconds: stats.totalSeconds, sessions: stats.sessionCount,
+            averageDecibels: stats.measuredSeconds > 0 ? stats.avgDb : nil, readAt: readAt))
+    }
+
+    private func openDailySummary() async {
+        tab = .today
+        if hasLoaded { await refresh() }
+    }
+
     private func restoreImport() async {
         do {
             let gap = countedGap
@@ -341,7 +402,7 @@ struct ContentView: View {
             if let (export, data) = result {
                 backup = export
                 imported = data
-                refreshSnapshot()
+                if source == .imported { refreshSnapshot() }
             } else if source == .imported {
                 source = .health
             }

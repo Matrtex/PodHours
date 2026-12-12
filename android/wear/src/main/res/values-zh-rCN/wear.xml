@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_empty">暂无已同步的聆听摘要</string>
+    <string name="watch_duration">%1$s 小时 %2$s 分钟</string>
+    <string name="watch_short_duration">不足 1 分钟</string>
+    <string name="watch_range">%1$s\n%2$s</string>
+    <string name="watch_active_days">活跃天数 · %1$s</string>
+    <string name="watch_sessions">聆听次数 · %1$s</string>
+    <string name="watch_average_level">平均音量 · %1$s dB</string>
+    <string name="watch_clear">清除摘要</string>
+    <string name="watch_clear_confirm">清除聆听摘要？</string>
+</resources>
