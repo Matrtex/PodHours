@@ -65,13 +65,17 @@ function level(value) {
   return Number.isFinite(value) ? `${formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} dB` : '—';
 }
 
-function metricBars(id, entries) {
+function metricBars(id, entries, { markLoud = false } = {}) {
   const container = find(id);
   const maximum = Math.max(...entries.map(([, value]) => value), 1);
   container.replaceChildren(...entries.map(([name, value]) => {
     const row = element('div', undefined, 'metric-bar');
     const track = element('div', undefined, 'metric-bar-track');
     const fill = element('div', undefined, 'metric-bar-fill');
+    // 仅对下限达到或超过 80 dB 的高音量档位标记警告色，避免误伤 70–80 dB 区间
+    if (markLoud && /(?:^(?:80|85|90|95|100)\b|(?:≥|>=|>)\s*(?:80|85|90))/u.test(name)) {
+      fill.classList.add('is-loud');
+    }
     fill.style.width = `${100 * value / maximum}%`;
     track.setAttribute('aria-hidden', 'true');
     track.append(fill);
@@ -92,16 +96,47 @@ function dateBounds(value) {
   };
 }
 
+let chartTooltip;
+
+function showChartTooltip(target, text) {
+  if (!chartTooltip) {
+    chartTooltip = element('div', undefined, 'chart-tooltip');
+    chartTooltip.setAttribute('role', 'tooltip');
+    document.body.append(chartTooltip);
+  }
+  const rect = target.getBoundingClientRect();
+  chartTooltip.textContent = text;
+  chartTooltip.style.left = `${rect.left + rect.width / 2}px`;
+  chartTooltip.style.top = `${rect.top}px`;
+  chartTooltip.classList.add('is-visible');
+}
+
+function hideChartTooltip() {
+  chartTooltip?.classList.remove('is-visible');
+}
+
+window.addEventListener('scroll', hideChartTooltip, { passive: true });
+
 function columns(container, points, formatLabel = (key) => key) {
   const peak = Math.max(...points.map(([, value]) => value), 1);
   container.replaceChildren(...points.map(([key, seconds], index) => {
     const column = element('div', undefined, 'trend-column');
+    column.tabIndex = 0;
     const bar = element('div', undefined, 'trend-bar');
     bar.style.height = `${Math.max(2, 100 * seconds / peak)}%`;
-    const interval = Math.ceil(points.length / 4);
-    const label = index % interval === 0 || index === points.length - 1 ? formatLabel(key) : '';
-    column.title = `${formatLabel(key)} · ${duration(seconds)}`;
-    column.setAttribute('aria-label', column.title);
+    bar.style.setProperty('--bar-delay', `${Math.min(index * 16, 280)}ms`);
+    const interval = Math.max(1, Math.ceil(points.length / 4));
+    // 末位标签固定保留，距末尾过近的前序整点刻度让位隐藏，防止相邻日期文字重叠
+    const minEdgeGap = Math.max(2, Math.ceil(interval / 2));
+    const showTick = index === points.length - 1
+      || (index % interval === 0 && (points.length - 1 - index) >= minEdgeGap);
+    const label = showTick ? formatLabel(key) : '';
+    const tipText = `${formatLabel(key)} · ${duration(seconds)}`;
+    column.setAttribute('aria-label', tipText);
+    column.addEventListener('pointerenter', () => showChartTooltip(bar, tipText));
+    column.addEventListener('pointerleave', hideChartTooltip);
+    column.addEventListener('focus', () => showChartTooltip(bar, tipText));
+    column.addEventListener('blur', hideChartTooltip);
     column.append(bar, element('span', label, 'trend-label'));
     return column;
   }));
@@ -241,7 +276,7 @@ function renderReport(value) {
   metricBars('device-chart', value.devices
     .filter(({ id }) => !deviceFilter.value || id === deviceFilter.value)
     .map(({ id, name, totalSeconds }) => [deviceName(id, name), totalSeconds]));
-  metricBars('volume-chart', value.volumeBuckets.map(({ label, seconds }) => [label, seconds]));
+  metricBars('volume-chart', value.volumeBuckets.map(({ label, seconds }) => [label, seconds]), { markLoud: true });
   const hours = Array.from({ length: 24 }, (_, hour) => [hour, value.hourlyTotals[hour] || 0]);
   columns(find('hour-chart'), hours, (hour) => clockTime(new Date(2026, 0, 1, hour)));
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
@@ -265,7 +300,7 @@ function renderReport(value) {
   find('sessions-list').replaceChildren(sessions);
   const profile = listeningPersona(value);
   find('profile-label').textContent = profile.title;
-  find('profile-detail').textContent = profile.traits.join(' · ');
+  find('profile-detail').replaceChildren(...profile.traits.map((trait) => element('span', trait, 'trait-pill')));
 }
 
 function saveDeviceName(alias) {

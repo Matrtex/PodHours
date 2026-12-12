@@ -68,7 +68,15 @@ final class WatchPage extends ScrollView {
     }
 
     Button button(int text, Runnable action) {
-        Button button = new Button(getContext());
+        // 按压状态直接驱动缩放回弹，兼顾触摸与无障碍操作且避免触摸拦截警告。
+        Button button = new Button(getContext()) {
+            @Override
+            public void setPressed(boolean pressed) {
+                super.setPressed(pressed);
+                float scale = pressed ? 0.95f : 1f;
+                animate().scaleX(scale).scaleY(scale).setDuration(pressed ? 90 : 140).start();
+            }
+        };
         button.setAllCaps(false);
         button.setSingleLine(false);
         button.setEllipsize(null);

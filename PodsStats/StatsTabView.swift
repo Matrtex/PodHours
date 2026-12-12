@@ -173,8 +173,8 @@ struct StatsTabView: View {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .frame(width: 36, height: 36)
+                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 .accessibilityHidden(true)
             Text(title)
                 .font(.subheadline.weight(.semibold))
@@ -187,7 +187,7 @@ struct StatsTabView: View {
                 .foregroundStyle(ListeningTheme.secondary)
                 .accessibilityHidden(true)
         }
-        .listeningPanel(padding: 12, cornerRadius: 18)
+        .listeningTintedTile(tint, padding: 13, cornerRadius: 19)
         .contentShape(Rectangle())
     }
 
@@ -526,15 +526,27 @@ private struct ReportTrend: View {
             && (2...120).contains(data.count)
         let sweepRange = canSweep ? range : nil
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Label(L10n.text("聆听趋势"), systemImage: "chart.xyaxis.line")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(ListeningTheme.mint)
-                    .accessibilityAddTraits(.isHeader)
-                Text(L10n.text(component == .day ? "按日" : component == .weekOfYear ? "按周" : "按月") + " · "
-                     + L10n.text("峰值") + " " + Fmt.hm(data.map(\.seconds).max() ?? 0))
-                    .font(.caption)
-                    .foregroundStyle(ListeningTheme.secondary)
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(L10n.text("聆听趋势"), systemImage: "chart.xyaxis.line")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(ListeningTheme.mint)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(L10n.text(component == .day ? "按日" : component == .weekOfYear ? "按周" : "按月") + " · "
+                         + L10n.text("峰值") + " " + Fmt.hm(data.map(\.seconds).max() ?? 0))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+                Spacer(minLength: 6)
+                if let selected {
+                    Text("\(Fmt.date(selected.date)) · \(Fmt.hm(selected.seconds))")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(ListeningTheme.accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .listeningGlassControl(tint: ListeningTheme.accent, selected: true)
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
             }
             TimelineView(.animation(minimumInterval: 0.075, paused: !canSweep || sweepStart == nil)) { context in
                 let elapsed = sweepStart.map { context.date.timeIntervalSince($0) }
@@ -553,12 +565,8 @@ private struct ReportTrend: View {
                 }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: range)
-            Text(selected.map { "\(Fmt.date($0.date)) · \(Fmt.hm($0.seconds))" } ?? " ")
-                .font(.footnote.weight(.medium).monospacedDigit())
-                .foregroundStyle(ListeningTheme.accent)
-                .accessibilityHidden(selected == nil)
-                .contentTransition(.opacity)
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.8), value: selected?.date)
         .onChange(of: range) { _ in selected = nil }
         .onChange(of: library.dailyTotals) { _ in selected = nil }
         .listeningPanel()
@@ -644,7 +652,8 @@ private struct ReportTrend: View {
         guard let date: Date = proxy.value(atX: x),
               let nearest = data.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }),
               selected?.date != nearest.date else { return }
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) { selected = nearest }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.8)) { selected = nearest }
     }
 
     private func buckets(_ component: Calendar.Component) -> [TrendBucket] {

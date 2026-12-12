@@ -14,9 +14,11 @@ struct PlatformReportView: View {
     @State private var customStart: Date
     @State private var customEnd: Date
     @State private var filteredReport: FilteredReport?
+    @State private var glowDrift = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(device: DeviceStats, anchor: Date, modelOverride: String?, product: HeadphoneCatalog.Product?) {
         self.device = device
@@ -132,16 +134,24 @@ struct PlatformReportView: View {
             .padding(24)
             .frame(maxWidth: 980, alignment: .leading)
             .frame(maxWidth: .infinity)
+            .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.84), value: period)
         }
         .background {
             ZStack {
                 Color.clear
+                // 桌面端背景环境光随周期轻微呼吸偏移，增强液态玻璃层的纵深感
                 RadialGradient(colors: [Color.teal.opacity(colorScheme == .dark ? 0.16 : 0.10), .clear],
                                center: .topTrailing, startRadius: 10, endRadius: 500)
+                    .offset(x: glowDrift ? -18 : 18, y: glowDrift ? 12 : -12)
                 RadialGradient(colors: [Color.blue.opacity(colorScheme == .dark ? 0.12 : 0.07), .clear],
                                center: .bottomLeading, startRadius: 10, endRadius: 460)
+                    .offset(x: glowDrift ? 16 : -16, y: glowDrift ? -14 : 14)
             }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 9).repeatForever(autoreverses: true), value: glowDrift)
             .ignoresSafeArea()
+            .onAppear {
+                if !reduceMotion { glowDrift = true }
+            }
         }
         .toolbar {
             Button {
@@ -230,6 +240,8 @@ struct PlatformReportView: View {
                     .font(.subheadline)
                     Text(metric.value)
                         .font(.title2.weight(.semibold).monospacedDigit())
+                        .contentTransition(reduceMotion ? .identity : .numericText())
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: metric.value)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

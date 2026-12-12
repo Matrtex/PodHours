@@ -43,6 +43,7 @@ struct TodayView: View {
     @AppStorage("preferences.dailyOrder") private var order = ""
     @AppStorage("preferences.dailyHidden") private var hidden = ""
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var preferences: Preferences
 
     private var cal: Calendar { engine.calendar }
@@ -116,6 +117,7 @@ struct TodayView: View {
                     .padding(.horizontal, 6)
             }
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.84), value: displayedDay)
         .sheet(item: $memory) { memory in
             DayDetailView(stats: memory.stats, date: memory.date)
         }
@@ -188,6 +190,7 @@ struct TodayView: View {
     private func selectDay(_ value: Date) {
         let day = cal.startOfDay(for: value)
         guard dateRange.contains(day) else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         selectedDay = day == dateRange.upperBound ? nil : day
     }
 
@@ -368,7 +371,8 @@ private struct TodayMoodCard: View {
                 ForEach(Array(MoodStore.moods.enumerated()), id: \.offset) { index, choice in
                     let isSelected = mood.entries[dayKey] == index
                     Button {
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72)) {
                             mood.setMood(index, forDay: dayKey)
                         }
                     } label: {
@@ -430,21 +434,29 @@ private struct TodayGoal: View {
 
         layout {
             ZStack {
-                Circle().stroke(ListeningTheme.amber.opacity(0.2), lineWidth: 5)
+                if fraction >= 1 && !reduceMotion {
+                    Circle()
+                        .stroke(ListeningTheme.mint.opacity(0.32), lineWidth: 8)
+                        .blur(radius: 3)
+                }
+                Circle().stroke(ListeningTheme.amber.opacity(0.20), lineWidth: 5.5)
                 Circle()
                     .trim(from: 0, to: CGFloat(progress))
-                    .stroke(AngularGradient(colors: [ListeningTheme.amber, ListeningTheme.rose, ListeningTheme.amber],
+                    .stroke(AngularGradient(colors: fraction >= 1
+                                            ? [ListeningTheme.mint, ListeningTheme.blue, ListeningTheme.mint]
+                                            : [ListeningTheme.amber, ListeningTheme.rose, ListeningTheme.amber],
                                             center: .center),
-                            style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            style: StrokeStyle(lineWidth: 5.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: progress)
+                    .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.8), value: progress)
                 Text(fraction, format: .percent.precision(.fractionLength(0)))
-                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .font(.caption.weight(.bold).monospacedDigit())
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
+                    .contentTransition(reduceMotion ? .identity : .numericText())
                     .padding(8)
             }
-            .frame(width: 62, height: 62)
+            .frame(width: 64, height: 64)
 
             VStack(alignment: compact ? .center : .leading, spacing: 2) {
                 Text(L10n.text("每日时长目标"))

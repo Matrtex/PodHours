@@ -113,16 +113,32 @@ function drawWinterFrame(timestamp) {
 
     if (layer === 2) {
       const bokeh = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      bokeh.addColorStop(0, `rgba(${coreRgb}, ${Math.min(1, alpha * 1.15)})`);
-      bokeh.addColorStop(0.55, `rgba(${tintRgb}, ${alpha * 0.52})`);
+      bokeh.addColorStop(0, `rgba(${coreRgb}, ${Math.min(1, alpha * 1.2)})`);
+      bokeh.addColorStop(0.55, `rgba(${tintRgb}, ${alpha * 0.54})`);
       bokeh.addColorStop(1, `rgba(${tintRgb}, 0)`);
       ctx.fillStyle = bokeh;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 偶发柔光十字星芒，增加冬日晶莹闪烁质感
+      if (i % 6 === 0 && twinkle > 0.88) {
+        ctx.strokeStyle = `rgba(${coreRgb}, ${alpha * 0.72})`;
+        ctx.lineWidth = 0.75;
+        const arm = radius * 1.15;
+        ctx.beginPath();
+        ctx.moveTo(x - arm, y);
+        ctx.lineTo(x + arm, y);
+        ctx.moveTo(x, y - arm);
+        ctx.lineTo(x, y + arm);
+        ctx.stroke();
+      }
     } else {
       ctx.fillStyle = `rgba(${i % 2 === 0 ? coreRgb : tintRgb}, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   // 底部柔和液态霜丘曲线与高光冰线
@@ -167,8 +183,9 @@ function drawWinterFrame(timestamp) {
     [0.84, 7.5, 0],
   ];
   orbs.forEach(([base, radius, lift], idx) => {
+    const floatY = Math.sin(phase * 1.1 + idx * 1.7) * 2.5;
     const cx = width * base + smoothedTilt * (16 + idx * 6);
-    const cy = horizonY + 10 + lift;
+    const cy = horizonY + 10 + lift + floatY;
     const orbGrad = ctx.createRadialGradient(
       cx - radius * 0.3, cy - radius * 0.3, 1,
       cx, cy, radius,
@@ -203,9 +220,31 @@ function syncWinterState() {
   }
 }
 
+// 玻璃面板光标随动高光折射追踪（利用 rAF 节流降低重绘开销）
+let activeGlassCard = null;
+let glassX = 0;
+let glassY = 0;
+let glassRaf = 0;
+
 window.addEventListener('pointermove', (event) => {
-  if (!winterEnabled || reducedMotion.matches) return;
-  pointerTilt = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 1.4;
+  if (reducedMotion.matches) return;
+  if (winterEnabled) {
+    pointerTilt = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 1.4;
+  }
+  const panel = event.target instanceof Element ? event.target.closest('.glass-panel') : null;
+  if (!panel) return;
+  activeGlassCard = panel;
+  glassX = event.clientX;
+  glassY = event.clientY;
+  if (!glassRaf) {
+    glassRaf = requestAnimationFrame(() => {
+      glassRaf = 0;
+      if (!activeGlassCard) return;
+      const rect = activeGlassCard.getBoundingClientRect();
+      activeGlassCard.style.setProperty('--gx', `${Math.round(glassX - rect.left)}px`);
+      activeGlassCard.style.setProperty('--gy', `${Math.round(glassY - rect.top)}px`);
+    });
+  }
 }, { passive: true });
 
 document.addEventListener('visibilitychange', () => {
@@ -303,12 +342,29 @@ for (const element of [header, headerRow, download, wearSync, wordmark, language
 }
 updateHeaderLayout();
 
-// 单页多视图路由：任何时候只有一个主视图处于展示状态，彻底消除上下堆叠混乱。
+// 单页多视图路由与导航栏液态指示滑块
 const views = [...document.querySelectorAll('.app-view')];
+const navContainer = document.querySelector('.site-nav');
+const navIndicator = navContainer?.querySelector('.nav-indicator');
 const navigation = [...document.querySelectorAll('.site-nav a[href^="#"]')].map((link) => ({
   id: link.hash.slice(1),
   link,
 }));
+
+export function updateNavIndicator() {
+  if (!navContainer || !navIndicator) return;
+  const active = navigation.find(({ link }) => link.getAttribute('aria-current') === 'page' && !link.hidden);
+  if (!active || !active.link.offsetWidth) {
+    navContainer.classList.remove('has-indicator');
+    navIndicator.classList.remove('is-ready');
+    return;
+  }
+  navContainer.classList.add('has-indicator');
+  navIndicator.style.inlineSize = `${active.link.offsetWidth}px`;
+  navIndicator.style.blockSize = `${active.link.offsetHeight}px`;
+  navIndicator.style.transform = `translate3d(${active.link.offsetLeft}px, ${active.link.offsetTop}px, 0)`;
+  navIndicator.classList.add('is-ready');
+}
 
 export function syncActiveView({ scrollTop = false } = {}) {
   const requested = location.hash.slice(1);
@@ -326,11 +382,16 @@ export function syncActiveView({ scrollTop = false } = {}) {
       item.link.removeAttribute('aria-current');
     }
   }
+  requestAnimationFrame(updateNavIndicator);
   if (scrollTop) {
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   }
 }
 
+if (navContainer) {
+  new ResizeObserver(updateNavIndicator).observe(navContainer);
+}
+window.addEventListener('podhours:language', () => requestAnimationFrame(updateNavIndicator));
 window.addEventListener('hashchange', () => syncActiveView({ scrollTop: true }));
 window.addEventListener('podhours:report-state', () => syncActiveView());
 syncActiveView();

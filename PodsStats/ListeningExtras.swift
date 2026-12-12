@@ -57,6 +57,7 @@ struct DailyTimeline: View {
     let stats: DeviceStats
     var showsSessions = true
     @AppStorage("preferences.timelineStyle") private var style = TimelineStyle.bars
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum TimelineStyle: String, CaseIterable, Identifiable {
         case ring, bars, list

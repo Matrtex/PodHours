@@ -39,6 +39,7 @@
         <span>PodHours</span>
       </a>
       <nav class="site-nav" aria-label="主要导航">
+        <span class="nav-indicator" aria-hidden="true"></span>
         <a href="#import" id="import-nav" aria-current="page">工作台</a>
         <a href="#report" id="report-nav" hidden>报告</a>
         <a href="#catalog" id="catalog-nav">设备目录</a>
@@ -103,6 +104,16 @@
             </p>
             <h1 id="import-title">耳机聆听报告</h1>
             <p class="import-caption">从 Apple 健康导入记录，回看聆听时长、最常用的耳机和每天的使用习惯。</p>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <span class="pulse-ring ring-1"></span>
+            <span class="pulse-ring ring-2"></span>
+            <span class="pulse-ring ring-3"></span>
+            <span class="hero-orb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 14h2a2 2 0 0 1 2 2v3a2 2 0 0 1-4 0v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-4 0v-3a2 2 0 0 1 2-2h2"/>
+              </svg>
+            </span>
           </div>
         </div>
 
@@ -240,7 +251,7 @@
               </div>
               <button id="persona-poster-shortcut" type="button" class="button button-secondary button-small">分享聆听人格</button>
             </div>
-            <p id="profile-detail" class="persona-traits"></p>
+            <div id="profile-detail" class="persona-traits"></div>
           </section>
 
           <section class="glass-panel records-spotlight" aria-labelledby="records-card-title">

@@ -497,30 +497,76 @@ struct HourlyBars: View {
     }
 }
 
-/// 24-hour ring: one arc segment per hour, opacity by listening share.
+/// 24-hour ring: one arc segment per hour, opacity by listening share, supports tap selection.
 struct HourlyRing: View {
     let hourly: [Int: Double]
+    @State private var selectedHour: Int?
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         let maxSec = max(hourly.values.max() ?? 1, 1)
         let peak = hourly.max(by: { $0.value < $1.value })
+        let activeHour = selectedHour ?? peak?.key
+        let activeValue = activeHour.map { hourly[$0] ?? 0 } ?? 0
+
         ZStack {
             ForEach(0..<24, id: \.self) { h in
                 let frac = (hourly[h] ?? 0) / maxSec
+                let isSelected = activeHour == h && activeValue > 0
                 Circle()
-                    .trim(from: CGFloat(h) / 24 + 0.002, to: CGFloat(h + 1) / 24 - 0.002)
-                    .stroke(ListeningTheme.accent.opacity(0.12 + 0.88 * frac),
-                            style: StrokeStyle(lineWidth: 15, lineCap: .butt))
+                    .trim(from: CGFloat(h) / 24 + 0.003, to: CGFloat(h + 1) / 24 - 0.003)
+                    .stroke(
+                        ListeningTheme.accent.opacity(appeared || reduceMotion ? (0.14 + 0.86 * frac) : 0.08),
+                        style: StrokeStyle(lineWidth: isSelected ? 19 : 15, lineCap: .round)
+                    )
                     .rotationEffect(.degrees(-90))
+                    .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.78).delay(Double(h) * 0.012),
+                               value: appeared)
+                    .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76), value: isSelected)
             }
-            VStack(spacing: 2) {
-                if let peak, peak.value > 0 {
-                    Text(String(format: "%02d:00", peak.key)).font(.headline)
-                    Text(L10n.text("最常听的时段")).font(.caption).foregroundStyle(ListeningTheme.secondary)
+            VStack(spacing: 3) {
+                if let hour = activeHour, activeValue > 0 || selectedHour != nil {
+                    Text(String(format: "%02d:00", hour))
+                        .font(.headline.monospacedDigit())
+                        .contentTransition(reduceMotion ? .identity : .numericText())
+                    if selectedHour != nil {
+                        Text(Fmt.hm(activeValue))
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(ListeningTheme.accent)
+                            .contentTransition(reduceMotion ? .identity : .numericText())
+                    } else {
+                        Text(L10n.text("最常听的时段"))
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
                 } else {
-                    Text(L10n.text("暂无")).foregroundStyle(ListeningTheme.secondary)
+                    Text(L10n.text("暂无"))
+                        .foregroundStyle(ListeningTheme.secondary)
                 }
             }
         }
-        .frame(width: 168, height: 168)
+        .frame(width: 174, height: 174)
+        .contentShape(Circle())
+        .gesture(
+            SpatialTapGesture().onEnded { value in
+                let center = CGPoint(x: 87, y: 87)
+                let dx = value.location.x - center.x
+                let dy = value.location.y - center.y
+                let dist = hypot(dx, dy)
+                guard dist >= 32 else {
+                    selectedHour = nil
+                    return
+                }
+                var angle = atan2(dy, dx) + .pi / 2
+                if angle < 0 { angle += 2 * .pi }
+                let hour = min(23, max(0, Int((angle / (2 * .pi)) * 24)))
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76)) {
+                    selectedHour = selectedHour == hour ? nil : hour
+                }
+            }
+        )
+        .onAppear { appeared = true }
     }
 }

@@ -93,7 +93,7 @@ struct DevicesView: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
         LazyVGrid(columns: columns, spacing: 10) {
             Button { showsAudioOutput = true } label: {
-                deviceHubTile(L10n.text("当前音频输出"), symbol: "speaker.wave.2", tint: ListeningTheme.mint)
+                deviceHubTile(L10n.text("当前音频输出"), symbol: "speaker.wave.2", tint: ListeningTheme.mint, liveDot: true)
             }
             .buttonStyle(ListeningPressStyle())
             Button { showsTools = true } label: {
@@ -115,13 +115,19 @@ struct DevicesView: View {
         }
     }
 
-    private func deviceHubTile(_ title: String, symbol: String, tint: Color) -> some View {
+    private func deviceHubTile(_ title: String, symbol: String, tint: Color, liveDot: Bool = false) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .frame(width: 36, height: 36)
+                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    if liveDot {
+                        LivePulseDot(color: tint)
+                            .offset(x: 2, y: -2)
+                    }
+                }
                 .accessibilityHidden(true)
             Text(title)
                 .font(.subheadline.weight(.semibold))
@@ -134,7 +140,7 @@ struct DevicesView: View {
                 .foregroundStyle(ListeningTheme.secondary)
                 .accessibilityHidden(true)
         }
-        .listeningPanel(padding: 12, cornerRadius: 18)
+        .listeningTintedTile(tint, padding: 13, cornerRadius: 19)
         .contentShape(Rectangle())
     }
 
@@ -193,20 +199,10 @@ struct DevicesView: View {
             }
             DeviceShareMeter(share: share, tint: tint)
                 .frame(height: 7)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: share)
                 .accessibilityHidden(true)
             cardMetrics(d)
         }
-        .listeningPanel()
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(colors: [tint.opacity(0.45), tint.opacity(0.05)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
+        .listeningTintedTile(tint, padding: 18, cornerRadius: 24)
         .contentShape(Rectangle())
     }
 
@@ -231,15 +227,39 @@ struct DevicesView: View {
     }
 }
 
-private struct DeviceShareMeter: View, Animatable {
-    var share: Double
+private struct LivePulseDot: View {
+    let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulsing = false
+
+    var body: some View {
+        ZStack {
+            if !reduceMotion {
+                Circle()
+                    .fill(color.opacity(0.45))
+                    .frame(width: 10, height: 10)
+                    .scaleEffect(pulsing ? 1.8 : 0.9)
+                    .opacity(pulsing ? 0 : 0.7)
+            }
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+        }
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
+                pulsing = true
+            }
+        }
+    }
+}
+
+private struct DeviceShareMeter: View {
+    let share: Double
     let tint: Color
     @Environment(\.layoutDirection) private var direction
-
-    var animatableData: Double {
-        get { share }
-        set { share = newValue }
-    }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var animatedShare = 0.0
 
     var body: some View {
         Canvas { context, size in
@@ -247,19 +267,34 @@ private struct DeviceShareMeter: View, Animatable {
             let gap = min(3, size.width / 40)
             let width = (size.width - gap * CGFloat(count - 1)) / CGFloat(count)
             let rtl = direction == .rightToLeft
+            let current = reduceMotion ? share : animatedShare
             for tick in 0..<count {
                 let index = rtl ? count - 1 - tick : tick
                 let x = CGFloat(index) * (width + gap)
                 let rect = CGRect(x: x, y: 0, width: width, height: size.height)
                 context.fill(Path(roundedRect: rect, cornerRadius: min(width, size.height) / 2),
                              with: .color(tint.opacity(0.14)))
-                let fraction = CGFloat(min(1, max(0, share * Double(count) - Double(tick))))
+                let fraction = CGFloat(min(1, max(0, current * Double(count) - Double(tick))))
                 if fraction > 0 {
                     let fillWidth = width * fraction
                     let fill = CGRect(x: rtl ? rect.maxX - fillWidth : x, y: 0, width: fillWidth, height: size.height)
                     context.fill(Path(roundedRect: fill, cornerRadius: min(fillWidth, size.height) / 2),
                                  with: .color(tint))
                 }
+            }
+        }
+        .onAppear {
+            if reduceMotion {
+                animatedShare = share
+            } else {
+                withAnimation(.spring(response: 0.65, dampingFraction: 0.85)) {
+                    animatedShare = share
+                }
+            }
+        }
+        .onChange(of: share) { updated in
+            withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)) {
+                animatedShare = updated
             }
         }
     }

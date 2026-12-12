@@ -188,6 +188,10 @@ extension View {
         modifier(ListeningGlassControlModifier(tint: tint, selected: selected))
     }
 
+    func listeningTintedTile(_ tint: Color, padding: CGFloat = 13, cornerRadius: CGFloat = 19) -> some View {
+        modifier(ListeningTintedTileModifier(tint: tint, padding: padding, cornerRadius: cornerRadius))
+    }
+
     @ViewBuilder
     func listeningBarBackground(for placement: ToolbarPlacement) -> some View {
         // iOS 26 的导航由系统渲染，覆盖背景会压掉液态玻璃。
@@ -321,6 +325,55 @@ private struct ListeningGlassControlModifier: ViewModifier {
     }
 }
 
+/// 带主题斜向光泽透染的液态玻璃功能磁贴，避免磁贴卡片同质化单调。
+private struct ListeningTintedTileModifier: ViewModifier {
+    let tint: Color
+    let padding: CGFloat
+    let cornerRadius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let isDark = colorScheme == .dark
+        let specularTop = Color.white.opacity(isDark ? 0.24 : 0.88)
+
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background {
+                Group {
+                    if reduceTransparency {
+                        shape.fill(ListeningTheme.surface)
+                    } else {
+                        shape.fill(.ultraThinMaterial)
+                            .overlay {
+                                shape.fill(ListeningTheme.surface.opacity(isDark ? 0.34 : 0.42))
+                            }
+                    }
+                }
+                .overlay {
+                    shape.fill(
+                        LinearGradient(
+                            colors: [tint.opacity(isDark ? 0.16 : 0.12), .clear],
+                            startPoint: .topTrailing,
+                            endPoint: .bottomLeading
+                        )
+                    )
+                }
+            }
+            .overlay {
+                shape.strokeBorder(
+                    LinearGradient(colors: [specularTop, tint.opacity(0.28)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+            }
+            .shadow(color: tint.opacity(isDark ? 0.10 : 0.06), radius: 12, y: 4)
+    }
+}
+
 /// 分段控件无法折行，译文或字号超出可用宽度时改用系统菜单。
 private struct ListeningSegmentedPicker: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -409,9 +462,10 @@ struct ListeningPressStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .opacity(configuration.isPressed ? 0.82 : 1)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-            .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.8), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.84 : 1)
+            .brightness(configuration.isPressed ? 0.04 : 0)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.968 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.72), value: configuration.isPressed)
     }
 }
 
@@ -477,11 +531,12 @@ struct ListeningActivityStrip: View {
                     .fill(color.opacity(0.20 + 0.74 * fraction))
                     .frame(maxWidth: .infinity)
                     .frame(height: appeared || reduceMotion ? 3 + 22 * CGFloat(fraction) : 3)
+                    .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.78).delay(Double(hour) * 0.014),
+                               value: appeared)
             }
         }
         .frame(height: 25)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.42), value: appeared)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: buckets)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.26), value: buckets)
         .onAppear { appeared = true }
         .accessibilityHidden(true)
     }
@@ -605,16 +660,20 @@ struct ListeningBars: View {
     var minimumBarWidth: CGFloat = 0
     var showsLabels = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
 
     var body: some View {
         let maximum = max(data.map(\.seconds).max() ?? 0, 1)
         HStack(alignment: .top, spacing: 4) {
-            ForEach(Array(data.enumerated()), id: \.offset) { _, item in
+            ForEach(Array(data.enumerated()), id: \.offset) { index, item in
+                let targetHeight = max(3, height * CGFloat(item.seconds / maximum))
                 VStack(spacing: 6) {
                     Capsule()
                         .fill(item.seconds > 0 ? ListeningTheme.accent : ListeningTheme.border.opacity(0.6))
-                        .frame(height: max(3, height * CGFloat(item.seconds / maximum)))
+                        .frame(height: appeared || reduceMotion ? targetHeight : 3)
                         .frame(height: height, alignment: .bottom)
+                        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.78).delay(Double(index) * 0.02),
+                                   value: appeared)
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: item.seconds / maximum)
                     if showsLabels {
                         Text(item.label)
@@ -630,5 +689,6 @@ struct ListeningBars: View {
                 .accessibilityValue(Fmt.hm(item.seconds))
             }
         }
+        .onAppear { appeared = true }
     }
 }

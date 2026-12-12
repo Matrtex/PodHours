@@ -33,26 +33,46 @@ struct AuroraBackdrop: View {
     }
 }
 
-/// 所有主题共用的静态柔和氛围光层，为液态玻璃容器提供细腻的色泽折射基础。
+/// 所有主题共用的慢呼吸氛围光层，为液态玻璃容器提供流动折射基底。
 struct AmbientGlassBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var drift = false
 
     var body: some View {
-        let topGlow = ListeningTheme.accent.opacity(colorScheme == .dark ? 0.18 : 0.13)
-        let bottomGlow = ListeningTheme.blue.opacity(colorScheme == .dark ? 0.12 : 0.08)
+        let isDark = colorScheme == .dark
+        let topGlow = ListeningTheme.accent.opacity(isDark ? 0.21 : 0.14)
+        let bottomGlow = ListeningTheme.blue.opacity(isDark ? 0.15 : 0.09)
+        let shouldAnimate = !reduceMotion && scenePhase == .active
         ZStack {
             RadialGradient(
                 colors: [topGlow, .clear],
-                center: UnitPoint(x: 0.84, y: 0.06),
+                center: UnitPoint(x: drift ? 0.72 : 0.88, y: drift ? 0.12 : 0.04),
                 startRadius: 12,
-                endRadius: 430
+                endRadius: 460
             )
             RadialGradient(
                 colors: [bottomGlow, .clear],
-                center: UnitPoint(x: 0.14, y: 0.88),
+                center: UnitPoint(x: drift ? 0.24 : 0.10, y: drift ? 0.80 : 0.90),
                 startRadius: 12,
-                endRadius: 380
+                endRadius: 410
             )
+        }
+        .onAppear {
+            guard shouldAnimate else { return }
+            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) {
+                drift = true
+            }
+        }
+        .onChange(of: shouldAnimate) { active in
+            if active {
+                withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) {
+                    drift = true
+                }
+            } else {
+                drift = false
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -138,9 +158,9 @@ struct WinterBackdrop: View {
 
                         let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
                         if layer == 2 {
-                            // 近景 Bokeh 冰晶光斑：中心柔亮、边缘渐隐羽化
+                            // 近景 Bokeh 冰晶光斑：中心柔亮、边缘渐隐羽化，偶发星芒闪烁
                             let gradient = Gradient(colors: [
-                                crystalCore.opacity(alpha * 1.1),
+                                crystalCore.opacity(alpha * 1.15),
                                 crystalTint.opacity(alpha * 0.55),
                                 .clear
                             ])
@@ -148,6 +168,15 @@ struct WinterBackdrop: View {
                                 Path(ellipseIn: rect),
                                 with: .radialGradient(gradient, center: CGPoint(x: x, y: y), startRadius: 0, endRadius: radius)
                             )
+                            if index % 5 == 0 && twinkle > 0.88 {
+                                var star = Path()
+                                let arm = radius * 1.15
+                                star.move(to: CGPoint(x: x - arm, y: y))
+                                star.addLine(to: CGPoint(x: x + arm, y: y))
+                                star.move(to: CGPoint(x: x, y: y - arm))
+                                star.addLine(to: CGPoint(x: x, y: y + arm))
+                                graphics.stroke(star, with: .color(crystalCore.opacity(alpha * 0.8)), lineWidth: 0.8)
+                            }
                         } else {
                             let color = (index % 2 == 0 ? crystalCore : crystalTint).opacity(alpha)
                             graphics.fill(Path(ellipseIn: rect), with: .color(color))
@@ -207,8 +236,9 @@ struct WinterBackdrop: View {
                     ]
                     for (idx, orb) in orbSpecs.enumerated() {
                         let driftOffset = tilt.horizontal * Double(18 + idx * 8)
+                        let floatY = CGFloat(sin(phase * 1.1 + Double(idx) * 1.7) * 2.6)
                         let cx = size.width * orb.base + CGFloat(driftOffset)
-                        let cy = horizonY + 14 + orb.lift + CGFloat(tilt.vertical * 6)
+                        let cy = horizonY + 14 + orb.lift + floatY + CGFloat(tilt.vertical * 6)
                         let orbRect = CGRect(x: cx - orb.radius, y: cy - orb.radius,
                                              width: orb.radius * 2, height: orb.radius * 2)
 
