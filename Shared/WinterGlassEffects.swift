@@ -376,8 +376,8 @@ struct WinterSnowCapOverlay: View {
                                     snowMid.opacity(isDark ? 0.88 : 0.94),
                                     snowShadow.opacity(isDark ? 0.56 : 0.68)
                                 ]),
-                                startPoint: .top,
-                                endPoint: .bottom
+                                startPoint: CGPoint(x: size.width * 0.5, y: 0),
+                                endPoint: CGPoint(x: size.width * 0.5, y: size.height)
                             )
                         )
 
