@@ -23,6 +23,7 @@ let requestId = 0;
 let dayRequest = 0;
 let activeScope = 'month';
 let boardRequest;
+let insightsCache;
 let rankingRequest = 0;
 let ranking;
 let rankingBusy = false;
@@ -335,10 +336,13 @@ function clearImport() {
   setRangePreset(0);
   find('report').hidden = true;
   find('report-nav').hidden = true;
+  find('loaded-report-banner').hidden = true;
+  find('loaded-report-summary').textContent = '';
   find('ranking-form').hidden = true;
   find('ranking-import-link').hidden = false;
   find('ranking-consent').checked = false;
   find('ranking-preview').replaceChildren();
+  window.dispatchEvent(new Event('podhours:report-state'));
 }
 
 function importFile(file) {
@@ -372,14 +376,17 @@ function importFile(file) {
           .map(({ id, name }) => new Option(deviceName(id, name), id)));
         find('report').hidden = false;
         find('report-nav').hidden = false;
+        find('loaded-report-banner').hidden = false;
+        find('loaded-report-summary').textContent = `${duration(data.report.totalSeconds)} · ${formatNumber(data.report.devices.length)} ${t('耳机')}`;
         find('ranking-form').hidden = inAndroidApp;
         find('ranking-import-link').hidden = true;
         if (!inAndroidApp) refreshRankingPreview();
+        window.dispatchEvent(new Event('podhours:report-state'));
       } else if (data.requestId !== requestId) {
         return;
       }
       renderReport(data.report);
-      if (firstReport && !document.querySelector('.standalone-page:target')) {
+      if (firstReport && location.hash !== '#catalog' && location.hash !== '#tools' && location.hash !== '#leaderboard') {
         location.hash = 'report';
         find('report').focus({ preventScroll: true });
       }
@@ -403,6 +410,51 @@ async function api(path, options) {
   return response.json();
 }
 
+function renderInsights(data) {
+  const container = find('leaderboard-insights');
+  if (!container) return;
+  const periods = data?.periods;
+  if (!periods) {
+    container.hidden = true;
+    return;
+  }
+  const cards = ['week', 'month', 'year'].map((key) => {
+    const item = periods[key];
+    if (!item) return null;
+    const card = element('div', undefined, 'insight-scope-card');
+    card.append(element('h3', `${t(scopes[key])} · ${item.period}`));
+    const countLine = element('p');
+    countLine.append(
+      document.createTextNode(`${t('参与人数')} `),
+      element('strong', formatNumber(item.participants || 0)),
+    );
+    card.append(countLine);
+    if (Number.isFinite(item.averageMinutes) && Number.isFinite(item.medianMinutes)) {
+      const avgLine = element('p');
+      avgLine.append(
+        document.createTextNode(`${t('平均时长')} `),
+        element('strong', duration(item.averageMinutes * 60)),
+        document.createTextNode(` · ${t('中位数')} `),
+        element('strong', duration(item.medianMinutes * 60)),
+      );
+      card.append(avgLine);
+    }
+    return card;
+  }).filter(Boolean);
+  container.replaceChildren(...cards);
+  container.hidden = cards.length === 0;
+}
+
+async function loadInsights() {
+  if (inAndroidApp) return;
+  try {
+    insightsCache = await api('/api/v2/insights');
+    renderInsights(insightsCache);
+  } catch {
+    // 群体统计概览为辅助信息，获取失败时保持隐藏即可。
+  }
+}
+
 async function loadBoard(scope) {
   const controller = new AbortController();
   boardRequest?.abort();
@@ -418,6 +470,7 @@ async function loadBoard(scope) {
   find('leaderboard-period').textContent = `${t(scopes[scope])} · UTC`;
   status.textContent = t('正在加载榜单…');
   empty.hidden = false;
+  if (!insightsCache) void loadInsights();
   try {
     const { period, entries } = await api(`/api/v2/board/${scope}`, { signal: controller.signal });
     if (boardRequest !== controller) return;
@@ -426,9 +479,15 @@ async function loadBoard(scope) {
     empty.hidden = entries.length > 0;
     rows.replaceChildren(...entries.map((entry) => {
       const row = element('tr');
+      const rankCell = element('td');
+      if (entry.rank <= 3) {
+        rankCell.append(element('span', formatNumber(entry.rank), `rank-badge rank-${entry.rank}`));
+      } else {
+        rankCell.textContent = formatNumber(entry.rank);
+      }
       const nickname = element('td', entry.nickname);
       nickname.dir = 'auto';
-      row.append(element('td', formatNumber(entry.rank)), nickname, element('td', duration(entry.minutes * 60)));
+      row.append(rankCell, nickname, element('td', duration(entry.minutes * 60)));
       return row;
     }));
   } catch {
@@ -610,6 +669,10 @@ find('clear-import').addEventListener('click', () => {
   importStatus('已清除本次导入。');
   location.hash = 'import';
 });
+find('banner-clear-import')?.addEventListener('click', () => {
+  clearImport();
+  importStatus('已清除本次导入。');
+});
 deviceFilter.addEventListener('change', filterReport);
 find('device-rename').addEventListener('click', () => {
   const device = report?.devices.find(({ id }) => id === deviceFilter.value);
@@ -651,6 +714,7 @@ find('date-reset').addEventListener('click', () => {
 });
 find('export-csv').addEventListener('click', exportCsv);
 find('export-image').addEventListener('click', exportImage);
+find('persona-poster-shortcut')?.addEventListener('click', exportImage);
 for (const button of document.querySelectorAll('[data-period]')) {
   button.addEventListener('click', () => loadBoard(button.dataset.period));
 }
@@ -664,10 +728,18 @@ installImportSources(importFile);
 if (inAndroidApp) {
   // Android 在用户点击同步时读取当前已显示报告的汇总字段。
   window.podHoursWearSummary = () => watchSummary ?? null;
+  const wearButton = find('wear-sync-button');
+  if (wearButton && window.PodHoursWear?.postMessage) {
+    wearButton.hidden = false;
+    wearButton.addEventListener('click', () => {
+      window.PodHoursWear.postMessage(JSON.stringify(watchSummary ?? null));
+    });
+  }
   find('leaderboard-nav').hidden = true;
   find('leaderboard').hidden = true;
   find('ranking-import-link').hidden = true;
   for (const link of document.querySelectorAll('a[href="#leaderboard"], .download-link')) link.hidden = true;
+  window.dispatchEvent(new Event('podhours:report-state'));
 } else {
   loadBoard(activeScope);
 }
@@ -680,9 +752,13 @@ window.addEventListener(localeEvent, () => {
       const device = report.devices.find(({ id }) => id === option.value);
       if (device) option.textContent = deviceName(device.id, device.name);
     }
+    find('loaded-report-summary').textContent = `${duration(report.totalSeconds)} · ${formatNumber(report.devices.length)} ${t('耳机')}`;
     renderReport(report);
     if (day) find('calendar-chart').querySelector(`[data-day="${day}"]`)?.click();
   }
   if (ranking) showRankingPreview(ranking);
-  if (!inAndroidApp) loadBoard(activeScope);
+  if (!inAndroidApp) {
+    if (insightsCache) renderInsights(insightsCache);
+    loadBoard(activeScope);
+  }
 });

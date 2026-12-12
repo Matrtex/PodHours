@@ -77,7 +77,11 @@ struct TodayView: View {
         let daily = dayReport(on: day, sections: sections)
         ListeningPage(onRefresh: onRefresh, wallpaper: .today,
                       loadingMessage: hasLoaded ? nil : L10n.text("正在读取健康数据…")) {
-            ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览"))
+            ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览")) {
+                if #available(iOS 16.2, *), isToday {
+                    ListeningLiveActivityButton()
+                }
+            }
             dateNavigation
             AvailableReleaseBanner()
             if let errorText {
@@ -97,6 +101,10 @@ struct TodayView: View {
             ForEach(sections) { section in
                 if section == .mood {
                     if source == .health { TodayMoodCard(day: day, isToday: isToday) }
+                } else if section == .places {
+                    if source == .health {
+                        ListeningPlacesButton(today: day, seconds: combined.map { $0.library.dailyTotals[dayKey, default: 0] })
+                    }
                 } else if let combined {
                     content(combined, daily: daily, day: day, section: section)
                 }
@@ -105,12 +113,7 @@ struct TodayView: View {
                 Label(L10n.format("更新于 %@", Fmt.updated(lastUpdated)), systemImage: "clock")
                     .font(.caption)
                     .foregroundStyle(ListeningTheme.secondary)
-            }
-            if #available(iOS 16.2, *), isToday {
-                ListeningLiveActivityButton()
-            }
-            if source == .health {
-                ListeningPlacesButton(today: day, seconds: combined.map { $0.library.dailyTotals[dayKey, default: 0] })
+                    .padding(.horizontal, 6)
             }
         }
         .sheet(item: $memory) { memory in
@@ -133,31 +136,35 @@ struct TodayView: View {
             .disabled(dateRange.lowerBound == dateRange.upperBound)
         let previous = dayButton(offset: -1, title: "前一天", symbol: "chevron.backward")
         let next = dayButton(offset: 1, title: "后一天", symbol: "chevron.forward")
-        return VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) {
-                    previous
-                    datePicker
-                    next
-                }
-                .fixedSize(horizontal: true, vertical: false)
-                VStack(spacing: 4) {
-                    datePicker
-                    HStack(spacing: 20) {
-                        previous
-                        next
-                    }
-                }
+        let pill = HStack(spacing: 2) {
+            previous
+            datePicker
+            next
+        }
+        .padding(.horizontal, 6)
+        .listeningGlassControl()
+
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                pill
+                if !isAnchorDay { backToAnchorButton }
             }
-            if !isAnchorDay {
-                Button {
-                    selectedDay = nil
-                } label: {
-                    Label(anchorTitle, systemImage: "calendar")
-                }
-                .listeningActionStyle()
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 8) {
+                pill
+                if !isAnchorDay { backToAnchorButton }
             }
         }
+    }
+
+    private var backToAnchorButton: some View {
+        Button {
+            selectedDay = nil
+        } label: {
+            Label(anchorTitle, systemImage: "calendar")
+                .font(.subheadline.weight(.medium))
+        }
+        .listeningActionStyle()
     }
 
     private func dayButton(offset: Int, title: String, symbol: String) -> some View {
@@ -221,7 +228,7 @@ struct TodayView: View {
             weekCard(c, ending: day)
         case .devices:
             usedDevices(on: engine.dayKey(day))
-        case .mood:
+        case .places, .mood:
             EmptyView()
         }
     }
@@ -269,27 +276,28 @@ struct TodayView: View {
     private func usedDevices(on today: String) -> some View {
         let usedToday = devices.filter { ($0.library.dailyTotals[today] ?? 0) > 0 }
         if !usedToday.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
                 Label(L10n.text("当日设备"), systemImage: "headphones")
                     .listeningSectionHeading()
                     .foregroundStyle(ListeningTheme.mint)
-                    .padding(.bottom, 6)
-                ForEach(usedToday) { device in
-                    Divider()
+                    .padding(.bottom, 2)
+                ForEach(Array(usedToday.enumerated()), id: \.element.id) { index, device in
+                    if index > 0 { Divider() }
                     let row = typeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                        : AnyLayout(HStackLayout(spacing: 10))
+                        : AnyLayout(HStackLayout(spacing: 12))
                     row {
                         Label(preferences.name(for: device), systemImage: Fmt.symbol(for: device.displayName))
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(Fmt.hm(device.library.dailyTotals[today] ?? 0))
-                            .font(.subheadline.weight(.medium).monospacedDigit())
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
                             .foregroundStyle(ListeningTheme.secondary)
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 6)
                     .accessibilityElement(children: .combine)
                 }
             }
+            .listeningPanel()
         }
     }
 
@@ -303,21 +311,27 @@ struct TodayView: View {
             return (labels[cal.component(.weekday, from: d) - 1],
                     c.library.dailyTotals[engine.dayKey(d)] ?? 0)
         }
-        return VStack(alignment: .leading, spacing: 12) {
-            Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
-                .listeningSectionHeading()
-                .foregroundStyle(ListeningTheme.mint)
-            TodayWeekChart(days: days)
-            if c.library.dailyTotals.keys.contains(where: { $0 < today }) {
-                Button {
-                    openMemory(from: c, before: now)
-                } label: {
-                    Label(L10n.text("随机回顾"), systemImage: "shuffle")
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
+                    .listeningSectionHeading()
+                    .foregroundStyle(ListeningTheme.mint)
+                Spacer()
+                if c.library.dailyTotals.keys.contains(where: { $0 < today }) {
+                    Button {
+                        openMemory(from: c, before: now)
+                    } label: {
+                        Label(L10n.text("随机回顾"), systemImage: "shuffle")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .tint(ListeningTheme.mint)
+                    .listeningActionStyle()
+                    .buttonBorderShape(.capsule)
                 }
-                .tint(ListeningTheme.mint)
-                .listeningActionStyle()
             }
+            TodayWeekChart(days: days)
         }
+        .listeningPanel()
     }
 
     private func openMemory(from device: DeviceStats, before date: Date) {
@@ -346,11 +360,11 @@ private struct TodayMoodCard: View {
         let dayKey = Fmt.dayKey(day)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6),
                             count: typeSize.isAccessibilitySize ? 2 : 5)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Label(L10n.text(isToday ? "今日心情" : "当日心情"), systemImage: "face.smiling")
                 .listeningSectionHeading()
                 .foregroundStyle(ListeningTheme.rose)
-            LazyVGrid(columns: columns, spacing: 6) {
+            LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(Array(MoodStore.moods.enumerated()), id: \.offset) { index, choice in
                     let isSelected = mood.entries[dayKey] == index
                     Button {
@@ -358,16 +372,23 @@ private struct TodayMoodCard: View {
                             mood.setMood(index, forDay: dayKey)
                         }
                     } label: {
-                        VStack(spacing: 3) {
+                        VStack(spacing: 4) {
                             Text(choice.emoji).font(.title2)
                             Text(L10n.text(choice.label))
-                                .font(.caption2)
+                                .font(.caption2.weight(isSelected ? .semibold : .regular))
                                 .foregroundStyle(isSelected ? ListeningTheme.rose : ListeningTheme.secondary)
                         }
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 9)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(isSelected ? ListeningTheme.rose.opacity(0.15) : ListeningTheme.surface,
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(
+                            isSelected ? ListeningTheme.rose.opacity(0.18) : ListeningTheme.surface.opacity(0.45),
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        )
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(isSelected ? ListeningTheme.rose.opacity(0.45) : ListeningTheme.border.opacity(0.4), lineWidth: 1)
+                                .allowsHitTesting(false)
+                        }
                     }
                     .buttonStyle(ListeningPressStyle())
                     .accessibilityLabel(L10n.text(choice.label))
@@ -378,7 +399,7 @@ private struct TodayMoodCard: View {
                 ForEach((0..<7).reversed(), id: \.self) { offset in
                     let date = calendar.date(byAdding: .day, value: -offset, to: day)!
                     let key = Fmt.dayKey(date)
-                    VStack(spacing: 2) {
+                    VStack(spacing: 3) {
                         Text(mood.entries[key].map { MoodStore.moods[$0].emoji } ?? "·")
                             .font(.caption)
                         Text(offset == 0 && isToday ? L10n.text("今") : "\(calendar.component(.day, from: date))")
@@ -387,7 +408,9 @@ private struct TodayMoodCard: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+            .padding(.top, 2)
         }
+        .listeningPanel()
     }
 }
 

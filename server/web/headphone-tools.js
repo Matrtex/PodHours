@@ -312,6 +312,7 @@ export function installHeadphoneTools() {
   }
   find('recheck-fit').addEventListener('click', () => {
     select('fit-check');
+    find('fit-check').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     find('confirm-audio').focus();
   });
 }

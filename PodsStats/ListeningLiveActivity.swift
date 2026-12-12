@@ -111,25 +111,23 @@ struct ListeningLiveActivityButton: View {
     var body: some View {
         Group {
             if activity.isRunning || activity.canStart {
-                VStack(alignment: .leading, spacing: 4) {
-                    Button {
-                        if activity.isRunning {
-                            Task { await activity.stop() }
-                        } else {
-                            activity.start()
-                        }
-                    } label: {
-                        Label(L10n.text(activity.isRunning ? "结束实时活动" : "在锁屏显示今日聆听"),
-                              systemImage: activity.isRunning ? "stop.circle" : "waveform")
+                Button {
+                    if activity.isRunning {
+                        Task { await activity.stop() }
+                    } else {
+                        activity.start()
                     }
-                    .buttonStyle(.bordered)
-                    .disabled(activity.isStopping)
-                    if activity.failed {
-                        Text(L10n.text("请刷新今日记录后重试。"))
-                            .font(.caption)
-                            .foregroundStyle(ListeningTheme.warning)
-                    }
+                } label: {
+                    Label(L10n.text(activity.isRunning ? "结束实时活动" : "实时活动"),
+                          systemImage: activity.isRunning ? "stop.circle.fill" : "waveform.circle")
+                        .font(.caption.weight(.semibold))
                 }
+                .tint(activity.isRunning ? ListeningTheme.rose : ListeningTheme.accent)
+                .listeningActionStyle(prominent: activity.isRunning)
+                .buttonBorderShape(.capsule)
+                .disabled(activity.isStopping)
+                .accessibilityLabel(L10n.text(activity.isRunning ? "结束实时活动" : "在锁屏显示今日聆听"))
+                .accessibilityHint(activity.failed ? L10n.text("请刷新今日记录后重试。") : "")
             }
         }
         .onAppear { activity.refreshStatus() }

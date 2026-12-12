@@ -2,6 +2,7 @@ package dev.daipai.podhours.wear;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.WindowInsets;
@@ -10,7 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** 摘要和耳机工具共用圆屏边距，保留大字号下的纵向滚动空间。 */
+/** 摘要和耳机工具共用圆屏边距，提供统一圆角玻璃视觉容器。 */
 final class WatchPage extends ScrollView {
     final LinearLayout content;
 
@@ -19,14 +20,14 @@ final class WatchPage extends ScrollView {
         setFillViewport(true);
         content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER);
-        content.setBackgroundColor(Color.BLACK);
+        content.setGravity(Gravity.CENTER_HORIZONTAL);
+        content.setBackgroundColor(0xFF0B0F14);
         // 圆屏四侧按内接正方形留白，确保首尾按钮滚到边缘时也能完整显示。
         int roundInset = getResources().getConfiguration().isScreenRound()
                 ? (int) Math.ceil(getResources().getDisplayMetrics().widthPixels * (1 - Math.sqrt(0.5)) / 2)
                 : 0;
         int sidePadding = Math.max(dp(16), roundInset);
-        int verticalPadding = Math.max(dp(12), roundInset);
+        int verticalPadding = Math.max(dp(14), roundInset);
         content.setPadding(sidePadding, verticalPadding, sidePadding, verticalPadding);
         addView(content);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -39,14 +40,30 @@ final class WatchPage extends ScrollView {
         }
     }
 
+    LinearLayout card() {
+        LinearLayout box = new LinearLayout(getContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(12), dp(12), dp(12), dp(12));
+        box.setBackground(glassSurface(0xCC18222C, 0x2EFFFFFF, 18));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(8);
+        content.addView(box, params);
+        return box;
+    }
+
     TextView line(String value, int size, int color, int bottom) {
+        return line(content, value, size, color, bottom);
+    }
+
+    TextView line(LinearLayout parent, String value, int size, int color, int bottom) {
         TextView view = new TextView(getContext());
         view.setText(value);
         view.setTextSize(size);
         view.setTextColor(color);
         view.setGravity(Gravity.CENTER);
         view.setPadding(0, 0, 0, dp(bottom));
-        content.addView(view);
+        parent.addView(view);
         return view;
     }
 
@@ -56,9 +73,24 @@ final class WatchPage extends ScrollView {
         button.setSingleLine(false);
         button.setEllipsize(null);
         button.setText(text);
+        button.setTextSize(14);
+        button.setTextColor(Color.WHITE);
+        button.setPadding(dp(14), dp(10), dp(14), dp(10));
+        button.setMinimumHeight(dp(42));
+        button.setBackground(glassSurface(0xD8202C38, 0x38FFFFFF, 22));
         button.setOnClickListener(view -> action.run());
-        content.addView(button, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(5);
+        content.addView(button, params);
         return button;
+    }
+
+    private GradientDrawable glassSurface(int fill, int stroke, int radiusDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(fill);
+        drawable.setCornerRadius(dp(radiusDp));
+        drawable.setStroke(dp(1), stroke);
+        return drawable;
     }
 
     private int dp(int value) {

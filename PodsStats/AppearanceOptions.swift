@@ -79,6 +79,13 @@ struct AppearanceOptions: View {
             }
         }
         .navigationTitle(L10n.text("背景与图标"))
+        .navigationBarTitleDisplayMode(.inline)
+        .scrollContentBackground(.hidden)
+        .background {
+            ListeningTheme.background.ignoresSafeArea()
+            AmbientGlassBackdrop().ignoresSafeArea()
+        }
+        .listeningBarBackground(for: .navigationBar)
         .onAppear { icons.refresh() }
         .onChange(of: scenePhase) { phase in
             if phase == .active { icons.refresh() }

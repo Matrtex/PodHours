@@ -49,17 +49,18 @@ public final class WatchActivity extends Activity {
     }
 
     private void renderSummary(WearSummary summary) {
+        var box = page.card();
         NumberFormat number = NumberFormat.getIntegerInstance();
         long minutes = summary.seconds / 60;
-        page.line(minutes == 0 ? getString(R.string.watch_short_duration)
+        page.line(box, minutes == 0 ? getString(R.string.watch_short_duration)
                         : getString(R.string.watch_duration, number.format(minutes / 60), number.format(minutes % 60)),
-                21, Color.WHITE, 6);
-        page.line(summary.start.equals(summary.end) ? summary.start : getString(R.string.watch_range, summary.start, summary.end),
-                12, 0xFFC6D1CC, 8);
-        page.line(getString(R.string.watch_active_days, number.format(summary.activeDays)), 14, Color.WHITE, 3);
-        page.line(getString(R.string.watch_sessions, number.format(summary.sessions)), 14, Color.WHITE, 3);
+                21, 0xFF7CE8D3, 4);
+        page.line(box, summary.start.equals(summary.end) ? summary.start : getString(R.string.watch_range, summary.start, summary.end),
+                12, 0xFF9AA7B8, 8);
+        page.line(box, getString(R.string.watch_active_days, number.format(summary.activeDays)), 14, Color.WHITE, 3);
+        page.line(box, getString(R.string.watch_sessions, number.format(summary.sessions)), 14, Color.WHITE, 3);
         if (summary.averageDb != null) {
-            page.line(getString(R.string.watch_average_level, number.format(summary.averageDb)), 14, Color.WHITE, 3);
+            page.line(box, getString(R.string.watch_average_level, number.format(summary.averageDb)), 14, Color.WHITE, 0);
         }
     }
 

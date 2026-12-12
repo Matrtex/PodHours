@@ -1,10 +1,11 @@
 package dev.daipai.podhours;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
@@ -23,20 +24,21 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
-import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.core.content.ContextCompat;
 import androidx.core.util.Consumer;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import androidx.window.java.layout.WindowInfoTrackerCallbackAdapter;
 import androidx.window.layout.DisplayFeature;
 import androidx.window.layout.FoldingFeature;
 import androidx.window.layout.WindowInfoTracker;
 import androidx.window.layout.WindowLayoutInfo;
-import androidx.webkit.WebViewAssetLoader;
 import java.io.ByteArrayInputStream;
+import java.util.Collections;
 
 public final class MainActivity extends Activity {
     private static final String HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
@@ -44,13 +46,13 @@ public final class MainActivity extends Activity {
     private static final int OPEN_HEALTH_FILE = 40;
 
     private FrameLayout panes;
-    private LinearLayout reportPane;
+    private FrameLayout reportPane;
     private ScrollView outputPane;
     private TextView outputSummary;
-    private TextView dialogSummary;
     private WebView reportView;
     private ReportFileSaver reportSaver;
     private AudioOutputBridge audioBridge;
+    private WearReportSync wearSync;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileChooser;
     private FoldingFeature fold;
@@ -86,37 +88,15 @@ public final class MainActivity extends Activity {
         reportView = new WebView(this);
         reportSaver = new ReportFileSaver(this);
         audioBridge = new AudioOutputBridge(this);
-        reportPane = new LinearLayout(this);
-        reportPane.setOrientation(LinearLayout.VERTICAL);
-        FrameLayout toolbar = new FrameLayout(this);
-        LinearLayout tools = new LinearLayout(this);
-        WearReportSync wear = new WearReportSync(this);
-        ImageButton watch = new ImageButton(this);
-        watch.setImageResource(R.drawable.ic_watch);
-        watch.setContentDescription(getString(R.string.watch_sync_action));
-        if (Build.VERSION.SDK_INT >= 26) watch.setTooltipText(getString(R.string.watch_sync_action));
-        watch.setOnClickListener(view -> {
-            String page = reportView.getUrl();
-            if (page != null && isReportOrigin(Uri.parse(page))) {
-                reportView.evaluateJavascript(
-                        "typeof window.podHoursWearSummary === 'function' ? window.podHoursWearSummary() : null",
-                        value -> wear.chooseWatch(WearSummary.read(value)));
-            }
-        });
-        tools.addView(watch, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        ImageButton outputs = new ImageButton(this);
-        outputs.setImageResource(android.R.drawable.ic_lock_silent_mode_off);
-        outputs.setContentDescription(getString(R.string.audio_outputs));
-        if (Build.VERSION.SDK_INT >= 26) outputs.setTooltipText(getString(R.string.audio_outputs));
-        outputs.setOnClickListener(view -> showOutputs());
-        tools.addView(outputs, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        toolbar.addView(tools, new FrameLayout.LayoutParams(-2, -2, Gravity.END));
-        reportPane.addView(toolbar);
-        reportPane.addView(reportView, new LinearLayout.LayoutParams(-1, 0, 1));
+        wearSync = new WearReportSync(this);
+
+        reportPane = new FrameLayout(this);
+        reportPane.addView(reportView, new FrameLayout.LayoutParams(-1, -1));
         panes.addView(reportPane);
 
         outputSummary = outputText();
         outputPane = new ScrollView(this);
+        outputPane.setPadding(dp(16), dp(16), dp(16), dp(16));
         outputPane.addView(outputSummary);
         outputPane.setVisibility(View.GONE);
         panes.addView(outputPane);
@@ -139,8 +119,18 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        reportSaver.install(reportView, "https://" + HOST);
-        audioBridge.install(reportView, "https://" + HOST, () -> refreshOutputs(false));
+
+        String origin = "https://" + HOST;
+        reportSaver.install(reportView, origin);
+        audioBridge.install(reportView, origin, () -> refreshOutputs(false));
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(reportView, "PodHoursWear", Collections.singleton(origin),
+                    (web, message, source, mainFrame, reply) -> {
+                        if (!mainFrame || !origin.equals(source.toString())) return;
+                        wearSync.chooseWatch(WearSummary.read(message.getData()));
+                    });
+        }
+
         reportView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -151,7 +141,7 @@ public final class MainActivity extends Activity {
                     if (response != null) return response;
                 }
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
-                        java.util.Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+                        Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
             }
 
             @Override
@@ -312,32 +302,25 @@ public final class MainActivity extends Activity {
     }
 
     private TextView outputText() {
-        TextView label = new TextView(this);
-        label.setTextSize(16);
-        label.setPadding(dp(20), dp(20), dp(20), dp(20));
-        return label;
-    }
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        GradientDrawable card = new GradientDrawable();
+        card.setCornerRadius(dp(20));
+        card.setColor(dark ? 0xB8182028 : 0xD4FFFFFF);
+        card.setStroke(dp(1), dark ? 0x26FFFFFF : 0x220E282A);
 
-    private void showOutputs() {
-        dialogSummary = outputText();
-        ScrollView content = new ScrollView(this);
-        content.addView(dialogSummary);
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.audio_outputs)
-                .setView(content)
-                .setPositiveButton(R.string.close, null)
-                .setNeutralButton(R.string.refresh, null)
-                .create();
-        dialog.setOnDismissListener(ignored -> dialogSummary = null);
-        dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view -> refreshOutputs(false));
-        refreshOutputs(false);
+        TextView label = new TextView(this);
+        label.setTextSize(15);
+        label.setLineSpacing(dp(4), 1f);
+        label.setTextColor(dark ? 0xFFF3F6FA : 0xFF101F22);
+        label.setPadding(dp(20), dp(20), dp(20), dp(20));
+        label.setBackground(card);
+        return label;
     }
 
     private void refreshOutputs(boolean changed) {
         String result = audioBridge.update(new AudioOutputs(audio), changed);
         outputSummary.setText(result);
-        if (dialogSummary != null) dialogSummary.setText(result);
     }
 
     private int dp(int value) {

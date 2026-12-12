@@ -253,6 +253,7 @@ struct LeaderboardView: View {
     @AppStorage(LeaderboardSync.enabledKey) private var automaticallySync = false
     @State private var scope = LeaderboardScope.month
     @State private var board: LeaderboardBoard?
+    @State private var insights: CloudListeningInsights?
     @State private var entry: LeaderboardEntry?
     @State private var hasToken = false
     @State private var nickname = UserDefaults.standard.string(forKey: "preferences.nickname") ?? ""
@@ -287,6 +288,9 @@ struct LeaderboardView: View {
             .disabled(working)
             if let board {
                 ListeningHeading(title: scope.title, subtitle: "\(board.period) · UTC")
+                if let summary = insights?.periods[scope.rawValue] {
+                    cloudSummaryCard(summary)
+                }
                 if let entry {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(L10n.text("我的排名")).font(.headline)
@@ -327,6 +331,7 @@ struct LeaderboardView: View {
         }
         .navigationTitle(L10n.text("排行榜"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .listeningBarBackground(for: .navigationBar)
         .task(id: scope) {
             board = nil
@@ -412,6 +417,37 @@ struct LeaderboardView: View {
         .listeningPanel()
     }
 
+    @ViewBuilder
+    private func cloudSummaryCard(_ value: CloudListeningInsights.Period) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.text("云端公开汇总"))
+                .font(.headline)
+            ListeningMetrics(values: summaryValues(for: value))
+            if value.averageMinutes == nil {
+                Text(L10n.text("有至少 10 人参榜时显示群体统计。"))
+                    .font(.caption)
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
+        }
+        .listeningPanel()
+    }
+
+    private func summaryValues(for value: CloudListeningInsights.Period) -> [(label: String, value: String)] {
+        var rows: [(String, String)] = [
+            (L10n.text("参与人数"), value.participants.formatted(.number.locale(L10n.locale)))
+        ]
+        if let average = value.averageMinutes {
+            rows.append((L10n.text("平均聆听"), Fmt.hm(average * 60)))
+        }
+        if let median = value.medianMinutes {
+            rows.append((L10n.text("中位数"), Fmt.hm(median * 60)))
+        }
+        if let p90 = value.p90Minutes {
+            rows.append((L10n.text("第 90 百分位"), Fmt.hm(Double(p90) * 60)))
+        }
+        return rows
+    }
+
     private func entryRow(_ value: LeaderboardEntry) -> some View {
         HStack(spacing: 12) {
             Text("#\(value.rank)").font(.subheadline.weight(.semibold)).monospacedDigit()
@@ -456,6 +492,9 @@ struct LeaderboardView: View {
             let updatedBoard = try await LeaderboardAPI.board(scope)
             if board?.period != updatedBoard.period || token == nil { entry = nil }
             board = updatedBoard
+            if let fetchedInsights = try? await CloudListeningInsights.fetch() {
+                insights = fetchedInsights
+            }
             guard let token else { return }
             let membership = try await LeaderboardAPI.membership(scope, token: token)
             guard membership.period == updatedBoard.period else { throw LeaderboardError.periodChanged }

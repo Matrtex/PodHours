@@ -256,6 +256,13 @@ struct SettingsBackupView: View {
         }
         .disabled(importURL != nil)
         .navigationTitle(L10n.text("设置备份"))
+        .navigationBarTitleDisplayMode(.inline)
+        .scrollContentBackground(.hidden)
+        .background {
+            ListeningTheme.background.ignoresSafeArea()
+            AmbientGlassBackdrop().ignoresSafeArea()
+        }
+        .listeningBarBackground(for: .navigationBar)
         .task(id: importURL) {
             if let url = importURL { await prepareRestore(url) }
         }

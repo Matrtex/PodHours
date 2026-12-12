@@ -83,49 +83,112 @@ struct StatsTabView: View {
         let request = device.map {
             Request(device: $0.id, range: bounds(device: $0), refresh: revision, period: period, coverageStart: coverageStart)
         }
-        return ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
-            ListeningHeading(title: L10n.text("聆听报告"))
-            if let first = combined?.first, let device, let request {
-                filters(device: device, earliest: first)
-                if let report {
-                    let isUpdating = report.request != request
-                    Group {
-                        reportContent(report, isUpdating: isUpdating)
+        return NavigationStack {
+            ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
+                ListeningHeading(title: L10n.text("聆听报告"))
+                insightsQuickHub(report: report, isUpdating: report?.request != request)
+                if let first = combined?.first, let device, let request {
+                    filters(device: device, earliest: first)
+                    if let report {
+                        let isUpdating = report.request != request
+                        Group {
+                            reportContent(report, isUpdating: isUpdating)
+                        }
+                        .disabled(isUpdating)
+                    } else {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 112)
+                            .tint(ListeningTheme.accent)
                     }
-                    .disabled(isUpdating)
                 } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, minHeight: 112)
-                        .tint(ListeningTheme.accent)
+                    ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar", tint: ListeningTheme.mint)
                 }
-            } else {
-                ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar", tint: ListeningTheme.mint)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .listeningBarBackground(for: .tabBar)
+            .coordinateSpace(name: reportViewport)
+            .background {
+                GeometryReader { geometry in
+                    Color.clear
+                        .onAppear { viewportHeight = geometry.size.height }
+                        .onChange(of: geometry.size.height) { viewportHeight = $0 }
+                }
+            }
+            .task(id: request) {
+                if let device, let request {
+                    await load(device, request: request)
+                } else {
+                    report = nil
+                }
+            }
+            .fullScreenCover(item: $day) { day in
+                DayDetailView(stats: day.stats, date: day.date)
+            }
+            .sheet(isPresented: $showShare) {
+                if let report {
+                    ShareReportView(report: report.current, title: preferences.name(for: report.current),
+                                    lifetime: report.lifetime)
+                }
             }
         }
-        .coordinateSpace(name: reportViewport)
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear { viewportHeight = geometry.size.height }
-                    .onChange(of: geometry.size.height) { viewportHeight = $0 }
+    }
+
+    @ViewBuilder
+    private func insightsQuickHub(report: ReportSnapshot?, isUpdating: Bool) -> some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
+        LazyVGrid(columns: columns, spacing: 10) {
+            if let combined {
+                NavigationLink {
+                    AnnualReportView(combined: combined, devices: devices)
+                } label: {
+                    insightHubTile(L10n.text("年度报告"), symbol: "calendar.badge.clock", tint: ListeningTheme.rose)
+                }
+                .buttonStyle(ListeningPressStyle())
+            }
+            NavigationLink {
+                HealthCorrelationView(listening: combined)
+            } label: {
+                insightHubTile(L10n.text("健康关联分析"), symbol: "heart.text.square", tint: ListeningTheme.mint)
+            }
+            .buttonStyle(ListeningPressStyle())
+            NavigationLink {
+                LeaderboardView(combined: combined)
+            } label: {
+                insightHubTile(L10n.text("排行榜"), symbol: "trophy", tint: ListeningTheme.amber)
+            }
+            .buttonStyle(ListeningPressStyle())
+            if let report, report.current.totalSeconds > 0, !isUpdating {
+                ListeningAnalysisButton(report: report.current, history: report.lifetime,
+                                        range: report.request.range, previousSeconds: report.previous) {
+                    insightHubTile(L10n.text("聆听分析"), symbol: "sparkles", tint: ListeningTheme.blue)
+                }
+                .buttonStyle(ListeningPressStyle())
+                .id(report.request)
             }
         }
-        .task(id: request) {
-            if let device, let request {
-                await load(device, request: request)
-            } else {
-                report = nil
-            }
+    }
+
+    private func insightHubTile(_ title: String, symbol: String, tint: Color) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ListeningTheme.text)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 2)
+            Image(systemName: "chevron.forward")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(ListeningTheme.secondary)
+                .accessibilityHidden(true)
         }
-        .fullScreenCover(item: $day) { day in
-            DayDetailView(stats: day.stats, date: day.date)
-        }
-        .sheet(isPresented: $showShare) {
-            if let report {
-                ShareReportView(report: report.current, title: preferences.name(for: report.current),
-                                lifetime: report.lifetime)
-            }
-        }
+        .listeningPanel(padding: 12, cornerRadius: 18)
+        .contentShape(Rectangle())
     }
 
     private func bounds(device: DeviceStats) -> Range<Date> {
@@ -276,13 +339,6 @@ struct StatsTabView: View {
         let days = dayCount(range)
         reportSummary(report, isUpdating: isUpdating)
         if current.totalSeconds > 0 {
-            if !isUpdating {
-                ListeningAnalysisButton(report: current, history: report.lifetime, range: range,
-                                        previousSeconds: report.previous)
-                    .tint(ListeningTheme.mint)
-                    .listeningActionStyle()
-                    .id(report.request)
-            }
             if !report.milestones.achievements.isEmpty {
                 ListeningMilestonesView(milestones: report.milestones)
             }

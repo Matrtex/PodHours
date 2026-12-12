@@ -259,10 +259,6 @@ struct SettingsView: View {
             ProfileEditor()
             if let combined {
                 PersonalRecords(stats: combined)
-                navigationRow("年度报告", symbol: "calendar.badge.clock", tint: ListeningTheme.rose) {
-                    AnnualReportView(combined: combined, devices: devices)
-                }
-                .listeningPanel(padding: 12)
             }
             VStack(alignment: .leading, spacing: 13) {
                 settingsHeading(L10n.text("数据来源"), symbol: "heart.text.square", tint: ListeningTheme.mint)
@@ -295,31 +291,14 @@ struct SettingsView: View {
                 }
                 Text(L10n.text("在 iPhone 健康 App 的个人资料页导出全部健康数据。导入后可单独查看该文件，数据仅存储在本机。"))
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
-            }
-            .listeningPanel()
-            VStack(spacing: 0) {
+                Divider()
                 navigationRow("权限管理", symbol: "hand.raised", tint: ListeningTheme.blue) {
                     PermissionSettingsView(requestingPermissions: $requestingPermissions)
                 }
-                Divider()
-                navigationRow("排行榜", symbol: "trophy", tint: ListeningTheme.amber) {
-                    LeaderboardView(combined: combined)
-                }
-                Divider()
-                navigationRow("每日聆听总结", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
-                Divider()
-                navigationRow("健康关联分析", symbol: "heart.text.square", tint: ListeningTheme.mint) {
-                    HealthCorrelationView(listening: combined)
-                }
-                Divider()
-                navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
-                Divider()
-                navigationRow("小组件预览", symbol: "rectangle.grid.1x2", tint: ListeningTheme.mint) { WidgetPreviewView() }
-                Divider()
-                navigationRow("整理今日概览", symbol: "rectangle.3.group", tint: ListeningTheme.amber) { DailyLayoutView() }
             }
-            .listeningPanel(padding: 12)
-            VStack(alignment: .leading, spacing: 13) {
+            .listeningPanel()
+
+            VStack(alignment: .leading, spacing: 12) {
                 settingsHeading(L10n.text("外观与语言"), symbol: "paintpalette", tint: ListeningTheme.rose)
                 Picker(L10n.text("主题"), selection: $preferences.theme) {
                     ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
@@ -327,15 +306,15 @@ struct SettingsView: View {
                 ListeningLanguagePicker(title: L10n.text("语言"), selection: $preferences.language)
                 Divider()
                 navigationRow("背景与图标", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
+                Divider()
+                navigationRow("整理今日概览", symbol: "rectangle.3.group", tint: ListeningTheme.amber) { DailyLayoutView() }
+                Divider()
+                navigationRow("小组件预览", symbol: "rectangle.grid.1x2", tint: ListeningTheme.mint) { WidgetPreviewView() }
             }
             .listeningPanel()
+
             VStack(alignment: .leading, spacing: 11) {
-                Picker(L10n.text("计入聆听空档"), selection: $countedGap) {
-                    Text(L10n.text("关闭")).tag(0)
-                    ForEach([30, 60, 120, 180], id: \.self) { seconds in
-                        Text(L10n.format("%lld 秒", Int64(seconds))).tag(seconds)
-                    }
-                }
+                settingsHeading(L10n.text("每日时长目标"), symbol: "bell.badge", tint: ListeningTheme.amber)
                 Toggle(L10n.text("每日时长目标"), isOn: Binding(
                     get: { preferences.dailyLimit > 0 },
                     set: { preferences.dailyLimit = $0 ? 60 : 0 }
@@ -343,15 +322,26 @@ struct SettingsView: View {
                 if preferences.dailyLimit > 0 {
                     Stepper(Fmt.hm(Double(preferences.dailyLimit) * 60), value: $preferences.dailyLimit, in: 15...1440, step: 15)
                 }
+                Picker(L10n.text("计入聆听空档"), selection: $countedGap) {
+                    Text(L10n.text("关闭")).tag(0)
+                    ForEach([30, 60, 120, 180], id: \.self) { seconds in
+                        Text(L10n.format("%lld 秒", Int64(seconds))).tag(seconds)
+                    }
+                }
+                Divider()
+                navigationRow("每日聆听总结", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
             }
             .listeningPanel()
-            VStack(alignment: .leading, spacing: 6) {
+
+            VStack(alignment: .leading, spacing: 8) {
                 settingsHeading("PodsStats", symbol: "waveform", tint: ListeningTheme.blue)
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                     Text(L10n.format("版本 %@", version)).font(.caption).foregroundStyle(ListeningTheme.secondary)
                 }
                 Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
                     .font(.subheadline)
+                Divider()
+                navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
                 Divider()
                 navigationRow("意见反馈", symbol: "bubble.left", tint: ListeningTheme.mint) { FeedbackView() }
                 Divider()

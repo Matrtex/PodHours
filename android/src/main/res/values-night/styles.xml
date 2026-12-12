@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="PodHours" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorBackground">#101113</item>
+        <item name="android:colorBackground">#0B0F14</item>
         <item name="android:statusBarColor">?android:attr/colorBackground</item>
-        <item name="android:imageButtonStyle">@style/ToolbarButton</item>
     </style>
 </resources>

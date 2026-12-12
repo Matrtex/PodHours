@@ -4,25 +4,26 @@ import UIKit
 enum ListeningTheme {
     private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
     static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
+
     static var background: Color {
-        lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf6f5f2, 0x121517, indigo: 0x10142a)
+        lavender ? adaptive(0xf4effa, 0x140e1a) : adaptive(0xeef3f6, 0x0b0f14, indigo: 0x0e1326)
     }
-    static var surface: Color { adaptive(0xffffff, 0x1c2022, indigo: 0x1b2140) }
-    static var border: Color { adaptive(0xe3e5e3, 0x343b3e, indigo: 0x515b8c) }
-    static var text: Color { adaptive(0x1a2021, 0xf3f5f5, indigo: 0xf2f3ff) }
-    static var secondary: Color { adaptive(0x515c5f, 0xb8c2c4, indigo: 0xbfc7e7) }
+    static var surface: Color { adaptive(0xffffff, 0x161b22, indigo: 0x181f3d) }
+    static var border: Color { adaptive(0xd4dde2, 0x2d3540, indigo: 0x4b568a) }
+    static var text: Color { adaptive(0x101f22, 0xf3f6fa, indigo: 0xf2f3ff) }
+    static var secondary: Color { adaptive(0x4b5e63, 0x9aa7b8, indigo: 0xbfc7e7) }
     static var accent: Color {
-        if aurora { return adaptive(0x14685d, 0x88f3d6) }
-        if lavender { return adaptive(0x643da3, 0xd4b1fa) }
-        return adaptive(0x1c665f, 0x9bddd2, indigo: 0xa8b7ff)
+        if aurora { return adaptive(0x0c7b6d, 0x7ce8d3) }
+        if lavender { return adaptive(0x6b42ad, 0xd8b4fe) }
+        return adaptive(0x087a69, 0x7ce8d3, indigo: 0x9cb0ff)
     }
-    static var accentFill: Color { accent.opacity(0.13) }
+    static var accentFill: Color { accent.opacity(0.14) }
     static var calendarHigh: Color { accent }
-    static let warning = adaptive(0xa34512, 0xffb889)
-    static let rose = adaptive(0xa62b5a, 0xff94bb)
-    static let amber = adaptive(0x895105, 0xffca72)
-    static let mint = adaptive(0x146c5a, 0x73edcb)
-    static let blue = adaptive(0x3459a9, 0x98b7ff)
+    static let warning = adaptive(0xb84114, 0xffb380)
+    static let rose = adaptive(0xb02759, 0xff8fbb)
+    static let amber = adaptive(0x9a5804, 0xffcb6b)
+    static let mint = adaptive(0x0b7b66, 0x7ce8d3)
+    static let blue = adaptive(0x2d58b2, 0x8bb4ff)
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32, indigo: UInt32? = nil) -> Color {
         let selected = indigo.flatMap { color in
@@ -58,7 +59,7 @@ struct ListeningPage<Content: View>: View {
 
     private var scroller: some View {
         GeometryReader { viewport in
-            let horizontalPadding: CGFloat = horizontalSize == .regular ? 32 : 20
+            let horizontalPadding: CGFloat = horizontalSize == .regular ? 32 : 18
             let pageWidth = min(viewport.size.width, horizontalSize == .regular ? maximumWidth : 640)
             ScrollView {
                 if let loadingMessage {
@@ -68,12 +69,12 @@ struct ListeningPage<Content: View>: View {
                         .padding(.horizontal, horizontalPadding)
                         .frame(maxWidth: .infinity, minHeight: viewport.size.height, alignment: .center)
                 } else {
-                    LazyVStack(alignment: .leading, spacing: 18) {
+                    LazyVStack(alignment: .leading, spacing: 16) {
                         content()
                     }
                     .environment(\.listeningContentWidth, max(0, pageWidth - horizontalPadding * 2))
                     .padding(.horizontal, horizontalPadding)
-                    .padding(.top, 16)
+                    .padding(.top, 14)
                     .padding(.bottom, 32)
                     .frame(maxWidth: pageWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
@@ -123,11 +124,12 @@ private struct ListeningBackdrop: View {
         GeometryReader { geometry in
             ZStack {
                 ListeningTheme.background
+                AmbientGlassBackdrop()
                 if let page, pages.split(separator: ",").contains(Substring(page.rawValue)),
                    let image = UIImage(data: photo) {
                     Image(uiImage: image).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipped().opacity(colorScheme == .dark ? 0.27 : 0.21)
+                        .clipped().opacity(colorScheme == .dark ? 0.28 : 0.22)
                 } else if ListeningTheme.aurora {
                     AuroraBackdrop()
                 }
@@ -138,20 +140,32 @@ private struct ListeningBackdrop: View {
     }
 }
 
-struct ListeningHeading: View {
+struct ListeningHeading<Trailing: View>: View {
     let title: String
     var subtitle: String? = nil
+    @ViewBuilder var trailing: () -> Trailing
+
+    init(title: String, subtitle: String? = nil, @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }) {
+        self.title = title
+        self.subtitle = subtitle
+        self.trailing = trailing
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title)
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .accessibilityAddTraits(.isHeader)
-            if let subtitle {
-                Text(subtitle).font(.subheadline).foregroundStyle(ListeningTheme.secondary)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 2)
     }
 }
@@ -162,26 +176,16 @@ extension View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    func listeningPanel(padding: CGFloat = 16) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        return frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .background(ListeningTheme.surface, in: shape)
-            .overlay { shape.strokeBorder(ListeningTheme.border.opacity(0.75)).allowsHitTesting(false) }
+    func listeningPanel(padding: CGFloat = 18, cornerRadius: CGFloat = 24) -> some View {
+        modifier(ListeningPanelModifier(padding: padding, cornerRadius: cornerRadius))
     }
 
-    func listeningSummaryPanel(_ tint: Color, highlight: Color) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        return frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background {
-                shape.fill(ListeningTheme.surface)
-                    .overlay {
-                        shape.fill(LinearGradient(colors: [tint.opacity(0.18), highlight.opacity(0.07), .clear],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    }
-            }
-            .overlay { shape.strokeBorder(tint.opacity(0.25)).allowsHitTesting(false) }
+    func listeningSummaryPanel(_ tint: Color, highlight: Color, cornerRadius: CGFloat = 24) -> some View {
+        modifier(ListeningSummaryPanelModifier(tint: tint, highlight: highlight, cornerRadius: cornerRadius))
+    }
+
+    func listeningGlassControl(tint: Color = ListeningTheme.accent, selected: Bool = false) -> some View {
+        modifier(ListeningGlassControlModifier(tint: tint, selected: selected))
     }
 
     @ViewBuilder
@@ -190,7 +194,7 @@ extension View {
         if #available(iOS 26, *) {
             self
         } else {
-            toolbarBackground(ListeningTheme.surface, for: placement)
+            toolbarBackground(.ultraThinMaterial, for: placement)
                 .toolbarBackground(.visible, for: placement)
         }
     }
@@ -201,6 +205,119 @@ extension View {
 
     func listeningSegmentedPicker() -> some View {
         modifier(ListeningSegmentedPicker())
+    }
+}
+
+/// 液态玻璃内容卡片容器：通透半透明材质 + 镜面高光渐变描边 + 柔和阴影。
+private struct ListeningPanelModifier: ViewModifier {
+    let padding: CGFloat
+    let cornerRadius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let isDark = colorScheme == .dark
+        let specularTop = Color.white.opacity(isDark ? 0.22 : 0.85)
+        let specularBottom = ListeningTheme.border.opacity(isDark ? 0.35 : 0.45)
+
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background {
+                if reduceTransparency {
+                    shape.fill(ListeningTheme.surface)
+                } else {
+                    shape.fill(.ultraThinMaterial)
+                        .overlay {
+                            shape.fill(ListeningTheme.surface.opacity(isDark ? 0.36 : 0.44))
+                        }
+                }
+            }
+            .overlay {
+                shape.strokeBorder(
+                    LinearGradient(colors: [specularTop, specularBottom],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+            }
+            .shadow(color: Color.black.opacity(isDark ? 0.26 : 0.06), radius: 16, y: 6)
+    }
+}
+
+/// 焦点的液态玻璃主卡片：融入主题双色弥散光泽与更强高光边框。
+private struct ListeningSummaryPanelModifier: ViewModifier {
+    let tint: Color
+    let highlight: Color
+    let cornerRadius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let isDark = colorScheme == .dark
+        let specularTop = Color.white.opacity(isDark ? 0.32 : 0.92)
+
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background {
+                Group {
+                    if reduceTransparency {
+                        shape.fill(ListeningTheme.surface)
+                    } else {
+                        shape.fill(.thinMaterial)
+                            .overlay {
+                                shape.fill(ListeningTheme.surface.opacity(isDark ? 0.28 : 0.38))
+                            }
+                    }
+                }
+                .overlay {
+                    shape.fill(
+                        LinearGradient(
+                            colors: [tint.opacity(isDark ? 0.20 : 0.15),
+                                     highlight.opacity(isDark ? 0.08 : 0.05),
+                                     .clear],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                }
+            }
+            .overlay {
+                shape.strokeBorder(
+                    LinearGradient(colors: [specularTop, tint.opacity(0.32)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+            }
+            .shadow(color: tint.opacity(isDark ? 0.14 : 0.09), radius: 20, y: 8)
+    }
+}
+
+/// 液态玻璃胶囊芯片修饰符：在 iOS 26 上使用原生 `.glassEffect`，旧版回退为精调胶囊材质。
+private struct ListeningGlassControlModifier: ViewModifier {
+    let tint: Color
+    let selected: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *), !reduceTransparency {
+            content.glassEffect(selected ? .regular.tint(tint.opacity(0.22)) : .regular, in: .capsule)
+        } else {
+            let fill = selected
+                ? tint.opacity(colorScheme == .dark ? 0.24 : 0.16)
+                : ListeningTheme.surface.opacity(reduceTransparency ? 1 : 0.78)
+            content
+                .background(fill, in: Capsule())
+                .overlay {
+                    Capsule().strokeBorder(selected ? tint.opacity(0.5) : ListeningTheme.border.opacity(0.65), lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+        }
     }
 }
 
@@ -292,9 +409,9 @@ struct ListeningPressStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .opacity(configuration.isPressed ? 0.78 : 1)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.8), value: configuration.isPressed)
     }
 }
 
@@ -303,7 +420,7 @@ struct ListeningSummary: View {
     let seconds: Double
     let detail: String?
     var tint = ListeningTheme.text
-    @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 49
+    @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 48
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -315,7 +432,7 @@ struct ListeningSummary: View {
                 ForEach(Fmt.durationParts(seconds), id: \.unit) { part in
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(part.value, format: .number)
-                            .font(.system(size: figureSize, weight: .semibold, design: .rounded))
+                            .font(.system(size: figureSize, weight: .bold, design: .rounded))
                             .foregroundStyle(tint)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -338,7 +455,7 @@ struct ListeningSummary: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
     }
 }
 
@@ -357,12 +474,12 @@ struct ListeningActivityStrip: View {
                 let fraction = buckets[hour] / peak
                 let color = hour < 12 ? tint : highlight
                 Capsule()
-                    .fill(color.opacity(0.19 + 0.72 * fraction))
+                    .fill(color.opacity(0.20 + 0.74 * fraction))
                     .frame(maxWidth: .infinity)
-                    .frame(height: appeared || reduceMotion ? 3 + 21 * CGFloat(fraction) : 3)
+                    .frame(height: appeared || reduceMotion ? 3 + 22 * CGFloat(fraction) : 3)
             }
         }
-        .frame(height: 24)
+        .frame(height: 25)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.42), value: appeared)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: buckets)
         .onAppear { appeared = true }
@@ -376,12 +493,14 @@ struct DurationPanel: View {
     var symbol: String? = nil
     var detail: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var durationSize: CGFloat = 39
+    @ScaledMetric(relativeTo: .largeTitle) private var durationSize: CGFloat = 38
 
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.subheadline.weight(.semibold))
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.secondary)
                 Text(Fmt.hm(seconds))
                     .font(.system(size: durationSize, weight: .bold, design: .rounded))
                     .monospacedDigit()
@@ -396,10 +515,10 @@ struct DurationPanel: View {
 
             if let symbol, !typeSize.isAccessibilitySize {
                 Image(systemName: symbol)
-                    .font(.system(size: 29, weight: .medium))
+                    .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(ListeningTheme.accent)
-                    .frame(width: 58, height: 58)
-                    .background(ListeningTheme.accentFill, in: RoundedRectangle(cornerRadius: 14))
+                    .frame(width: 56, height: 56)
+                    .background(ListeningTheme.accentFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
             }
         }
@@ -444,8 +563,8 @@ struct ListeningEmptyState: View {
             Image(systemName: symbol)
                 .font(.title2)
                 .foregroundStyle(tint)
-                .frame(width: 47, height: 47)
-                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .frame(width: 48, height: 48)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .accessibilityHidden(true)
             Text(title).font(.headline)
             if let detail {
@@ -493,8 +612,8 @@ struct ListeningBars: View {
             ForEach(Array(data.enumerated()), id: \.offset) { _, item in
                 VStack(spacing: 6) {
                     Capsule()
-                        .fill(item.seconds > 0 ? ListeningTheme.accent : ListeningTheme.border)
-                        .frame(height: max(2, height * CGFloat(item.seconds / maximum)))
+                        .fill(item.seconds > 0 ? ListeningTheme.accent : ListeningTheme.border.opacity(0.6))
+                        .frame(height: max(3, height * CGFloat(item.seconds / maximum)))
                         .frame(height: height, alignment: .bottom)
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: item.seconds / maximum)
                     if showsLabels {

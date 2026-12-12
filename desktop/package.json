@@ -28,10 +28,10 @@
     "win": {
       "target": ["portable", "nsis"],
       "icon": "../docs/images/podsstats-icon.png",
-      "artifactName": "PodHours-${version}-windows-${arch}.exe"
+      "artifactName": "PodHours-${version}-windows-x86_64-portable.exe"
     },
     "nsis": {
-      "artifactName": "PodHours-${version}-windows-${arch}-setup.exe",
+      "artifactName": "PodHours-${version}-windows-x86_64-installer.exe",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
@@ -40,7 +40,7 @@
       "icon": "../docs/images/podsstats-icon.png",
       "category": "Utility",
       "syncDesktopName": true,
-      "artifactName": "PodHours-${version}-linux-${arch}.${ext}"
+      "artifactName": "PodHours-${version}-linux-x86_64-portable.${ext}"
     }
   }
 }

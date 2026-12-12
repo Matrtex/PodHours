@@ -21,6 +21,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      APK_VARIANT: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'release' || 'debug' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -34,11 +36,11 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Build Android and Wear OS debug APKs
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        if: env.APK_VARIANT == 'debug'
         working-directory: android
         run: gradle --no-daemon :assembleDebug :wear:assembleDebug
       - name: Build Android and Wear OS release APKs
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: env.APK_VARIANT == 'release'
         working-directory: android
         env:
           PODHOURS_ANDROID_KEYSTORE_BASE64: ${{ secrets.PODHOURS_ANDROID_KEYSTORE_BASE64 }}
@@ -58,15 +60,35 @@ jobs:
           watch_cert=$("$tool" verify --print-certs wear/build/outputs/apk/release/*.apk)
           test "$(grep 'certificate SHA-256 digest:' <<< "$phone_cert")" = \
             "$(grep 'certificate SHA-256 digest:' <<< "$watch_cert")"
-      - name: Upload APK
+      - name: Name distribution APKs
+        id: packages
+        working-directory: android
+        run: |
+          set -euo pipefail
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          mkdir -p build/distribution
+          for platform in android wearos; do
+            module=.
+            if [[ "$platform" == wearos ]]; then
+              module=wear
+            fi
+            files=("$module/build/outputs/apk/$APK_VARIANT/"*.apk)
+            [[ ${#files[@]} == 1 && -f "${files[0]}" ]]
+            version=$("$aapt" dump badging "${files[0]}" | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")
+            [[ -n "$version" ]]
+            stem="PodHours-$version-$platform-universal-$APK_VARIANT"
+            cp -- "${files[0]}" "build/distribution/$stem.apk"
+            printf '%s=%s\n' "$platform" "$stem" >> "$GITHUB_OUTPUT"
+          done
+      - name: Upload Android APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: PodHours-Android
-          path: android/build/outputs/apk/*/*.apk
+          name: ${{ steps.packages.outputs.android }}
+          path: android/build/distribution/${{ steps.packages.outputs.android }}.apk
           if-no-files-found: error
       - name: Upload Wear OS APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: PodHours-WearOS
-          path: android/wear/build/outputs/apk/*/*.apk
+          name: ${{ steps.packages.outputs.wearos }}
+          path: android/build/distribution/${{ steps.packages.outputs.wearos }}.apk
           if-no-files-found: error

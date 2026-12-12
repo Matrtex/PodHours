@@ -19,13 +19,11 @@ jobs:
             destination: generic/platform=macOS
             runner: macos-26
             arch: arm64
-            artifact: PodHours-macOS-Apple-Silicon-arm64
           - scheme: PodsStatsMac
             sdk: macosx
             destination: generic/platform=macOS
             runner: macos-15-intel
             arch: x86_64
-            artifact: PodHours-macOS-Intel-x86_64
           - scheme: PodsStatsVision
             sdk: xros
             destination: generic/platform=visionOS
@@ -56,10 +54,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
       - name: Package and verify native macOS disk image
         if: matrix.sdk == 'macosx'
-        run: bash tools/package_macos.sh "${{ matrix.arch }}" "build/${{ matrix.artifact }}.dmg"
+        id: package
+        run: |
+          set -euo pipefail
+          info=build/DD/Build/Products/Release/PodsStatsMac.app/Contents/Info.plist
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$info")
+          stem="PodHours-$version-macos-${{ matrix.arch }}-installer"
+          bash tools/package_macos.sh "${{ matrix.arch }}" "build/$stem.dmg"
+          echo "stem=$stem" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.sdk == 'macosx'
         with:
-          name: ${{ matrix.artifact }}
-          path: build/${{ matrix.artifact }}.dmg
+          name: ${{ steps.package.outputs.stem }}
+          path: build/${{ steps.package.outputs.stem }}.dmg
           if-no-files-found: error

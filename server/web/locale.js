@@ -89,7 +89,7 @@ AirPods 清洁指南|AirPods cleaning guide|AirPods 清潔指南|دليل تنظ
 更改网页配色|Change website theme|更改網頁配色|تغيير مظهر الموقع
 网页配色|Website theme|網頁配色|مظهر الموقع
 跟随设备|Follow system|跟隨裝置|حسب إعداد الجهاز
-纯白|Pure white|純白|أبيض ناصع
+浅色|Light|淺色|فاتح
 石墨|Graphite|石墨|جرافيت
 深海|Deep sea|深海|أعماق البحر
 暮色|Twilight|暮色|الشفق
@@ -304,6 +304,15 @@ PodHours 支持哪些记录？|Which records does PodHours support?|PodHours 支
 浏览器未能授予音频输出访问权限。|The browser could not grant access to an audio output.|瀏覽器未能授予音訊輸出存取權限。|تعذّر على المتصفح منح إذن الوصول إلى مخرج الصوت.
 Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件。|Android does not expose headphone listening history. You can import an Apple Health export.|Android 未開放耳機聆聽記錄介面。可匯入 Apple 健康匯出檔案。|لا يوفّر Android واجهة لسجل الاستماع عبر سماعات الرأس. يمكنك استيراد ملف من Apple Health.
 无法保存报告。请更新 Android System WebView 或缩小文件。|Couldn't save the report. Update Android System WebView or try a smaller file.|無法儲存報告。請更新 Android System WebView 或縮小檔案。|تعذّر حفظ التقرير. حدّث Android System WebView أو جرّب ملفًا أصغر.
+同步到手表|Sync to watch|同步至手錶|المزامنة مع الساعة
+同步手表|Sync watch|同步手錶|مزامنة الساعة
+冬日雪景|Winter snowfall|冬日雪景|تساقط الثلوج الشتوي
+已有可查看的聆听报告|Listening report ready|已有可檢視的聆聽報告|تقرير الاستماع جاهز
+查看报告|View report|檢視報告|عرض التقرير
+更换文件|Change file|更換檔案|تغيير الملف
+参与人数|Participants|參與人數|المشاركون
+平均时长|Average|平均時長|المتوسط
+中位数|Median|中位數|الوسيط
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];
@@ -350,7 +359,9 @@ function browserLocale() {
 }
 
 export function installLanguage() {
-  const select = document.getElementById('site-language');
+  const picker = document.getElementById('language-picker');
+  const summary = picker.querySelector('summary');
+  const list = picker.querySelector('.language-options');
   const languageName = document.getElementById('language-name');
   const bindings = [];
   // 只注册初始文档内的固定文案，导入数据和目录中的型号不会进入翻译词表。
@@ -370,19 +381,32 @@ export function installLanguage() {
     }
   }
   const title = document.title;
-  select.append(...Object.entries(languages).map(([code, name]) => new Option(name, code)));
+  for (const [code, name] of Object.entries(languages)) {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.dataset.language = code;
+    choice.lang = code;
+    choice.textContent = name;
+    list.append(choice);
+  }
+  const choices = [...list.querySelectorAll('button[data-language]')];
+  let selectedLanguage = '';
   try {
     const saved = localStorage.getItem(localeKey);
-    if (Object.hasOwn(languages, saved)) select.value = saved;
+    if (Object.hasOwn(languages, saved)) selectedLanguage = saved;
   } catch {
     // 隐私模式下仍可切换当前页面的语言。
   }
 
   function apply() {
-    locale = select.value || browserLocale();
+    locale = selectedLanguage || browserLocale();
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
     languageName.textContent = languages[locale];
+    languageName.lang = locale;
+    for (const choice of choices) {
+      choice.setAttribute('aria-pressed', String(choice.dataset.language === selectedLanguage));
+    }
     document.title = t(title);
     for (const update of bindings) update();
     for (const node of document.querySelectorAll('[data-localize-status]')) {
@@ -392,16 +416,51 @@ export function installLanguage() {
     window.dispatchEvent(new Event(localeEvent));
   }
 
-  select.addEventListener('change', () => {
+  list.addEventListener('click', (event) => {
+    const choice = event.target.closest('button[data-language]');
+    if (!choice) return;
+    selectedLanguage = choice.dataset.language;
     try {
-      localStorage.setItem(localeKey, select.value);
+      localStorage.setItem(localeKey, selectedLanguage);
     } catch {
       // 隐私模式下仍可切换当前页面的语言。
     }
     apply();
+    picker.open = false;
+    summary.focus();
   });
+
+  picker.addEventListener('keydown', (event) => {
+    const index = choices.indexOf(event.target);
+    const last = choices.length - 1;
+    let next;
+    switch (event.key) {
+      case 'ArrowDown': next = (index + 1) % choices.length; break;
+      case 'ArrowUp': next = index <= 0 ? last : index - 1; break;
+      case 'Home': if (index >= 0) next = 0; break;
+      case 'End': if (index >= 0) next = last; break;
+      case 'Escape':
+        if (picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          summary.focus();
+        }
+        return;
+      default: return;
+    }
+    if (next === undefined) return;
+    event.preventDefault();
+    picker.open = true;
+    choices[next].focus();
+  });
+
+  function closeOutside(event) {
+    if (picker.open && !picker.contains(event.target)) picker.open = false;
+  }
+  document.addEventListener('pointerdown', closeOutside);
+  document.addEventListener('focusin', closeOutside);
   window.addEventListener('languagechange', () => {
-    if (!select.value) apply();
+    if (!selectedLanguage) apply();
   });
   apply();
 }

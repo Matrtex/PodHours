@@ -15,6 +15,8 @@ struct PlatformReportView: View {
     @State private var customEnd: Date
     @State private var filteredReport: FilteredReport?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     init(device: DeviceStats, anchor: Date, modelOverride: String?, product: HeadphoneCatalog.Product?) {
         self.device = device
@@ -109,12 +111,16 @@ struct PlatformReportView: View {
                         summary(report, selectedDays: filtered?.days)
                         ListeningAnalysisButton(report: report, history: device, range: request?.range,
                                                 previousSeconds: filtered?.previousSeconds)
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedProminent)
+                            .tint(.teal)
                             .id(request)
                             .id(device.id)
                         trend(report)
+                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         ListeningRhythmHeatmap(library: report.library)
+                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         milestones(ListeningMilestones(dailyTotals: report.library.dailyTotals))
+                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         breakdown(L10n.text("来源设备"), values: report.library.sourceTotals)
                     } else {
                         ContentUnavailableView(L10n.text("暂无统计"), systemImage: "chart.bar.xaxis")
@@ -126,6 +132,16 @@ struct PlatformReportView: View {
             .padding(24)
             .frame(maxWidth: 980, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .background {
+            ZStack {
+                Color.clear
+                RadialGradient(colors: [Color.teal.opacity(colorScheme == .dark ? 0.16 : 0.10), .clear],
+                               center: .topTrailing, startRadius: 10, endRadius: 500)
+                RadialGradient(colors: [Color.blue.opacity(colorScheme == .dark ? 0.12 : 0.07), .clear],
+                               center: .bottomLeading, startRadius: 10, endRadius: 460)
+            }
+            .ignoresSafeArea()
         }
         .toolbar {
             Button {
@@ -217,14 +233,35 @@ struct PlatformReportView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 12)
-                .background(metric.color.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .background {
+                    let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    Group {
+                        if reduceTransparency {
+                            shape.fill(metric.color.opacity(0.12))
+                        } else {
+                            shape.fill(.ultraThinMaterial)
+                                .overlay {
+                                    shape.fill(
+                                        LinearGradient(colors: [metric.color.opacity(0.16), .clear],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                                    )
+                                }
+                        }
+                    }
+                }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(metric.color.opacity(0.18))
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(colors: [Color.white.opacity(colorScheme == .dark ? 0.24 : 0.78),
+                                                    metric.color.opacity(0.26)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            lineWidth: 1
+                        )
                         .allowsHitTesting(false)
                 }
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.18 : 0.05), radius: 12, y: 4)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -300,6 +337,7 @@ struct PlatformReportView: View {
                     LabeledContent(name, value: duration(seconds))
                 }
             }
+            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
         }
     }
 
@@ -322,6 +360,35 @@ struct PlatformReportView: View {
         if seconds >= 3600 { return "\(seconds / 3600) h \(seconds / 60 % 60) min" }
         if seconds >= 60 { return "\(seconds / 60) min" }
         return "\(seconds) s"
+    }
+}
+
+private struct PlatformGlassCard: ViewModifier {
+    let reduceTransparency: Bool
+    let colorScheme: ColorScheme
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .background {
+                if reduceTransparency {
+                    shape.fill(Color.secondary.opacity(0.08))
+                } else {
+                    shape.fill(.ultraThinMaterial)
+                }
+            }
+            .overlay {
+                shape.strokeBorder(
+                    LinearGradient(colors: [Color.white.opacity(colorScheme == .dark ? 0.22 : 0.78),
+                                            Color.secondary.opacity(0.22)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+            }
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.16 : 0.05), radius: 14, y: 5)
     }
 }
 

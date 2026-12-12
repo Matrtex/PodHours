@@ -5,19 +5,30 @@ import UniformTypeIdentifiers
 import FoundationModels
 #endif
 
-struct ListeningAnalysisButton: View {
+struct ListeningAnalysisButton<LabelContent: View>: View {
     private let snapshot: ListeningAnalysisSummary
+    private let labelContent: () -> LabelContent
     @State private var isPresented = false
 
-    init(report: DeviceStats, history: DeviceStats, range: Range<Date>?, previousSeconds: Double?) {
+    init(report: DeviceStats, history: DeviceStats, range: Range<Date>?, previousSeconds: Double?,
+         @ViewBuilder label: @escaping () -> LabelContent) {
         snapshot = ListeningAnalysisSummary(report: report, history: history, range: range, previousSeconds: previousSeconds)
+        labelContent = label
     }
 
     var body: some View {
         Button { isPresented = true } label: {
-            Label(L10n.text("聆听分析"), systemImage: "chart.bar.xaxis")
+            labelContent()
         }
         .sheet(isPresented: $isPresented) { ListeningAnalysisView(summary: snapshot) }
+    }
+}
+
+extension ListeningAnalysisButton where LabelContent == Label<Text, Image> {
+    init(report: DeviceStats, history: DeviceStats, range: Range<Date>?, previousSeconds: Double?) {
+        self.init(report: report, history: history, range: range, previousSeconds: previousSeconds) {
+            Label(L10n.text("聆听分析"), systemImage: "sparkles")
+        }
     }
 }
 
@@ -114,14 +125,29 @@ private struct ListeningAnalysisView: View {
         let attempt = phase.attempt
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 18) {
                     statisticalAnalysis
-                    Divider()
+                        .padding(18)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                .allowsHitTesting(false)
+                        }
                     modelAnalysis
+                        .padding(18)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                .allowsHitTesting(false)
+                        }
                 }
                 .frame(maxWidth: 560, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(24)
+                .padding(22)
             }
             .navigationTitle(L10n.text("聆听分析"))
             .toolbar {

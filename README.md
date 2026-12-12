@@ -28,18 +28,18 @@
 
 ### 在 iPhone 或 iPad 上使用
 
-1. 从 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 下载 `PodsStats.ipa`。发布包采用 ad-hoc 签名，需使用自己的签名配置重签。HealthKit、桌面小组件和 Watch 对签名能力的要求见[构建与签名](docs/BUILD.md)。
+1. 从 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 下载 iOS `.ipa`。发布包采用 ad-hoc 签名，需使用自己的签名配置重签。HealthKit、桌面小组件和 Watch 对签名能力的要求见[构建与签名](docs/BUILD.md)。
 2. 在 iPhone 上打开 App，允许读取「耳机音频暴露」。进入「今天」查看当天聆听时长，点页首日期或两侧箭头切换日期。进入「统计」可筛选耳机和日期范围。
 3. 也可在 iPhone 的「健康 → 个人头像 → 导出所有健康数据」取得 `export.zip`，再到 PodsStats「个人」导入 ZIP 或 XML。已有的导出文件也可在 iPad 上导入。
 
 ### 在 Mac 或 Apple Vision Pro 上使用
 
-Mac 需要 macOS 14 或更高版本。打开苹果菜单 →「关于本机」，按芯片或处理器名称选择安装包。
+Mac 需要 macOS 14 或更高版本。打开苹果菜单 →「关于本机」，按芯片或处理器名称在 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 中选择安装包。
 
-| 「关于本机」所示硬件 | 下载安装包 |
+| 「关于本机」所示硬件 | DMG 架构 |
 | --- | --- |
-| Apple M 系列芯片 | [Apple 芯片版 DMG（arm64）](https://github.com/Matrtex/PodHours/releases/latest/download/PodHours-macOS-Apple-Silicon-arm64.dmg) |
-| Intel 处理器 | [Intel 版 DMG（x86_64）](https://github.com/Matrtex/PodHours/releases/latest/download/PodHours-macOS-Intel-x86_64.dmg) |
+| Apple M 系列芯片 | `arm64` |
+| Intel 处理器 | `x86_64` |
 
 打开 DMG，将 PodsStats 拖到「应用程序」。Mac 和 Vision Pro 都可在工具栏导入 Apple 健康 ZIP 或 XML，然后从侧栏选择耳机、切换统计周期或导出 CSV。Vision Pro 支持 visionOS 1 及以上，还可在授权后读取当前设备能访问的 HealthKit 耳机音频暴露记录。[构建与签名](docs/BUILD.md#构建-macos-和-visionos)
 
@@ -53,7 +53,7 @@ Mac 需要 macOS 14 或更高版本。打开苹果菜单 →「关于本机」�
 
 当前源码包含 Windows、Linux 和 Android 应用。桌面端与 Android 将报告工作台打包到本机，可打开 Apple 健康 ZIP 或 XML。Android 还能查看系统公开的音频输出，在 Surface Duo 和兼容折叠设备的双屏窗口中避开铰链。各平台的数据能力和构建命令见[平台与分发](docs/BUILD.md#平台与分发)。
 
-Windows 同时提供 x64 安装版和便携版。文件名以 `-setup.exe` 结尾的安装版可选安装位置，并可通过系统设置卸载。
+Windows 同时提供 x64 安装版和便携版。安装版 `-installer.exe` 可选安装位置，并可通过系统设置卸载，旧版的安装包使用 `-setup.exe`。便携版可直接运行。各平台的文件名约定见 [构建与签名](docs/BUILD.md#github-actions-与发行)。
 
 Apple Watch 伴侣随 IPA 提供。Wear OS 手表使用独立 APK，配对 Android 手机并导入报告后即可按需发送摘要。安装和同步步骤见[使用指南](docs/USAGE.md#wear-os-手表)。
 

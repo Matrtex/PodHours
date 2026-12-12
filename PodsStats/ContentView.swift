@@ -244,7 +244,6 @@ struct ContentView: View {
                          revision: source == .health ? lastUpdated : backup?.date,
                          coverageStart: source == .health ? health?.coverageStart : nil,
                          selectedID: $selectedDevice, onRefresh: refresh)
-                .listeningBarBackground(for: .tabBar)
         case .devices:
             DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor,
                         revision: source == .health ? lastUpdated : backup?.date, onRefresh: refresh) { device in

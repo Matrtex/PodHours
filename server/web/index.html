@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef3f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
   <meta name="description" content="在浏览器中分析 Apple 健康的耳机聆听数据，浏览耳机型号和公开聆听排行榜。">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="application-name" content="PodHours">
@@ -28,48 +28,62 @@
   <script type="module" data-cfasync="false" src="/assets/app.js"></script>
 </head>
 <body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+  <canvas id="winter-canvas" class="winter-canvas" aria-hidden="true" hidden></canvas>
+
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="PodHours 首页">
+      <a class="brand" href="#import" aria-label="PodHours 首页">
         <img src="/assets/favicon.svg" width="28" height="28" alt="">
         <span>PodHours</span>
       </a>
       <nav class="site-nav" aria-label="主要导航">
-        <a href="#import" id="import-nav" aria-current="location">工作台</a>
+        <a href="#import" id="import-nav" aria-current="page">工作台</a>
         <a href="#report" id="report-nav" hidden>报告</a>
         <a href="#catalog" id="catalog-nav">设备目录</a>
         <a href="#tools" id="tools-nav">耳机工具</a>
         <a href="#leaderboard" id="leaderboard-nav">排行榜</a>
       </nav>
       <div class="header-actions">
+        <button id="wear-sync-button" class="button button-secondary button-small glass-icon-action" type="button" hidden aria-label="同步到手表" title="同步到手表">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V6M9 18v2.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V18"/>
+          </svg>
+          <span>同步手表</span>
+        </button>
         <a class="button button-secondary button-small download-link" href="https://github.com/Matrtex/PodHours/releases/latest" title="下载应用">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5m-5 5V3"/>
           </svg>
           <span>下载应用</span>
         </a>
-        <label class="language-picker">
-          <span class="language-indicator" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <details class="language-picker" id="language-picker">
+          <summary class="language-indicator" aria-label="网页语言" aria-describedby="language-name" title="网页语言">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>
             </svg>
             <span id="language-name" dir="auto"></span>
-          </span>
-          <select id="site-language" class="site-language" aria-label="网页语言" title="网页语言">
-            <option value="">跟随浏览器</option>
-          </select>
-        </label>
+          </summary>
+          <div class="language-options" role="group" aria-label="网页语言">
+            <button type="button" data-language="" aria-pressed="true">跟随浏览器</button>
+          </div>
+        </details>
         <details class="appearance-menu" id="appearance-menu">
           <summary aria-label="更改网页配色" title="更改网页配色">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a1.5 1.5 0 0 0 1-2.6 1.5 1.5 0 0 1 1-2.6H17a4 4 0 0 0 4-4C21 7 17 3 12 3Z"/><path d="M7.5 12h.01M10 7.5h.01M14.5 7.8h.01M17 11.5h.01" stroke-width="2.5"/></svg>
           </summary>
           <div class="appearance-options" role="group" aria-label="网页配色">
             <button type="button" data-theme-choice="system" aria-pressed="true"><i aria-hidden="true"></i>跟随设备</button>
-            <button type="button" data-theme-choice="white" aria-pressed="false"><i aria-hidden="true"></i>纯白</button>
+            <button type="button" data-theme-choice="white" aria-pressed="false"><i aria-hidden="true"></i>浅色</button>
             <button type="button" data-theme-choice="graphite" aria-pressed="false"><i aria-hidden="true"></i>石墨</button>
             <button type="button" data-theme-choice="ocean" aria-pressed="false"><i aria-hidden="true"></i>深海</button>
             <button type="button" data-theme-choice="plum" aria-pressed="false"><i aria-hidden="true"></i>暮色</button>
+            <div class="appearance-divider" role="separator"></div>
+            <button type="button" id="winter-toggle" class="winter-toggle" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.93 7l14.14 10M19.07 7 4.93 17M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>
+              <span>冬日雪景</span>
+            </button>
           </div>
         </details>
       </div>
@@ -77,77 +91,98 @@
   </header>
 
   <main id="main">
-    <section id="import" class="import-workbench" aria-labelledby="import-title">
-      <div class="import-hero">
-        <div class="container import-intro">
-          <h1 id="import-title">耳机聆听报告</h1>
-          <p class="import-caption">从 Apple 健康导入记录，回看聆听时长、最常用的耳机和每天的使用习惯。</p>
-        </div>
-      </div>
-      <div class="import-tools container">
-        <div id="drop-zone" class="drop-zone">
-          <div class="file-control">
-            <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" aria-describedby="file-hint">
-            <label for="health-file" class="file-picker">
-              <span class="file-symbol" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7-5-5-5 5m5-5v12"/>
-                </svg>
-              </span>
-              <span class="file-picker-label"><strong>选择健康文件</strong><small id="file-hint">也可以把 ZIP 或 XML 拖到这里</small></span>
-              <svg class="file-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-            </label>
+    <section id="import" class="app-view import-workbench" aria-labelledby="import-title">
+      <div class="container">
+        <div class="import-hero glass-panel">
+          <div class="import-intro">
+            <p class="privacy-pill">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <span>原始健康数据仅在当前浏览器内处理</span>
+            </p>
+            <h1 id="import-title">耳机聆听报告</h1>
+            <p class="import-caption">从 Apple 健康导入记录，回看聆听时长、最常用的耳机和每天的使用习惯。</p>
           </div>
-          <progress id="import-progress" aria-label="健康数据导入进度" max="100" hidden></progress>
-          <p id="import-status" class="status-message" role="status"></p>
-          <button id="import-cancel" type="button" class="button button-secondary button-small" hidden>取消导入</button>
         </div>
-        <p class="privacy-line">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          原始健康数据仅在当前浏览器内处理
-        </p>
-        <details class="export-help" id="import-sources">
-          <summary>设备和数据来源</summary>
-          <p id="import-platform" class="muted"></p>
-          <div class="geo-context">
-            <p id="geo-summary" class="muted"></p>
+
+        <div id="loaded-report-banner" class="glass-panel loaded-banner" hidden>
+          <div class="loaded-banner-text">
+            <strong>已有可查看的聆听报告</strong>
+            <p class="muted" id="loaded-report-summary"></p>
           </div>
-          <p id="import-history-capability">系统没有向网页公开耳机聆听历史。请选择支持的 Apple 健康导出文件。</p>
-          <button id="import-direct" class="button button-secondary button-small" type="button" hidden>从文件系统打开</button>
-          <button id="import-outputs" class="button button-secondary button-small" type="button" hidden>查询音频输出</button>
-          <p id="import-source-status" role="status"></p>
-        </details>
-        <details class="export-help" open>
-          <summary>从 iPhone 导出健康数据</summary>
-          <ol class="export-steps">
-            <li>打开 iPhone 的「健康」App，轻点个人头像。</li>
-            <li>选择「导出所有健康数据」。</li>
-            <li>将 ZIP 存到「文件」，回到这里选取。</li>
-          </ol>
-        </details>
-        <details class="export-help">
-          <summary>统计口径和数据去向</summary>
-          <dl class="data-answers">
-            <dt>PodHours 支持哪些记录？</dt>
-            <dd>导入 Apple 健康的 ZIP 或 XML 后，网页从耳机音频暴露记录统计聆听时长、会话、音量和耳机使用分布。</dd>
-            <dt>同时使用多副耳机怎么计时？</dt>
-            <dd>全部耳机报告合并重叠的聆听区间，同一段时间只计一次。设备报告按所选耳机计算。</dd>
-            <dt>参加公开榜单会分享什么？</dt>
-            <dd>确认参榜后会公开昵称和当前周、月、年的实测聆听分钟数，周期按 UTC 划分。原始健康文件留在当前浏览器。</dd>
-          </dl>
-        </details>
+          <div class="loaded-banner-actions">
+            <a class="button button-primary button-small" href="#report">查看报告</a>
+            <button id="banner-clear-import" type="button" class="button button-quiet button-small">清除本次导入</button>
+          </div>
+        </div>
+
+        <div class="import-tools">
+          <div id="drop-zone" class="drop-zone glass-panel">
+            <div class="file-control">
+              <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" aria-describedby="file-hint">
+              <label for="health-file" class="file-picker">
+                <span class="file-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7-5-5-5 5m5-5v12"/>
+                  </svg>
+                </span>
+                <span class="file-picker-label">
+                  <strong>选择健康文件</strong>
+                  <small id="file-hint">也可以把 ZIP 或 XML 拖到这里</small>
+                </span>
+                <span class="file-arrow-pill" aria-hidden="true">
+                  <svg class="file-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </span>
+              </label>
+            </div>
+            <progress id="import-progress" aria-label="健康数据导入进度" max="100" hidden></progress>
+            <div class="import-status-row">
+              <p id="import-status" class="status-message" role="status"></p>
+              <button id="import-cancel" type="button" class="button button-secondary button-small" hidden>取消导入</button>
+            </div>
+          </div>
+
+          <div class="import-guides-grid">
+            <section class="glass-panel guide-card" aria-labelledby="guide-export-title">
+              <h2 id="guide-export-title">从 iPhone 导出健康数据</h2>
+              <ol class="export-steps">
+                <li>打开 iPhone 的「健康」App，轻点个人头像。</li>
+                <li>选择「导出所有健康数据」。</li>
+                <li>将 ZIP 存到「文件」，回到这里选取。</li>
+              </ol>
+            </section>
+
+            <section class="glass-panel guide-card" aria-labelledby="guide-faq-title">
+              <h2 id="guide-faq-title">统计口径和数据去向</h2>
+              <dl class="data-answers">
+                <div>
+                  <dt>PodHours 支持哪些记录？</dt>
+                  <dd>导入 Apple 健康的 ZIP 或 XML 后，网页从耳机音频暴露记录统计聆听时长、会话、音量和耳机使用分布。</dd>
+                </div>
+                <div>
+                  <dt>同时使用多副耳机怎么计时？</dt>
+                  <dd>全部耳机报告合并重叠的聆听区间，同一段时间只计一次。设备报告按所选耳机计算。</dd>
+                </div>
+                <div>
+                  <dt>参加公开榜单会分享什么？</dt>
+                  <dd>确认参榜后会公开昵称和当前周、月、年的实测聆听分钟数，周期按 UTC 划分。原始健康文件留在当前浏览器。</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="report" class="container page-section" aria-labelledby="report-title" tabindex="-1" hidden>
+    <section id="report" class="container app-view page-section" aria-labelledby="report-title" tabindex="-1" hidden>
       <header class="section-header report-header">
         <div class="section-heading">
           <h2 id="report-title">聆听报告</h2>
-          <p id="report-range" class="muted"></p>
+          <p id="report-range" class="range-badge muted"></p>
         </div>
         <div class="report-actions">
+          <a class="button button-secondary button-small" href="#import">更换文件</a>
           <button id="export-csv" class="button button-secondary button-small" type="button">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5m-5 5V3"/>
@@ -164,29 +199,31 @@
       </header>
       <p id="report-export-status" class="status-message" role="status"></p>
 
-      <div class="filter-bar panel">
-        <div class="segmented date-presets" role="group" aria-label="日期快捷选择">
-          <button data-range-days="0" aria-pressed="true" type="button">全部</button>
-          <button data-range-days="7" aria-pressed="false" type="button">近 7 天</button>
-          <button data-range-days="30" aria-pressed="false" type="button">近 30 天</button>
-          <button data-range-days="90" aria-pressed="false" type="button">近 90 天</button>
-          <button data-range-days="365" aria-pressed="false" type="button">近一年</button>
+      <div class="filter-bar glass-panel">
+        <div class="filter-top-row">
+          <div class="segmented date-presets" role="group" aria-label="日期快捷选择">
+            <button data-range-days="0" aria-pressed="true" type="button">全部</button>
+            <button data-range-days="7" aria-pressed="false" type="button">近 7 天</button>
+            <button data-range-days="30" aria-pressed="false" type="button">近 30 天</button>
+            <button data-range-days="90" aria-pressed="false" type="button">近 90 天</button>
+            <button data-range-days="365" aria-pressed="false" type="button">近一年</button>
+          </div>
+          <div class="filter-actions">
+            <button id="device-rename" type="button" class="button button-secondary button-small" hidden>修正耳机名称</button>
+            <button id="date-reset" type="button" class="button button-quiet button-small">重置筛选</button>
+          </div>
         </div>
         <div class="filter-fields">
           <label>起始日期 <input type="date" id="date-start"></label>
           <label>结束日期 <input type="date" id="date-end"></label>
           <label>耳机 <select id="device-filter"><option value="">全部耳机</option></select></label>
         </div>
-        <div class="filter-actions">
-          <button id="date-reset" type="button" class="button button-quiet button-small">重置筛选</button>
-          <button id="device-rename" type="button" class="button button-secondary button-small" hidden>修正耳机名称</button>
-        </div>
       </div>
 
-      <p id="report-empty" class="panel report-empty" role="status" hidden>这个范围内没有耳机聆听记录。</p>
+      <p id="report-empty" class="glass-panel report-empty" role="status" hidden>这个范围内没有耳机聆听记录。</p>
       <div id="report-content">
-        <dl class="summary-metrics panel">
-          <div><dt>总聆听时长</dt><dd id="total-duration">–</dd></div>
+        <dl class="summary-metrics glass-panel">
+          <div class="summary-hero-metric"><dt>总聆听时长</dt><dd id="total-duration">–</dd></div>
           <div><dt>活跃天数</dt><dd id="active-days">–</dd></div>
           <div><dt>日均时长</dt><dd id="daily-average">–</dd></div>
           <div><dt>平均音量</dt><dd id="average-volume">–</dd></div>
@@ -194,12 +231,30 @@
           <div><dt>高音量占比（≥80 dB）</dt><dd id="high-volume">–</dd></div>
         </dl>
 
+        <div class="persona-highlights-grid">
+          <section class="glass-panel persona-spotlight" aria-labelledby="persona-card-title">
+            <div class="persona-spotlight-head">
+              <div>
+                <h3 id="persona-card-title">聆听人格</h3>
+                <p class="persona-title-display" id="profile-label">–</p>
+              </div>
+              <button id="persona-poster-shortcut" type="button" class="button button-secondary button-small">分享聆听人格</button>
+            </div>
+            <p id="profile-detail" class="persona-traits"></p>
+          </section>
+
+          <section class="glass-panel records-spotlight" aria-labelledby="records-card-title">
+            <h3 id="records-card-title">报告详情</h3>
+            <dl id="report-details" class="records-list"></dl>
+          </section>
+        </div>
+
         <div class="report-grid">
-          <section class="panel metric-panel trend-panel" aria-labelledby="trend-title">
+          <section class="glass-panel metric-panel trend-panel" aria-labelledby="trend-title">
             <h3 id="trend-title">聆听趋势</h3>
             <div id="trend-chart" class="trend-chart"></div>
           </section>
-          <section class="panel metric-panel calendar-panel" aria-labelledby="calendar-title">
+          <section class="glass-panel metric-panel calendar-panel" aria-labelledby="calendar-title">
             <h3 id="calendar-title">聆听日历</h3>
             <div id="calendar-chart" class="calendar-chart"></div>
             <div class="calendar-meta">
@@ -208,27 +263,27 @@
             </div>
             <ul id="day-sessions" class="day-sessions"></ul>
           </section>
-          <section class="panel metric-panel" aria-labelledby="device-title">
+          <section class="glass-panel metric-panel" aria-labelledby="device-title">
             <h3 id="device-title">耳机分布</h3>
             <div id="device-chart" class="metric-bars"></div>
           </section>
-          <section class="panel metric-panel" aria-labelledby="hour-title">
+          <section class="glass-panel metric-panel" aria-labelledby="hour-title">
             <h3 id="hour-title">聆听时段</h3>
             <div id="hour-chart" class="trend-chart"></div>
           </section>
-          <section class="panel metric-panel" aria-labelledby="weekday-title">
+          <section class="glass-panel metric-panel" aria-labelledby="weekday-title">
             <h3 id="weekday-title">星期分布</h3>
             <div id="weekday-chart" class="metric-bars"></div>
           </section>
-          <section class="panel metric-panel" aria-labelledby="volume-title">
+          <section class="glass-panel metric-panel" aria-labelledby="volume-title">
             <h3 id="volume-title">音量分布</h3>
             <div id="volume-chart" class="metric-bars"></div>
           </section>
-          <section class="panel metric-panel" aria-labelledby="source-title">
+          <section class="glass-panel metric-panel" aria-labelledby="source-title">
             <h3 id="source-title">记录来源</h3>
             <div id="source-chart" class="metric-bars"></div>
           </section>
-          <section class="panel metric-panel session-panel" aria-labelledby="sessions-title">
+          <section class="glass-panel metric-panel session-panel" aria-labelledby="sessions-title">
             <div class="session-heading">
               <h3 id="sessions-title">近期聆听记录</h3>
               <p class="muted">最长一次 <strong id="longest-session">–</strong></p>
@@ -236,41 +291,33 @@
             <div id="sessions-list" class="sessions-list"></div>
           </section>
         </div>
-
-        <details id="report-detail-panel" class="panel report-detail-panel">
-          <summary>报告详情</summary>
-          <div class="listening-profile">
-            <h3>聆听人格</h3>
-            <p><strong id="profile-label"></strong> <span id="profile-detail" class="muted"></span></p>
-          </div>
-          <dl id="report-details"></dl>
-        </details>
       </div>
-      <div class="report-footer">
+
+      <div class="report-footer glass-panel">
         <a class="button button-secondary button-small" href="#leaderboard">查看聆听排行榜</a>
         <button id="clear-import" type="button" class="button button-quiet button-small">清除本次导入</button>
       </div>
     </section>
 
-    <section id="catalog" class="container page-section standalone-page" aria-labelledby="catalog-title" tabindex="-1">
+    <section id="catalog" class="container app-view page-section" aria-labelledby="catalog-title" tabindex="-1" hidden>
       <header class="section-header">
         <div class="section-heading"><h2 id="catalog-title">音频设备目录</h2></div>
       </header>
-      <div class="catalog-filters">
+      <div class="catalog-filters glass-panel">
         <label>搜索设备 <input id="catalog-search" type="search" placeholder="型号、品牌、分类或编号" autocomplete="off"></label>
         <label>品牌 <select id="catalog-brand"><option value="">全部品牌</option></select></label>
         <label>分类 <select id="catalog-form"><option value="">全部分类</option></select></label>
       </div>
       <div class="catalog-toolbar">
         <p id="catalog-status" class="muted" role="status"></p>
-        <label><input id="catalog-favorites-only" type="checkbox"> 只看收藏</label>
+        <label class="glass-pill-toggle"><input id="catalog-favorites-only" type="checkbox"> 只看收藏</label>
       </div>
       <button id="catalog-retry" class="button button-secondary" type="button" hidden>重试</button>
       <ul id="catalog-list" class="catalog-list" aria-label="音频设备型号"></ul>
       <button id="catalog-more" class="button button-secondary catalog-more" type="button" hidden>显示更多型号</button>
     </section>
 
-    <section id="tools" class="container page-section standalone-page" aria-labelledby="tools-title" tabindex="-1">
+    <section id="tools" class="container app-view page-section" aria-labelledby="tools-title" tabindex="-1" hidden>
       <header class="section-header">
         <h2 id="tools-title">耳机工具</h2>
         <div class="segmented" role="group" aria-labelledby="tools-title" id="tool-modes">
@@ -280,12 +327,14 @@
         </div>
       </header>
       <div class="tool-layout">
-        <aside class="tool-devices" aria-labelledby="outputs-title">
-          <h3 id="outputs-title">本机与音频输出</h3>
-          <div role="status">
-            <strong id="tool-host" dir="auto"></strong>
-            <p id="tool-output"></p>
-            <p id="tool-available" class="muted"></p>
+        <aside class="tool-devices glass-panel" aria-labelledby="outputs-title">
+          <div class="tool-devices-info">
+            <h3 id="outputs-title">本机与音频输出</h3>
+            <div role="status" class="tool-output-status">
+              <strong id="tool-host" dir="auto"></strong>
+              <p id="tool-output"></p>
+              <p id="tool-available" class="muted"></p>
+            </div>
           </div>
           <div class="tool-actions">
             <button type="button" class="button button-secondary button-small" id="scan-outputs">
@@ -299,7 +348,7 @@
           </div>
           <p id="output-status" class="status-message" role="status"></p>
         </aside>
-        <div class="tool-panels">
+        <div class="tool-panels glass-panel">
           <section id="noise-check" class="tool-check" aria-labelledby="noise-title">
             <h3 id="noise-title">降噪对比</h3>
             <p>保持环境声稳定，暂停音乐，按顺序手动切换耳机模式。</p>
@@ -315,11 +364,11 @@
             <p class="muted">确认耳机已连接，调低音量，关闭单声道音频。</p>
             <label class="tool-checkbox"><input type="checkbox" id="confirm-audio" autocomplete="off"> 我已确认输出和音量</label>
             <div class="fit-channels">
-              <fieldset data-ear="left">
+              <fieldset data-ear="left" class="ear-glass-box">
                 <legend>左耳</legend>
                 <button type="button" class="button button-primary" disabled>试听左耳</button>
               </fieldset>
-              <fieldset data-ear="right">
+              <fieldset data-ear="right" class="ear-glass-box">
                 <legend>右耳</legend>
                 <button type="button" class="button button-primary" disabled>试听右耳</button>
               </fieldset>
@@ -335,15 +384,19 @@
           <section id="care-check" class="tool-check" aria-labelledby="care-title" hidden>
             <h3 id="care-title">除尘护理</h3>
             <p class="muted">扫频用于检查杂音，清除灰尘仍需手动清洁。</p>
-            <label class="tool-checkbox"><input type="checkbox" id="confirm-sweep" autocomplete="off"> 我已取下耳机并调低音量</label>
-            <div class="tool-actions">
-              <button type="button" id="start-sweep" class="button button-secondary button-small" disabled>轻柔扫频</button>
-              <button type="button" id="stop-sweep" class="button button-secondary button-small" disabled>停止播放</button>
-              <p id="sweep-status" class="status-message" role="status"></p>
+            <div class="care-subcard">
+              <label class="tool-checkbox"><input type="checkbox" id="confirm-sweep" autocomplete="off"> 我已取下耳机并调低音量</label>
+              <div class="tool-actions">
+                <button type="button" id="start-sweep" class="button button-secondary button-small" disabled>轻柔扫频</button>
+                <button type="button" id="stop-sweep" class="button button-secondary button-small" disabled>停止播放</button>
+                <p id="sweep-status" class="status-message" role="status"></p>
+              </div>
             </div>
-            <label class="tool-checkbox"><input type="checkbox"> 取下耳机，断开电源，检查耳塞和网罩。</label>
-            <label class="tool-checkbox"><input type="checkbox"> 按厂商说明用柔软的干布清除表面灰尘，避免尖锐工具。</label>
-            <label class="tool-checkbox"><input type="checkbox"> 确认完全干燥后装回耳塞，再连接耳机。</label>
+            <div class="care-steps-list">
+              <label class="tool-checkbox"><input type="checkbox"> 取下耳机，断开电源，检查耳塞和网罩。</label>
+              <label class="tool-checkbox"><input type="checkbox"> 按厂商说明用柔软的干布清除表面灰尘，避免尖锐工具。</label>
+              <label class="tool-checkbox"><input type="checkbox"> 确认完全干燥后装回耳塞，再连接耳机。</label>
+            </div>
             <div class="tool-actions">
               <button type="button" id="save-care" class="button button-primary button-small" disabled>记录本次护理</button>
               <button type="button" id="recheck-fit" class="button button-secondary button-small">清洁后复听</button>
@@ -359,11 +412,11 @@
       </div>
     </section>
 
-    <section id="leaderboard" class="container page-section leaderboard standalone-page" aria-labelledby="leaderboard-title">
+    <section id="leaderboard" class="container app-view page-section leaderboard" aria-labelledby="leaderboard-title" tabindex="-1" hidden>
       <header class="section-header">
         <div class="section-heading">
           <h2 id="leaderboard-title">聆听排行榜</h2>
-          <p id="leaderboard-period" class="muted"></p>
+          <p id="leaderboard-period" class="range-badge muted"></p>
         </div>
         <div class="segmented period-switch" role="group" aria-label="排行榜周期">
           <button data-period="week" type="button" aria-pressed="false">本周</button>
@@ -371,8 +424,9 @@
           <button data-period="year" type="button" aria-pressed="false">本年</button>
         </div>
       </header>
+      <div id="leaderboard-insights" class="glass-panel leaderboard-insights" hidden></div>
       <div class="leaderboard-grid">
-        <div class="panel leaderboard-table">
+        <div class="glass-panel leaderboard-table">
           <table aria-label="聆听时长排名">
             <thead><tr><th scope="col">排名</th><th scope="col">昵称</th><th scope="col">时长</th></tr></thead>
             <tbody id="leaderboard-rows"></tbody>
@@ -385,7 +439,7 @@
           </div>
         </div>
 
-        <aside class="panel join-panel" aria-labelledby="join-title">
+        <aside class="glass-panel join-panel" aria-labelledby="join-title">
           <h3 id="join-title">加入排行榜</h3>
           <p>榜单由参与者自报。确认后仅公开昵称和 UTC 周、月、年的汇总分钟数。请使用同一浏览器更新或移除记录。</p>
           <a id="ranking-import-link" class="button button-secondary button-small" href="#import">

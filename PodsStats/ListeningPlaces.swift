@@ -134,14 +134,60 @@ private enum ListeningPlaceService {
 struct ListeningPlacesButton: View {
     let today: Date
     let seconds: Double?
+    @AppStorage("listeningPlaces.notes.v1") private var saved = Data()
     @State private var showingMap = false
+
+    private var latestNote: ListeningPlace? {
+        ((try? JSONDecoder().decode([ListeningPlace].self, from: saved)) ?? []).max { $0.date < $1.date }
+    }
 
     var body: some View {
         Button { showingMap = true } label: {
-            Label(L10n.text("聆听地图"), systemImage: "map")
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Label(L10n.text("聆听地图"), systemImage: "map")
+                        .listeningSectionHeading()
+                        .foregroundStyle(ListeningTheme.blue)
+                    Spacer()
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(ListeningTheme.secondary)
+                        .accessibilityHidden(true)
+                }
+                if let latest = latestNote {
+                    HStack(spacing: 10) {
+                        if let city = latest.city {
+                            Label(city.name, systemImage: "mappin.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(ListeningTheme.mint)
+                        }
+                        if let weather = latest.weather {
+                            let temperature = weather.temperature.formatted(.number.precision(.fractionLength(1)).locale(L10n.locale))
+                            Label("\(temperature) °C", systemImage: weather.condition.symbol)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(ListeningTheme.blue)
+                        }
+                        Spacer(minLength: 4)
+                        Text(Fmt.date(latest.date))
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                    if !latest.note.isEmpty {
+                        Text(latest.note)
+                            .font(.footnote)
+                            .foregroundStyle(ListeningTheme.secondary)
+                            .lineLimit(2)
+                    }
+                } else {
+                    Text(L10n.text("新建聆听手记"))
+                        .font(.subheadline)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+            }
+            .listeningPanel()
+            .contentShape(Rectangle())
         }
-        .listeningActionStyle()
-        .tint(ListeningTheme.blue)
+        .buttonStyle(ListeningPressStyle())
         .sheet(isPresented: $showingMap) {
             ListeningPlacesView(today: today, seconds: seconds)
         }

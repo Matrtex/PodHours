@@ -16,6 +16,7 @@ struct DevicesView: View {
     @State private var organizing = false
     @State private var browsingCatalog = false
     @State private var showsAudioOutput = false
+    @State private var showsTools = false
 
     private var orderedDevices: [DeviceStats] {
         switch sort {
@@ -28,41 +29,28 @@ struct DevicesView: View {
     var body: some View {
         NavigationStack {
             ListeningPage(onRefresh: onRefresh, wallpaper: .devices, maximumWidth: 1120) {
-                HStack(alignment: .bottom) {
-                    ListeningHeading(title: L10n.text("设备"))
-                    Spacer()
+                ListeningHeading(title: L10n.text("设备")) {
                     Menu {
                         Picker(L10n.text("排序"), selection: $sort) {
                             ForEach(DeviceSort.allCases) { Text($0.title).tag($0) }
                         }
                         Button { organizing = true } label: { Label(L10n.text("整理设备"), systemImage: "square.stack") }
                     } label: {
-                        Image(systemName: "line.3.horizontal.decrease.circle")
-                            .font(.title3).frame(width: 44, height: 44)
+                        Image(systemName: "line.3.horizontal.decrease")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(width: 40, height: 40)
+                            .listeningGlassControl()
                     }
                     .accessibilityLabel(L10n.text("整理设备"))
                     .disabled(rawDevices.isEmpty)
                 }
-                if #available(iOS 26, *), !reduceTransparency {
-                    GlassEffectContainer(spacing: 12) {
-                        deviceActions
-                    }
-                } else {
-                    deviceActions
-                }
+                deviceActionHub
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
                     ListeningSummary(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds,
-                                     detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)))
-                    if devices.count >= 2 {
-                        NavigationLink {
-                            DeviceComparisonView(devices: orderedDevices, anchor: anchor, revision: revision)
-                        } label: {
-                            Label(L10n.text("对比耳机"), systemImage: "arrow.left.arrow.right")
-                        }
-                        .listeningActionStyle()
-                        .tint(ListeningTheme.rose)
-                    }
+                                     detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)),
+                                     tint: ListeningTheme.mint)
+                        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
                         if !name.isEmpty { Text(name).listeningSectionHeading() }
@@ -87,36 +75,67 @@ struct DevicesView: View {
             .sheet(isPresented: $organizing) { DeviceOrganizationView(devices: rawDevices) }
             .sheet(isPresented: $browsingCatalog) { HeadphoneDirectoryView() }
             .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
-        }
-    }
-
-    @ViewBuilder
-    private var deviceActions: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 10) { audioOutputAction; catalogAction }
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { audioOutputAction; catalogAction }
-                    .fixedSize(horizontal: true, vertical: false)
-                VStack(alignment: .leading, spacing: 10) { audioOutputAction; catalogAction }
+            .sheet(isPresented: $showsTools) {
+                NavigationStack {
+                    HeadphoneChecksView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(L10n.text("关闭")) { showsTools = false }
+                            }
+                        }
+                }
             }
         }
     }
 
-    private var audioOutputAction: some View {
-        Button { showsAudioOutput = true } label: {
-            Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
+    @ViewBuilder
+    private var deviceActionHub: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
+        LazyVGrid(columns: columns, spacing: 10) {
+            Button { showsAudioOutput = true } label: {
+                deviceHubTile(L10n.text("当前音频输出"), symbol: "speaker.wave.2", tint: ListeningTheme.mint)
+            }
+            .buttonStyle(ListeningPressStyle())
+            Button { showsTools = true } label: {
+                deviceHubTile(L10n.text("耳机工具"), symbol: "slider.horizontal.3", tint: ListeningTheme.amber)
+            }
+            .buttonStyle(ListeningPressStyle())
+            Button { browsingCatalog = true } label: {
+                deviceHubTile(L10n.text("音频设备目录"), symbol: "books.vertical", tint: ListeningTheme.blue)
+            }
+            .buttonStyle(ListeningPressStyle())
+            if devices.count >= 2 {
+                NavigationLink {
+                    DeviceComparisonView(devices: orderedDevices, anchor: anchor, revision: revision)
+                } label: {
+                    deviceHubTile(L10n.text("对比耳机"), symbol: "arrow.left.arrow.right", tint: ListeningTheme.rose)
+                }
+                .buttonStyle(ListeningPressStyle())
+            }
         }
-        .listeningActionStyle(prominent: true)
-        .tint(ListeningTheme.mint)
     }
 
-    private var catalogAction: some View {
-        Button { browsingCatalog = true } label: {
-            Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
+    private func deviceHubTile(_ title: String, symbol: String, tint: Color) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ListeningTheme.text)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 2)
+            Image(systemName: "chevron.forward")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(ListeningTheme.secondary)
+                .accessibilityHidden(true)
         }
-        .listeningActionStyle()
-        .tint(ListeningTheme.blue)
+        .listeningPanel(padding: 12, cornerRadius: 18)
+        .contentShape(Rectangle())
     }
 
     private func deviceColumns(for deviceCount: Int) -> [GridItem] {

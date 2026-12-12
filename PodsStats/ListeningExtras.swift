@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 enum DailySection: String, CaseIterable, Identifiable {
-    case overview, timeline, week, devices, mood
+    case overview, timeline, week, devices, places, mood
 
     var id: Self { self }
     var title: String {
@@ -12,6 +12,7 @@ enum DailySection: String, CaseIterable, Identifiable {
         case .timeline: return L10n.text("24 小时分布")
         case .week: return L10n.text("近 7 天")
         case .devices: return L10n.text("当日设备")
+        case .places: return L10n.text("聆听地图")
         case .mood: return L10n.text("今日心情")
         }
     }
@@ -46,6 +47,8 @@ struct DailyLayoutView: View {
         }
         .navigationTitle(L10n.text("整理今日概览"))
         .toolbar(.visible, for: .navigationBar)
+        .scrollContentBackground(.hidden)
+        .background { ListeningTheme.background.ignoresSafeArea() }
         .toolbar { EditButton() }
     }
 }

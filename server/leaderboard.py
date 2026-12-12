@@ -210,27 +210,34 @@ def board_page(data, scope):
     )
     if not rows:
         rows = '<tr><td colspan="3" class="empty">暂无参榜记录</td></tr>'
-    navigation = " · ".join(f'<a href="?{key}">{label}</a>' for key, label in SCOPES.items())
+    navigation = "".join(
+        f'<a href="?{key}"{" aria-current=\"page\"" if key == scope else ""}>{label}</a>'
+        for key, label in SCOPES.items()
+    )
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PodHours 聆听排行榜</title>
 <style>
-body{{font:16px system-ui,sans-serif;line-height:1.5;margin:0;color:#17212e;background:#f6f7f9}}
-main{{max-width:740px;margin:auto;padding:40px 20px}}
-h1{{font-size:1.9rem;margin:0 0 5px}}
-p{{margin:0 0 22px;color:#4a586b}}
-nav{{margin-bottom:18px}}a{{color:#166a56}}
-table{{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff}}
-th,td{{padding:12px 10px;text-align:left;border-bottom:1px solid #e1e6ed;overflow-wrap:anywhere}}
-th{{font-size:.88rem;color:#3d5068;background:#eaf0f8}}
-th:first-child{{width:15%}}th:last-child{{width:29%}}td:last-child{{font-variant-numeric:tabular-nums}}
-.empty{{color:#4a586b;text-align:center;padding:26px 10px}}
+body{{font:16px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;line-height:1.5;margin:0;color:#101f22;background:radial-gradient(circle at 80% 10%,rgba(8,122,105,.12),transparent 55%),#eef3f6;min-height:100vh}}
+main{{max-width:740px;margin:auto;padding:42px 20px}}
+h1{{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.02em}}
+p{{margin:0 0 22px;color:#4b5e63;font-size:.92rem}}
+nav{{display:inline-flex;gap:4px;padding:4px;margin-bottom:18px;border-radius:9999px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(24,44,56,.06)}}
+nav a{{padding:6px 16px;border-radius:9999px;text-decoration:none;color:#4b5e63;font-size:.9rem;font-weight:550}}
+nav a[aria-current="page"]{{background:#087a69;color:#fff}}
+.card{{overflow:hidden;border-radius:22px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 32px rgba(24,44,56,.08)}}
+table{{width:100%;table-layout:fixed;border-collapse:collapse}}
+th,td{{padding:13px 18px;text-align:left;border-bottom:1px solid rgba(18,42,44,.08);overflow-wrap:anywhere}}
+th{{font-size:.82rem;color:#4b5e63;background:rgba(18,42,44,.035)}}
+tr:last-child td{{border-bottom:0}}
+th:first-child{{width:16%}}th:last-child{{width:30%;text-align:right}}td:last-child{{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}}
+.empty{{color:#4b5e63;text-align:center;padding:30px 12px}}
 </style></head><body><main><h1>PodHours 聆听排行榜</h1>
 <p>{data["period"]} · UTC {SCOPES[scope]} · 由参与者自报</p>
 <nav aria-label="榜单周期">{navigation}</nav>
-<table><thead><tr><th scope="col">排名</th><th scope="col">昵称</th><th scope="col">聆听时长</th></tr></thead>
-<tbody>{rows}</tbody></table></main></body></html>"""
+<div class="card"><table><thead><tr><th scope="col">排名</th><th scope="col">昵称</th><th scope="col">聆听时长</th></tr></thead>
+<tbody>{rows}</tbody></table></div></main></body></html>"""
 
 
 def route(environ):

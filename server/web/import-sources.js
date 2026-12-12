@@ -1,5 +1,4 @@
-import { localeEvent, localizeStatus } from './locale.js';
-import { canChooseOutput, hostName, inAndroidApp, platformName } from './audio-devices.js';
+import { localizeStatus } from './locale.js';
 
 export async function saveAndroidReport(blob, filename) {
   const bridge = window.PodHoursSave;
@@ -22,71 +21,6 @@ export async function saveAndroidReport(blob, filename) {
   }
 }
 
-function regionFromLocale() {
-  const language = navigator.languages?.[0] || navigator.language || 'en';
-  try {
-    const region = new Intl.Locale(language).maximize().region;
-    return region || language;
-  } catch {
-    return language;
-  }
-}
-
-function installGeoContext() {
-  const summary = document.getElementById('geo-summary');
-  if (!summary) return;
-
-  const render = () => {
-    const zone = new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    const region = regionFromLocale();
-    localizeStatus(summary, '浏览器地区和时区 · {value}', { value: `${region} · ${zone}` });
-  };
-  render();
-  window.addEventListener(localeEvent, render);
-}
-
-export function installImportSources(importFile) {
-  const sources = document.getElementById('import-sources');
-  const platform = document.getElementById('import-platform');
-  const status = document.getElementById('import-source-status');
-  const direct = document.getElementById('import-direct');
-  const outputs = document.getElementById('import-outputs');
-  installGeoContext();
-  function showHost(value) {
-    if (value) localizeStatus(platform, '当前设备 · {value}', { value });
-  }
-  showHost(platformName());
-  sources.addEventListener('toggle', async () => showHost(await hostName()), { once: true });
-  if (inAndroidApp) {
-    localizeStatus(document.getElementById('import-history-capability'), 'Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件。');
-  }
-
-  if (!inAndroidApp && isSecureContext && typeof window.showOpenFilePicker === 'function') {
-    direct.hidden = false;
-    direct.addEventListener('click', async () => {
-      try {
-        const [handle] = await window.showOpenFilePicker({
-          multiple: false,
-          types: [{ accept: { 'application/zip': ['.zip'], 'application/xml': ['.xml'] } }],
-        });
-        if (handle) importFile(await handle.getFile());
-      } catch (error) {
-        if (error.name !== 'AbortError') localizeStatus(status, '无法从文件系统打开。请使用上方的文件选择器。');
-      }
-    });
-  }
-
-  const media = navigator.mediaDevices;
-  if (canChooseOutput) {
-    outputs.hidden = false;
-    outputs.addEventListener('click', async () => {
-      try {
-        const device = await media.selectAudioOutput();
-        if (device.label) localizeStatus(status, '已授权的音频输出 · {value}', { value: device.label });
-        else localizeStatus(status, '浏览器未提供音频输出名称。');
-      } catch (error) {
-        if (error.name !== 'AbortError') localizeStatus(status, '浏览器未能授予音频输出访问权限。');
-      }
-    });
-  }
+export function installImportSources() {
+  // 文件导入统一由工作台主拖拽区和原生文件选择器处理，保留扩展接口以兼容桌面与移动容器。
 }

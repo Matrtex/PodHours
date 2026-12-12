@@ -1,38 +1,53 @@
 #tools { overflow-wrap: anywhere; }
 #tool-modes button { white-space: normal; }
+
 .tool-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
-  gap: 32px;
-  border-block-start: 1px solid var(--line-soft);
-  padding-block-start: 26px;
+  gap: 16px;
 }
+
 .tool-devices {
-  grid-area: 1 / 2;
-  align-self: start;
-  padding: 20px;
-  border-radius: var(--radius);
-  background: var(--panel-raised);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 18px 22px;
   font-size: 14px;
 }
-.tool-devices, .tool-check { display: grid; gap: 16px; }
-.tool-devices h3 { font-size: 17px; }
-.tool-devices strong { font-size: 17px; }
-.tool-devices p:not(:empty) { margin-block-start: 4px; }
+
+.tool-devices-info {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.tool-devices h3 { font-size: 13px; color: var(--muted); font-weight: 600; }
+.tool-devices strong { font-size: 16.5px; }
+.tool-output-status p:not(:empty) { margin-block-start: 2px; }
+
+.tool-panels {
+  padding: 24px 26px;
+}
+
 .tool-panels, .tool-check, .tool-check fieldset { min-inline-size: 0; }
-.tool-check { justify-items: start; }
-.tool-check p + .muted { margin-block-start: -10px; font-size: 14px; }
-.tool-check > a { color: var(--accent); font-size: 14px; text-underline-offset: 3px; }
+.tool-check { display: grid; gap: 16px; justify-items: start; }
+.tool-check h3 { font-size: 20px; }
+.tool-check p + .muted { margin-block-start: -8px; font-size: 14px; }
+.tool-check > a { color: var(--accent); font-size: 14px; font-weight: 550; text-underline-offset: 3px; }
 .tool-check fieldset { margin: 0; padding: 0; border: 0; inline-size: 100%; }
-.tool-check legend { padding: 0; font-weight: 650; margin-block-end: 10px; }
+.tool-check legend { padding: 0; font-weight: 650; margin-block-end: 10px; font-size: 14.5px; }
+
 .tool-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tool-check input { accent-color: var(--accent); }
+
 .tool-checkbox, .fit-channels label {
   display: flex;
   gap: 10px;
   cursor: pointer;
   align-items: flex-start;
   padding-block: 6px;
+  font-size: 14.5px;
 }
 .tool-checkbox input, .fit-channels input {
   inline-size: 18px;
@@ -40,30 +55,58 @@
   flex: none;
   margin: 3px 0 0;
 }
+
 .noise-options {
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
+
 .noise-options label {
   display: grid;
   position: relative;
   place-items: center;
   cursor: pointer;
   min-block-size: 44px;
-  border-radius: var(--radius);
-  background: var(--panel-raised);
+  border: 1px solid var(--line-soft);
+  border-radius: 13px;
+  background: var(--glass-bg-subtle);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
 }
+
 .noise-options input { position: absolute; margin: 0; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.noise-options label:has(:checked) { background: var(--accent); color: var(--ink); font-weight: 700; }
-.noise-options label:has(:focus-visible), .noise-options label:has(:enabled:hover) {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.noise-options label:has(:checked) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 750;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 32%, transparent);
 }
-.tool-check fieldset:disabled, .fit-channels label:has(:disabled) { color: var(--muted); opacity: .68; }
-.fit-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); inline-size: 100%; gap: 18px; }
-.fit-channels button { inline-size: 100%; margin-block-end: 8px; }
+.noise-options label:has(:focus-visible), .noise-options label:has(:enabled:hover) {
+  border-color: var(--accent);
+  background: var(--panel-raised);
+}
+.noise-options label:has(:checked):hover { background: var(--accent-hover); }
+
+.tool-check fieldset:disabled, .fit-channels label:has(:disabled) { color: var(--muted); opacity: 0.62; }
+
+.fit-channels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: 100%;
+  gap: 16px;
+}
+
+.ear-glass-box {
+  padding: 16px !important;
+  border-radius: 18px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--line-soft) !important;
+}
+
+.fit-channels button { inline-size: 100%; margin-block-end: 10px; }
 .fit-channels button::before {
   content: "";
   display: inline-block;
@@ -77,24 +120,35 @@
   border: 0;
   background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .fit-channels .playing button::before { animation: sample-wave .55s ease-in-out infinite alternate; }
-  @keyframes sample-wave { to { transform: scaleY(.4); } }
+
+.care-subcard, .care-steps-list {
+  inline-size: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  gap: 8px;
 }
-#noise-result, #fit-result { color: var(--accent); font-weight: 650; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fit-channels .playing button::before { animation: sample-wave 0.55s ease-in-out infinite alternate; }
+  @keyframes sample-wave { to { transform: scaleY(0.4); } }
+}
+
+#noise-result, #fit-result {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
 #noise-result:empty, #fit-result:empty { display: none; }
 #care-history { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
-@media (max-width: 890px) {
-  .tool-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block-start: 18px; }
-  .tool-devices { grid-area: auto; gap: 10px; padding: 16px; }
-  .tool-devices h3 { font-size: 15px; }
-  .tool-devices strong { font-size: 15px; }
-  .tool-devices p:not(:empty) { display: inline; margin-inline-start: 8px; }
-}
-@media (max-width: 540px) {
+
+@media (max-width: 640px) {
+  .tool-devices, .tool-panels { padding: 16px; }
   #tool-modes { inline-size: 100%; }
   .noise-options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .fit-channels { gap: 12px; }
-  .fit-channels button { padding-inline: 6px; }
-  .tool-devices .button { font-size: 13px; padding-inline: 9px; }
+  .fit-channels { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

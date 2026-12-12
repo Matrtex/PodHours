@@ -75,7 +75,7 @@ xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsVision -destination 'ge
 
 自建签名时，用自己团队可注册的标识替换 Bundle ID，保持嵌套 App 和扩展的前缀关系。将 `PodsStatsWatch` 的 `WKCompanionAppBundleIdentifier` 同步设为新的 iOS 主 App Bundle ID。为四个目标配置同一个已注册的 App Group，并同步更新 [Shared/ListeningSnapshot.swift](../Shared/ListeningSnapshot.swift) 中的 `ListeningSnapshot.group`。主 App 与 iOS 小组件在 iPhone 上通过 App Group 共享快照，Watch 伴侣收到同步后向 Watch 本机的 App Group 写入快照。
 
-GitHub Release 的 `PodsStats.ipa` 使用 CI 的 `codesign --sign -` 签名，不带适用于用户设备的 provisioning profile。真机安装前需要为主 App 和嵌入的三个目标重新签名。HealthKit 直读取决于主 App 的签名能力、设备数据和系统授权。
+GitHub Release 的 iOS IPA 使用 CI 的 `codesign --sign -` 签名，不带适用于用户设备的 provisioning profile。真机安装前需要为主 App 和嵌入的三个目标重新签名。HealthKit 直读取决于主 App 的签名能力、设备数据和系统授权。
 
 ## 平台与分发
 
@@ -91,7 +91,7 @@ GitHub Release 的 `PodsStats.ipa` 使用 CI 的 `codesign --sign -` 签名，�
 | Wear OS | API 28 起，独立 APK | Android 手机通过 Wear OS Data Layer 发送已确认的报告摘要。 |
 | 网页 | 支持 ES Modules 和 Web Worker 的浏览器 | ZIP／XML，本机文件访问权限和音频输出选择取决于浏览器。 |
 
-`Build macOS and visionOS` 工作流按目标架构编译 App 和本地推理库，分别生成 `PodHours-macOS-Apple-Silicon-arm64.dmg` 与 `PodHours-macOS-Intel-x86_64.dmg`。两个版本均使用 ad-hoc 签名。面向公开分发的 Developer ID 签名与 Apple 公证需要相应开发者团队配置。
+`Build macOS and visionOS` 工作流按目标架构编译 App 和本地推理库，分别生成 `arm64` 与 `x86_64` 的 DMG。两个版本均使用 ad-hoc 签名。面向公开分发的 Developer ID 签名与 Apple 公证需要相应开发者团队配置。
 
 Windows 和 Linux 使用 Node.js 22，从仓库根目录执行：
 
@@ -102,9 +102,9 @@ npm --prefix desktop run package:win
 npm --prefix desktop run package:linux
 ```
 
-桌面产物写入 `desktop/dist`。Windows 构建同时生成 `PodHours-<版本>-windows-x64-setup.exe` 安装版和 `PodHours-<版本>-windows-x64.exe` 便携版。安装向导可以选择安装范围和位置，安装后可从开始菜单启动，也可在 Windows「设置 → 应用」卸载。便携版双击即可运行。
+桌面产物写入 `desktop/dist`。Windows 构建同时生成 `-installer.exe` 安装版和 `-portable.exe` 便携版。安装向导可以选择安装范围和位置，安装后可从开始菜单启动，也可在 Windows「设置 → 应用」卸载。便携版双击即可运行。
 
-`Build Windows and Linux` 在对应的原生 runner 上构建。Windows 任务检查两个 EXE 并上传到 `PodHours-Windows` 制品。当前 Windows EXE 未配置代码签名证书。Linux 生成 AppImage。若构建便携归档，解压后运行 `PodHours/podhours-desktop`，发行版须提供 Electron 所需的桌面库和 Chromium 沙盒支持。
+`Build Windows and Linux` 在对应的原生 runner 上构建。Windows 的两个 EXE 分别上传。当前 Windows EXE 未配置代码签名证书。Linux 生成 AppImage。若构建便携归档，解压后运行 `PodHours/podhours-desktop`，发行版须提供 Electron 所需的桌面库和 Chromium 沙盒支持。
 
 Android 使用 JDK 17、Android SDK Platform 36、Build Tools 36.0.0 和 Gradle 8.13。Windows 上应从英文路径构建，例如 `D:\workspace\podhours-local`，AGP 会拒绝含非 ASCII 字符的项目路径。
 
@@ -119,14 +119,29 @@ gradle :assembleDebug :wear:assembleDebug
 
 ## GitHub Actions 与发行
 
+分发文件采用 `PodHours-<版本>-<平台>-<架构>-<类型>.<扩展名>`。Actions 制品名与包的文件名去掉扩展名后相同，下载 ZIP 后得到的包可以原名上传到 Release。既有 Release 可按当时的文件名下载。
+
+| 平台 | Release 附件文件名 |
+| --- | --- |
+| iPhone、iPad 和 Apple Watch | `PodHours-<版本>-ios-arm64-adhoc.ipa` |
+| Apple 芯片 Mac | `PodHours-<版本>-macos-arm64-installer.dmg` |
+| Intel 芯片 Mac | `PodHours-<版本>-macos-x86_64-installer.dmg` |
+| Android 手机 | `PodHours-<版本>-android-universal-release.apk` |
+| Wear OS | `PodHours-<版本>-wearos-universal-release.apk` |
+| Windows 安装版 | `PodHours-<版本>-windows-x86_64-installer.exe` |
+| Windows 便携版 | `PodHours-<版本>-windows-x86_64-portable.exe` |
+| Linux | `PodHours-<版本>-linux-x86_64-portable.AppImage` |
+
+Android 和 Wear OS 的 `universal` 表示没有按 CPU 架构拆包。Actions 调试 APK 用 `-debug.apk` 后缀。
+
 | 操作 | 结果 |
 | --- | --- |
-| 向 `main` 推送，或手动运行 **Build IPA** 且留空 `release_tag` | 生成 `PodsStats-IPA` 工作流制品。`main` 构建成功时同时更新 `dist` 分支的 IPA、日志和 `build-status.txt`。 |
-| 在 `main` 手动运行 **Build IPA**，填入与 App 版本一致的 `release_tag` | 校验 `v<CFBundleShortVersionString>`，以运行对应的 commit 创建 GitHub Release，并上传 `PodsStats.ipa`。 |
+| 向 `main` 推送，或手动运行 **Build IPA** 且留空 `release_tag` | 生成 iOS IPA 制品。`main` 构建成功时同时更新 `dist` 分支的带版本号 IPA、日志和 `build-status.txt`。 |
+| 在 `main` 手动运行 **Build IPA**，填入与 App 版本一致的 `release_tag` | 校验 `v<CFBundleShortVersionString>`，以运行对应的 commit 创建 GitHub Release，并上传同名 IPA。 |
 | 运行 **CodeQL Advanced** | 分别分析 Actions、Python 和 Swift。Swift 先生成工程，再以 Xcode 手动构建供 CodeQL 分析。 |
 
 发布时同步更新 `project.yml`、`android/build.gradle`、`desktop/package.json`、`desktop/package-lock.json` 和 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。IPA 工作流当前默认使用 `macos-15-intel`。发布完成后，核对各工作流的 commit SHA、`dist` 中 `build-status.txt`、Release 标签和附件摘要。
 
-`dist` 由工作流强制更新。旧 `main` 提交的重跑也有可能覆盖该分支，复验当前版本应从当前 `main` 手动运行。构建失败时优先检查 Actions 的失败步骤和可用的 `Build-logs` 制品。
+`dist` 由工作流强制更新。旧 `main` 提交的重跑也有可能覆盖该分支，复验当前版本应从当前 `main` 手动运行。构建失败时优先检查 Actions 的失败步骤和可用的 `PodHours-ios-arm64-build-logs-<运行编号>` 制品。
 
 工作流定义见 [Build IPA](../.github/workflows/build-ipa.yml) 和 [CodeQL Advanced](../.github/workflows/codeql.yml)。网页版和榜单服务的部署流程见 [部署指南](DEPLOYMENT.md)。

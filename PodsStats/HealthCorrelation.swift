@@ -218,18 +218,15 @@ struct HealthCorrelationView: View {
     let listening: DeviceStats?
     @State private var snapshot: HealthCorrelationSnapshot?
     @State private var status: String?
-    @State private var cloudInsights: CloudListeningInsights?
-    @State private var cloudStatus: String?
-    @State private var loadingCloud = false
     @State private var loading = false
     @State private var periodDays = 30
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(L10n.text("将聆听与已授权的健康数据按天对齐，所有分析在此设备完成。"))
-                    .font(.subheadline)
-                    .foregroundStyle(ListeningTheme.secondary)
+        ListeningPage {
+            Text(L10n.text("将聆听与已授权的健康数据按天对齐，所有分析在此设备完成。"))
+                .font(.subheadline)
+                .foregroundStyle(ListeningTheme.secondary)
+            VStack(alignment: .leading, spacing: 14) {
                 Picker(L10n.text("健康记录读取范围"), selection: $periodDays) {
                     Text(L10n.text("近 7 天")).tag(7)
                     Text(L10n.text("近 30 天")).tag(30)
@@ -246,81 +243,26 @@ struct HealthCorrelationView: View {
                 } label: {
                     Label(L10n.text(loading ? "正在读取健康数据…" : "读取健康数据"), systemImage: "heart.text.square")
                 }
-                .buttonStyle(.borderedProminent)
+                .listeningActionStyle(prominent: true)
+                .tint(ListeningTheme.mint)
                 .disabled(loading || listening == nil)
-                if let snapshot {
-                    overview(snapshot)
-                    correlation(snapshot)
-                    sourceInfo(snapshot)
-                } else if let status {
-                    Text(status).foregroundStyle(ListeningTheme.secondary)
-                } else if listening == nil {
-                    Text(L10n.text("请先读取聆听记录。")).foregroundStyle(ListeningTheme.secondary)
-                }
-                cloudOverview
             }
-            .frame(maxWidth: 560, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
+            .listeningPanel()
+
+            if let snapshot {
+                overview(snapshot).listeningPanel()
+                correlation(snapshot).listeningPanel()
+                sourceInfo(snapshot).listeningPanel()
+            } else if let status {
+                ListeningEmptyState(title: status, symbol: "heart.slash", tint: ListeningTheme.warning)
+            } else if listening == nil {
+                ListeningEmptyState(title: L10n.text("请先读取聆听记录。"), symbol: "headphones")
+            }
         }
         .navigationTitle(L10n.text("健康关联分析"))
-    }
-
-    @ViewBuilder
-    private var cloudOverview: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.text("云端公开汇总")).font(.headline)
-            Text(L10n.text("样本来自自愿参榜的用户，榜单按 UTC 划分。"))
-                .font(.caption)
-                .foregroundStyle(ListeningTheme.secondary)
-            if let cloudInsights {
-                ForEach(["week", "month", "year"], id: \.self) { key in
-                    if let value = cloudInsights.periods[key] {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(cloudTitle(key, period: value.period))
-                                .font(.subheadline.weight(.semibold))
-                            LabeledContent(L10n.text("参与人数"),
-                                           value: value.participants.formatted(.number.locale(L10n.locale)))
-                            if let listening, let seconds = cloudInsights.localSeconds(for: key, in: listening) {
-                                LabeledContent(L10n.text("本机已读取的聆听时长"),
-                                               value: Fmt.hm((seconds / 60).rounded(.down) * 60))
-                            }
-                            if let average = value.averageMinutes, let median = value.medianMinutes,
-                               let p90 = value.p90Minutes {
-                                LabeledContent(L10n.text("平均聆听"), value: Fmt.hm(average * 60))
-                                LabeledContent(L10n.text("中位数"), value: Fmt.hm(median * 60))
-                                LabeledContent(L10n.text("第 90 百分位"), value: Fmt.hm(Double(p90) * 60))
-                            } else {
-                                Text(L10n.text("有至少 10 人参榜时显示群体统计。"))
-                                    .font(.caption)
-                                    .foregroundStyle(ListeningTheme.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-            } else if let cloudStatus {
-                Text(cloudStatus).font(.caption).foregroundStyle(ListeningTheme.secondary)
-            }
-            if loadingCloud {
-                ProgressView(L10n.text("正在读取云端公开汇总…"))
-            } else {
-                Button { Task { await loadCloud() } } label: {
-                    Label(L10n.text("读取云端公开汇总"), systemImage: "chart.bar.xaxis")
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-    }
-
-    private func cloudTitle(_ key: String, period: String) -> String {
-        let title: String
-        switch key {
-        case "week": title = L10n.text("周榜")
-        case "month": title = L10n.text("月榜")
-        default: title = L10n.text("年榜")
-        }
-        return "\(title) · \(period)"
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .listeningBarBackground(for: .navigationBar)
     }
 
     @ViewBuilder
@@ -407,18 +349,6 @@ struct HealthCorrelationView: View {
         } catch {
             snapshot = nil
             status = error.localizedDescription
-        }
-    }
-
-    private func loadCloud() async {
-        loadingCloud = true
-        defer { loadingCloud = false }
-        cloudStatus = nil
-        do {
-            cloudInsights = try await CloudListeningInsights.fetch()
-        } catch {
-            cloudInsights = nil
-            cloudStatus = L10n.text("云端公开汇总暂时不可用。")
         }
     }
 }

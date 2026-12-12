@@ -1,92 +1,246 @@
 import CoreMotion
 import SwiftUI
 
+/// 极光主题动态环境光景，提供克制柔滑的弥散光晕，衬托液态玻璃透光层。
 struct AuroraBackdrop: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.12, paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 0.10, paused: reduceMotion)) { context in
             let phase = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            RadialGradient(colors: [.teal.opacity(0.43), .indigo.opacity(0.22), .clear],
-                           center: UnitPoint(x: 0.76 + 0.18 * sin(phase / 7), y: 0.10),
-                           startRadius: 12, endRadius: 450)
-                .overlay(alignment: .topTrailing) {
-                    Circle().strokeBorder(.mint.opacity(0.12), lineWidth: 1)
-                        .frame(width: 180, height: 180)
-                        .rotation3DEffect(.degrees(54), axis: (x: 1, y: 0, z: 0))
-                        .rotationEffect(.degrees(-22 + 8 * sin(phase / 10)))
-                        .padding(.top, 36)
-                }
+            let primaryOpacity = colorScheme == .dark ? 0.36 : 0.22
+            let secondaryOpacity = colorScheme == .dark ? 0.24 : 0.14
+            ZStack {
+                RadialGradient(
+                    colors: [ListeningTheme.mint.opacity(primaryOpacity),
+                             ListeningTheme.blue.opacity(secondaryOpacity),
+                             .clear],
+                    center: UnitPoint(x: 0.78 + 0.14 * sin(phase / 8), y: 0.10 + 0.05 * cos(phase / 11)),
+                    startRadius: 20,
+                    endRadius: 480
+                )
+                RadialGradient(
+                    colors: [ListeningTheme.accent.opacity(secondaryOpacity), .clear],
+                    center: UnitPoint(x: 0.15 + 0.10 * cos(phase / 10), y: 0.84),
+                    startRadius: 16,
+                    endRadius: 400
+                )
+            }
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// 所有主题共用的静态柔和氛围光层，为液态玻璃容器提供细腻的色泽折射基础。
+struct AmbientGlassBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let topGlow = ListeningTheme.accent.opacity(colorScheme == .dark ? 0.18 : 0.13)
+        let bottomGlow = ListeningTheme.blue.opacity(colorScheme == .dark ? 0.12 : 0.08)
+        ZStack {
+            RadialGradient(
+                colors: [topGlow, .clear],
+                center: UnitPoint(x: 0.84, y: 0.06),
+                startRadius: 12,
+                endRadius: 430
+            )
+            RadialGradient(
+                colors: [bottomGlow, .clear],
+                center: UnitPoint(x: 0.14, y: 0.88),
+                startRadius: 12,
+                endRadius: 380
+            )
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
 private final class WinterTilt: ObservableObject {
     @Published private(set) var horizontal = 0.0
+    @Published private(set) var vertical = 0.0
     private let manager = CMMotionManager()
 
     func start() {
         guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
-        manager.deviceMotionUpdateInterval = 0.10
-        // 倾斜只用于移动屏幕内的雪球，不保存传感器记录。
+        manager.deviceMotionUpdateInterval = 1.0 / 30.0
+        // 倾斜仅用于雪晶与霜面微珠的实时流体视差，不记录或上传传感器数据。
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
-            guard let value = motion?.gravity.x, let self else { return }
-            horizontal = horizontal * 0.7 + value * 0.3
+            guard let gravity = motion?.gravity, let self else { return }
+            horizontal = horizontal * 0.82 + gravity.x * 0.18
+            vertical = vertical * 0.82 + max(-0.6, min(0.6, gravity.y + 0.5)) * 0.18
         }
     }
 
     func stop() {
         manager.stopDeviceMotionUpdates()
         horizontal = 0
+        vertical = 0
     }
 }
 
+/// 苹果液态玻璃风格冬日雪景：多景深柔焦雪晶、顶部冰霜辉光与流体折射微珠。
 struct WinterBackdrop: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage("preferences.winterTilt") private var winterTilt = true
     @StateObject private var tilt = WinterTilt()
 
     private var tiltEnabled: Bool { winterTilt && !reduceMotion && scenePhase == .active }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.10, paused: reduceMotion || scenePhase != .active)) { context in
-            let phase = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            Canvas { graphics, size in
-                for particle in 0..<44 {
-                    let seed = Double(particle)
-                    let x = size.width * (Double((particle * 107) % 457) / 457) + 11 * sin(phase / 3 + seed)
-                    let y = (seed * 131 + phase * (10 + Double(particle % 8))).truncatingRemainder(dividingBy: size.height + 20)
-                    let radius = CGFloat(1 + particle % 3)
-                    graphics.fill(Path(ellipseIn: CGRect(x: x, y: y, width: radius, height: radius)),
-                                  with: .color(ListeningTheme.accent.opacity(0.25)))
-                }
-                for ball in 0..<4 {
-                    let x = size.width * (0.14 + Double(ball) * 0.16 + tilt.horizontal * 0.12)
-                    let diameter = CGFloat(7 + ball * 3)
-                    graphics.fill(Path(ellipseIn: CGRect(x: x, y: size.height - 98 - diameter,
-                                                         width: diameter, height: diameter)),
-                                  with: .color(ListeningTheme.accent.opacity(0.26)))
-                }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                HStack(spacing: 12) {
-                    VStack(spacing: -2) {
-                        ZStack {
-                            Circle().fill(.white.opacity(0.9)).frame(width: 11, height: 11)
-                            HStack(spacing: 2) {
-                                Circle().fill(.gray).frame(width: 2, height: 2)
-                                Circle().fill(.gray).frame(width: 2, height: 2)
-                            }
+        let isDark = colorScheme == .dark
+        let frostHighlight = isDark
+            ? Color(red: 0.72, green: 0.90, blue: 1.0)
+            : Color(red: 0.44, green: 0.72, blue: 0.96)
+        let crystalCore = isDark ? Color.white : Color(red: 0.96, green: 0.99, blue: 1.0)
+        let crystalTint = isDark
+            ? Color(red: 0.78, green: 0.94, blue: 1.0)
+            : Color(red: 0.36, green: 0.64, blue: 0.90)
+
+        ZStack {
+            // 顶部极地冷霜晕彩，建立清冽通透的冬日空气感
+            LinearGradient(
+                colors: [
+                    frostHighlight.opacity(isDark ? 0.18 : 0.14),
+                    frostHighlight.opacity(isDark ? 0.06 : 0.04),
+                    .clear
+                ],
+                startPoint: .top,
+                endPoint: .center
+            )
+
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { context in
+                let phase = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+                Canvas { graphics, size in
+                    guard size.width > 0, size.height > 0 else { return }
+
+                    // 三层景深雪晶粒子（远景细雪、中景柔雪、近景 Bokeh 光斑）
+                    for index in 0..<42 {
+                        let layer = index % 3
+                        let seed = Double(index) * 1.37
+                        let depthFactor = layer == 0 ? 0.45 : (layer == 1 ? 0.85 : 1.35)
+                        let baseX = size.width * (Double((index * 139 + 29) % 499) / 499.0)
+                        let sway = (8.0 * depthFactor) * sin(phase * (0.45 + Double(index % 4) * 0.12) + seed)
+                        let wind = tilt.horizontal * size.width * 0.16 * depthFactor
+                        let x = (baseX + sway + wind + size.width * 2).truncatingRemainder(dividingBy: size.width + 24) - 12
+
+                        let speed = (10.0 + Double((index * 7) % 11)) * depthFactor
+                        let y = (Double(index * 173) + phase * speed).truncatingRemainder(dividingBy: size.height + 36) - 18
+
+                        let radius: CGFloat = layer == 0 ? 1.8 : (layer == 1 ? 3.2 : 6.2)
+                        let twinkle = 0.76 + 0.24 * sin(phase * 1.4 + seed * 2.1)
+                        let alpha = (layer == 0 ? 0.28 : (layer == 1 ? 0.42 : 0.24)) * twinkle
+
+                        let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                        if layer == 2 {
+                            // 近景 Bokeh 冰晶光斑：中心柔亮、边缘渐隐羽化
+                            let gradient = Gradient(colors: [
+                                crystalCore.opacity(alpha * 1.1),
+                                crystalTint.opacity(alpha * 0.55),
+                                .clear
+                            ])
+                            graphics.fill(
+                                Path(ellipseIn: rect),
+                                with: .radialGradient(gradient, center: CGPoint(x: x, y: y), startRadius: 0, endRadius: radius)
+                            )
+                        } else {
+                            let color = (index % 2 == 0 ? crystalCore : crystalTint).opacity(alpha)
+                            graphics.fill(Path(ellipseIn: rect), with: .color(color))
                         }
-                        Circle().fill(.white.opacity(0.75)).frame(width: 19, height: 19)
                     }
-                    Image(systemName: "truck.box.fill")
+
+                    // 底部柔和霜丘流线（取代生硬物体图标，营造极简静谧冬日质感）
+                    let horizonY = size.height - 86
+                    var drift = Path()
+                    drift.move(to: CGPoint(x: 0, y: size.height))
+                    drift.addLine(to: CGPoint(x: 0, y: horizonY + 14))
+                    drift.addCurve(
+                        to: CGPoint(x: size.width, y: horizonY + 6),
+                        control1: CGPoint(x: size.width * 0.32 + tilt.horizontal * 24, y: horizonY - 18),
+                        control2: CGPoint(x: size.width * 0.68 + tilt.horizontal * 24, y: horizonY + 30)
+                    )
+                    drift.addLine(to: CGPoint(x: size.width, y: size.height))
+                    drift.closeSubpath()
+
+                    graphics.fill(
+                        drift,
+                        with: .linearGradient(
+                            Gradient(colors: [
+                                crystalCore.opacity(isDark ? 0.09 : 0.36),
+                                crystalTint.opacity(isDark ? 0.03 : 0.12),
+                                .clear
+                            ]),
+                            startPoint: CGPoint(x: size.width * 0.5, y: horizonY - 12),
+                            endPoint: CGPoint(x: size.width * 0.5, y: size.height)
+                        )
+                    )
+
+                    // 霜丘顶部高光冰线
+                    var ridge = Path()
+                    ridge.move(to: CGPoint(x: 0, y: horizonY + 14))
+                    ridge.addCurve(
+                        to: CGPoint(x: size.width, y: horizonY + 6),
+                        control1: CGPoint(x: size.width * 0.32 + tilt.horizontal * 24, y: horizonY - 18),
+                        control2: CGPoint(x: size.width * 0.68 + tilt.horizontal * 24, y: horizonY + 30)
+                    )
+                    graphics.stroke(
+                        ridge,
+                        with: .linearGradient(
+                            Gradient(colors: [.clear, crystalCore.opacity(isDark ? 0.28 : 0.65), .clear]),
+                            startPoint: .zero,
+                            endPoint: CGPoint(x: size.width, y: 0)
+                        ),
+                        lineWidth: 1.0
+                    )
+
+                    // 液态玻璃雪球微珠：随设备倾斜轻盈滚动的立体折射珠光球
+                    let orbSpecs: [(base: Double, radius: CGFloat, lift: CGFloat)] = [
+                        (0.18, 6.5, 4),
+                        (0.39, 9.0, -3),
+                        (0.64, 5.5, 6),
+                        (0.83, 8.0, -1)
+                    ]
+                    for (idx, orb) in orbSpecs.enumerated() {
+                        let driftOffset = tilt.horizontal * Double(18 + idx * 8)
+                        let cx = size.width * orb.base + CGFloat(driftOffset)
+                        let cy = horizonY + 14 + orb.lift + CGFloat(tilt.vertical * 6)
+                        let orbRect = CGRect(x: cx - orb.radius, y: cy - orb.radius,
+                                             width: orb.radius * 2, height: orb.radius * 2)
+
+                        // 球体通透渐变底面
+                        graphics.fill(
+                            Path(ellipseIn: orbRect),
+                            with: .radialGradient(
+                                Gradient(colors: [
+                                    crystalCore.opacity(isDark ? 0.38 : 0.62),
+                                    crystalTint.opacity(isDark ? 0.16 : 0.26),
+                                    crystalTint.opacity(isDark ? 0.05 : 0.08)
+                                ]),
+                                center: CGPoint(x: cx - orb.radius * 0.3, y: cy - orb.radius * 0.3),
+                                startRadius: 1,
+                                endRadius: orb.radius
+                            )
+                        )
+                        // 球面镜面高光环描边
+                        graphics.stroke(
+                            Path(ellipseIn: orbRect),
+                            with: .linearGradient(
+                                Gradient(colors: [
+                                    crystalCore.opacity(isDark ? 0.55 : 0.85),
+                                    crystalTint.opacity(isDark ? 0.14 : 0.25)
+                                ]),
+                                startPoint: CGPoint(x: orbRect.minX, y: orbRect.minY),
+                                endPoint: CGPoint(x: orbRect.maxX, y: orbRect.maxY)
+                            ),
+                            lineWidth: 0.9
+                        )
+                    }
                 }
-                .font(.title2)
-                .foregroundStyle(ListeningTheme.accent.opacity(0.35))
-                .padding(.trailing, 26)
-                .padding(.bottom, 98)
             }
         }
         .task(id: tiltEnabled) {

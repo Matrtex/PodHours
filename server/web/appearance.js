@@ -1,28 +1,49 @@
 const themeKey = 'podhours.web.theme';
+const winterKey = 'podhours.web.winter';
 const appearanceMenu = document.getElementById('appearance-menu');
 const choices = [...appearanceMenu.querySelectorAll('button[data-theme-choice]')];
+const winterToggle = document.getElementById('winter-toggle');
+const winterCanvas = document.getElementById('winter-canvas');
 const themeSummary = appearanceMenu.querySelector('summary');
 const deviceScheme = window.matchMedia('(prefers-color-scheme: dark)');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
 const themeColors = document.querySelectorAll('meta[name="theme-color"]');
 
-function savedTheme() {
+if (/Electron/i.test(navigator.userAgent) && /Mac/i.test(navigator.platform || navigator.userAgent)) {
+  document.body.classList.add('is-desktop-mac');
+}
+
+function readStorage(key) {
   try {
-    return localStorage.getItem(themeKey);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-const rememberedTheme = savedTheme();
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // 隐私模式禁用存储时保留当前会话状态。
+  }
+}
+
+const rememberedTheme = readStorage(themeKey);
 let selectedTheme = choices.some((choice) => choice.dataset.themeChoice === rememberedTheme)
   ? rememberedTheme
   : 'system';
+let winterEnabled = readStorage(winterKey) === 'true';
 
-function applyTheme() {
-  root.dataset.theme = selectedTheme === 'system'
+function activeThemeName() {
+  return selectedTheme === 'system'
     ? (deviceScheme.matches ? 'graphite' : 'white')
     : selectedTheme;
+}
+
+function applyTheme() {
+  root.dataset.theme = activeThemeName();
   const color = getComputedStyle(root).getPropertyValue('--background').trim();
   for (const tag of themeColors) {
     tag.content = color;
@@ -32,24 +53,194 @@ function applyTheme() {
   }
 }
 
+// 苹果液态玻璃风格冬日雪景 Canvas 渲染器
+let winterRaf = 0;
+let pointerTilt = 0;
+let smoothedTilt = 0;
+
+function stopWinterLoop() {
+  if (winterRaf) {
+    cancelAnimationFrame(winterRaf);
+    winterRaf = 0;
+  }
+}
+
+function drawWinterFrame(timestamp) {
+  if (!winterEnabled || !winterCanvas) return;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (winterCanvas.width !== Math.round(width * dpr) || winterCanvas.height !== Math.round(height * dpr)) {
+    winterCanvas.width = Math.round(width * dpr);
+    winterCanvas.height = Math.round(height * dpr);
+  }
+  const ctx = winterCanvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+
+  const isLight = root.dataset.theme === 'white';
+  const phase = reducedMotion.matches ? 0 : timestamp * 0.001;
+  smoothedTilt = smoothedTilt * 0.92 + pointerTilt * 0.08;
+
+  const coreRgb = isLight ? '250, 253, 255' : '255, 255, 255';
+  const tintRgb = isLight ? '68, 136, 198' : '178, 228, 255';
+
+  // 顶部极地冷霜晕彩
+  const topMist = ctx.createLinearGradient(0, 0, 0, height * 0.45);
+  topMist.addColorStop(0, `rgba(${tintRgb}, ${isLight ? 0.10 : 0.12})`);
+  topMist.addColorStop(1, `rgba(${tintRgb}, 0)`);
+  ctx.fillStyle = topMist;
+  ctx.fillRect(0, 0, width, height * 0.45);
+
+  // 三层景深雪晶粒子（远景细雪、中景柔雪、近景 Bokeh 光斑）
+  const count = Math.min(54, Math.max(28, Math.round(width / 28)));
+  for (let i = 0; i < count; i += 1) {
+    const layer = i % 3;
+    const depth = layer === 0 ? 0.45 : (layer === 1 ? 0.85 : 1.35);
+    const seed = i * 1.37;
+    const baseX = width * (((i * 139 + 29) % 499) / 499);
+    const sway = 9 * depth * Math.sin(phase * (0.45 + (i % 4) * 0.12) + seed);
+    const wind = smoothedTilt * 48 * depth;
+    const x = ((baseX + sway + wind) % (width + 32) + (width + 32)) % (width + 32) - 16;
+    const speed = (12 + ((i * 7) % 12)) * depth;
+    const y = (i * 173 + phase * speed) % (height + 36) - 18;
+    const radius = layer === 0 ? 1.7 : (layer === 1 ? 3.1 : 6.4);
+    const twinkle = 0.74 + 0.26 * Math.sin(phase * 1.4 + seed * 2.1);
+    const alpha = (layer === 0 ? 0.26 : (layer === 1 ? 0.40 : 0.22)) * twinkle;
+
+    if (layer === 2) {
+      const bokeh = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      bokeh.addColorStop(0, `rgba(${coreRgb}, ${Math.min(1, alpha * 1.15)})`);
+      bokeh.addColorStop(0.55, `rgba(${tintRgb}, ${alpha * 0.52})`);
+      bokeh.addColorStop(1, `rgba(${tintRgb}, 0)`);
+      ctx.fillStyle = bokeh;
+    } else {
+      ctx.fillStyle = `rgba(${i % 2 === 0 ? coreRgb : tintRgb}, ${alpha})`;
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 底部柔和液态霜丘曲线与高光冰线
+  const horizonY = height - 42;
+  ctx.beginPath();
+  ctx.moveTo(0, height);
+  ctx.lineTo(0, horizonY + 12);
+  ctx.bezierCurveTo(
+    width * 0.34 + smoothedTilt * 26, horizonY - 14,
+    width * 0.68 + smoothedTilt * 26, horizonY + 24,
+    width, horizonY + 4,
+  );
+  ctx.lineTo(width, height);
+  ctx.closePath();
+
+  const hillGrad = ctx.createLinearGradient(0, horizonY - 16, 0, height);
+  hillGrad.addColorStop(0, `rgba(${coreRgb}, ${isLight ? 0.34 : 0.08})`);
+  hillGrad.addColorStop(1, `rgba(${tintRgb}, ${isLight ? 0.12 : 0.02})`);
+  ctx.fillStyle = hillGrad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY + 12);
+  ctx.bezierCurveTo(
+    width * 0.34 + smoothedTilt * 26, horizonY - 14,
+    width * 0.68 + smoothedTilt * 26, horizonY + 24,
+    width, horizonY + 4,
+  );
+  const ridgeGrad = ctx.createLinearGradient(0, 0, width, 0);
+  ridgeGrad.addColorStop(0, `rgba(${coreRgb}, 0)`);
+  ridgeGrad.addColorStop(0.5, `rgba(${coreRgb}, ${isLight ? 0.72 : 0.28})`);
+  ridgeGrad.addColorStop(1, `rgba(${coreRgb}, 0)`);
+  ctx.strokeStyle = ridgeGrad;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // 折射珠光冰晶球
+  const orbs = [
+    [0.16, 6.5, 4],
+    [0.38, 8.5, -2],
+    [0.64, 5.5, 5],
+    [0.84, 7.5, 0],
+  ];
+  orbs.forEach(([base, radius, lift], idx) => {
+    const cx = width * base + smoothedTilt * (16 + idx * 6);
+    const cy = horizonY + 10 + lift;
+    const orbGrad = ctx.createRadialGradient(
+      cx - radius * 0.3, cy - radius * 0.3, 1,
+      cx, cy, radius,
+    );
+    orbGrad.addColorStop(0, `rgba(${coreRgb}, ${isLight ? 0.75 : 0.42})`);
+    orbGrad.addColorStop(0.7, `rgba(${tintRgb}, ${isLight ? 0.26 : 0.16})`);
+    orbGrad.addColorStop(1, `rgba(${tintRgb}, 0.04)`);
+    ctx.fillStyle = orbGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${coreRgb}, ${isLight ? 0.85 : 0.48})`;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+  });
+
+  ctx.restore();
+
+  if (!reducedMotion.matches && !document.hidden) {
+    winterRaf = requestAnimationFrame(drawWinterFrame);
+  }
+}
+
+function syncWinterState() {
+  winterToggle?.setAttribute('aria-pressed', String(winterEnabled));
+  if (!winterCanvas) return;
+  winterCanvas.hidden = !winterEnabled;
+  stopWinterLoop();
+  if (winterEnabled && !document.hidden) {
+    winterRaf = requestAnimationFrame(drawWinterFrame);
+  }
+}
+
+window.addEventListener('pointermove', (event) => {
+  if (!winterEnabled || reducedMotion.matches) return;
+  pointerTilt = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 1.4;
+}, { passive: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopWinterLoop();
+  else syncWinterState();
+});
+
+window.addEventListener('resize', () => {
+  if (winterEnabled && reducedMotion.matches) drawWinterFrame(0);
+});
+
 applyTheme();
+syncWinterState();
+
 deviceScheme.addEventListener('change', () => {
   if (selectedTheme === 'system') applyTheme();
+  if (winterEnabled && reducedMotion.matches) drawWinterFrame(0);
 });
 
 for (const choice of choices) {
   choice.addEventListener('click', () => {
     selectedTheme = choice.dataset.themeChoice;
     applyTheme();
-    try {
-      localStorage.setItem(themeKey, selectedTheme);
-    } catch {
-      // 隐私设置禁用本地存储时，配色仍可在当前页面使用。
-    }
+    writeStorage(themeKey, selectedTheme);
+    if (winterEnabled && reducedMotion.matches) drawWinterFrame(0);
     appearanceMenu.open = false;
     themeSummary.focus();
   });
 }
+
+winterToggle?.addEventListener('click', () => {
+  winterEnabled = !winterEnabled;
+  writeStorage(winterKey, String(winterEnabled));
+  syncWinterState();
+});
 
 appearanceMenu.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && appearanceMenu.open) {
@@ -77,16 +268,15 @@ for (const select of document.querySelectorAll('#device-filter, .catalog-filters
   const update = () => { value.textContent = select.selectedOptions[0]?.text ?? ''; };
   select.addEventListener('change', update);
   select.addEventListener('input', update);
-  // 导入、改名和翻译时，选项文字会在原控件内更新。
   new MutationObserver(update).observe(select, { childList: true, characterData: true, subtree: true });
   update();
 }
 
-// 导航在长译文或放大字号下会换行，锚点需要避开整个吸顶区域。
 const header = document.querySelector('.site-header');
 const headerRow = header.querySelector('.header-inner');
 const actions = header.querySelector('.header-actions');
 const download = actions.querySelector('.download-link');
+const wearSync = document.getElementById('wear-sync-button');
 const brand = header.querySelector('.brand');
 const wordmark = brand.querySelector('span');
 const logo = brand.querySelector('img');
@@ -95,39 +285,52 @@ const languageLabel = document.getElementById('language-name');
 
 function updateHeaderLayout() {
   if (indicator.offsetWidth) {
-    // 收起文字后仍可测量其宽度，窗口变宽或换成较短的语言时即可恢复。
-    const actionGap = parseFloat(getComputedStyle(actions).columnGap);
+    const actionGap = parseFloat(getComputedStyle(actions).columnGap) || 8;
     const actionsWidth = themeSummary.offsetWidth + actionGap + parseFloat(getComputedStyle(indicator).minInlineSize)
-      + (download.hidden ? 0 : download.offsetWidth + actionGap);
-    const brandWidth = logo.offsetWidth + parseFloat(getComputedStyle(brand).columnGap) + wordmark.offsetWidth;
-    const available = headerRow.clientWidth - parseFloat(getComputedStyle(headerRow).columnGap) - actionsWidth;
+      + (download.hidden ? 0 : download.offsetWidth + actionGap)
+      + (!wearSync || wearSync.hidden ? 0 : wearSync.offsetWidth + actionGap);
+    const brandWidth = logo.offsetWidth + (parseFloat(getComputedStyle(brand).columnGap) || 10) + wordmark.offsetWidth;
+    const available = headerRow.clientWidth - (parseFloat(getComputedStyle(headerRow).columnGap) || 12) - actionsWidth;
     brand.classList.toggle('icon-only', available < brandWidth);
     indicator.classList.toggle('icon-only', available < brandWidth + languageLabel.offsetWidth);
   }
   root.style.setProperty('--header-height', `${header.offsetHeight}px`);
 }
+
 const headerObserver = new ResizeObserver(updateHeaderLayout);
-for (const element of [header, headerRow, download, wordmark, languageLabel]) {
+for (const element of [header, headerRow, download, wearSync, wordmark, languageLabel].filter(Boolean)) {
   headerObserver.observe(element);
 }
 updateHeaderLayout();
 
+// 单页多视图路由：任何时候只有一个主视图处于展示状态，彻底消除上下堆叠混乱。
+const views = [...document.querySelectorAll('.app-view')];
 const navigation = [...document.querySelectorAll('.site-nav a[href^="#"]')].map((link) => ({
   id: link.hash.slice(1),
   link,
 }));
 
-function updateCurrentLocation() {
-  const section = location.hash.slice(1);
-  const current = navigation.find(({ id, link }) => id === section && !link.hidden) ?? navigation[0];
+export function syncActiveView({ scrollTop = false } = {}) {
+  const requested = location.hash.slice(1);
+  let target = navigation.find(({ id, link }) => id === requested && !link.hidden);
+  if (!target) {
+    target = navigation.find(({ link }) => !link.hidden) ?? navigation[0];
+  }
+  for (const view of views) {
+    view.hidden = view.id !== target.id;
+  }
   for (const item of navigation) {
-    if (item === current) {
-      item.link.setAttribute('aria-current', 'location');
+    if (item === target) {
+      item.link.setAttribute('aria-current', 'page');
     } else {
       item.link.removeAttribute('aria-current');
     }
   }
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
 }
 
-window.addEventListener('hashchange', updateCurrentLocation);
-updateCurrentLocation();
+window.addEventListener('hashchange', () => syncActiveView({ scrollTop: true }));
+window.addEventListener('podhours:report-state', () => syncActiveView());
+syncActiveView();

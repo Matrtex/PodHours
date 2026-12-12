@@ -47,7 +47,11 @@ struct PermissionSettingsView: View {
         .navigationTitle(L10n.text("权限管理"))
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
-        .background(ListeningTheme.background)
+        .background {
+            ListeningTheme.background.ignoresSafeArea()
+            AmbientGlassBackdrop().ignoresSafeArea()
+        }
+        .listeningBarBackground(for: .navigationBar)
         .onAppear { operation = .check }
         .onDisappear { stopOperation() }
         .onChange(of: scenePhase) { phase in

@@ -90,8 +90,14 @@ function openExternal(url) {
 }
 
 function openWorkspace() {
+  const isMac = process.platform === 'darwin';
   const window = new BrowserWindow({
-    width: 1240, height: 860, minWidth: 320, minHeight: 520,
+    width: 1240,
+    height: 860,
+    minWidth: 320,
+    minHeight: 520,
+    backgroundColor: '#0b0f14',
+    titleBarStyle: isMac ? 'hiddenInset' : 'default',
     autoHideMenuBar: true,
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true },
   });
