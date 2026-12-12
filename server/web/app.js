@@ -10,6 +10,8 @@ import { installImportSources, saveAndroidReport } from './import-sources.js';
 import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
 import { installWorkspaceLock } from './workspace-lock.js';
 import { installListeningBreak } from './listening-break.js';
+import { generateSampleListeningData } from './sample-data.js';
+import { installReportFun, receiveDeviceCompare, renderReportFun } from './report-fun.js';
 
 const dayMs = 86_400_000;
 const dateFormats = new Map();
@@ -32,7 +34,9 @@ let importSummary;
 let watchSummary;
 let requestId = 0;
 let dayRequest = 0;
+let compareRequest = 0;
 let pendingReport = false;
+let isSampleReport = false;
 
 function dayKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -306,6 +310,7 @@ function renderReport(value) {
   const profile = listeningPersona(value);
   find('profile-label').textContent = profile.title;
   find('profile-detail').replaceChildren(...profile.traits.map((trait) => element('span', trait, 'trait-pill')));
+  renderReportFun(value, deviceAliases);
 }
 
 function saveDeviceName(alias) {
@@ -394,13 +399,16 @@ function clearImport() {
   report = undefined;
   importSummary = undefined;
   watchSummary = undefined;
+  isSampleReport = false;
   deviceAliases.clear();
   closeReportDialogs();
   deviceAliasInput.value = '';
   deviceFilter.replaceChildren(new Option(t('全部耳机'), ''));
-  for (const node of document.querySelectorAll('#report-content :is(.day-sessions, .metric-bars, .trend-chart, .calendar-chart), #report-details, #profile-detail')) {
+  for (const node of document.querySelectorAll('#report-content :is(.day-sessions, .metric-bars, .trend-chart, .calendar-chart), #report-details, #profile-detail, #timemachine-grid, #badges-grid, #pk-results')) {
     node.replaceChildren();
   }
+  const sampleBanner = find('sample-report-note');
+  if (sampleBanner) sampleBanner.hidden = true;
   setRankingSource(undefined);
   resetFilters();
   setRangePreset(0);
@@ -410,23 +418,18 @@ function clearImport() {
 }
 
 function renderImportSummary() {
-  find('loaded-report-summary').textContent = `${duration(importSummary.seconds)} · ${formatNumber(importSummary.devices)} ${t('耳机')}`;
+  const base = `${duration(importSummary.seconds)} · ${formatNumber(importSummary.devices)} ${t('耳机')}`;
+  find('loaded-report-summary').textContent = isSampleReport ? `${base} · ${t('示例数据')}` : base;
 }
 
-function importFile(file) {
-  if (!file || document.documentElement.classList.contains('workspace-restricted') || !find('import-progress').hidden) return;
-  clearImport();
-  const progress = find('import-progress');
-  progress.value = 0;
-  importStatus('正在本地读取健康文件…', true);
-  const current = new Worker('/assets/import.js', { type: 'module' });
-  worker = current;
+function attachWorkerHandlers(current, { sampleMode = false } = {}) {
   current.onmessage = ({ data }) => {
     if (worker !== current) return;
+    const progress = find('import-progress');
     if (data.type === 'progress') {
       progress.value = Number(data.progress) * progress.max;
     } else if (data.type === 'error') {
-      if (data.operation === 'import') {
+      if (data.operation === 'import' || data.operation === 'sample') {
         clearImport();
         importStatus(data.message);
       } else if (data.operation === 'report' && data.requestId === requestId) {
@@ -437,14 +440,16 @@ function importFile(file) {
     } else if (data.type === 'result') {
       const firstReport = data.requestId === undefined;
       if (firstReport) {
-        importStatus('已完成本地分析。');
+        importStatus(sampleMode ? '当前正在浏览内置示例报告（模拟 180 天记录，不参与公开榜单）。' : '已完成本地分析。');
         deviceFilter.replaceChildren(new Option(t('全部耳机'), ''), ...data.report.devices
           .map(({ id, name }) => new Option(deviceName(id, name), id)));
         setReportAvailable(true);
         find('loaded-report-banner').hidden = false;
+        const sampleBanner = find('sample-report-note');
+        if (sampleBanner) sampleBanner.hidden = !sampleMode;
         importSummary = { seconds: data.report.totalSeconds, devices: data.report.devices.length };
         renderImportSummary();
-        setRankingSource(current);
+        setRankingSource(sampleMode ? undefined : current);
       } else if (data.requestId !== requestId) {
         return;
       }
@@ -452,6 +457,8 @@ function importFile(file) {
       if (firstReport && !find('import').hidden) location.hash = 'report';
     } else if (data.type === 'day' && data.requestId === dayRequest) {
       find('day-sessions').replaceChildren(...data.sessions.map((session) => element('li', sessionText(session))));
+    } else if (data.type === 'compareResult' && data.requestId === compareRequest) {
+      receiveDeviceCompare(data.first, data.second);
     }
   };
   current.onerror = () => {
@@ -459,7 +466,31 @@ function importFile(file) {
     clearImport();
     importStatus('健康文件分析器加载失败，请刷新页面后重试。');
   };
+}
+
+function importFile(file) {
+  if (!file || document.documentElement.classList.contains('workspace-restricted') || !find('import-progress').hidden) return;
+  clearImport();
+  isSampleReport = false;
+  const progress = find('import-progress');
+  progress.value = 0;
+  importStatus('正在本地读取健康文件…', true);
+  const current = new Worker('/assets/import.js', { type: 'module' });
+  worker = current;
+  attachWorkerHandlers(current, { sampleMode: false });
   current.postMessage({ type: 'import', file });
+}
+
+function loadSampleReport() {
+  if (document.documentElement.classList.contains('workspace-restricted') || !find('import-progress').hidden) return;
+  clearImport();
+  isSampleReport = true;
+  importStatus('正在载入示例报告…', true);
+  const current = new Worker('/assets/import.js', { type: 'module' });
+  worker = current;
+  attachWorkerHandlers(current, { sampleMode: true });
+  const sample = generateSampleListeningData();
+  current.postMessage({ type: 'sample', rows: sample.rows, exportDate: sample.exportDate });
 }
 
 function download(blob, name) {
@@ -557,6 +588,7 @@ find('date-reset').addEventListener('click', () => {
 });
 find('export-csv').addEventListener('click', exportCsv);
 find('export-image').addEventListener('click', exportImage);
+find('load-sample-report')?.addEventListener('click', loadSampleReport);
 installLanguage();
 enhanceControls(document);
 installWorkspaceLock();
@@ -564,6 +596,18 @@ installLeaderboard();
 installCatalog();
 installHeadphoneTools();
 installListeningBreak();
+installReportFun((firstId, secondId) => {
+  if (!worker) return;
+  compareRequest += 1;
+  worker.postMessage({
+    type: 'compareDevices',
+    firstId,
+    secondId,
+    start: dateStart.value ? dateValue(dateStart.value).getTime() : undefined,
+    end: dateEnd.value ? plusDays(dateValue(dateEnd.value), 1).getTime() : undefined,
+    requestId: compareRequest,
+  });
+});
 const importSources = installImportSources(importFile);
 if (inAndroidApp) {
   // Android 在用户点击同步时读取当前已显示报告的汇总字段。

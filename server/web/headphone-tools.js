@@ -1,5 +1,6 @@
 import { audioBridge, browserOutputs, canChooseOutput, hostName } from './audio-devices.js';
 import { HeadphonePlayer } from './headphone-player.js';
+import { installListeningLab } from './listening-lab.js';
 import { formatNumber, locale, localeEvent, localizeStatus, t } from './locale.js';
 
 const find = (id) => document.getElementById(id);
@@ -294,11 +295,15 @@ function installDevices(listening) {
 export function installHeadphoneTools() {
   installNoiseCheck();
   const listening = installListeningChecks();
-  installCareCheck();
+  const lab = installListeningLab(() => listening.reset());
   installDevices(listening);
+  installCareCheck();
+  window.addEventListener('pagehide', lab.stopAll);
+  window.addEventListener('hashchange', lab.stopNonAmbient);
   const modes = [...find('tool-modes').querySelectorAll('button')];
   function select(panel) {
     listening.reset();
+    lab.stopNonAmbient();
     for (const mode of modes) {
       const id = mode.getAttribute('aria-controls');
       mode.setAttribute('aria-pressed', String(id === panel));

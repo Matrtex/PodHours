@@ -1,4 +1,5 @@
 import { extraMessages } from './locale-extra.js';
+import { funMessages } from './locale-fun.js';
 
 export const languages = {
   'zh-CN': '简体中文',
@@ -380,7 +381,10 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 }));
 
 export function translate(source, language = locale) {
-  return messages.get(source)?.[language] ?? extraMessages[language]?.[source] ?? source;
+  return messages.get(source)?.[language]
+    ?? funMessages.get(source)?.[language]
+    ?? extraMessages[language]?.[source]
+    ?? (language.startsWith('zh') ? source : funMessages.get(source)?.en ?? messages.get(source)?.en ?? source);
 }
 
 export function t(source, parts = {}) {
@@ -436,7 +440,7 @@ export function installLanguage() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const source = node.data.trim();
-    if (messages.has(source)) {
+    if (messages.has(source) || funMessages.has(source)) {
       const target = node;
       const original = node.data;
       bindings.push(() => { target.data = original.replace(source, t(source)); });
@@ -445,7 +449,7 @@ export function installLanguage() {
   for (const attribute of ['content', 'aria-label', 'title', 'placeholder']) {
     for (const node of document.querySelectorAll(`[${attribute}]`)) {
       const source = node.getAttribute(attribute);
-      if (messages.has(source)) bindings.push(() => node.setAttribute(attribute, t(source)));
+      if (messages.has(source) || funMessages.has(source)) bindings.push(() => node.setAttribute(attribute, t(source)));
     }
   }
   const title = document.title;

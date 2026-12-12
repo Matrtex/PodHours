@@ -171,6 +171,9 @@
               <p id="import-status" class="status-message" role="status"></p>
               <button id="import-cancel" type="button" class="button button-secondary button-small" hidden>取消导入</button>
             </div>
+            <div class="sample-cta-row">
+              <button id="load-sample-report" type="button" class="button button-secondary button-small">没有健康包？试试示例报告</button>
+            </div>
           </div>
         </div>
 
@@ -238,6 +241,7 @@
         </div>
       </header>
       <p id="report-export-status" class="status-message" role="status"></p>
+      <p id="sample-report-note" class="glass-panel sample-report-note" role="status" hidden>当前正在浏览内置示例报告（模拟 180 天记录，不参与公开榜单）。</p>
 
       <div class="filter-bar glass-panel">
         <div class="filter-top-row">
@@ -326,6 +330,48 @@
             <dl id="report-details" class="records-list"></dl>
           </section>
         </div>
+
+        <div class="fun-insights-grid">
+          <section id="timemachine-panel" class="glass-panel timemachine-panel" aria-labelledby="timemachine-title">
+            <div class="fun-card-head">
+              <div>
+                <h3 id="timemachine-title">聆听时光机</h3>
+                <p class="muted">将累计聆听分钟数换算成直观的生活刻度</p>
+              </div>
+            </div>
+            <div id="timemachine-grid" class="timemachine-grid"></div>
+            <p id="timemachine-quote" class="timemachine-quote"></p>
+          </section>
+
+          <section id="badges-panel" class="glass-panel badges-panel" aria-labelledby="badges-title">
+            <div class="fun-card-head">
+              <div>
+                <h3 id="badges-title">聆听成就勋章</h3>
+                <p id="badges-summary" class="muted"></p>
+              </div>
+              <div class="segmented badge-filter-switch" role="group" aria-label="勋章筛选">
+                <button type="button" data-badge-filter="all" aria-pressed="true">全部徽章</button>
+                <button type="button" data-badge-filter="unlocked" aria-pressed="false">已解锁</button>
+                <button type="button" data-badge-filter="locked" aria-pressed="false">待解锁</button>
+              </div>
+            </div>
+            <div id="badges-grid" class="badges-grid"></div>
+            <p id="badge-selected-detail" class="badge-selected-detail" role="status" hidden></p>
+          </section>
+        </div>
+
+        <section id="pk-panel" class="glass-panel pk-panel" aria-labelledby="pk-title">
+          <div class="pk-header">
+            <h3 id="pk-title">双耳机对决台</h3>
+            <div class="pk-selectors">
+              <select id="pk-first" aria-label="对比耳机一"></select>
+              <button id="pk-swap" type="button" class="button button-secondary button-small pk-swap-btn" aria-label="对调两副耳机" title="对调两副耳机">⇄</button>
+              <select id="pk-second" aria-label="对比耳机二"></select>
+            </div>
+          </div>
+          <div id="pk-results" class="pk-results"></div>
+          <p id="pk-verdict" class="pk-verdict" role="status" hidden></p>
+        </section>
       </div>
 
       <div class="report-footer glass-panel">
@@ -345,11 +391,22 @@
       </div>
       <div class="catalog-toolbar">
         <p id="catalog-status" class="muted" role="status"></p>
-        <label class="glass-pill-toggle"><input id="catalog-favorites-only" type="checkbox"> 只看收藏</label>
+        <div class="catalog-toolbar-actions">
+          <label class="glass-pill-toggle"><input id="catalog-favorites-only" type="checkbox"> 只看收藏</label>
+          <label class="glass-pill-toggle"><input id="catalog-cabinet-only" type="checkbox"> 只看耳机柜</label>
+          <button id="catalog-roulette-open" type="button" class="button button-secondary button-small">🎲 今天戴哪副</button>
+        </div>
       </div>
       <button id="catalog-retry" class="button button-secondary" type="button" hidden>重试</button>
       <ul id="catalog-list" class="catalog-list" aria-label="音频设备型号"></ul>
       <button id="catalog-more" class="button button-secondary catalog-more" type="button" hidden>显示更多型号</button>
+      <div id="catalog-compare-bar" class="glass-panel catalog-compare-bar" role="region" aria-label="多设备参数横评" hidden>
+        <div id="catalog-compare-chips" class="compare-chips"></div>
+        <div class="compare-bar-actions">
+          <button id="catalog-compare-open" type="button" class="button button-primary button-small" disabled>开始横评 (0/3)</button>
+          <button id="catalog-compare-clear" type="button" class="button button-quiet button-small">清空</button>
+        </div>
+      </div>
     </section>
 
     <section id="tools" class="container app-view page-section" aria-labelledby="tools-title" tabindex="-1" hidden>
@@ -373,6 +430,9 @@
             <button type="button" aria-controls="noise-check" aria-pressed="true">降噪对比</button>
             <button type="button" aria-controls="fit-check" aria-pressed="false">耳塞贴合</button>
             <button type="button" aria-controls="care-check" aria-pressed="false">除尘护理</button>
+            <button type="button" aria-controls="hearing-check" aria-pressed="false">听力极限</button>
+            <button type="button" aria-controls="spatial-check" aria-pressed="false">空间声场</button>
+            <button type="button" aria-controls="soundscape-check" aria-pressed="false">冬日音景</button>
           </div>
           <section id="noise-check" class="tool-check" aria-labelledby="noise-title">
             <h3 id="noise-title">降噪对比</h3>
@@ -433,28 +493,111 @@
             <p id="care-status" class="status-message" role="status"></p>
             <a href="https://support.apple.com/102672" target="_blank" rel="noopener noreferrer">AirPods 清洁指南</a>
           </section>
-        </div>
-        <aside class="tool-devices glass-panel" aria-labelledby="outputs-title">
-          <div class="tool-devices-info">
-            <h3 id="outputs-title">本机与音频输出</h3>
-            <div role="status" class="tool-output-status">
-              <strong id="tool-host" dir="auto"></strong>
-              <p id="tool-output"></p>
-              <p id="tool-available" class="muted"></p>
+
+          <section id="hearing-check" class="tool-check" aria-labelledby="hearing-title" hidden>
+            <h3 id="hearing-title">高频听力极限与听觉年龄测验</h3>
+            <p class="muted">纯音频率覆盖 6 kHz 至 20 kHz，请在安静环境中调低设备音量后测试。结果仅供日常参考，非医疗诊断。</p>
+            <label class="tool-checkbox"><input type="checkbox" id="confirm-hearing" autocomplete="off"> 我已佩戴耳机并将系统音量调至舒适低档</label>
+            <div class="lab-slider-panel">
+              <div class="lab-readout-row">
+                <span class="muted">当前纯音频率</span>
+                <strong id="hearing-freq-label" class="lab-big-readout" dir="ltr">6,000 Hz</strong>
+              </div>
+              <input id="hearing-freq" class="lab-range" type="range" min="6000" max="20000" step="50" value="6000" aria-label="纯音频率">
             </div>
-          </div>
-          <div class="tool-actions">
-            <button type="button" class="button button-secondary button-small" id="scan-outputs">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 6.74 3.03L21 9m0-6v6h-6m6 3a9 9 0 0 1-9 9 9 9 0 0 1-6.74-3.03L3 15m6 0H3v6"/></svg>
-              检测设备
-            </button>
-            <button type="button" class="button button-secondary button-small" id="choose-output" hidden>选择输出</button>
-            <button type="button" class="button button-secondary button-small" id="tool-bluetooth" hidden>蓝牙设置</button>
-            <button type="button" class="button button-secondary button-small" id="tool-find" hidden>查找设备</button>
-            <a href="https://www.icloud.com/find/" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer">查找 AirPods</a>
-          </div>
-          <p id="output-status" class="status-message" role="status"></p>
-        </aside>
+            <div class="tool-actions">
+              <button type="button" id="hearing-sweep-start" class="button button-primary button-small" disabled>开始自动扫频</button>
+              <button type="button" id="hearing-lock" class="button button-secondary button-small" disabled>我听不到了 · 定格频率</button>
+              <button type="button" id="hearing-stop" class="button button-quiet button-small" disabled>停止播放</button>
+            </div>
+            <p id="hearing-status" class="status-message" role="status"></p>
+            <p id="hearing-result" class="lab-result-pill" role="status" hidden></p>
+          </section>
+
+          <section id="spatial-check" class="tool-check" aria-labelledby="spatial-title" hidden>
+            <h3 id="spatial-title">360° 空间声场盲测雷达</h3>
+            <p class="muted">通过双耳 HRTF 空间化在 8 个方位敲响轻铃，测试你的立体声声场与左右定位准确度。</p>
+            <div class="spatial-stage">
+              <div id="spatial-radar" class="spatial-radar" role="group" aria-label="360° 声场方位选择">
+                <div class="spatial-center-head" aria-hidden="true">🎧</div>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button type="button" id="spatial-start" class="button button-primary button-small">开始盲测</button>
+              <button type="button" id="spatial-replay" class="button button-secondary button-small" disabled>重听当前方位</button>
+            </div>
+            <p id="spatial-status" class="status-message" role="status"></p>
+            <p id="spatial-score" class="lab-result-pill" role="status" hidden></p>
+          </section>
+
+          <section id="soundscape-check" class="tool-check" aria-labelledby="soundscape-title" hidden>
+            <h3 id="soundscape-title">专注白噪音 &amp; 冬日音景混音台</h3>
+            <p class="muted">纯浏览器 Web Audio 实时物理合成，无需下载大型音频；适合配戴耳机专注或助眠。</p>
+            <div class="soundscape-presets">
+              <button type="button" class="button button-secondary button-small" data-sound-preset="winter">❄️ 冬夜壁炉</button>
+              <button type="button" class="button button-secondary button-small" data-sound-preset="rainy">🌧️ 雨窗专注</button>
+              <button type="button" class="button button-secondary button-small" data-sound-preset="train">🚆 夜间列车</button>
+            </div>
+            <div class="soundscape-tracks">
+              <label class="sound-track-row"><span>❄️ 冬夜寒风</span><input type="range" class="lab-range" min="0" max="100" value="35" data-sound-track="wind"></label>
+              <label class="sound-track-row"><span>🌧️ 玻璃窗雨滴</span><input type="range" class="lab-range" min="0" max="100" value="45" data-sound-track="rain"></label>
+              <label class="sound-track-row"><span>🔥 壁炉木柴</span><input type="range" class="lab-range" min="0" max="100" value="25" data-sound-track="fire"></label>
+              <label class="sound-track-row"><span>🚆 夜间列车</span><input type="range" class="lab-range" min="0" max="100" value="0" data-sound-track="train"></label>
+              <label class="sound-track-row"><span>☕ 舒缓粉噪</span><input type="range" class="lab-range" min="0" max="100" value="15" data-sound-track="pink"></label>
+            </div>
+            <div class="soundscape-controls">
+              <select id="soundscape-timer" aria-label="专注倒计时">
+                <option value="0">不限时</option>
+                <option value="15">15 分钟专注</option>
+                <option value="25">25 分钟番茄</option>
+                <option value="45">45 分钟深度</option>
+              </select>
+              <button type="button" id="soundscape-toggle" class="button button-primary button-small" aria-pressed="false">播放冬日音景</button>
+              <span id="soundscape-countdown" class="soundscape-countdown" dir="ltr" hidden></span>
+            </div>
+            <p id="soundscape-status" class="status-message" role="status"></p>
+          </section>
+        </div>
+        <div class="tool-aside-col">
+          <aside class="tool-devices glass-panel" aria-labelledby="outputs-title">
+            <div class="tool-devices-info">
+              <h3 id="outputs-title">本机与音频输出</h3>
+              <div role="status" class="tool-output-status">
+                <strong id="tool-host" dir="auto"></strong>
+                <p id="tool-output"></p>
+                <p id="tool-available" class="muted"></p>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button type="button" class="button button-secondary button-small" id="scan-outputs">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 6.74 3.03L21 9m0-6v6h-6m6 3a9 9 0 0 1-9 9 9 9 0 0 1-6.74-3.03L3 15m6 0H3v6"/></svg>
+                检测设备
+              </button>
+              <button type="button" class="button button-secondary button-small" id="choose-output" hidden>选择输出</button>
+              <button type="button" class="button button-secondary button-small" id="tool-bluetooth" hidden>蓝牙设置</button>
+              <button type="button" class="button button-secondary button-small" id="tool-find" hidden>查找设备</button>
+              <a href="https://www.icloud.com/find/" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer">查找 AirPods</a>
+            </div>
+            <p id="output-status" class="status-message" role="status"></p>
+          </aside>
+
+          <aside id="who-budget-card" class="glass-panel who-budget-card" aria-labelledby="who-budget-title">
+            <h3 id="who-budget-title">WHO 每日安全聆听预算</h3>
+            <div class="lab-readout-row">
+              <span class="muted">日常估算音量</span>
+              <strong id="who-db-value" dir="ltr">75 dB</strong>
+            </div>
+            <input id="who-db-slider" class="lab-range" type="range" min="65" max="100" step="1" value="75" aria-label="日常估算音量">
+            <div class="who-safety-track" aria-hidden="true">
+              <div id="who-safety-fill" class="who-safety-fill"></div>
+            </div>
+            <dl class="who-stats-dl">
+              <div><dt>今日建议上限</dt><dd id="who-daily-allowance"></dd></div>
+              <div><dt>每周上限</dt><dd id="who-weekly-allowance"></dd></div>
+            </dl>
+            <p id="who-db-tip" class="muted"></p>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -545,8 +688,59 @@
       </dl>
       <div class="catalog-detail-footer">
         <p id="catalog-car-note" class="muted" hidden>原厂音响配置因车型版本和地区而异。</p>
-        <a id="catalog-official-link" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer" hidden>查看官网</a>
+        <div class="catalog-detail-links">
+          <button id="catalog-dialog-compare" type="button" class="button button-secondary button-small" aria-pressed="false">＋ 加入对比</button>
+          <a id="catalog-official-link" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer" hidden>查看官网</a>
+        </div>
       </div>
+      <section class="catalog-cabinet-box" aria-labelledby="catalog-cabinet-title">
+        <h3 id="catalog-cabinet-title">我的耳机柜</h3>
+        <div id="catalog-cabinet-tags" class="cabinet-tags" role="group" aria-label="我的耳机柜"></div>
+        <label class="cabinet-note-label" for="catalog-cabinet-note">私人听感手记（仅存当前浏览器）</label>
+        <input id="catalog-cabinet-note" type="text" maxlength="120" autocomplete="off">
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="catalog-compare-dialog" class="poster-dialog compare-dialog" aria-labelledby="catalog-compare-title">
+    <header>
+      <h2 id="catalog-compare-title">多设备参数横评</h2>
+      <form method="dialog"><button type="submit" class="button button-quiet" aria-label="关闭对比">×</button></form>
+    </header>
+    <div id="catalog-compare-grid" class="compare-grid"></div>
+  </dialog>
+
+  <dialog id="catalog-roulette-dialog" class="poster-dialog device-dialog roulette-dialog" aria-labelledby="catalog-roulette-title">
+    <header>
+      <h2 id="catalog-roulette-title">今天戴哪副 · 抽签机</h2>
+      <form method="dialog"><button type="submit" class="button button-quiet" aria-label="关闭抽签机">×</button></form>
+    </header>
+    <div class="roulette-controls">
+      <label>挑选范围
+        <select id="roulette-source">
+          <option value="all">全图库设备</option>
+          <option value="favorites">仅收藏与耳机柜</option>
+        </select>
+      </label>
+      <label>使用场景
+        <select id="roulette-scene">
+          <option value="all">全部场景</option>
+          <option value="commute">通勤降噪</option>
+          <option value="focus">专注办公</option>
+          <option value="sport">运动健身</option>
+          <option value="sleep">睡前轻听</option>
+          <option value="hifi">客厅 Hi-Fi</option>
+        </select>
+      </label>
+    </div>
+    <div id="roulette-stage" class="roulette-stage">
+      <div id="roulette-icon" class="catalog-icon"></div>
+      <strong id="roulette-name" dir="auto">准备就绪</strong>
+      <p id="roulette-meta" class="muted">选好范围与场景，转动抽签选一副今日佩戴的设备</p>
+    </div>
+    <div class="roulette-actions">
+      <button id="roulette-spin" type="button" class="button button-primary button-small">开始抽签</button>
+      <button id="roulette-view-detail" type="button" class="button button-secondary button-small" hidden>查看详情</button>
     </div>
   </dialog>
 
@@ -578,9 +772,19 @@
     <div class="poster-body">
       <div class="poster-stage"><canvas id="poster-preview" role="img" aria-label="聆听人格海报预览"></canvas></div>
       <div class="poster-settings">
-        <label>配色 <select id="poster-theme"><option value="dusk">暮色靛蓝</option><option value="moss">沉静森林</option><option value="ember">暖焰</option></select></label>
+        <label>配色
+          <select id="poster-theme">
+            <option value="dusk">暮色靛蓝</option>
+            <option value="moss">沉静森林</option>
+            <option value="ember">暖焰</option>
+            <option value="frost">冬日霜雪</option>
+            <option value="glass">苹果液态玻璃</option>
+            <option value="vinyl">黑胶唱片机</option>
+          </select>
+        </label>
         <label>比例 <select id="poster-ratio"><option value="9:16">9:16</option><option value="1:1">1:1</option></select></label>
         <label>语言 <select id="poster-language"></select></label>
+        <label class="tool-checkbox"><input id="poster-include-fun" type="checkbox" checked> 附带勋章与时光机金句</label>
         <button id="poster-download" type="button" class="button button-primary">下载图片</button>
         <button id="poster-share" type="button" class="button button-secondary" hidden>系统分享</button>
         <p id="poster-status" class="status-message" role="status"></p>

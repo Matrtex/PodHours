@@ -132,9 +132,23 @@ self.addEventListener("message", async ({ data }) => {
       }
       return;
     }
+    if (type === "sample") {
+      if (importing) throw new ImportError("文件导入仍在进行中。");
+      const rows = Array.isArray(data.rows) ? data.rows : [];
+      if (!rows.length) throw new ImportError("示例数据为空。");
+      const imported = buildLibrary(rows, data.exportDate);
+      const report = createReport(imported, data);
+      library = imported;
+      self.postMessage({ type: "result", requestId, report });
+      return;
+    }
     if (!library) throw new ImportError("请先导入 Apple 健康数据。");
     if (type === "report") {
       self.postMessage({ type: "result", requestId, report: createReport(library, data) });
+    } else if (type === "compareDevices") {
+      const first = createReport(library, { deviceId: data.firstId, start: data.start, end: data.end });
+      const second = createReport(library, { deviceId: data.secondId, start: data.start, end: data.end });
+      self.postMessage({ type: "compareResult", requestId, first, second });
     } else if (type === "day") {
       const sessions = daySessions(library, data);
       self.postMessage({ type: "day", requestId, sessions });

@@ -1,4 +1,5 @@
 import { formatNumber, languages, localeEvent, localizeStatus, t, translate } from './locale.js';
+import { createCatalogLab } from './catalog-lab.js';
 
 const categories = {
   buds: '半入耳',
@@ -254,8 +255,9 @@ function showArtwork(container, model, { credit } = {}) {
   }
 }
 
-function modelCard(model, showModel) {
+function modelCard(model, showModel, lab) {
   const item = document.createElement('li');
+  item.className = 'catalog-card-shell';
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'catalog-card';
@@ -268,11 +270,27 @@ function modelCard(model, showModel) {
   title.dir = 'auto';
   title.textContent = model.name;
   const subtitle = document.createElement('small');
-  subtitle.textContent = describeModel(model);
+  const cabEntry = lab?.getCabinetEntry(model.name);
+  const tagText = cabEntry?.tag ? lab.getTagLabel(cabEntry.tag) : '';
+  subtitle.textContent = tagText ? `${describeModel(model)} · ${tagText}` : describeModel(model);
   labels.append(title, subtitle);
   button.append(symbol, labels, icon('m9 6 6 6-6 6'));
   button.addEventListener('click', () => showModel(model));
-  item.append(button);
+
+  const cmpBtn = document.createElement('button');
+  cmpBtn.type = 'button';
+  const inCmp = Boolean(lab?.isInCompare(model.name));
+  cmpBtn.className = `catalog-compare-pin ${inCmp ? 'is-active' : ''}`;
+  cmpBtn.setAttribute('aria-pressed', String(inCmp));
+  cmpBtn.title = t(inCmp ? '移出对比' : '加入对比');
+  cmpBtn.setAttribute('aria-label', `${t(inCmp ? '移出对比' : '加入对比')} ${model.name}`);
+  cmpBtn.textContent = inCmp ? '✓' : '⚖';
+  cmpBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    lab?.toggleCompare(model);
+  });
+
+  item.append(button, cmpBtn);
   return item;
 }
 
@@ -285,6 +303,7 @@ export function installCatalog() {
   const retry = find('catalog-retry');
   const more = find('catalog-more');
   const onlyFavorites = find('catalog-favorites-only');
+  const onlyCabinet = find('catalog-cabinet-only');
   const dialog = find('catalog-dialog');
   const favorite = find('catalog-favorite');
   const favorites = new Set();
@@ -292,6 +311,23 @@ export function installCatalog() {
   let loading = false;
   let matches = [];
   let viewedModel;
+
+  const lab = createCatalogLab({
+    getModels: () => models,
+    getFavorites: () => favorites,
+    resolveSpec: (model) => resolveSpec(model, catalogSpecsData),
+    showArtwork,
+    describeModel,
+    categories,
+    onFilterChange: () => {
+      if (models) {
+        const visibleCount = results.children.length;
+        filter();
+        while (!more.hidden && results.children.length < visibleCount) advance();
+      }
+    },
+    onOpenModel: (model) => showModel(model),
+  });
 
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey));
@@ -384,6 +420,7 @@ export function installCatalog() {
     find('catalog-car-note').hidden = model.category !== 'car';
     showArtwork(find('catalog-model-icon'), model, { credit: find('catalog-photo-credit') });
     renderModelSpecDetails(model);
+    lab.renderDialogCabinet(model);
     updateFavoriteButton();
     dialog.showModal();
   }
@@ -391,7 +428,7 @@ export function installCatalog() {
   function advance(restoreFocus = false) {
     const firstNewIndex = results.children.length;
     const visible = matches.slice(firstNewIndex, firstNewIndex + displayLimit);
-    results.append(...visible.map((model) => modelCard(model, showModel)));
+    results.append(...visible.map((model) => modelCard(model, showModel, lab)));
     more.hidden = results.children.length >= matches.length;
     if (restoreFocus) results.children[firstNewIndex]?.querySelector('button').focus();
   }
@@ -400,7 +437,13 @@ export function installCatalog() {
     if (!models) return;
     matches = searchCatalog(models, search.value, brand.value, category.value);
     if (onlyFavorites.checked) matches = matches.filter(({ name }) => favorites.has(name));
-    const emptyMessage = onlyFavorites.checked && !favorites.size ? '还没有收藏的型号' : '没有符合条件的设备';
+    if (onlyCabinet?.checked) {
+      const cabNames = lab.getCabinetNames();
+      matches = matches.filter(({ name }) => cabNames.has(name));
+    }
+    let emptyMessage = '没有符合条件的设备';
+    if (onlyCabinet?.checked && !lab.getCabinetNames().size) emptyMessage = '耳机柜还没有归档设备，点开任意型号即可设置';
+    else if (onlyFavorites.checked && !favorites.size) emptyMessage = '还没有收藏的型号';
     status.textContent = matches.length ? t('{value} 款设备', { value: formatNumber(matches.length) }) : t(emptyMessage);
     results.replaceChildren();
     advance();
@@ -431,6 +474,7 @@ export function installCatalog() {
   brand.addEventListener('change', filter);
   category.addEventListener('change', filter);
   onlyFavorites.addEventListener('change', filter);
+  onlyCabinet?.addEventListener('change', filter);
   favorite.addEventListener('click', () => {
     if (!favorites.delete(viewedModel.name)) favorites.add(viewedModel.name);
     updateFavoriteButton();
