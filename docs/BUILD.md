@@ -44,7 +44,7 @@ swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o build/statscheck
 ./build/statscheck
 ```
 
-统计检查使用仓库已有的用例覆盖时长、日期与会话计算等逻辑。HealthKit 授权、App Group 数据刷新、Watch 同步和系统分享需在签名设备上检查。
+统计检查使用仓库已有的用例覆盖时长、日期与会话计算等逻辑。HealthKit 授权、可选健康项目读取、App Group 数据刷新、Watch 同步和系统分享需在签名设备上检查。
 
 ## 构建 macOS 和 visionOS
 

@@ -7,6 +7,19 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)">
   <meta name="description" content="在浏览器中分析 Apple 健康的耳机聆听数据，浏览耳机型号和公开聆听排行榜。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="application-name" content="PodHours">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PodHours">
+  <meta property="og:title" content="PodHours · 耳机聆听报告">
+  <meta property="og:description" content="在浏览器中本地分析 Apple 健康耳机聆听记录。">
+  <meta property="og:url" content="https://podhours.daipai.dev/">
+  <meta property="og:image" content="https://podhours.daipai.dev/assets/listening-hero.webp">
+  <meta property="og:image:alt" content="PodHours 耳机聆听报告">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://podhours.daipai.dev/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PodHours","url":"https://podhours.daipai.dev/","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":["zh-CN","zh-TW","en","ja","ko","fr","de","es","pt-BR","ru","ar"],"description":"在浏览器中本地分析 Apple 健康耳机聆听记录。原始健康文件不会上传。","isAccessibleForFree":true}</script>
   <title>PodHours · 耳机聆听报告</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/styles.css">
@@ -88,6 +101,9 @@
         <details class="export-help" id="import-sources">
           <summary>设备和数据来源</summary>
           <p id="import-platform" class="muted"></p>
+          <div class="geo-context">
+            <p id="geo-summary" class="muted"></p>
+          </div>
           <p id="import-history-capability">系统没有向网页公开耳机聆听历史。请选择支持的 Apple 健康导出文件。</p>
           <button id="import-direct" class="button button-secondary button-small" type="button" hidden>从文件系统打开</button>
           <button id="import-outputs" class="button button-secondary button-small" type="button" hidden>查询音频输出</button>
@@ -100,6 +116,17 @@
             <li>选择「导出所有健康数据」。</li>
             <li>将 ZIP 存到「文件」，回到这里选取。</li>
           </ol>
+        </details>
+        <details class="export-help">
+          <summary>统计口径和数据去向</summary>
+          <dl class="data-answers">
+            <dt>PodHours 支持哪些记录？</dt>
+            <dd>导入 Apple 健康的 ZIP 或 XML 后，网页从耳机音频暴露记录统计聆听时长、会话、音量和耳机使用分布。</dd>
+            <dt>同时使用多副耳机怎么计时？</dt>
+            <dd>全部耳机报告合并重叠的聆听区间，同一段时间只计一次。设备报告按所选耳机计算。</dd>
+            <dt>参加公开榜单会分享什么？</dt>
+            <dd>确认参榜后会公开昵称和当前周、月、年的实测聆听分钟数，周期按 UTC 划分。原始健康文件留在当前浏览器。</dd>
+          </dl>
         </details>
       </div>
     </section>

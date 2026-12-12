@@ -24,6 +24,10 @@ ASSET_TYPES = {
     ".txt": "text/plain",
     ".webp": "image/webp",
 }
+SEO_FILES = {
+    "/robots.txt": (WEB_ROOT / "robots.txt", "text/plain"),
+    "/sitemap.xml": (WEB_ROOT / "sitemap.xml", "application/xml"),
+}
 WEB_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
     "font-src 'self'; worker-src 'self'; connect-src 'self'; "
@@ -140,6 +144,29 @@ def board(database, period, scope):
     return {"period": period, "entries": [dict(row) for row in rows]}
 
 
+def cloud_insights(database, all_periods):
+    summaries = {}
+    for scope, (period, _) in all_periods.items():
+        # 只聚合当前公开榜单。少于 10 条时只显示人数，避免把单个条目当成群体参考。
+        row = database.execute(
+            """WITH ordered AS (
+                   SELECT minutes, ROW_NUMBER() OVER (ORDER BY minutes) AS position,
+                          COUNT(*) OVER () AS size
+                   FROM all_entries WHERE scope = ? AND period = ?
+               )
+               SELECT COUNT(*) AS participants,
+                      CASE WHEN COUNT(*) >= 10 THEN ROUND(AVG(minutes), 1) END AS averageMinutes,
+                      CASE WHEN COUNT(*) >= 10 THEN AVG(CASE WHEN position IN ((size + 1) / 2, (size + 2) / 2)
+                                                            THEN minutes END) END AS medianMinutes,
+                      CASE WHEN COUNT(*) >= 10 THEN MAX(CASE WHEN position = (9 * size + 9) / 10
+                                                            THEN minutes END) END AS p90Minutes
+               FROM ordered""",
+            (scope, period),
+        ).fetchone()
+        summaries[scope] = {"period": period, **dict(row)}
+    return {"periods": summaries}
+
+
 def member(database, owner, period, scope):
     row = database.execute(
         """SELECT nickname, minutes,
@@ -220,7 +247,10 @@ def route(environ):
     if path == "/":
         query = environ.get("QUERY_STRING", "")
         scope = query if query in SCOPES else "month"
-    read_only = {"/", "/healthz", "/api/v1/board", "/api/v2/board/", "/api/v2/entry/", "/api/v2/periods"}
+    read_only = {
+        "/", "/healthz", "/api/v1/board", "/api/v2/board/", "/api/v2/entry/",
+        "/api/v2/periods", "/api/v2/insights",
+    }
     write_methods = {"/api/v1/entry": {"GET", "PUT", "DELETE"}, "/api/v2/entry": {"PUT", "DELETE"}}
     if (endpoint not in read_only and endpoint not in write_methods) or scope not in SCOPES:
         raise APIError(404, "not_found")
@@ -236,6 +266,8 @@ def route(environ):
         }, "application/json"
     period, start = all_periods[scope]
     with closing(connect()) as database:
+        if path == "/api/v2/insights":
+            return cloud_insights(database, all_periods), "application/json"
         if path == "/healthz":
             database.execute("SELECT 1 FROM all_entries LIMIT 1").fetchone()
             return {"status": "ok"}, "application/json"
@@ -282,6 +314,8 @@ def web_response(path, method):
         raise APIError(405, "method_not_allowed")
     if path == "/":
         asset, kind = WEB_ROOT / "index.html", "text/html"
+    elif path in SEO_FILES:
+        asset, kind = SEO_FILES[path]
     else:
         if not ASSET_PATH.fullmatch(path):
             raise APIError(404, "not_found")
@@ -299,7 +333,9 @@ def application(environ, start_response):
     status = 200
     path = environ["PATH_INFO"]
     # 静态文件和 API 共用来源，原始健康数据只能在浏览器 Worker 中处理。
-    is_web = path.startswith("/assets/") or (path == "/" and (WEB_ROOT / "index.html").is_file())
+    is_web = path.startswith("/assets/") or path in SEO_FILES or (
+        path == "/" and (WEB_ROOT / "index.html").is_file()
+    )
     try:
         data, kind = web_response(path, environ["REQUEST_METHOD"]) if is_web else route(environ)
     except APIError as error:

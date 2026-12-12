@@ -308,6 +308,10 @@ struct SettingsView: View {
                 Divider()
                 navigationRow("每日聆听总结", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
                 Divider()
+                navigationRow("健康关联分析", symbol: "heart.text.square", tint: ListeningTheme.mint) {
+                    HealthCorrelationView(listening: combined)
+                }
+                Divider()
                 navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
                 Divider()
                 navigationRow("小组件预览", symbol: "rectangle.grid.1x2", tint: ListeningTheme.mint) { WidgetPreviewView() }

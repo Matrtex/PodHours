@@ -34,6 +34,29 @@ function platformName() {
   return '';
 }
 
+function regionFromLocale() {
+  const language = navigator.languages?.[0] || navigator.language || 'en';
+  try {
+    const region = new Intl.Locale(language).maximize().region;
+    return region || language;
+  } catch {
+    return language;
+  }
+}
+
+function installGeoContext() {
+  const summary = document.getElementById('geo-summary');
+  if (!summary) return;
+
+  const render = () => {
+    const zone = new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const region = regionFromLocale();
+    localizeStatus(summary, '浏览器地区和时区 · {value}', { value: `${region} · ${zone}` });
+  };
+  render();
+  window.addEventListener(localeEvent, render);
+}
+
 export function installImportSources(importFile) {
   const sources = document.getElementById('import-sources');
   const platform = document.getElementById('import-platform');
@@ -41,6 +64,7 @@ export function installImportSources(importFile) {
   const direct = document.getElementById('import-direct');
   const outputs = document.getElementById('import-outputs');
   const detected = platformName();
+  installGeoContext();
   let model = '';
   const renderPlatform = () => {
     const label = model || detected;

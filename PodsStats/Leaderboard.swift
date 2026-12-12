@@ -12,6 +12,30 @@ private struct LeaderboardBoard: Decodable {
     let entries: [LeaderboardEntry]
 }
 
+struct CloudListeningInsights: Decodable {
+    struct Period: Decodable {
+        let period: String
+        let participants: Int
+        let averageMinutes: Double?
+        let medianMinutes: Double?
+        let p90Minutes: Int?
+    }
+
+    let periods: [String: Period]
+
+    static func fetch() async throws -> Self {
+        try await LeaderboardAPI.insights()
+    }
+
+    func localSeconds(for key: String, in stats: DeviceStats, now: Date = .now) -> Double? {
+        guard let scope = LeaderboardScope(rawValue: key) else { return nil }
+        let engine = StatsEngine(timeZone: TimeZone(secondsFromGMT: 0)!)
+        let (period, start) = scope.period(now: now, engine: engine)
+        guard periods[key]?.period == period, now > start, let last = stats.last, last > start else { return nil }
+        return engine.seconds(for: stats, in: start..<now, includeGaps: false)
+    }
+}
+
 private struct LeaderboardMembership: Decodable {
     let period: String
     let entry: LeaderboardEntry?
@@ -129,6 +153,10 @@ private enum LeaderboardAPI {
 
     static func board(_ scope: LeaderboardScope) async throws -> LeaderboardBoard {
         try await request("board/\(scope.rawValue)")
+    }
+
+    static func insights() async throws -> CloudListeningInsights {
+        try await request("insights")
     }
 
     static func membership(_ scope: LeaderboardScope, token: String) async throws -> LeaderboardMembership {

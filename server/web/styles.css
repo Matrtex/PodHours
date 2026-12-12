@@ -376,6 +376,18 @@ progress {
 }
 
 .status-message:empty, #report-range:empty, #leaderboard-period:empty { display: none; }
+.geo-context {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line-soft);
+}
+.geo-context p { margin: 0; }
+.data-answers { display: grid; gap: 6px; margin-block: 12px 0; }
+.data-answers dt { font-weight: 650; }
+.data-answers dd { color: var(--muted); margin-inline: 0; margin-block-end: 8px; }
+.data-answers dd:last-child { margin-block-end: 0; }
 .status-message.error, .status-message.is-error, .status-message[data-state="error"] { color: var(--alert); }
 
 .page-section {

@@ -236,6 +236,14 @@ PodHours-聆听人格.png|PodHours-listening-persona.png|PodHours-聆聽人格.p
 从文件系统打开|Open from the file system|從檔案系統開啟|فتح من نظام الملفات
 查询音频输出|Check audio output|查詢音訊輸出|عرض مخرج الصوت
 当前设备 · {value}|Current device · {value}|目前裝置 · {value}|الجهاز الحالي · {value}
+浏览器地区和时区 · {value}|Browser region and time zone · {value}|瀏覽器地區與時區 · {value}|منطقة المتصفح وتوقيته · {value}
+统计口径和数据去向|How reports count and share data|統計口徑與資料去向|طريقة احتساب البيانات ومشاركتها
+PodHours 支持哪些记录？|Which records does PodHours support?|PodHours 支援哪些記錄？|ما السجلات التي يدعمها PodHours؟
+导入 Apple 健康的 ZIP 或 XML 后，网页从耳机音频暴露记录统计聆听时长、会话、音量和耳机使用分布。|After importing an Apple Health ZIP or XML file, PodHours uses headphone audio exposure records to report listening time, sessions, volume, and usage by device.|匯入 Apple 健康的 ZIP 或 XML 後，網頁會從耳機音訊暴露記錄統計聆聽時間、工作階段、音量與耳機使用情形。|بعد استيراد ملف ZIP أو XML من صحتي، يعرض PodHours مدة الاستماع والجلسات ومستوى الصوت والاستخدام حسب الجهاز.
+同时使用多副耳机怎么计时？|How are overlapping headphone records counted?|同時使用多副耳機怎麼計時？|كيف تُحسب سجلات سماعات الرأس المتداخلة؟
+全部耳机报告合并重叠的聆听区间，同一段时间只计一次。设备报告按所选耳机计算。|The all-headphones report merges overlapping listening intervals and counts each interval once. Device reports use the selected headphones.|所有耳機的報告會合併重疊的聆聽區間，同一段時間只計一次。裝置報告依照選取的耳機計算。|يدمج التقرير الشامل فترات الاستماع المتداخلة ويحسبها مرة واحدة. تقارير الأجهزة تستخدم سماعات الرأس المحددة.
+参加公开榜单会分享什么？|What does joining the public leaderboard share?|參加公開排行榜會分享什麼？|ما الذي يُشارَك عند الانضمام إلى لوحة الصدارة؟
+确认参榜后会公开昵称和当前周、月、年的实测聆听分钟数，周期按 UTC 划分。原始健康文件留在当前浏览器。|Joining publishes your nickname and measured listening minutes for the current UTC week, month, and year. The original health file stays in your browser.|確認參加後會公開暱稱與目前週、月、年的實測聆聽分鐘數，週期按 UTC 劃分。原始健康檔案留在目前的瀏覽器。|ينشر الانضمام اسمك المستعار ودقائق الاستماع المقاسة للأسبوع والشهر والسنة الحالية حسب UTC. يبقى ملف الصحة الأصلي في المتصفح.
 已授权的音频输出 · {value}|Authorized audio output · {value}|已授權的音訊輸出 · {value}|مخرج الصوت المصرح به · {value}
 无法从文件系统打开。请使用上方的文件选择器。|Couldn't open the file system picker. Use the file button above.|無法從檔案系統開啟。請使用上方的檔案選擇器。|تعذّر فتح منتقي الملفات. استخدم زر اختيار الملفات أعلاه.
 浏览器未提供音频输出名称。|The browser didn't provide a name for this audio output.|瀏覽器未提供音訊輸出名稱。|لم يقدّم المتصفح اسمًا لمخرج الصوت.
