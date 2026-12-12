@@ -20,6 +20,7 @@ struct AppearanceOptions: View {
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
     @AppStorage("preferences.winterScene") private var winterScene = false
+    @AppStorage("preferences.winterTilt") private var winterTilt = true
     @State private var selection: PhotosPickerItem?
     @State private var activeIcon = UIApplication.shared.alternateIconName
     @State private var error: String?
@@ -28,6 +29,9 @@ struct AppearanceOptions: View {
         Form {
             Section(L10n.text("季节外观")) {
                 Toggle(L10n.text("冬日雪景"), isOn: $winterScene)
+                if winterScene {
+                    Toggle(L10n.text("倾斜手机移动雪球"), isOn: $winterTilt)
+                }
             }
             Section(L10n.text("自选背景")) {
                 PhotosPicker(selection: $selection, matching: .images) {

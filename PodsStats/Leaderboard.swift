@@ -118,7 +118,7 @@ private enum LeaderboardKeychain {
 }
 
 private enum LeaderboardAPI {
-    private static let base = URL(string: "https://baidu.daipai.dev/podhours/api/v2/")!
+    private static let base = URL(string: "https://podhours.daipai.dev/api/v2/")!
     private struct Response: Decodable { let status: String }
     private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -235,7 +235,13 @@ struct LeaderboardView: View {
     @State private var confirmShare = false
     @State private var confirmLeave = false
     @State private var confirmSync = false
-    @State private var rankPoster: ReportImage?
+    @State private var rankPoster: RankPoster?
+
+    private struct RankPoster: Identifiable {
+        let id = UUID()
+        let image: ReportImage
+        let preview: UIImage
+    }
 
     private var trimmedNickname: String { nickname.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -257,17 +263,15 @@ struct LeaderboardView: View {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(L10n.text("我的排名")).font(.headline)
                         entryRow(entry)
-                        if let rankPoster {
-                            ShareLink(item: rankPoster, preview: SharePreview(L10n.text("我的排名"))) {
-                                Label(L10n.text("分享排名"), systemImage: "square.and.arrow.up")
-                            }
-                            .listeningActionStyle()
+                        Button {
+                            rankPoster = makeRankPoster(entry, period: board.period)
+                        } label: {
+                            Label(L10n.text("分享排名"), systemImage: "square.and.arrow.up")
                         }
+                        .listeningActionStyle()
+                        .disabled(working)
                     }
                     .listeningPanel()
-                    .task(id: "\(board.period)|\(entry.rank)|\(entry.minutes)|\(entry.nickname)") {
-                        rankPoster = makeRankPoster(entry, period: board.period)
-                    }
                 }
                 enrollment
                 if board.entries.isEmpty {
@@ -301,6 +305,26 @@ struct LeaderboardView: View {
             entry = nil
             rankPoster = nil
             await refresh()
+        }
+        .sheet(item: $rankPoster) { poster in
+            NavigationStack {
+                ListeningPage {
+                    Image(uiImage: poster.preview).resizable().scaledToFit()
+                        .frame(maxWidth: 340).frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .accessibilityLabel(L10n.text("分享卡预览"))
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    ReportPosterActions(image: poster.image, title: L10n.text("我的排名"), preview: poster.preview)
+                }
+                .navigationTitle(L10n.text("分享排名"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(L10n.text("关闭")) { rankPoster = nil }
+                    }
+                }
+            }
         }
         .confirmationDialog(L10n.text("公开聆听时长？"), isPresented: $confirmShare, titleVisibility: .visible) {
             Button(L10n.text("确认公开")) {
@@ -373,7 +397,7 @@ struct LeaderboardView: View {
     }
 
     @MainActor
-    private func makeRankPoster(_ value: LeaderboardEntry, period: String) -> ReportImage? {
+    private func makeRankPoster(_ value: LeaderboardEntry, period: String) -> RankPoster? {
         let card = VStack(alignment: .leading, spacing: 12) {
             Label("PodsStats", systemImage: "headphones").font(.headline)
             Spacer()
@@ -393,7 +417,8 @@ struct LeaderboardView: View {
                                    startPoint: .topLeading, endPoint: .bottomTrailing))
         let renderer = ImageRenderer(content: card.environment(\.dynamicTypeSize, .large))
         renderer.scale = 3
-        return renderer.uiImage?.pngData().map(ReportImage.init(data:))
+        guard let preview = renderer.uiImage, let data = preview.pngData() else { return nil }
+        return RankPoster(image: ReportImage(data: data), preview: preview)
     }
 
     private func refresh() async {

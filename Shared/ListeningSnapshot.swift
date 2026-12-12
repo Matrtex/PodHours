@@ -11,12 +11,16 @@ struct ListeningSnapshot: Codable {
     var headphones: [Headphone]? = nil
 
     static let group = "group.com.erdong97.podsstats"
+    static let watchHeadphoneLimit = 12
 
     struct Headphone: Codable, Identifiable {
         let id: String
         let name: String
         let todaySeconds: Double
         let totalSeconds: Double
+        // 从最早一天到快照当天，旧版或未读取完整周期的快照可以省略。
+        var dailySeconds: [Double]? = nil
+        var iconName: String? = nil
     }
 
     private static var storage: URL? {
@@ -46,25 +50,14 @@ struct ListeningWidgetCopy {
     let total: String
     let hours: String
     let refresh: String
+    let mostUsed: String
 
     init(language: String) {
-        let values: (String, String, String, String, String)
-        switch language {
-        case "zh-Hans": values = ("今日聆听", "近 7 天", "累计聆听", "当日时段", "请先在 iPhone 刷新记录")
-        case "zh-Hant": values = ("今日聆聽", "近 7 天", "累計聆聽", "當日時段", "請先在 iPhone 更新記錄")
-        case "ja": values = ("今日のリスニング", "過去7日間", "累計時間", "時間帯別", "iPhoneで記録を更新してください")
-        case "ko": values = ("오늘의 청취", "최근 7일", "누적 청취", "시간대별 청취", "iPhone에서 기록을 새로 고치세요")
-        case "de": values = ("Heute gehört", "Letzte 7 Tage", "Gesamthörzeit", "Hörzeiten", "Auf dem iPhone aktualisieren")
-        case "fr": values = ("Écoute du jour", "7 derniers jours", "Durée totale", "Écoute par heure", "Actualiser sur l’iPhone")
-        case "es": values = ("Escucha de hoy", "Últimos 7 días", "Tiempo total", "Escucha por hora", "Actualiza los datos en el iPhone")
-        case "pt-BR": values = ("Escuta de hoje", "Últimos 7 dias", "Tempo total", "Escuta por hora", "Atualize os dados no iPhone")
-        case "it": values = ("Ascolto di oggi", "Ultimi 7 giorni", "Durata totale", "Ascolto per ora", "Aggiorna i dati sull’iPhone")
-        default: values = ("Today’s listening", "Last 7 days", "All headphone time", "Listening by hour", "Refresh PodsStats on your iPhone")
-        }
-        today = values.0
-        week = values.1
-        total = values.2
-        hours = values.3
-        refresh = values.4
+        today = L10n.text("今日聆听", language: language)
+        week = L10n.text("近 7 天", language: language)
+        total = L10n.text("累计聆听", language: language)
+        hours = L10n.text("当日时段", language: language)
+        refresh = L10n.text("请先在 iPhone 刷新记录", language: language)
+        mostUsed = L10n.text("最常用", language: language)
     }
 }

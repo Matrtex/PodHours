@@ -1,0 +1,242 @@
+Apple|buds|AirPods 1/AirPods 2/AirPods 3/AirPods 4/AirPods 4 (ANC)/AirPods 5/AirPods 5 with Wireless Charging Case/EarPods
+Apple|inEar|AirPods Pro 1/AirPods Pro 2 (Lightning)/AirPods Pro 2 (USB-C)/AirPods Pro 3
+Apple|overEar|AirPods Max (Lightning)/AirPods Max (USB-C)/AirPods Max 2
+Beats|inEar|Beats Fit Pro/Beats Studio Buds/Beats Studio Buds +/Beats Solo Buds/Powerbeats Pro/Powerbeats Pro 2/Powerbeats 3/Powerbeats 4/Beats Flex
+Beats|overEar|Beats Studio 3/Beats Studio Pro
+Beats|onEar|Beats Solo 3/Beats Solo 4/Beats Solo Pro
+Sony|overEar|Sony WH-1000XM3/Sony WH-1000XM4/Sony WH-1000XM5/Sony WH-1000XM6/Sony WH-CH720N/Sony ULT WEAR
+Sony|onEar|Sony WH-CH520/Sony WH-CH510
+Sony|inEar|Sony WF-1000XM3/Sony WF-1000XM4/Sony WF-1000XM5/Sony WF-1000XM6/Sony LinkBuds S/Sony LinkBuds Fit/Sony WF-C700N/Sony WF-C710N/Sony WF-C510/Sony WF-C500
+Sony|open|Sony LinkBuds/Sony LinkBuds Open
+Bose|overEar|Bose QuietComfort Ultra/Bose QuietComfort 45/Bose QuietComfort Headphones/Bose 700/Bose QuietComfort 35 II
+Bose|inEar|Bose QuietComfort Ultra Earbuds/Bose QuietComfort Earbuds II/Bose QuietComfort Earbuds/Bose Sport Earbuds
+Bose|clip|Bose Ultra Open Earbuds
+Samsung|inEar|Galaxy Buds/Galaxy Buds+/Galaxy Buds Pro/Galaxy Buds2/Galaxy Buds2 Pro/Galaxy Buds3 Pro/Galaxy Buds FE/Galaxy Buds Core
+Samsung|buds|Galaxy Buds Live/Galaxy Buds3
+Xiaomi|inEar|Redmi Buds 3 Pro/Redmi Buds 4/Redmi Buds 4 Pro/Redmi Buds 5/Redmi Buds 5 Pro/Redmi Buds 6/Redmi Buds 6 Pro/Redmi Buds 6 Lite/Redmi Buds 7 Pro/Xiaomi Buds 3/Xiaomi Buds 4 Pro/Xiaomi Buds 5 Pro
+Xiaomi|buds|Redmi Buds 3/Redmi Buds 4 Lite/Redmi Buds 6 Active/Xiaomi Buds 4/Xiaomi Buds 5
+Huawei|inEar|HUAWEI FreeBuds Pro/HUAWEI FreeBuds Pro 2/HUAWEI FreeBuds Pro 3/HUAWEI FreeBuds Pro 4/HUAWEI FreeBuds 5i/HUAWEI FreeBuds 6i
+Huawei|buds|HUAWEI FreeBuds 4/HUAWEI FreeBuds 5/HUAWEI FreeBuds 6/HUAWEI FreeBuds SE 2/HUAWEI FreeBuds SE 3
+Huawei|clip|HUAWEI FreeClip
+Huawei|overEar|HUAWEI FreeBuds Studio
+Soundcore|inEar|Soundcore Liberty 3 Pro/Soundcore Liberty 4/Soundcore Liberty 4 NC/Soundcore Liberty 4 Pro/Soundcore Liberty 5/Soundcore Space A40/Soundcore P40i/Soundcore P30i
+Soundcore|overEar|Soundcore Life Q30/Soundcore Life Q35/Soundcore Space Q45/Soundcore Space One/Soundcore Space One Pro
+Soundcore|hook|Soundcore AeroFit/Soundcore AeroFit Pro/Soundcore AeroFit 2
+Sennheiser|overEar|Sennheiser Momentum 3/Sennheiser Momentum 4/Sennheiser ACCENTUM/Sennheiser ACCENTUM Plus/Sennheiser HD 450BT/Sennheiser HD 458BT
+Sennheiser|inEar|Sennheiser MOMENTUM True Wireless 3/Sennheiser MOMENTUM True Wireless 4/Sennheiser CX True Wireless
+Nothing|inEar|Nothing Ear (1)/Nothing Ear (2)/Nothing Ear/Nothing Ear (a)/Nothing Ear (3)/CMF Buds/CMF Buds Pro/CMF Buds Pro 2
+Nothing|open|Nothing Ear (open)
+Nothing|overEar|Nothing Headphone (1)
+Shokz|bone|Shokz OpenRun/Shokz OpenRun Pro/Shokz OpenRun Pro 2/Shokz OpenMove/Shokz OpenSwim Pro
+Shokz|hook|Shokz OpenFit/Shokz OpenFit Air/Shokz OpenFit 2
+JBL|overEar|JBL Tour One M2/JBL Live 770NC/JBL Tune 760NC/JBL Tune 770NC/JBL Live 660NC
+JBL|inEar|JBL Tour Pro 2/JBL Tour Pro 3/JBL Live Pro 2/JBL Live Beam 3/JBL Tune Buds/JBL Tune Beam
+OnePlus|inEar|OnePlus Buds Pro/OnePlus Buds Pro 2/OnePlus Buds Pro 3/OnePlus Buds 3/OnePlus Nord Buds 2
+OPPO|inEar|OPPO Enco X/OPPO Enco X2/OPPO Enco X3/OPPO Enco Air3 Pro/OPPO Enco Buds2
+Google|inEar|Pixel Buds A-Series/Pixel Buds Pro/Pixel Buds Pro 2
+Jabra|inEar|Jabra Elite 3/Jabra Elite 4/Jabra Elite 5/Jabra Elite 7 Pro/Jabra Elite 8 Active/Jabra Elite 10
+Technics|inEar|Technics EAH-AZ60/Technics EAH-AZ60M2/Technics EAH-AZ80/Technics EAH-AZ100
+Bowers & Wilkins|overEar|Bowers & Wilkins Px7 S2/Bowers & Wilkins Px7 S2e/Bowers & Wilkins Px7 S3/Bowers & Wilkins Px8
+Marshall|onEar|Marshall Major IV/Marshall Major V
+Marshall|overEar|Marshall Monitor II A.N.C./Marshall Monitor III A.N.C.
+Marshall|inEar|Marshall Motif A.N.C./Marshall Motif II A.N.C.
+Beats|inEar|Beats Powerbeats Fit/BeatsX
+Beats|overEar|Beats Studio Wireless/Beats Pro/Beats Executive
+Beats|onEar|Beats Solo 2/Beats EP/Beats Mixr
+Sony|overEar|Sony WH-1000XM2/Sony MDR-1000X/Sony WH-CH700N/Sony WH-CH710N/Sony WH-CH730N/Sony WH-XB900N/Sony WH-XB910N/Sony MDR-Z1R/Sony MDR-Z7/Sony MDR-Z7M2
+Sony|onEar|Sony WH-CH530/Sony MDR-3R/Sony MDR-XB550AP/Sony MDR-ZX110/Sony MDR-ZX310AP
+Sony|inEar|Sony WF-1000X/Sony WF-SP700N/Sony WF-SP800N/Sony WF-XB700/Sony WI-C100/Sony WI-C200/Sony WI-C310/Sony WI-1000XM2/Sony MDR-EX15AP/Sony MDR-EX155AP/Sony MDR-EX650AP/Sony XBA-N1AP/Sony XBA-N3AP/Sony IER-Z1R
+Sony|monitor|Sony MDR-7506/Sony MDR-CD900ST/Sony MDR-M1/Sony MDR-M1ST/Sony MDR-MV1/Sony IER-M7/Sony IER-M9
+Sony|clip|Sony LinkBuds Clip
+Sony|gaming|Sony INZONE H3/Sony INZONE H5/Sony INZONE H7/Sony INZONE H9/Sony INZONE H9 II/Sony INZONE Buds/Sony INZONE E9
+Bose|overEar|Bose QuietComfort 25/Bose QuietComfort 35/Bose QuietComfort SE/Bose QuietComfort Ultra Headphones (2nd Gen)/Bose SoundLink Around-Ear Wireless Headphones II
+Bose|onEar|Bose SoundLink On-Ear Wireless Headphones
+Bose|inEar|Bose QuietComfort 20/Bose QuietControl 30/Bose SoundSport Free/Bose SoundSport Wireless/Bose QuietComfort Earbuds (2024)/Bose QuietComfort Ultra Earbuds (2nd Gen)
+Samsung|inEar|Galaxy Buds3 FE/Galaxy Buds4 Pro
+Samsung|buds|Galaxy Buds4
+Xiaomi|inEar|Redmi AirDots/Redmi AirDots 2/Redmi AirDots 3/Redmi Buds 3 Lite/Redmi Buds 4 Active/Redmi Buds 5A/Redmi Buds 6 Play/Redmi Buds 7 Lite/Redmi Buds 8/Redmi Buds 8 Pro/Redmi Buds 8 Lite/Xiaomi Buds 3T Pro
+Xiaomi|buds|Redmi Buds 7/Redmi Buds 8 Active/Xiaomi Buds 6
+Xiaomi|clip|Xiaomi Clip
+Xiaomi|hook|Xiaomi OpenWear Stereo/Xiaomi OpenWear Stereo Pro
+Huawei|inEar|HUAWEI FreeBuds 3i/HUAWEI FreeBuds 4i/HUAWEI FreeBuds 7i/HUAWEI FreeBuds Pro 5/HUAWEI FreeBuds SE/HUAWEI FreeBuds SE 5 MAX/HUAWEI FreeLace/HUAWEI FreeLace Pro/HUAWEI FreeLace Pro 2
+Huawei|buds|HUAWEI FreeBuds 3/HUAWEI FreeBuds 4E/HUAWEI FreeBuds 7/HUAWEI FreeBuds Neo/HUAWEI FreeBuds SE 4 ANC/HUAWEI FreeBuds Lipstick
+Huawei|clip|HUAWEI FreeClip 2/HUAWEI FreeClip 2 S
+Huawei|hook|HUAWEI FreeArc
+Soundcore|inEar|Soundcore Liberty Air 2/Soundcore Liberty Air 2 Pro/Soundcore Liberty 2 Pro/Soundcore Life P2/Soundcore Life P2 Mini/Soundcore Life P3/Soundcore Life P3i/Soundcore A20i/Soundcore A25i/Soundcore P20i/Soundcore P31i/Soundcore Liberty 5 Pro/Soundcore Liberty 5 Pro Max/Soundcore Sleep A10/Soundcore Sleep A20/Soundcore Sleep A30/Soundcore Sleep Earbuds 4
+Soundcore|buds|Soundcore K20i/Soundcore Liberty Buds/Soundcore Liberty Buds 2
+Soundcore|overEar|Soundcore Life Q10/Soundcore Life Q20/Soundcore Life Q20+/Soundcore Q20i/Soundcore Life Tune/Soundcore Space 2 Pro
+Soundcore|onEar|Soundcore H30i
+Soundcore|clip|Soundcore AeroClip/Soundcore AeroClip 2/Soundcore C40i/Soundcore C30i
+Soundcore|hook|Soundcore Sport X10/Soundcore Sport X20/Soundcore AeroFit 2 Pro
+Sennheiser|overEar|Sennheiser HD 400S/Sennheiser HD 4.40 BT/Sennheiser HD 4.50 BTNC/Sennheiser HD 350BT/Sennheiser HD 505/Sennheiser HD 560S/Sennheiser HD 569/Sennheiser HD 599/Sennheiser HD 600/Sennheiser HD 620S/Sennheiser HD 650/Sennheiser HD 660S/Sennheiser HD 660S2/Sennheiser HD 700/Sennheiser HD 800/Sennheiser HD 800 S/Sennheiser HD 820/Sennheiser HD 6XX/Sennheiser HD 58X Jubilee
+Sennheiser|monitor|Sennheiser HD 200 PRO/Sennheiser HD 25/Sennheiser HD 26 PRO/Sennheiser HD 280 PRO/Sennheiser HD 300 PRO/Sennheiser HD 400 PRO/Sennheiser HD 490 PRO/Sennheiser HD 490 PRO Plus/Sennheiser IE 100 PRO/Sennheiser IE 400 PRO/Sennheiser IE 500 PRO
+Sennheiser|inEar|Sennheiser IE 200/Sennheiser IE 300/Sennheiser IE 600/Sennheiser IE 900/Sennheiser CX 300S/Sennheiser CX Plus True Wireless/Sennheiser ACCENTUM True Wireless/Sennheiser MOMENTUM True Wireless/Sennheiser MOMENTUM True Wireless 2/Sennheiser MOMENTUM Sport
+Sennheiser|buds|Sennheiser ACCENTUM Open
+Nothing|inEar|Nothing Ear (3a)/CMF Buds 2/CMF Buds 2 Plus/CMF Buds 2a/CMF Buds Neo/CMF Neckband Pro
+Nothing|buds|Nothing Ear (stick)
+Nothing|clip|CMF Clip Pro
+Nothing|overEar|Nothing Headphone (a)/Nothing Headphone (1) Pro/CMF Headphone Pro
+Shokz|bone|Shokz OpenRun Air 2/Shokz OpenSwim/Shokz OpenComm/Shokz OpenComm2/Shokz OpenComm2 UC/Shokz OpenComm2 2025 Upgrade/Shokz OpenComm2 UC 2025 Upgrade/Shokz OpenMeet/Shokz OpenMeet 2/Shokz OpenMeet 2 UC/AfterShokz Aeropex/AfterShokz Air/AfterShokz Titanium/AfterShokz Xtrainerz
+Shokz|clip|Shokz OpenDots ONE/Shokz OpenDots 2/Shokz OpenDots Air
+Shokz|hook|Shokz OpenFit 2+/Shokz OpenFit Pro/Shokz OpenFit Air 2
+JBL|overEar|JBL Tour One/JBL Tour One M3/JBL Live 650BTNC/JBL Live 780NC/JBL Tune 710BT/JBL Tune 720BT/JBL Tune 730BT/JBL Tune 750BTNC/JBL Tune 780NC/JBL Everest Elite 750NC
+JBL|onEar|JBL Tune 500/JBL Tune 500BT/JBL Tune 510BT/JBL Tune 520BT/JBL Tune 530BT/JBL Tune 660NC/JBL Tune 670NC/JBL Tune 680NC/JBL Live 400BT/JBL Live 460NC/JBL Live 680NC/JBL Junior 310/JBL Junior 320BT/JBL Junior 470NC
+JBL|inEar|JBL Free X/JBL Tune 110/JBL Tune 125TWS/JBL Tune 130NC TWS/JBL Tune 230NC TWS/JBL Tune Buds 2/JBL Tune Beam 2/JBL Live Buds 3/JBL Tour Pro+/JBL Reflect Flow/JBL Reflect Flow Pro/JBL Reflect Mini NC/JBL Reflect Aero/JBL Endurance Race/JBL Endurance Race 2
+JBL|buds|JBL Wave Flex/JBL Wave Flex 2/JBL Tune Flex/JBL Tune Flex 2/JBL Live Flex/JBL Live Flex 3/JBL Tune 225TWS
+JBL|hook|JBL Soundgear Sense/JBL Endurance Peak/JBL Endurance Peak II/JBL Endurance Peak 3/JBL Endurance Peak 4
+JBL|clip|JBL Soundgear Clips
+JBL|gaming|JBL Quantum 50/JBL Quantum 100/JBL Quantum 200/JBL Quantum 300/JBL Quantum 350 Wireless/JBL Quantum 400/JBL Quantum 600/JBL Quantum 610 Wireless/JBL Quantum 800/JBL Quantum 810 Wireless/JBL Quantum 910 Wireless/JBL Quantum ONE/JBL Quantum TWS/JBL Quantum TWS Air
+OnePlus|inEar|OnePlus Buds 4/OnePlus Buds Z/OnePlus Buds Z2/OnePlus Nord Buds/OnePlus Nord Buds 2r/OnePlus Nord Buds 3/OnePlus Nord Buds 3 Pro/OnePlus Nord Buds 3r/OnePlus Bullets Wireless 2/OnePlus Bullets Wireless Z/OnePlus Bullets Wireless Z2
+OnePlus|buds|OnePlus Buds
+OPPO|inEar|OPPO Enco W31/OPPO Enco W51/OPPO Enco Free2/OPPO Enco Free3/OPPO Enco Air2 Pro/OPPO Enco R Pro/OPPO Enco X3i/OPPO Enco Buds
+OPPO|buds|OPPO Enco Free/OPPO Enco Air/OPPO Enco Air2/OPPO Enco Air3/OPPO Enco R/OPPO Enco R2/OPPO Enco R3
+Google|inEar|Pixel Buds (2017)/Pixel Buds (2020)/Pixel Buds 2a
+Jabra|inEar|Jabra Elite 65t/Jabra Elite Active 65t/Jabra Elite 75t/Jabra Elite Active 75t/Jabra Elite 85t/Jabra Elite 2/Jabra Elite 4 Active/Jabra Elite 7 Active/Jabra Elite 8 Active Gen 2/Jabra Elite 10 Gen 2/Jabra Evolve2 Buds
+Jabra|overEar|Jabra Elite 85h/Jabra Evolve2 85
+Jabra|onEar|Jabra Elite 45h/Jabra Move Wireless/Jabra Evolve 65/Jabra Evolve 75/Jabra Evolve 75 SE/Jabra Evolve2 30/Jabra Evolve2 40/Jabra Evolve2 55/Jabra Evolve2 65/Jabra Evolve2 65 Flex/Jabra Evolve2 75
+Technics|inEar|Technics EAH-AZ40/Technics EAH-AZ40M2/Technics EAH-AZ70W
+Technics|overEar|Technics EAH-A800
+Technics|monitor|Technics EAH-DJ1200/Technics EAH-TZ700
+Bowers & Wilkins|overEar|Bowers & Wilkins PX/Bowers & Wilkins PX7/Bowers & Wilkins Px8 S2/Bowers & Wilkins P7 Wireless/Bowers & Wilkins P9 Signature
+Bowers & Wilkins|onEar|Bowers & Wilkins P3/Bowers & Wilkins P5/Bowers & Wilkins P5 Wireless/Bowers & Wilkins PX5
+Bowers & Wilkins|inEar|Bowers & Wilkins PI3/Bowers & Wilkins PI4/Bowers & Wilkins PI5/Bowers & Wilkins Pi5 S2/Bowers & Wilkins PI7/Bowers & Wilkins Pi7 S2/Bowers & Wilkins Pi6/Bowers & Wilkins Pi8
+Marshall|onEar|Marshall Major II/Marshall Major III/Marshall Mid A.N.C.
+Marshall|overEar|Marshall Monitor/Marshall Monitor Bluetooth
+Marshall|buds|Marshall Minor III/Marshall Minor IV
+Marshall|inEar|Marshall Mode/Marshall Mode EQ
+1MORE|inEar|1MORE Triple Driver/1MORE Quad Driver/1MORE Piston Classic/1MORE ColorBuds/1MORE ColorBuds 2/1MORE EVO/1MORE PistonBuds Pro/1MORE PistonBuds Pro Q30/1MORE ComfoBuds Pro/1MORE ComfoBuds Mini
+1MORE|buds|1MORE ComfoBuds/1MORE ComfoBuds 2
+1MORE|overEar|1MORE SonoFlow/1MORE SonoFlow SE/1MORE SonoFlow Pro
+1MORE|hook|1MORE Fit SE S30/1MORE Fit S50
+AKG|monitor|AKG K52/AKG K72/AKG K92/AKG K182/AKG K240 Studio/AKG K240 MKII/AKG K271 MKII/AKG K361/AKG K361-BT/AKG K371/AKG K371-BT/AKG K553 MKII/AKG K612 PRO/AKG K701/AKG K702/AKG K712 PRO/AKG K812
+AKG|overEar|AKG N700NC/AKG N700NC M2/AKG K550/AKG K551/AKG K845BT
+AKG|onEar|AKG K450/AKG K451/AKG K452/AKG Y45BT/AKG Y50/AKG Y50BT/AKG Y500
+AKG|inEar|AKG N20/AKG N30/AKG N40/AKG N5005/AKG N400NC TWS/AKG N5 Hybrid
+Audio-Technica|monitor|Audio-Technica ATH-M20x/Audio-Technica ATH-M30x/Audio-Technica ATH-M40x/Audio-Technica ATH-M50x/Audio-Technica ATH-M60x/Audio-Technica ATH-M70x/Audio-Technica ATH-R70x/Audio-Technica ATH-R70xa/Audio-Technica ATH-R50x/Audio-Technica ATH-R30x/Audio-Technica ATH-E40/Audio-Technica ATH-E50/Audio-Technica ATH-E70/Audio-Technica ATH-M50xSTS/Audio-Technica ATH-M50xSTS-USB
+Audio-Technica|overEar|Audio-Technica ATH-M20xBT/Audio-Technica ATH-M50xBT/Audio-Technica ATH-M50xBT2/Audio-Technica ATH-S300BT/Audio-Technica ATH-ANC700BT/Audio-Technica ATH-ANC900BT/Audio-Technica ATH-AD500X/Audio-Technica ATH-AD700X/Audio-Technica ATH-AD900X/Audio-Technica ATH-AD1000X/Audio-Technica ATH-AD2000X/Audio-Technica ATH-ADX3000/Audio-Technica ATH-ADX5000/Audio-Technica ATH-A550Z/Audio-Technica ATH-A990Z/Audio-Technica ATH-A1000Z/Audio-Technica ATH-A2000Z/Audio-Technica ATH-AWAS/Audio-Technica ATH-AWKT/Audio-Technica ATH-WP900
+Audio-Technica|onEar|Audio-Technica ATH-S220BT/Audio-Technica ATH-SR30BT
+Audio-Technica|inEar|Audio-Technica ATH-CKS30TW/Audio-Technica ATH-CKS30TW+/Audio-Technica ATH-CKS50TW/Audio-Technica ATH-CKS50TW2/Audio-Technica ATH-CKR7TW/Audio-Technica ATH-ANC300TW/Audio-Technica ATH-SQ1TW/Audio-Technica ATH-SQ1TW2/Audio-Technica ATH-TWX7/Audio-Technica ATH-TWX9/Audio-Technica ATH-CK350iS/Audio-Technica ATH-LS50iS/Audio-Technica ATH-LS70iS
+Audio-Technica|gaming|Audio-Technica ATH-G1/Audio-Technica ATH-G1WL/Audio-Technica ATH-GL3/Audio-Technica ATH-GDL3/Audio-Technica ATH-ADG1X/Audio-Technica ATH-AG1X
+Audeze|overEar|Audeze LCD-2/Audeze LCD-2 Classic/Audeze LCD-3/Audeze LCD-4/Audeze LCD-4z/Audeze LCD-5/Audeze LCD-5s/Audeze CRBN/Audeze CRBN2/Audeze LCD-R
+Audeze|monitor|Audeze LCD-X/Audeze LCD-XC/Audeze LCD-MX4/Audeze LCD-S20/Audeze MM-100/Audeze MM-500/Audeze MM-520
+Audeze|inEar|Audeze iSINE 10/Audeze iSINE 20/Audeze LCD-i3/Audeze LCD-i4/Audeze Euclid
+Audeze|gaming|Audeze Mobius/Audeze Penrose/Audeze Penrose X/Audeze Maxwell/Audeze Maxwell 2/Audeze Maxwell 2 ANC/Audeze LCD-GX
+beyerdynamic|monitor|beyerdynamic DT 240 PRO/beyerdynamic DT 250/beyerdynamic DT 275 PRO/beyerdynamic DT 770 PRO/beyerdynamic DT 770 PRO X/beyerdynamic DT 880 PRO/beyerdynamic DT 990 PRO/beyerdynamic DT 990 PRO X/beyerdynamic DT 700 PRO X/beyerdynamic DT 900 PRO X/beyerdynamic DT 1770 PRO/beyerdynamic DT 1770 PRO MKII/beyerdynamic DT 1990 PRO/beyerdynamic DT 1990 PRO MKII/beyerdynamic DT 100/beyerdynamic DT 150
+beyerdynamic|overEar|beyerdynamic DT 880 Edition/beyerdynamic DT 990 Edition/beyerdynamic T1 (3rd Generation)/beyerdynamic T5 (3rd Generation)/beyerdynamic Amiron Home/beyerdynamic Amiron Wireless/beyerdynamic AVENTHO 300/beyerdynamic AVENTHO Y
+beyerdynamic|onEar|beyerdynamic Aventho Wireless
+beyerdynamic|inEar|beyerdynamic Xelento Remote/beyerdynamic Xelento Wireless/beyerdynamic Free BYRD/beyerdynamic AMIRON 100/beyerdynamic AMIRON 300
+beyerdynamic|hook|beyerdynamic AMIRON 200
+beyerdynamic|gaming|beyerdynamic MMX 100/beyerdynamic MMX 150/beyerdynamic MMX 200 Wireless/beyerdynamic MMX 300/beyerdynamic MMX 300 PRO/beyerdynamic MMX 330 PRO/beyerdynamic MMX 130 Wireless/beyerdynamic TYGR 300 R
+Campfire Audio|monitor|Campfire Audio Alien Brain/Campfire Audio Andromeda/Campfire Audio Andromeda 10/Campfire Audio Andromeda Emerald Sea/Campfire Audio Astrolith/Campfire Audio Axion/Campfire Audio Cascara/Campfire Audio Cascara Mk2/Campfire Audio Chimera/Campfire Audio Clara/Campfire Audio Dorado 2020/Campfire Audio Fathom/Campfire Audio Grand Luna/Campfire Audio Iris/Campfire Audio Moon Rover/Campfire Audio Ponderosa/Campfire Audio Solaris/Campfire Audio Supermoon/Campfire Audio Trifecta
+64 Audio|monitor|64 Audio A3t/64 Audio A4s/64 Audio A6t/64 Audio A12t/64 Audio A18t/64 Audio A18s/64 Audio A2e/64 Audio U4s/64 Audio U6t/64 Audio U12t/64 Audio U18t/64 Audio U18s/64 Audio Nio/64 Audio Trió/64 Audio Fourté/64 Audio Volür/64 Audio Solo/64 Audio Aspire 1/64 Audio Aspire 2/64 Audio Aspire 3/64 Audio Aspire 4
+Denon|overEar|Denon AH-D5200/Denon AH-D7200/Denon AH-D9200
+Denon|inEar|Denon PerL/Denon PerL Pro
+Edifier|overEar|Edifier W820NB/Edifier W820NB Plus/Edifier W820NB Plus (2025)/Edifier WH950NB/Edifier W830NB/Edifier W800BT/Edifier W800BT Plus/Edifier W80/Edifier ES850NB/Edifier STAX SPIRIT S3/Edifier STAX SPIRIT S5
+Edifier|inEar|Edifier NeoBuds Pro/Edifier NeoBuds Pro 2/Edifier NeoBuds Plus/Edifier NeoBuds Planar/Edifier NeoDots/Edifier TWS1 Pro/Edifier TWS1 Pro 2/Edifier W240TN/Edifier W280NB/Edifier STAX SPIRIT S10
+Edifier|clip|Edifier LolliClip/Edifier Comfo Clip/Edifier CC200
+Edifier|hook|Edifier Comfo Run
+final|overEar|final D7000/final D8000/final D8000 Pro Edition/final D8000 DC/final D8000 DC Pro Edition/final DX3000CL/final DX4000CL/final DX6000/final UX1000/final UX2000/final UX3000/final UX3000 SV/final UX5000
+final|inEar|final E500/final E1000/final E2000/final E3000/final E4000/final E5000/final A3000/final A4000/final A5000/final A6000/final A8000/final A8000 DC/final A10000/final B1/final B2/final B3/final F7200/final MAKE1/final MAKE2/final MAKE3/final TONALITE/final ZE2000/final ZE3000/final ZE3000 SV/final ZE8000/final ZE8000 MK2/final ZE300/final ZE500 for ASMR/final ZE500 NYUMIN/final KDT3000
+final|gaming|final VR500 for Gaming/final VR2000 for Gaming/final VR3000 for Gaming/final VR3000 EX for Gaming/final VR3000 Wireless for Gaming+
+FiiO|inEar|FiiO FA1/FiiO FA7/FiiO FA7S/FiiO FA9/FiiO FA19/FiiO FD1/FiiO FD3/FiiO FD3 Pro/FiiO FD5/FiiO FD7/FiiO FD11/FiiO FD15/FiiO FDX/FiiO FH1s/FiiO FH3/FiiO FH5/FiiO FH5s/FiiO FH5s Pro/FiiO FH7/FiiO FH7S/FiiO FH9/FiiO FH11/FiiO FH19/FiiO FX15/FiiO FX17/FiiO FP3/FiiO FW3/FiiO FW5/FiiO JD1/FiiO JD3/FiiO JD7/FiiO JD10/FiiO JH3/FiiO JH5/FiiO LUMI/FiiO OAK NANO
+FiiO|buds|FiiO FF1/FiiO FF3/FiiO FF3S/FiiO FF5/FiiO JF11
+FiiO|overEar|FiiO FT1/FiiO FT1 Pro/FiiO FT5/FiiO FT7/FiiO FT13/FiiO JT1/FiiO JT3/FiiO JT7/FiiO JT9
+FiiO|hook|FiiO JW1
+FiiO|gaming|FiiO FG3
+Focal|overEar|Focal Utopia/Focal Stellia/Focal Clear Mg/Focal Hadenys/Focal Azurys/Focal Celestee/Focal Radiance/Focal Elegia/Focal Elear/Focal Elex/Focal Bathys/Focal Bathys MG
+Focal|monitor|Focal Listen Professional/Focal Clear Mg Professional/Focal Lensys Professional
+HIFIMAN|overEar|HIFIMAN HE5/HIFIMAN HE5LE/HIFIMAN HE500/HIFIMAN HE400/HIFIMAN HE400i/HIFIMAN HE400S/HIFIMAN HE400se/HIFIMAN HE560/HIFIMAN HE600/HIFIMAN HE6/HIFIMAN HE6se/HIFIMAN HE6 Remastered/HIFIMAN HE1000/HIFIMAN HE1000 V2/HIFIMAN HE1000se/HIFIMAN HE1000 Stealth/HIFIMAN HE1000 UNVEILED/HIFIMAN HE1000 WiFi/HIFIMAN HE-R9/HIFIMAN HE-R10D/HIFIMAN HE-R10P/HIFIMAN Edition X/HIFIMAN Edition X V2/HIFIMAN Edition XS/HIFIMAN Edition XV/HIFIMAN Edition S/HIFIMAN SUNDARA/HIFIMAN SUNDARA Closed-back/HIFIMAN SUSVARA/HIFIMAN SUSVARA UNVEILED/HIFIMAN ANANDA/HIFIMAN ANANDA Stealth Magnet/HIFIMAN ANANDA-BT/HIFIMAN ANANDA NANO/HIFIMAN ANANDA UNVEILED/HIFIMAN Arya/HIFIMAN Arya Stealth Magnets/HIFIMAN Arya Organic/HIFIMAN ARYA UNVEILED/HIFIMAN Arya WiFi/HIFIMAN DEVA/HIFIMAN DEVA Pro/HIFIMAN AUDIVINA/HIFIMAN AUDIVINA LE/HIFIMAN ISVARNA/HIFIMAN SHANGRI-LA/HIFIMAN SHANGRI-LA jr/HIFIMAN Jade II
+HIFIMAN|inEar|HIFIMAN RE400/HIFIMAN RE600S/HIFIMAN RE800/HIFIMAN RE2000/HIFIMAN Svanar Wireless/HIFIMAN Svanar Wireless LE/HIFIMAN Svanar Wireless Jr
+JLab|inEar|JLab GO Air/JLab GO Air Pop/JLab Go Pop+/JLab Go Pods ANC/JLab JBuds Air/JLab JBuds Air ANC/JLab JBuds Air Pro/JLab JBuds ANC 3/JLab Epic Air ANC/JLab Epic Lab Edition/JLab Epic Pods ANC
+JLab|overEar|JLab JBuds Lux ANC/JLab Studio Pro/JLab Studio Pro ANC
+JLab|onEar|JLab Studio Wireless/JLab Studio ANC/JLab JBuddies Studio
+JLab|hook|JLab GO Air Sport/JLab JBuds Air Sport/JLab Epic Air Sport ANC/JLab JBuds Open Sport/JLab JBuds Open Sport 2/JLab Epic Open Sport
+JLab|clip|JLab Flex Open Earbuds
+MOONDROP|inEar|MOONDROP ARIA/MOONDROP ARIA SE/MOONDROP ARIA 2/MOONDROP BLESSING 2/MOONDROP BLESSING 3/MOONDROP CHU/MOONDROP CHU II/MOONDROP CONCERTO/MOONDROP DARKSABER/MOONDROP DUSK/MOONDROP HARMON/MOONDROP ILLUMINATION/MOONDROP ILLUSTRIOUS/MOONDROP JIU/MOONDROP KADENZ/MOONDROP KATO/MOONDROP LAN/MOONDROP LAN II/MOONDROP MAY/MOONDROP METEOR/MOONDROP PSYCHE/MOONDROP QUARK 2/MOONDROP RAYS/MOONDROP S8/MOONDROP SOLIS/MOONDROP SOLIS II/MOONDROP SSP/MOONDROP SSR/MOONDROP STARFIELD/MOONDROP STARFIELD II/MOONDROP STELLARIS/MOONDROP THE DROPLET/MOONDROP VARIATIONS/MOONDROP ALICE/MOONDROP GOLDEN AGES/MOONDROP GOLDEN AGES 2/MOONDROP MOCA/MOONDROP NEKOCAKE/MOONDROP PUDDING/MOONDROP SPACE TRAVEL/MOONDROP SPACE TRAVEL 2/MOONDROP SPACE TRAVEL 2 ULTRA/MOONDROP SPARKS/MOONDROP ULTRASONIC
+MOONDROP|overEar|MOONDROP COSMO/MOONDROP EDGE/MOONDROP EDGE2/MOONDROP HORIZON/MOONDROP JOKER/MOONDROP PARA/MOONDROP PARA2/MOONDROP SKYLAND/MOONDROP VENUS/MOONDROP VOID
+MOONDROP|buds|MOONDROP BLOCK/MOONDROP CHACONNE/MOONDROP NICE BUDS/MOONDROP PAVANE/MOONDROP U-2
+MOONDROP|clip|MOONDROP PILL
+Razer|gaming|Razer Barracuda/Razer Barracuda X/Razer Barracuda Pro/Razer Barracuda V2 Pro/Razer BlackShark V2/Razer BlackShark V2 X/Razer BlackShark V2 Pro/Razer BlackShark V2 HyperSpeed/Razer BlackShark V3/Razer BlackShark V3 X HyperSpeed/Razer BlackShark V3 Pro/Razer Kraken/Razer Kraken X/Razer Kraken V3/Razer Kraken V3 X/Razer Kraken V3 HyperSense/Razer Kraken V3 Pro/Razer Kraken V4/Razer Kraken V4 X/Razer Kraken V4 Pro/Razer Kraken Kitty V2/Razer Kraken Kitty V2 Pro/Razer Hammerhead True Wireless/Razer Hammerhead True Wireless X/Razer Hammerhead True Wireless Pro/Razer Hammerhead HyperSpeed
+Shure|monitor|Shure SE112/Shure SE215/Shure SE215 Special Edition/Shure SE315/Shure SE425/Shure SE535/Shure SE846/Shure SE846 Gen 2/Shure SRH240A/Shure SRH440/Shure SRH440A/Shure SRH840/Shure SRH840A/Shure SRH940/Shure SRH1440/Shure SRH1540/Shure SRH1840
+Shure|inEar|Shure AONIC 3/Shure AONIC 4/Shure AONIC 5/Shure AONIC 215 Wireless Gen 2
+Shure|overEar|Shure AONIC 40/Shure AONIC 50/Shure AONIC 50 Gen 2
+SteelSeries|gaming|SteelSeries Arctis 1/SteelSeries Arctis 1 Wireless/SteelSeries Arctis 3/SteelSeries Arctis 5/SteelSeries Arctis 7/SteelSeries Arctis 7+/SteelSeries Arctis 7P+/SteelSeries Arctis 7X+/SteelSeries Arctis 9/SteelSeries Arctis 9X/SteelSeries Arctis Pro/SteelSeries Arctis Pro Wireless/SteelSeries Arctis Nova 1/SteelSeries Arctis Nova 3/SteelSeries Arctis Nova 3 Wireless/SteelSeries Arctis Nova 4 Wireless/SteelSeries Arctis Nova 5 Wireless/SteelSeries Arctis Nova 7/SteelSeries Arctis Nova 7 Wireless Gen 2/SteelSeries Arctis Nova Pro/SteelSeries Arctis Nova Pro Wireless/SteelSeries Arctis Nova Pro Omni/SteelSeries Arctis Nova Elite/SteelSeries Arctis GameBuds
+Yamaha|monitor|Yamaha HPH-MT5/Yamaha HPH-MT7/Yamaha HPH-MT8
+Yamaha|overEar|Yamaha YH-L500A/Yamaha YH-L700A/Yamaha YH-E500A/Yamaha YH-E700A/Yamaha YH-E700B/Yamaha YH-5000SE/Yamaha YH-4000
+Yamaha|inEar|Yamaha TW-E3B/Yamaha TW-E3C/Yamaha TW-E5B/Yamaha TW-E7B
+Yamaha|hook|Yamaha TW-ES5A
+Volvo|car|Volvo EX90 - Bowers & Wilkins High Fidelity Audio/Volvo XC90 - Bowers & Wilkins Premium Sound/Volvo XC90 - Harman Kardon Premium Sound/Volvo XC90 - High Performance Sound/Volvo EX30 - Harman Kardon Premium Sound
+BMW|car|BMW iX - Bowers & Wilkins Diamond Surround/BMW iX - Harman Kardon Surround/BMW 7 Series - Bowers & Wilkins Diamond Surround/BMW i7 - Bowers & Wilkins Diamond Surround
+Mercedes-Benz|car|Mercedes-Benz S-Class - Burmester 3D Surround/Mercedes-Benz S-Class - Burmester High-End 4D Surround
+Audi|car|Audi Q8 - Bang & Olufsen Advanced 3D Sound
+Porsche|car|Porsche Taycan - Sound Package Plus/Porsche Taycan - Bose Surround/Porsche Taycan - Burmester 3D High-End Surround
+Lexus|car|Lexus ES - Mark Levinson PurePlay/Lexus RX - Mark Levinson Premium Surround/Lexus LS - Mark Levinson Reference
+Toyota|car|Toyota Camry - JBL Premium Audio
+Hyundai|car|Hyundai IONIQ 5 - Bose Premium Audio/Hyundai IONIQ 6 - Bose Premium Audio/Hyundai IONIQ 5 N - Bose Premium Audio
+Kia|car|Kia EV6 - Meridian Premium Audio
+Ford|car|Ford Mustang Mach-E - Bang & Olufsen Sound System
+Mazda|car|Mazda CX-5 - Bose Audio
+Subaru|car|Subaru Outback - Harman Kardon Audio/Subaru Crosstrek - Harman Kardon Audio
+Volkswagen|car|Volkswagen Golf - Harman Kardon Premium Sound/Volkswagen Tiguan - Harman Kardon Premium Sound
+Polestar|car|Polestar 2 - High-performance Audio/Polestar 2 - Harman Kardon Premium Sound/Polestar 2 - Bowers & Wilkins for Polestar/Polestar 3 - High-performance Audio/Polestar 3 - Bowers & Wilkins for Polestar
+Rivian|car|Rivian R1S - Rivian Premium Audio
+Tesla|car|Tesla Model Y - Tesla Audio/Tesla Model Y L - Tesla Audio
+BYD|car|BYD Seal - Dynaudio Confidence/BYD Sealion 7 - Dynaudio Audio/BYD Seal 07 EV - Dynaudio Audio/BYD Seal 07 DM-i - Dynaudio Audio/BYD Sealion 07 DM-i - Dynaudio Audio/BYD Han EV - Dynaudio Audio/BYD Song L EV - Dynaudio Audio
+XPENG|car|XPENG G9 - Dynaudio Confidence Xopera
+Xiaomi|car|Xiaomi SU7 Founders Edition - 25-speaker Audio/Xiaomi SU7 Ultra - 25-speaker Audio/Xiaomi YU7 - 25-speaker Premium Audio
+NIO|car|NIO ET7 - 7.1.4 Immersive Sound/NIO ES7 - 7.1.4 Immersive Sound/NIO EL8 - 7.1.4 Immersive Sound
+Li Auto|car|Li Auto L9 - 21-speaker Dolby Atmos Audio
+Sony|car|Sony XAV-AX1000/Sony XAV-AX3200/Sony XAV-AX4000/Sony XAV-AX6000/Sony XAV-AX8500/Sony XAV-9000ES/Sony XAV-9500ES
+Kenwood|car|Kenwood DMX709S/Kenwood DMX809S/Kenwood DMX908S/Kenwood DMX958XR/Kenwood DMX9708S
+Alpine|car|Alpine iLX-507/Alpine iLX-F509/Alpine iLX-F511
+Pioneer|car|Pioneer DMH-WT8600NEX/Pioneer DMH-4660NEX
+Generic|car|CarPlay Audio/Android Auto Audio/Bluetooth Car Audio/Wired Car Audio
+Apple|speaker|HomePod (1st Generation)/HomePod (2nd Generation)/HomePod mini
+Beats|speaker|Beats Pill (2024)
+JBL|speaker|JBL Go 3/JBL Go 4/JBL Clip 4/JBL Clip 5/JBL Grip/JBL Flip 5/JBL Flip 6/JBL Flip 7/JBL Charge 5/JBL Charge 6/JBL Pulse 5/JBL Xtreme 3/JBL Xtreme 4/JBL Boombox 3/JBL Boombox 4
+Soundcore|speaker|Soundcore Motion 300/Soundcore Motion X500/Soundcore Motion X600/Soundcore Motion Boom/Soundcore Motion Boom Plus/Soundcore Boom 2/Soundcore Boom 2 Plus
+Sonos|speaker|Sonos Roam 2/Sonos Move 2/Sonos Play/Sonos Era 100/Sonos Era 100 SL/Sonos Era 300/Sonos Five
+Bose|speaker|Bose SoundLink Flex (2nd Gen)/Bose SoundLink Plus/Bose SoundLink Revolve+ II/Bose SoundLink Max
+Sony|speaker|Sony ULT FIELD 1/Sony ULT FIELD 3/Sony ULT FIELD 5/Sony ULT FIELD 7/Sony ULT TOWER 9/Sony SRS-XB100
+Marshall|speaker|Marshall Emberton II/Marshall Emberton III/Marshall Willen II/Marshall Middleton/Marshall Kilburn II/Marshall Stanmore III
+Amazon|speaker|Amazon Echo Pop/Amazon Echo Dot Max/Amazon Echo Spot (2024)
+Google|speaker|Google Nest Audio/Google Nest Mini/Google Nest Hub (2nd Gen)/Google Nest Hub Max
+Xiaomi|speaker|Xiaomi Smart Speaker (IR Control)/Xiaomi Sound Pocket/Xiaomi Sound Outdoor
+Yamaha|speaker|Yamaha HS5/Yamaha HS7/Yamaha HS8/Yamaha MSP3A
+JBL|speaker|JBL 305P MkII/JBL 306P MkII/JBL 308P MkII
+Genelec|speaker|Genelec 8010A/Genelec 8020D/Genelec 8030C
+Edifier|speaker|Edifier R1280T/Edifier R1280DB/Edifier R1700BT/Edifier MR4/Edifier S2000MKIII
+Creative|speaker|Creative Pebble/Creative Pebble V3/Creative Pebble Pro/Creative Pebble X
+KEF|speaker|KEF LSX II/KEF LSX II LT/KEF LS50 Wireless II/KEF LS60 Wireless
+Generic|speaker|Bluetooth Speaker/Wi-Fi Speaker/Powered Desktop Speakers/Studio Monitor Speakers
+Sonos|soundbar|Sonos Arc/Sonos Arc Ultra/Sonos Beam (Gen 2)/Sonos Beam Ultra/Sonos Ray
+Bose|soundbar|Bose Smart Ultra Soundbar/Bose Smart Soundbar/Bose TV Speaker
+Sony|soundbar|Sony BRAVIA Theatre Bar 7/Sony BRAVIA Theatre Bar 8/Sony BRAVIA Theatre Bar 9/Sony BRAVIA Theatre Quad/Sony HT-A9
+Samsung|soundbar|Samsung HW-Q990D/Samsung HW-Q930D/Samsung HW-Q800D/Samsung HW-Q990F/Samsung HW-Q930F/Samsung HW-Q800F/Samsung HW-QS700F
+Yamaha|soundbar|Yamaha SR-C20A/Yamaha SR-B20A/Yamaha YAS-109/Yamaha YAS-209/Yamaha MusicCast BAR 400
+Generic|soundbar|TV Soundbar/Home Theater Speakers
+Samsung|television|Samsung S95B OLED/Samsung S95F OLED/Samsung S90F OLED/Samsung S85F OLED
+Sony|television|Sony BRAVIA 7/Sony BRAVIA 8/Sony BRAVIA 9
+LG|television|LG OLED C4/LG OLED G4/LG OLED C5/LG OLED G5
+Generic|television|TV Speakers/Monitor Speakers
+Denon|receiver|Denon AVR-S760H/Denon AVR-X1800H/Denon AVR-X2800H/Denon AVR-X3800H/Denon AVR-X4800H
+Marantz|receiver|Marantz CINEMA 30/Marantz CINEMA 40/Marantz CINEMA 50/Marantz CINEMA 60/Marantz CINEMA 70s
+Yamaha|receiver|Yamaha RX-V4A/Yamaha RX-V6A/Yamaha RX-A2A/Yamaha RX-A4A/Yamaha RX-A6A/Yamaha RX-A8A
+Sony|receiver|Sony STR-DH590/Sony STR-DH790/Sony STR-AN1000
+Sonos|receiver|Sonos Amp/Sonos Port
+WiiM|receiver|WiiM Amp/WiiM Amp Pro/WiiM Amp Ultra/WiiM Ultra
+Generic|receiver|AV Receiver/Stereo Amplifier/Network Audio Receiver
+Sony|hearingAid|Sony CRE-C10/Sony CRE-C20/Sony CRE-E10
+Jabra|hearingAid|Jabra Enhance Select 50/Jabra Enhance Select 50R/Jabra Enhance Select 100/Jabra Enhance Select 200/Jabra Enhance Select 300/Jabra Enhance Select 500/Jabra Enhance Select 700
+Phonak|hearingAid|Phonak Audeo Sphere Infinio/Phonak Audeo Infinio Ultra Sphere/Phonak Audeo Infinio Ultra R/Phonak Audeo EON Sphere/Phonak Audeo Lumity/Phonak Audeo Paradise
+Oticon|hearingAid|Oticon Intent/Oticon Real/Oticon More
+ReSound|hearingAid|ReSound Vivia/ReSound Nexia/ReSound OMNIA
+Signia|hearingAid|Signia Pure Charge&Go IX/Signia Pure Charge&Go BCT IX/Signia Silk Charge&Go IX/Signia Styletto IX/Signia Insio IX
+Starkey|hearingAid|Starkey Genesis AI/Starkey Edge AI
+Generic|hearingAid|Hearing Device
+Apple|digital|Apple TV 4K/Apple USB-C to 3.5 mm Headphone Jack Adapter/Apple Lightning to 3.5 mm Headphone Jack Adapter
+FiiO|digital|FiiO KA11/FiiO KA13/FiiO KA17/FiiO K7/FiiO K11
+Focusrite|digital|Focusrite Scarlett Solo (4th Gen)/Focusrite Scarlett 2i2 (4th Gen)/Focusrite Scarlett 4i4 (4th Gen)
+Generic|digital|USB Audio/HDMI Audio/DisplayPort Audio/Optical Audio/Coaxial Digital Audio/AirPlay Audio/Bluetooth Audio/Analog Line Out
+Generic|builtIn|Built-in Speakers/Built-in Receiver/Built-in Headphone Jack/Phone Speakers/Tablet Speakers/Computer Speakers/Headset Built-in Speakers
+Apple|builtIn|iPhone Speakers/iPad Speakers/Mac Built-in Speakers/Apple Vision Pro Audio Pods

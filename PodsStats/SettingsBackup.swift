@@ -60,6 +60,7 @@ struct SettingsBackup: Codable {
     let timelineStyle: String
     let deviceSort: String
     let winterScene: Bool
+    let winterTilt: Bool?
     let devices: DeviceSettings
 
     @MainActor
@@ -77,6 +78,7 @@ struct SettingsBackup: Codable {
         timelineStyle = defaults.string(forKey: "preferences.timelineStyle") ?? "bars"
         deviceSort = defaults.string(forKey: "preferences.deviceSort") ?? "duration"
         winterScene = defaults.bool(forKey: "preferences.winterScene")
+        winterTilt = defaults.object(forKey: "preferences.winterTilt") as? Bool ?? true
         devices = preferences.exportDeviceSettings()
     }
 
@@ -112,6 +114,7 @@ struct SettingsBackup: Codable {
         defaults.set(timelineStyle, forKey: "preferences.timelineStyle")
         defaults.set(deviceSort, forKey: "preferences.deviceSort")
         defaults.set(winterScene, forKey: "preferences.winterScene")
+        if let winterTilt { defaults.set(winterTilt, forKey: "preferences.winterTilt") }
         defaults.set(countedGap, forKey: "preferences.countedGap")
         defaults.set(healthHistoryDays, forKey: "preferences.healthHistoryDays")
         preferences.restoreDeviceSettings(devices)

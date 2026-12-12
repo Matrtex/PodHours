@@ -13,6 +13,8 @@ struct DevicesView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
     @State private var organizing = false
+    @State private var browsingCatalog = false
+    @State private var showsAudioOutput = false
 
     private var orderedDevices: [DeviceStats] {
         switch sort {
@@ -24,7 +26,7 @@ struct DevicesView: View {
 
     var body: some View {
         NavigationStack {
-            ListeningPage(onRefresh: onRefresh, wallpaper: .devices) {
+            ListeningPage(onRefresh: onRefresh, wallpaper: .devices, maximumWidth: 1120) {
                 HStack(alignment: .bottom) {
                     ListeningHeading(title: L10n.text("设备"))
                     Spacer()
@@ -39,6 +41,17 @@ struct DevicesView: View {
                     }
                     .accessibilityLabel(L10n.text("整理设备"))
                     .disabled(rawDevices.isEmpty)
+                }
+                ListeningColumns {
+                    Button { showsAudioOutput = true } label: {
+                        Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
+                    }
+                    .listeningActionStyle()
+                } trailing: {
+                    Button { browsingCatalog = true } label: {
+                        Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
+                    }
+                    .listeningActionStyle()
                 }
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
@@ -55,13 +68,16 @@ struct DevicesView: View {
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
                         if !name.isEmpty { Text(name).font(.headline).accessibilityAddTraits(.isHeader) }
-                        ForEach(sections[name, default: []]) { device in
-                            NavigationLink {
-                                DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
-                            } label: {
-                                deviceCard(device, total: deviceSeconds)
+                        let groupedDevices = sections[name, default: []]
+                        LazyVGrid(columns: deviceColumns(for: groupedDevices.count), alignment: .leading, spacing: 16) {
+                            ForEach(groupedDevices) { device in
+                                NavigationLink {
+                                    DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                                } label: {
+                                    deviceCard(device, total: deviceSeconds)
+                                }
+                                .buttonStyle(ListeningPressStyle())
                             }
-                            .buttonStyle(ListeningPressStyle())
                         }
                     }
                 } else {
@@ -71,7 +87,16 @@ struct DevicesView: View {
             .toolbar(.hidden, for: .navigationBar)
             .listeningBarBackground(for: .tabBar)
             .sheet(isPresented: $organizing) { DeviceOrganizationView(devices: rawDevices) }
+            .sheet(isPresented: $browsingCatalog) { HeadphoneDirectoryView() }
+            .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
         }
+    }
+
+    private func deviceColumns(for deviceCount: Int) -> [GridItem] {
+        if typeSize.isAccessibilitySize || deviceCount < 2 {
+            return [GridItem(.flexible(), alignment: .top)]
+        }
+        return [GridItem(.adaptive(minimum: 256), spacing: 16, alignment: .top)]
     }
 
     private func deviceCard(_ d: DeviceStats, total: Double) -> some View {
@@ -186,65 +211,24 @@ struct DeviceDetailView: View {
     @State private var collection = ""
 
     var body: some View {
-        ListeningPage {
+        ListeningPage(maximumWidth: 1120) {
             let share = total > 0 ? device.totalSeconds / total * 100 : 0
             DurationPanel(title: L10n.text("累计聆听"), seconds: device.totalSeconds,
                           symbol: Fmt.symbol(for: preferences.model(for: device) ?? device.displayName),
                           detail: L10n.format("占各耳机时长之和 %@", String(format: "%.0f%%", share)))
-            VStack(alignment: .leading, spacing: 12) {
-                Button { showingProduct = true } label: {
-                    HStack {
-                        HeadphoneIcon(device: device, model: preferences.model(for: device), size: 36, appearance: preferences.appearance(device))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(preferences.name(for: device)).font(.headline)
-                            if !device.subtitle.isEmpty { Text(device.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary) }
-                        }
-                        Spacer()
-                        Image(systemName: "info.circle").foregroundStyle(ListeningTheme.accent)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(L10n.text("产品资料"))
-                Button {
-                    customName = preferences.name(for: device)
-                    editingName = true
-                } label: { Label(L10n.text("修改设备名称"), systemImage: "pencil") }
-                Button { showingCatalog = true } label: {
-                    Label(L10n.text("选择耳机型号"), systemImage: "slider.horizontal.3")
-                }
-                Button {
-                    collection = preferences.collection(device)
-                    editingCollection = true
-                } label: {
-                    Label(L10n.text("设备分组"), systemImage: "folder")
-                }
-                Picker(L10n.text("设备配色"), selection: Binding(
-                    get: { preferences.appearance(device) },
-                    set: { preferences.setAppearance($0, device: device) }
-                )) {
-                    ForEach(DeviceColor.allCases) { Text($0.title).tag($0) }
-                }
-                Button {
-                    showReport(device)
-                } label: {
-                    Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
-                }
-                .listeningActionStyle()
-                Button { sharing = true } label: { Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up") }
-            }
-            .listeningPanel()
-            VStack(alignment: .leading, spacing: 12) {
-                VolumeBadge(avgDb: device.avgDb)
-                statsGrid
-                if let first = device.first, let last = device.last {
-                    Text("\(Fmt.date(first)) ～ \(Fmt.date(last))")
-                        .font(.caption).foregroundStyle(ListeningTheme.secondary)
+            ListeningColumns {
+                deviceControls
+            } trailing: {
+                VStack(alignment: .leading, spacing: 16) {
+                    statisticsCard
+                    recordsCard
                 }
             }
-            .listeningPanel()
-            recordsCard
-            monthlyCard
-            hourlyCard
+            ListeningColumns {
+                monthlyCard
+            } trailing: {
+                hourlyCard
+            }
         }
         .navigationTitle(preferences.name(for: device))
         .navigationBarTitleDisplayMode(.inline)
@@ -265,10 +249,78 @@ struct DeviceDetailView: View {
             ShareReportView(report: device, title: preferences.name(for: device), lifetime: device,
                             heading: "耳机档案")
         }
-        .sheet(isPresented: $showingCatalog) { HeadphoneCatalogPicker(device: device) }
-        .sheet(isPresented: $showingProduct) {
-            HeadphoneProductView(device: device, model: preferences.model(for: device) ?? preferences.name(for: device))
+        .sheet(isPresented: $showingCatalog) {
+            HeadphoneDirectoryView(modelOverride: preferences.modelOverride(for: device)) { model in
+                preferences.setModel(model, for: device)
+                showingCatalog = false
+            }
         }
+        .sheet(isPresented: $showingProduct) {
+            HeadphoneProductView(device: device)
+        }
+    }
+
+    private var deviceControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button { showingProduct = true } label: {
+                HStack {
+                    HeadphoneIcon(device: device, model: preferences.model(for: device), size: 36, appearance: preferences.appearance(device))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(preferences.name(for: device)).font(.headline)
+                        if !device.subtitle.isEmpty { Text(device.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary) }
+                    }
+                    Spacer()
+                    Image(systemName: "info.circle").foregroundStyle(ListeningTheme.accent)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(L10n.text("产品资料"))
+            Button {
+                customName = preferences.name(for: device)
+                editingName = true
+            } label: { Label(L10n.text("修改设备名称"), systemImage: "pencil") }
+            Button { showingCatalog = true } label: {
+                HStack {
+                    Label(L10n.text("选择耳机型号"), systemImage: "slider.horizontal.3")
+                    if preferences.modelOverride(for: device) == HeadphoneCatalog.unknownModel {
+                        Spacer(minLength: 8)
+                        Text(L10n.text("未知型号")).foregroundStyle(ListeningTheme.secondary)
+                    }
+                }
+            }
+            Button {
+                collection = preferences.collection(device)
+                editingCollection = true
+            } label: {
+                Label(L10n.text("设备分组"), systemImage: "folder")
+            }
+            Picker(L10n.text("设备配色"), selection: Binding(
+                get: { preferences.appearance(device) },
+                set: { preferences.setAppearance($0, device: device) }
+            )) {
+                ForEach(DeviceColor.allCases) { Text($0.title).tag($0) }
+            }
+            Button {
+                showReport(device)
+            } label: {
+                Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
+            }
+            .listeningActionStyle()
+            Button { sharing = true } label: { Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up") }
+        }
+        .listeningPanel()
+    }
+
+    private var statisticsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VolumeBadge(avgDb: device.avgDb)
+            statsGrid
+            if let first = device.first, let last = device.last {
+                Text("\(Fmt.date(first)) ～ \(Fmt.date(last))")
+                    .font(.caption).foregroundStyle(ListeningTheme.secondary)
+            }
+        }
+        .listeningPanel()
     }
 
     private var statsGrid: some View {

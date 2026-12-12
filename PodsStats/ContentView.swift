@@ -37,12 +37,7 @@ enum Fmt {
     }
 
     static func symbol(for deviceName: String) -> String {
-        let n = deviceName.lowercased()
-        if n.contains("max") { return "airpodsmax" }
-        if n.contains("pro") { return "airpodspro" }
-        if n.contains("airpods") || n.contains("beats") { return "airpods" }
-        if n.contains("earpods") { return "earbuds" }
-        return "headphones"
+        HeadphoneCatalog.product(for: deviceName)?.symbol ?? "headphones"
     }
 
     static let timeFmt: DateFormatter = {
@@ -64,8 +59,58 @@ enum Fmt {
     }
 }
 
+private enum ListeningTab: Int, CaseIterable, Identifiable {
+    case today = 1, reports, devices, profile
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .today: return L10n.text("今天")
+        case .reports: return L10n.text("统计")
+        case .devices: return L10n.text("设备")
+        case .profile: return L10n.text("个人")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .today: return "calendar"
+        case .reports: return "chart.bar.fill"
+        case .devices: return "headphones"
+        case .profile: return "person.crop.circle"
+        }
+    }
+}
+
+private struct ListeningTabKey: FocusedValueKey {
+    typealias Value = Binding<ListeningTab>
+}
+
+private extension FocusedValues {
+    var listeningTab: Binding<ListeningTab>? {
+        get { self[ListeningTabKey.self] }
+        set { self[ListeningTabKey.self] = newValue }
+    }
+}
+
+struct ListeningNavigationCommands: Commands {
+    @FocusedBinding(\.listeningTab) private var selectedTab
+
+    var body: some Commands {
+        CommandGroup(after: .toolbar) {
+            ForEach(ListeningTab.allCases) { destination in
+                Button(destination.title) { selectedTab = destination }
+                    .keyboardShortcut(KeyEquivalent(Character(String(destination.rawValue))), modifiers: .command)
+                    .disabled(selectedTab == nil)
+            }
+        }
+    }
+}
+
 struct ContentView: View {
     @State private var health: StatsEngine.Computed?
+    @State private var healthIncludesWeek = false
     @State private var imported: StatsEngine.Computed?
     @State private var backup: HealthExport?
     @State private var importing = false
@@ -74,7 +119,7 @@ struct ContentView: View {
     @AppStorage("preferences.countedGap") private var countedGap = 60
     @AppStorage("preferences.healthHistoryDays") private var healthHistoryDays = 0
     @State private var selectedDevice = ""
-    @State private var tab = 0
+    @State private var tab: ListeningTab = .today
     @State private var loading = false
     @State private var hasLoaded = false
     @State private var showReadRecovery = false
@@ -92,73 +137,105 @@ struct ContentView: View {
         let rawDevices = data?.devices ?? []
         let devices = organizedDevices(rawDevices)
         let anchor = source == .imported ? (backup?.date ?? Date()) : Date()
-        TabView(selection: $tab) {
+        listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
+            .id("\(preferences.theme.rawValue)|\(preferences.language)")
+            .focusedSceneValue(\.listeningTab, $tab)
+            .tint(ListeningTheme.accent)
+            .background { ListeningTheme.background.ignoresSafeArea() }
+            .task(id: preferences.language) { await ListeningReminder.shared.refresh() }
+            .task {
+                await restoreImport()
+                if source == .health {
+                    if UserDefaults.standard.bool(forKey: "health.readInProgress") {
+                        showReadRecovery = true
+                    } else {
+                        await load()
+                    }
+                }
+            }
+            .confirmationDialog(L10n.text("恢复健康记录读取"), isPresented: $showReadRecovery, titleVisibility: .visible) {
+                Button(L10n.text("今天")) { restartRead(days: 1) }
+                Button(L10n.text("近 7 天")) { restartRead(days: 7) }
+                Button(L10n.text("近 30 天")) { restartRead(days: 30) }
+                Button(L10n.text("全部")) { restartRead(days: 0) }
+            } message: {
+                Text(L10n.text("上一次读取中断。可先读取较短的历史，再到个人页扩大范围。"))
+            }
+            .onChange(of: source) { value in
+                selectedDevice = ""
+                refreshSnapshot()
+                if value == .health { Task { await load() } }
+            }
+            .onChange(of: preferences.language) { _ in refreshSnapshot() }
+            .onChange(of: countedGap) { _ in
+                Task {
+                    await restoreImport()
+                    if source == .health { await load() }
+                }
+            }
+            .onChange(of: healthHistoryDays) { _ in
+                if source == .health { Task { await load() } }
+            }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active {
+                    Task { await ListeningReminder.shared.refresh() }
+                    if source == .health && hasLoaded { Task { await load() } }
+                }
+            }
+    }
+
+    @ViewBuilder
+    private func listeningTabs(combined: DeviceStats?, devices: [DeviceStats],
+                               rawDevices: [DeviceStats], anchor: Date) -> some View {
+        if #available(iOS 18, *) {
+            TabView(selection: $tab) {
+                ForEach(ListeningTab.allCases) { destination in
+                    Tab(value: destination) {
+                        tabPage(destination, combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
+                    } label: {
+                        Label(destination.title, systemImage: destination.symbol)
+                    }
+                }
+            }
+            .tabViewStyle(.sidebarAdaptable)
+        } else {
+            TabView(selection: $tab) {
+                ForEach(ListeningTab.allCases) { destination in
+                    tabPage(destination, combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
+                        .tabItem { Label(destination.title, systemImage: destination.symbol) }
+                        .tag(destination)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tabPage(_ destination: ListeningTab, combined: DeviceStats?, devices: [DeviceStats],
+                         rawDevices: [DeviceStats], anchor: Date) -> some View {
+        switch destination {
+        case .today:
             TodayView(combined: combined, devices: devices,
                       hasLoaded: source == .imported || hasLoaded,
                       errorText: source == .health ? errorText : nil,
                       lastUpdated: source == .health ? lastUpdated : nil,
                       anchor: anchor, source: source, onRefresh: refresh)
                 .listeningBarBackground(for: .tabBar)
-                .tabItem { Label(L10n.text("今天"), systemImage: "calendar") }.tag(0)
+        case .reports:
             StatsTabView(combined: combined, devices: devices, anchor: anchor,
                          revision: source == .health ? lastUpdated : backup?.date, selectedID: $selectedDevice, onRefresh: refresh)
                 .listeningBarBackground(for: .tabBar)
-                .tabItem { Label(L10n.text("统计"), systemImage: "chart.bar.fill") }.tag(1)
+        case .devices:
             DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor,
                         revision: source == .health ? lastUpdated : backup?.date, onRefresh: refresh) { device in
                 selectedDevice = device.id
-                tab = 1
+                tab = .reports
             }
-            .tabItem { Label(L10n.text("设备"), systemImage: "headphones") }.tag(2)
+        case .profile:
             NavigationStack {
                 SettingsView(source: $source, combined: combined, devices: devices, backup: backup, importing: importing, importFile: startImport,
                              removeImport: removeImport, importError: importError)
                     .toolbar(.hidden, for: .navigationBar)
                     .listeningBarBackground(for: .tabBar)
-            }
-            .tabItem { Label(L10n.text("个人"), systemImage: "person.crop.circle") }.tag(3)
-        }
-        .id("\(preferences.theme.rawValue)|\(preferences.language)")
-        .tint(ListeningTheme.accent)
-        .background { ListeningTheme.background.ignoresSafeArea() }
-        .task(id: preferences.language) { await ListeningReminder.shared.refresh() }
-        .task {
-            await restoreImport()
-            if source == .health {
-                if UserDefaults.standard.bool(forKey: "health.readInProgress") {
-                    showReadRecovery = true
-                } else {
-                    await load()
-                }
-            }
-        }
-        .confirmationDialog(L10n.text("恢复健康记录读取"), isPresented: $showReadRecovery, titleVisibility: .visible) {
-            Button(L10n.text("今天")) { restartRead(days: 1) }
-            Button(L10n.text("近 7 天")) { restartRead(days: 7) }
-            Button(L10n.text("近 30 天")) { restartRead(days: 30) }
-            Button(L10n.text("全部")) { restartRead(days: 0) }
-        } message: {
-            Text(L10n.text("上一次读取中断。可先读取较短的历史，再到个人页扩大范围。"))
-        }
-        .onChange(of: source) { value in
-            selectedDevice = ""
-            refreshSnapshot()
-            if value == .health { Task { await load() } }
-        }
-        .onChange(of: preferences.language) { _ in refreshSnapshot() }
-        .onChange(of: countedGap) { _ in
-            Task {
-                await restoreImport()
-                if source == .health { await load() }
-            }
-        }
-        .onChange(of: healthHistoryDays) { _ in
-            if source == .health { Task { await load() } }
-        }
-        .onChange(of: scenePhase) { phase in
-            if phase == .active {
-                Task { await ListeningReminder.shared.refresh() }
-                if source == .health && hasLoaded { Task { await load() } }
             }
         }
     }
@@ -173,19 +250,25 @@ struct ContentView: View {
         do {
             if let device = data?.combined, let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
                 let stats = engine.report(for: device, in: day..<end)
-                let recent = (-6...0).map { offset -> Double in
-                    guard let date = engine.calendar.date(byAdding: .day, value: offset, to: day) else { return 0 }
-                    return device.library.dailyTotals[engine.dayKey(date)] ?? 0
+                let dayKeys = (-6...0).map { offset in
+                    engine.calendar.date(byAdding: .day, value: offset, to: day).map(engine.dayKey)
                 }
-                var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds, dailySeconds: recent,
+                func recentTotals(for library: LibraryStats) -> [Double] {
+                    dayKeys.map { key in key.flatMap { library.dailyTotals[$0] } ?? 0 }
+                }
+                let includesWeek = source == .imported || healthIncludesWeek
+                var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds,
+                                                 dailySeconds: includesWeek ? recentTotals(for: device.library) : [],
                                                  hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
                                                  totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
                                                  language: preferences.language)
                 try snapshot.save()
-                snapshot.headphones = organizedDevices(data?.devices ?? []).prefix(12).map {
+                snapshot.headphones = organizedDevices(data?.devices ?? []).prefix(ListeningSnapshot.watchHeadphoneLimit).map {
                     ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
                                                 todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
-                                                totalSeconds: $0.totalSeconds)
+                                                totalSeconds: $0.totalSeconds,
+                                                dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
+                                                iconName: preferences.model(for: $0).map(Fmt.symbol))
                 }
                 WatchSummarySync.shared.publish(snapshot)
             } else {
@@ -228,6 +311,7 @@ struct ContentView: View {
                 StatsEngine().compute(samples: rows, countedGap: gap)
             }.value
             health = result
+            healthIncludesWeek = days == 0 || days >= 7
             if days == 0 && source == .health { LeaderboardSync.publish(result.combined) }
             refreshSnapshot()
             lastUpdated = Date()
@@ -284,7 +368,7 @@ struct ContentView: View {
                 selectedDevice = ""
                 source = .imported
                 refreshSnapshot()
-                tab = 1
+                tab = .reports
             } catch {
                 importError = error.localizedDescription
             }

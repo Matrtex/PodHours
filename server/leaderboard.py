@@ -20,6 +20,7 @@ ASSET_TYPES = {
     ".mjs": "text/javascript",
     ".png": "image/png",
     ".svg": "image/svg+xml",
+    ".txt": "text/plain",
     ".webp": "image/webp",
 }
 WEB_POLICY = (

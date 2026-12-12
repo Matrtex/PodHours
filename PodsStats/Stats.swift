@@ -19,12 +19,16 @@ struct SessionInfo {
 }
 
 struct LibraryStats {
+    static let rhythmIntervalHours = 4
+    static let rhythmBlocksPerDay = 24 / rhythmIntervalHours
+
     var dailyTotals: [String: Double] = [:]
     var dailyEnergy: [String: Double] = [:]
     var dailyMeasuredSeconds: [String: Double] = [:]
     var dailySessions: [String: [SessionInfo]] = [:]
     var hourlyTotals: [Int: Double] = [:]
     var weekdayTotals: [Int: Double] = [:]
+    private var rhythmTotals = Array(repeating: 0.0, count: 7 * rhythmBlocksPerDay)
     var sourceTotals: [String: Double] = [:]
     var volumeBuckets: [(label: String, seconds: Double)] = [
         ("<60 dB", 0), ("60–70", 0), ("70–80", 0), ("80–85", 0), ("85–90", 0), ("≥90 dB", 0)
@@ -33,6 +37,15 @@ struct LibraryStats {
     var longestSession: SessionInfo?
     var longestStreak: (days: Int, from: String, to: String)?
     var bestMonth: (month: String, seconds: Double)?
+
+    mutating func addRhythm(seconds: Double, weekday: Int, hour: Int) {
+        let block = hour / Self.rhythmIntervalHours
+        rhythmTotals[(weekday - 1) * Self.rhythmBlocksPerDay + block] += seconds
+    }
+
+    func rhythmSeconds(weekday: Int, block: Int) -> Double {
+        rhythmTotals[(weekday - 1) * Self.rhythmBlocksPerDay + block]
+    }
 
     func avgDb(onDay key: String) -> Double? {
         guard let energy = dailyEnergy[key], let seconds = dailyMeasuredSeconds[key], seconds > 0 else { return nil }
@@ -250,6 +263,7 @@ struct StatsEngine {
                 let weekday = calendar.component(.weekday, from: date)
                 library.hourlyTotals[hour, default: 0] += seconds
                 library.weekdayTotals[weekday, default: 0] += seconds
+                library.addRhythm(seconds: seconds, weekday: weekday, hour: hour)
                 library.dailyTotals[key, default: 0] += seconds
                 if hasVolume {
                     library.dailyEnergy[key, default: 0] += seconds * weight

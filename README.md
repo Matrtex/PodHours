@@ -1,84 +1,95 @@
-<p align="center">
-  <img src="./docs/images/podsstats-icon.png" width="84" height="84" alt="PodsStats 应用图标">
-</p>
+<div align="center">
+  <img src="docs/images/podsstats-icon.png" width="80" height="80" alt="PodsStats 应用图标">
 
-<h1 align="center">PodsStats</h1>
-<p align="center">把 Apple 健康里的耳机记录，变成看得懂的聆听报告。</p>
-<p align="center">
-  <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下载 iOS IPA</strong></a>
-  · <a href="https://podhours.daipai.dev/"><strong>打开网页版</strong></a>
-  · <a href="#快速开始">快速开始</a>
-</p>
+  <h1>PodsStats</h1>
+  <p><strong>用 Apple 健康记录回看你的耳机聆听习惯</strong></p>
+  <p>通过 HealthKit 读取耳机音频记录，在 Apple Watch 上查看摘要，也可用浏览器在本机分析导出文件。</p>
+
+  <a href="docs/BUILD.md"><img alt="iOS 16+ · watchOS 10+" src="https://img.shields.io/badge/iOS_16%2B-watchOS_10%2B-34424F?style=flat-square"></a>
+  <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
+  <a href="https://github.com/Matrtex/PodHours/actions/workflows/build-ipa.yml"><img alt="Build IPA" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/build-ipa.yml?branch=main&amp;style=flat-square&amp;label=Build%20IPA"></a>
+  <a href="LICENSE"><img alt="MIT，仅适用于有权授权的原创贡献" src="https://img.shields.io/badge/MIT-%E5%8E%9F%E5%88%9B%E8%B4%A1%E7%8C%AE-525E6A?style=flat-square"></a>
+
+  <p><a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下载 IPA</strong></a> · <a href="https://podhours.daipai.dev/"><strong>打开网页版</strong></a> · <a href="#快速开始">快速开始</a> · <a href="#界面预览">界面预览</a> · <a href="#开发与部署">开发与部署</a> · <a href="#文档索引">文档索引</a></p>
+</div>
 
 ## 界面预览
 
-<p align="center">
-  <a href="./docs/images/web-desktop.png">
-    <img src="./docs/images/web-desktop.png" width="880" alt="PodHours 网页版桌面界面，上方是 Apple 健康文件导入区，下方是周、月、年聆听排行榜">
-  </a>
-</p>
-
-<p align="center">PodHours 网页版 · 健康数据导入与公开排行榜</p>
+<a href="docs/images/web-desktop.png"><img src="docs/images/web-desktop.png" width="100%" alt="PodHours 网页版桌面首页。顶部可切换工作台与排行榜，下方可导入 Apple 健康文件。"></a>
 
 <details>
   <summary>查看手机浏览器界面</summary>
-  <p align="center">
-    <a href="./docs/images/web-mobile.png">
-      <img src="./docs/images/web-mobile.png" width="340" alt="PodHours 网页版在手机上的单列导入区与排行榜">
-    </a>
-  </p>
+  <p align="center"><a href="docs/images/web-mobile.png"><img src="docs/images/web-mobile.png" width="360" alt="PodHours 网页版手机首页。导入文件和导出说明都可在单列布局中查看。"></a></p>
 </details>
+
+截图展示 [PodHours 网页版](https://podhours.daipai.dev/)的工作台。
 
 ## 快速开始
 
-| 使用场景 | 怎么开始 |
-| --- | --- |
-| iPhone 直接读取 | 重签 IPA 后安装到 iOS 16 或更新版本，打开 App 并授权「耳机音频暴露」。 |
-| 导入已有记录 | 在 Apple 健康的个人资料页导出全部健康数据。将 `export.zip` 或 `export.xml` 导入 PodsStats「个人」或网页版。 |
-| 查看公开榜 | 在 App 的「个人 → 排行榜」或网页版切换周、月、年榜。 |
+### 在 iPhone 或 iPad 上使用
 
-原始健康记录在设备或浏览器内分析。参榜需确认公开昵称和各周期的汇总分钟数。
+1. 从 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 下载 `PodsStats.ipa`。发布包采用 ad-hoc 签名，需使用自己的签名配置重签。HealthKit、桌面小组件和 Watch 对签名能力的要求见[构建与签名](docs/BUILD.md)。
+2. 在 iPhone 上打开 App，允许读取「耳机音频暴露」。进入「今天」查看当天聆听时长，进入「统计」筛选耳机和日期。
+3. 也可在 iPhone 的「健康 → 个人头像 → 导出所有健康数据」取得 `export.zip`，再到 PodsStats「个人」导入 ZIP 或 XML。已有的导出文件也可在 iPad 上导入。
+
+### 在 Mac 或 Apple Vision Pro 上使用
+
+当前源码提供 macOS 14 和 visionOS 1 起的原生构建目标。两端都可在工具栏导入 Apple 健康 ZIP 或 XML，然后从侧栏选择耳机、切换统计周期或导出 CSV。Vision Pro 还可在授权后读取当前设备能访问的 HealthKit 耳机音频暴露记录。[构建与签名](docs/BUILD.md#构建-macos-和-visionos)包含对应的 Xcode 方案。
+
+### 在浏览器里使用
+
+打开 [PodHours 网页版](https://podhours.daipai.dev/)并拖入 Apple 健康的 ZIP 或 XML 文件。导入完成后可查看趋势、时段、日历和设备分布。留存报告时可以导出每日 CSV，或把聆听人格海报保存为 PNG。开发时也可以[在本地运行](docs/DEPLOYMENT.md#本地预览)。
+
+只想看榜单时，可直接进入「排行榜」。参榜时由你确认公开的昵称和各周期汇总分钟数。原始健康文件始终由浏览器本地处理。
 
 ## 主要功能
 
-- **Apple 健康直读**。首次授权「耳机音频暴露」后，打开 App 或下拉刷新即可更新。
-- **导入健康文件**。在「健康」的个人资料页导出全部健康数据，再到 PodsStats「个人」导入 `export.zip` 或 `export.xml`。两个数据源可独立切换。App 只保留耳机音频暴露记录，可在个人页移除。
-- **查看报告**。「统计」支持全部耳机、单副耳机、近 7／30／90／365 天、全部历史和自定义日期。点击日历可查询单日会话、来源设备和各时段时长。今日概览可排序、隐藏模块并记住时段图样式。
-- **设备整理**。支持改名、校正型号、选择配色、分组、合并、撤销合并和隐藏后恢复。内置超过 100 个型号，并提供产品资料和本地照片。合并时重叠时间只计一次，隐藏仅影响设备列表及其筛选项。
-- **年度报告与分享**。「个人」可查看最长连续使用、单月最高和按年汇总。耳机档案、年度报告和日常报告可生成 1:1、3:4 或 9:16 图片，也可导出每日汇总 CSV。
-- **个人目标**。可在设置中自定每日聆听时长目标，并在「今天」查看进度。
-- **耳机对比**。在「设备」里选两副耳机，用同一个日期范围对比时长、次数、活跃天数和音量。
-- **聆听提醒与快捷指令**。可在「个人」开启每日提醒并设置时间。Siri 或「快捷指令」中的「今日聆听」和「近七天聆听」使用 App 上次刷新保存的本机汇总。跨日后先打开 App 刷新。
-- **iCloud 云盘设置备份**。在「个人 → 设置备份 → 导出设置备份」里选 iCloud 云盘。换机后可在同一页面导入该文件，确认后恢复主题、布局、显示语言、目标、统计偏好和耳机个性化设置。健康记录、照片、心情和榜单凭据留在原设备。
-- **外观**。支持系统、浅色、深色、暮紫、极光和可关闭的冬日雪景，四个主页面可以分别启用本机背景照片，并可在 133 款原创配色图标之间切换。iOS 26 及以上使用原生液态玻璃。
-- **小组件**。iPhone 桌面和锁屏支持今日、近七天、累计与时段图。主 App 刷新后更新 App Group 中的本地汇总。
-- **Apple Watch**。配对后可查看今日、近七天和选定耳机的汇总，并添加今日或近七天表盘组件。数据由配对的 iPhone 同步。
-- **排行榜**。在「个人 → 排行榜」查看 UTC 周、月、年前 100 名和个人名次。确认加入后公开昵称与各周期实测汇总分钟数。可另外开启自动同步，或在原设备退出并删除各周期条目。榜单由参与者自报。
+| 场景 | 可用操作 |
+| --- | --- |
+| 看今天和过往 | 今天概览、日历会话、聆听时段、日均、音量和来源设备统计，支持按日期及耳机筛选。 |
+| 整理耳机 | iOS 支持校正型号、分组、合并与撤销、隐藏后恢复，也可以用相同日期范围对比两副耳机。 |
+| 查阅音频设备 | 无需导入健康数据即可按品牌、别名、型号编号和类型查目录。包含耳机、车载音响、音箱、回音壁、功放和数字输出。原生端可查看系统当前的音频输出。 |
+| 回顾和分享 | 查看年度报告与个人纪录。网页海报提供三种配色、两种比例和中英文选项，也可下载 CSV。 |
+| 探索聆听习惯 | 查看聆听里程碑和每周节奏热图，或在 iPhone、iPad 的「今天」随机回顾一个有记录的日期。 |
+| 本地 AI 分析 | 系统模型可用时，从当前报告的汇总指标生成简短的聆听分析。 |
+| 设置聆听计划 | 自定每日目标和提醒时间。用 Siri 或快捷指令查询最近一次保存在本机的今日或近七天时长。 |
+| 随手查看 | 支持 iPhone 主屏幕、锁屏小组件，以及 Apple Watch 伴侣和表盘组件。 |
+| 换机和参榜 | 个人设置可手动备份到 iCloud 云盘。公开榜单提供周、月、年榜，可在原设备或浏览器更新和退出。 |
 
-## 指标口径
+功能表涵盖当前源码。最新正式包具备的功能以 [Release 发布记录](https://github.com/Matrtex/PodHours/releases/latest)为准。操作位置、统计口径和隐私说明见[使用指南](docs/USAGE.md)。
 
-- 单设备按时间顺序去重，全部耳机使用合并时间轴计算真实覆盖时长。设备占比以各设备时长之和为分母。
-- 计算周期报表前先裁剪到选定日期范围。间隔不超过 3 分钟的记录合并成一次，实际有音频的时长达到 1 分钟才计次。周期内仅有短会话时保留这些记录。
-- 默认将同一耳机不超过 60 秒的空档计入聆听时长，可在个人页调整或关闭。估算时间不进入实测音量、来源统计或排行榜。
-- 平均分贝按时长进行能量加权，`≥80 dB` 占比按实际听到该音量的时间计算。日均包含所选范围内无记录的日期，活跃日均以实际有记录的天数为分母。
-- 音量和聆听画像是对个人记录的描述。
+## 开发与部署
 
-## 安装与构建
+| 位置 | 职责 |
+| --- | --- |
+| `PodsStats/` | SwiftUI 主 App、HealthKit、导入及统计、报告、设置。 |
+| `PodsStatsPlatform/` | Mac 与 Vision Pro 的原生报告窗口。 |
+| `PodsStatsWatch/`、`PodsStatsWidgets/`、`Shared/` | Watch 伴侣、桌面及表盘组件、共享快照。 |
+| `server/web/` | 静态网页工作台，在 Web Worker 内解析健康文件和计算报告。 |
+| `server/leaderboard.py` | 提供网页与排行榜 API，使用 SQLite 保存公开榜单。 |
+| `project.yml`、`tools/`、`.github/workflows/` | 生成 Xcode 工程、构建 IPA 和运行 CI。 |
 
-支持 iOS 16 及以上。Release IPA 使用 ad-hoc 签名，安装前需重签。HealthKit 直读需要主 App 的 HealthKit entitlement。使用小组件时，主 App 和 `com.erdong97.podsstats.widgets` 扩展都需要签名，并使用同一个开发者团队注册的 App Group。如果重签时更换 App Group，也应同步更新 `Shared/ListeningSnapshot.swift`。
+在支持的 macOS 和 Xcode 环境生成工程，然后打开 `PodsStats.xcodeproj`。
 
-Apple Watch 伴侣需要 watchOS 10 或更新版本。主 App、伴侣 App 和两个平台的组件都应使用合法签名。伴侣 App 与表盘组件共用 Watch 端 App Group。
+```bash
+bash tools/prepare_project.sh
+open PodsStats.xcodeproj
+```
 
-本地构建需要 macOS、Xcode 26.3 或更新版本和 Python 3。在仓库根目录运行 `bash tools/prepare_project.sh`，再打开 `PodsStats.xcodeproj`。脚本会校验 XcodeGen 安装包并生成图标。GitHub Actions 的 **Build IPA** 可只构建，也可从 `main` 指定与 App 版本对应的发布标签。
+网页服务可独立运行。包括本地预览、Gunicorn、反向代理和 SQLite 备份在内的操作见[网页与排行榜部署](docs/DEPLOYMENT.md)。
 
-## 排行榜服务
+## 文档索引
 
-原始健康记录在设备上分析。参与公开榜时，App 通过 HTTPS 发送昵称、UTC 周期和汇总分钟数。更新或删除使用保存在本机 Keychain 的随机凭据，服务端只存凭据哈希，每个凭据在周、月、年各保留一个当前条目。自动同步只在启用后通过完整的 Apple 健康历史刷新触发。
+| 文档 | 适用场景 |
+| --- | --- |
+| [使用指南](docs/USAGE.md) | 健康数据导入、报告、Watch、备份、隐私和常见问题。 |
+| [构建与签名](docs/BUILD.md) | 本地构建、Entitlements、安装与 GitHub Actions。 |
+| [网页与排行榜部署](docs/DEPLOYMENT.md) | 本地运行、线上路由、数据备份和故障排查。 |
+| [发布说明](RELEASE_NOTES.md) · [待办](TODO.md) | 已发布的改动和仍待处理的事项。 |
+| [安全政策](SECURITY.md) · [提交使用反馈](https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml) | 分别报告安全问题和普通使用问题。 |
 
-公开页面为 [PodHours 网页版](https://podhours.daipai.dev/)。网页可以导入健康 ZIP 或 XML，在浏览器内查看聆听趋势、设备分布、日历、会话和音量，按日期或耳机筛选并导出 CSV 或报告图片。网页参榜需要逐次确认，使用同一浏览器可以更新或删除公开排名。关闭或刷新网页会释放本次导入的数据。
+## 许可证与致谢
 
-> 网页及在线排行榜当前受云服务器域名接入限制，处理情况见 [TODO.md](TODO.md)。
+本项目源自 [erdong97/podhours-local](https://github.com/erdong97/podhours-local)。[MIT 许可证](LICENSE)适用于 Matrtex 有权授权的原创贡献。上游仓库尚未刊载许可证，上游代码的授权由其权利人决定。
 
-网页和排行榜由 `server/` 中的 Gunicorn 应用托管，SQLite 保存榜单数据。部署时将 `server/web/` 放在 `leaderboard.py` 同级目录。旧域 `/podhours` 跳转至新站，`/podhours/api/` 保留原地址供已安装的 App 使用。
-
-需要项目外部账号或运营资料的事项见 [TODO.md](TODO.md)。
+网页随附依赖的许可证见 [第三方声明](server/web/vendor/NOTICE)。构建和服务端依赖保留各自的许可证。

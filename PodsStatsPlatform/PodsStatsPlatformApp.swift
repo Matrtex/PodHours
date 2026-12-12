@@ -1,0 +1,258 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+@main
+struct PodsStatsPlatformApp: App {
+    @StateObject private var library = PlatformLibrary()
+    @AppStorage(L10n.languageKey) private var language = L10n.language
+
+    var body: some Scene {
+        WindowGroup("PodsStats") {
+            PlatformWorkspace(library: library, language: $language)
+                .environment(\.locale, Locale(identifier: language))
+                .environment(\.layoutDirection, L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight)
+                .task { await library.restore() }
+        }
+        .defaultSize(width: 1060, height: 740)
+    }
+}
+
+@MainActor
+private final class PlatformLibrary: ObservableObject {
+    struct ReportSource {
+        let id = UUID()
+        let stats: StatsEngine.Computed
+        let anchor: Date
+
+        init(samples: [RawSample], anchor: Date) {
+            stats = StatsEngine().compute(samples: samples, countedGap: 60)
+            self.anchor = anchor
+        }
+    }
+
+    @Published private var imported: ReportSource?
+    @Published private var health: ReportSource?
+    @Published var showsImport = true
+    @Published private(set) var busy = false
+    @Published var error: String?
+    private var restored = false
+
+    var data: ReportSource? { showsImport ? imported : health }
+    var hasImport: Bool { imported != nil }
+
+    func restore() async {
+        guard !restored, !busy else { return }
+        restored = true
+        await run {
+            try await Task.detached(priority: .userInitiated) {
+                try HealthExport.restore().map { ReportSource(samples: $0.samples, anchor: $0.date) }
+            }.value
+        } onSuccess: { result in
+            imported = result
+        }
+    }
+
+    func importFile(_ url: URL) async {
+        await run {
+            try await Task.detached(priority: .userInitiated) {
+                let export = try HealthExport.read(url)
+                let result = ReportSource(samples: export.samples, anchor: export.date)
+                try export.save()
+                return result
+            }.value
+        } onSuccess: { result in
+            imported = result
+            showsImport = true
+        }
+    }
+
+    func clearImport() async {
+        await run {
+            try await Task.detached { try HealthExport.remove() }.value
+        } onSuccess: { _ in
+            imported = nil
+            showsImport = health == nil
+        }
+    }
+
+    #if os(visionOS)
+    func readHealth() async {
+        await run {
+            let samples = try await HealthKitReader().fetch()
+            guard !samples.isEmpty else { throw HealthExport.ImportError.empty }
+            return await Task.detached(priority: .userInitiated) {
+                ReportSource(samples: samples, anchor: Date())
+            }.value
+        } onSuccess: { result in
+            health = result
+            showsImport = false
+        }
+    }
+    #endif
+
+    private func run<Value>(_ operation: () async throws -> Value,
+                            onSuccess: (Value) -> Void) async {
+        guard !busy else { return }
+        busy = true
+        error = nil
+        defer { busy = false }
+        do {
+            onSuccess(try await operation())
+        } catch is CancellationError {
+            return
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
+
+private struct PlatformWorkspace: View {
+    @ObservedObject var library: PlatformLibrary
+    @Binding var language: String
+    @State private var selection: String? = ""
+    @State private var isImporting = false
+    @State private var confirmRemoval = false
+    @State private var showsDirectory = false
+    @State private var showsAudioOutput = false
+    @State private var editingDevice: DeviceStats?
+    @AppStorage("preferences.platformHeadphoneModels") private var savedModels = Data()
+
+    private var overrides: [String: String] {
+        (try? JSONDecoder().decode([String: String].self, from: savedModels)) ?? [:]
+    }
+
+    private func product(for device: DeviceStats, override: String?) -> HeadphoneCatalog.Product? {
+        if let override { return HeadphoneCatalog.product(for: override) }
+        return HeadphoneCatalog.product(for: device.model) ?? HeadphoneCatalog.product(for: device.displayName)
+    }
+
+    var body: some View {
+        let models = overrides
+        NavigationSplitView {
+            List(selection: $selection) {
+                NavigationLink(value: "") {
+                    Label(L10n.text("全部耳机"), systemImage: "chart.bar.xaxis")
+                }
+                if let devices = library.data?.stats.devices, !devices.isEmpty {
+                    Section(L10n.text("设备")) {
+                        ForEach(devices) { device in
+                            NavigationLink(value: device.id) {
+                                Label(device.displayName,
+                                      systemImage: product(for: device, override: models[device.id])?.symbol ?? "headphones")
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("PodsStats")
+            #if os(macOS)
+            .navigationSplitViewColumnWidth(min: 176, ideal: 218, max: 290)
+            #endif
+        } detail: {
+            Group {
+                if let data = library.data {
+                    let device = data.stats.devices.first { $0.id == selection } ?? data.stats.combined
+                    PlatformReportView(device: device, anchor: data.anchor, modelOverride: models[device.id],
+                                       product: product(for: device, override: models[device.id]))
+                        .id(data.id)
+                } else if library.busy {
+                    ProgressView(L10n.text("正在读取健康数据…"))
+                } else {
+                    ContentUnavailableView {
+                        Label(L10n.text("暂无耳机聆听记录"), systemImage: "headphones")
+                    } description: {
+                        EmptyView()
+                    } actions: {
+                        Button(L10n.text("导入健康 ZIP 或 XML")) { isImporting = true }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .toolbar {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button { showsAudioOutput = true } label: {
+                        Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
+                    }
+                    Button { showsDirectory = true } label: {
+                        Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
+                    }
+                    Menu {
+                        Picker(L10n.text("语言"), selection: $language) {
+                            ForEach(L10n.languages, id: \.code) { option in
+                                Text(option.label).tag(option.code)
+                            }
+                        }
+                    } label: {
+                        Label(L10n.text("语言"), systemImage: "globe")
+                    }
+                    if let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
+                        Button { editingDevice = device } label: {
+                            Label(L10n.text("校正型号"), systemImage: "slider.horizontal.3")
+                        }
+                    }
+                    Button { isImporting = true } label: {
+                        Label(L10n.text("导入健康 ZIP 或 XML"), systemImage: "square.and.arrow.down")
+                    }
+                    .keyboardShortcut("o", modifiers: .command)
+                    .disabled(library.busy)
+
+                    #if os(visionOS)
+                    Button { Task { await library.readHealth() } } label: {
+                        Label(L10n.text("Apple 健康"), systemImage: "heart.text.square")
+                    }
+                    .disabled(library.busy)
+                    if library.hasImport && !library.showsImport {
+                        Button { library.showsImport = true } label: {
+                            Label(L10n.text("已导入文件"), systemImage: "doc")
+                        }
+                        .disabled(library.busy)
+                    }
+                    #endif
+
+                    if library.hasImport {
+                        Button(role: .destructive) { confirmRemoval = true } label: {
+                            Label(L10n.text("移除导入记录"), systemImage: "trash")
+                        }
+                        .disabled(library.busy)
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showsDirectory) { HeadphoneDirectoryView() }
+        .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
+        .sheet(item: $editingDevice) { device in
+            HeadphoneDirectoryView(modelOverride: models[device.id]) { model in
+                var updated = overrides
+                updated[device.id] = model.isEmpty ? nil : model
+                if let encoded = try? JSONEncoder().encode(updated) { savedModels = encoded }
+                editingDevice = nil
+            }
+        }
+        .onChange(of: library.data?.stats.devices.map(\.id)) { _, devices in
+            if let selection, !selection.isEmpty, devices?.contains(selection) != true {
+                self.selection = ""
+            }
+        }
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.zip, .xml], allowsMultipleSelection: false) { result in
+            switch result {
+            case .success(let urls):
+                guard let url = urls.first else { return }
+                Task { await library.importFile(url) }
+            case .failure(let error):
+                library.error = error.localizedDescription
+            }
+        }
+        .confirmationDialog(L10n.text("移除导入记录"), isPresented: $confirmRemoval, titleVisibility: .visible) {
+            Button(L10n.text("移除导入记录"), role: .destructive) { Task { await library.clearImport() } }
+            Button(L10n.text("取消"), role: .cancel) {}
+        }
+        .alert(L10n.text("健康数据读取失败"), isPresented: Binding(
+            get: { library.error != nil },
+            set: { if !$0 { library.error = nil } }
+        )) {
+            Button(L10n.text("关闭")) { library.error = nil }
+        } message: {
+            Text(library.error ?? "")
+        }
+    }
+}

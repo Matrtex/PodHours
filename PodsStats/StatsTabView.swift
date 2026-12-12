@@ -1,6 +1,8 @@
 import Charts
 import SwiftUI
 
+private let reportViewport = "reportViewport"
+
 enum ReportPeriod: String, CaseIterable, Identifiable {
     case week, month, quarter, year, all, custom
     var id: Self { self }
@@ -39,6 +41,7 @@ struct StatsTabView: View {
     @State private var report: ReportSnapshot?
     @State private var day: Day?
     @State private var showShare = false
+    @State private var viewportHeight: CGFloat = 0
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -55,7 +58,7 @@ struct StatsTabView: View {
         var id: Date { date }
     }
 
-    private struct Request: Equatable {
+    private struct Request: Hashable {
         let device: String
         let range: Range<Date>
         let refresh: Date?
@@ -68,6 +71,7 @@ struct StatsTabView: View {
         let lifetime: DeviceStats
         let previous: Double
         let share: Double
+        let milestones: ListeningMilestones
     }
 
     var body: some View {
@@ -90,6 +94,14 @@ struct StatsTabView: View {
                 }
             } else {
                 ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar")
+            }
+        }
+        .coordinateSpace(name: reportViewport)
+        .background {
+            GeometryReader { geometry in
+                Color.clear
+                    .onAppear { viewportHeight = geometry.size.height }
+                    .onChange(of: geometry.size.height) { viewportHeight = $0 }
             }
         }
         .task(id: request) {
@@ -137,13 +149,14 @@ struct StatsTabView: View {
             let total = device.id.isEmpty ? 0 : sourceDevices.reduce(0) {
                 $0 + (isAll ? $1.totalSeconds : engine.seconds(for: $1, in: range))
             }
-            return (current, prior, total == 0 ? 0 : current.totalSeconds / total)
+            let milestones = ListeningMilestones(dailyTotals: current.library.dailyTotals)
+            return (current, prior, total == 0 ? 0 : current.totalSeconds / total, milestones)
         }
-        let (current, prior, fraction) = await worker.value
+        let (current, prior, fraction, milestones) = await worker.value
         guard !Task.isCancelled else { return }
         // 数据和筛选周期一起替换，避免计算时将新周期标在旧报告上。
         report = ReportSnapshot(request: request, current: current, lifetime: device,
-                                previous: prior, share: fraction)
+                                previous: prior, share: fraction, milestones: milestones)
     }
 
     private func dayCount(_ range: Range<Date>) -> Int {
@@ -163,7 +176,9 @@ struct StatsTabView: View {
                 }
             } label: {
                 HStack(spacing: 12) {
-                    HeadphoneIcon(device: device, model: preferences.model(for: device), size: 24)
+                    let model = preferences.model(for: device)
+                    HeadphoneIcon(device: device, model: model, size: 24,
+                                  fallbackToAudioMark: device.id.isEmpty || model == nil)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(preferences.name(for: device)).font(.headline).foregroundStyle(ListeningTheme.text)
                         if let first = device.first, let last = device.last {
@@ -246,7 +261,16 @@ struct StatsTabView: View {
         let days = dayCount(range)
         reportSummary(report, isUpdating: isUpdating)
         if current.totalSeconds > 0 {
-            ReportTrend(library: current.library, range: range, engine: engine, dayCount: days)
+            if !isUpdating {
+                ListeningAnalysisButton(report: current, previousSeconds: report.previous > 0 ? report.previous : nil)
+                    .listeningActionStyle()
+                    .id(report.request)
+            }
+            if !report.milestones.achievements.isEmpty {
+                ListeningMilestonesView(milestones: report.milestones)
+            }
+            ReportTrend(library: current.library, range: range, engine: engine, dayCount: days,
+                        viewportHeight: viewportHeight)
             ListeningMetrics(values: [
                 (L10n.text("佩戴次数"), "\(current.sessionCount)"),
                 (L10n.text("平均每次"), Fmt.hm(current.avgSessionSeconds)),
@@ -261,7 +285,9 @@ struct StatsTabView: View {
                 day = Day(date: date, stats: engine.report(for: current, in: date..<end))
             }
             rhythm(current.library)
+            ListeningRhythmHeatmap(library: current.library).listeningPanel()
             volume(current)
+            SourceBreakdown(values: current.library.sourceTotals)
             records(current)
             if report.share > 0 {
                 ListeningRecord(title: L10n.text("本期设备占比"), value: report.share.formatted(.percent.precision(.fractionLength(0))),
@@ -393,12 +419,21 @@ private struct ReportTrend: View {
     let range: Range<Date>
     let engine: StatsEngine
     let dayCount: Int
+    let viewportHeight: CGFloat
     @State private var selected: TrendBucket?
+    @State private var chartVisible = false
+    @State private var sweepStart: Date?
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let sweepDuration = 1.2
 
     var body: some View {
         let component: Calendar.Component = dayCount <= 120 ? .day : dayCount <= 840 ? .weekOfYear : .month
         let data = buckets(component)
+        let canSweep = chartVisible && scenePhase == .active && !reduceMotion && selected == nil
+            && (2...120).contains(data.count)
+        let sweepRange = canSweep ? range : nil
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.text("聆听趋势")).font(.title3.weight(.semibold))
@@ -407,45 +442,20 @@ private struct ReportTrend: View {
                     .font(.caption)
                     .foregroundStyle(ListeningTheme.secondary)
             }
-            Chart {
-                ForEach(data) { point in
-                    AreaMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
-                        .interpolationMethod(.monotone)
-                        .foregroundStyle(LinearGradient(colors: [ListeningTheme.accent.opacity(0.22), ListeningTheme.accent.opacity(0.02)],
-                                                        startPoint: .top, endPoint: .bottom))
-                    LineMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
-                        .interpolationMethod(.monotone)
-                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                        .foregroundStyle(ListeningTheme.accent)
-                }
-                if let selected {
-                    RuleMark(x: .value("Date", selected.date))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                        .foregroundStyle(ListeningTheme.secondary.opacity(0.60))
-                    PointMark(x: .value("Date", selected.date), y: .value("Hours", selected.seconds / 3600))
-                        .symbolSize(55)
-                        .foregroundStyle(ListeningTheme.accent)
-                }
+            TimelineView(.animation(minimumInterval: 0.075, paused: !canSweep || sweepStart == nil)) { context in
+                let elapsed = sweepStart.map { context.date.timeIntervalSince($0) }
+                let progress = canSweep ? elapsed.map { min(1, max(0, $0 / sweepDuration)) } : nil
+                chart(data, sweep: progress)
             }
-            .frame(height: 164)
-            .chartYAxisLabel("h")
-            .chartYAxis {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
-                    AxisGridLine().foregroundStyle(ListeningTheme.border.opacity(0.70))
-                    AxisValueLabel().foregroundStyle(ListeningTheme.secondary)
-                }
-            }
-            .chartOverlay { proxy in
+            .background {
                 GeometryReader { geometry in
-                    Rectangle().fill(.clear).contentShape(Rectangle())
-                        .gesture(SpatialTapGesture().onEnded { value in
-                            highlight(data, x: value.location.x - geometry[proxy.plotAreaFrame].minX, proxy: proxy)
-                        })
-                        .simultaneousGesture(DragGesture().onChanged { value in
-                            if abs(value.translation.width) > abs(value.translation.height) {
-                                highlight(data, x: value.location.x - geometry[proxy.plotAreaFrame].minX, proxy: proxy)
-                            }
-                        })
+                    let bounds = geometry.frame(in: .named(reportViewport))
+                    let overlap = min(viewportHeight, bounds.maxY) - max(0, bounds.minY)
+                    let visible = bounds.height > 0 && overlap >= bounds.height * 0.25
+                    Color.clear
+                        .onAppear { chartVisible = visible }
+                        .onChange(of: visible) { chartVisible = $0 }
+                        .onDisappear { chartVisible = false }
                 }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: range)
@@ -458,6 +468,82 @@ private struct ReportTrend: View {
         .onChange(of: range) { _ in selected = nil }
         .onChange(of: library.dailyTotals) { _ in selected = nil }
         .listeningPanel()
+        .task(id: sweepRange) { await sweepLine(ifVisible: sweepRange != nil) }
+    }
+
+    private func chart(_ data: [TrendBucket], sweep: Double?) -> some View {
+        let accent = ListeningTheme.accent
+        let shine = colorScheme == .dark ? Color.white : ListeningTheme.text
+        let center = CGFloat(sweep ?? 0) * 1.26 - 0.13
+        // 光束的端点位于绘图区之外时整条线恢复原色，无需持续重绘。
+        let line = LinearGradient(
+            colors: [accent, sweep == nil ? accent : shine, accent],
+            startPoint: UnitPoint(x: center - 0.12, y: 0.5),
+            endPoint: UnitPoint(x: center + 0.12, y: 0.5)
+        )
+        return Chart {
+            ForEach(data) { point in
+                AreaMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
+                    .interpolationMethod(.monotone)
+                    .foregroundStyle(LinearGradient(colors: [accent.opacity(0.22), accent.opacity(0.02)],
+                                                    startPoint: .top, endPoint: .bottom))
+                LineMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
+                    .interpolationMethod(.monotone)
+                    .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(line)
+                    .alignsMarkStylesWithPlotArea()
+            }
+            if let selected {
+                RuleMark(x: .value("Date", selected.date))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .foregroundStyle(ListeningTheme.secondary.opacity(0.60))
+                PointMark(x: .value("Date", selected.date), y: .value("Hours", selected.seconds / 3600))
+                    .symbol {
+                        ZStack {
+                            Circle().fill(accent.opacity(0.22)).frame(width: 20, height: 20)
+                            Circle().fill(accent).frame(width: 8, height: 8)
+                        }
+                    }
+            }
+        }
+        .frame(height: 164)
+        .chartYAxisLabel("h")
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+                AxisGridLine().foregroundStyle(ListeningTheme.border.opacity(0.70))
+                AxisValueLabel().foregroundStyle(ListeningTheme.secondary)
+            }
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .gesture(SpatialTapGesture().onEnded { value in
+                        highlight(data, x: value.location.x - geometry[proxy.plotAreaFrame].minX, proxy: proxy)
+                    })
+                    .simultaneousGesture(DragGesture().onChanged { value in
+                        if abs(value.translation.width) > abs(value.translation.height) {
+                            highlight(data, x: value.location.x - geometry[proxy.plotAreaFrame].minX, proxy: proxy)
+                        }
+                    })
+            }
+        }
+    }
+
+    @MainActor
+    private func sweepLine(ifVisible visible: Bool) async {
+        guard !Task.isCancelled else { return }
+        sweepStart = nil
+        guard visible else { return }
+        do {
+            try await Task.sleep(for: .milliseconds(140))
+            guard !Task.isCancelled else { return }
+            sweepStart = .now
+            try await Task.sleep(for: .seconds(sweepDuration))
+            guard !Task.isCancelled else { return }
+            sweepStart = nil
+        } catch {
+            // 失去可见性时由新任务清除起点，取消的任务不覆盖新一轮动画。
+        }
     }
 
     private func highlight(_ data: [TrendBucket], x: CGFloat, proxy: ChartProxy) {

@@ -1,0 +1,37 @@
+name: Build macOS and visionOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: PodsStatsMac
+            sdk: macosx
+            destination: generic/platform=macOS
+          - scheme: PodsStatsVision
+            sdk: xros
+            destination: generic/platform=visionOS
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Print SDK version
+        run: xcrun --sdk "${{ matrix.sdk }}" --show-sdk-version
+      - name: Generate Xcode project
+        run: bash tools/prepare_project.sh
+      - name: Build
+        run: |
+          xcodebuild -project PodsStats.xcodeproj \
+            -scheme "${{ matrix.scheme }}" \
+            -configuration Release \
+            -destination "${{ matrix.destination }}" \
+            -derivedDataPath build/DD \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build

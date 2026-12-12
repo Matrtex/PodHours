@@ -1,0 +1,84 @@
+# 构建与发布
+
+PodsStats 使用 SwiftUI 和 XcodeGen。iPhone 与 iPad 支持 iOS／iPadOS 16 及以上，Watch 伴侣支持 watchOS 10 及以上。当前源码还包含 macOS 14 和 visionOS 1 起的原生目标。使用 Xcode 26.3 或更新版本构建，设备安装所需的签名和配置文件由自己的 Apple Developer 团队提供。
+
+## 环境与工程生成
+
+在 macOS 上安装 Xcode 及其命令行工具，并准备 Python 3.9 或更新版本。首次生成工程需要联网下载 XcodeGen 和 ZIPFoundation。仓库中的 [project.yml](../project.yml) 是目标、版本号、Bundle ID 和签名能力的配置来源。
+
+在仓库根目录运行：
+
+```bash
+xcodebuild -version
+xcrun --sdk iphoneos --show-sdk-version
+python3 --version
+bash tools/prepare_project.sh
+open PodsStats.xcodeproj
+```
+
+`tools/prepare_project.sh` 下载固定版本的 XcodeGen 并校验 SHA-256，随后生成图标和 `PodsStats.xcodeproj`。修改目标配置时编辑 `project.yml` 并重新生成工程。Xcode 通过 Swift Package Manager 解析项目锁定的 ZIPFoundation 版本。
+
+音频设备目录和型号别名分别位于 [headphone-models.txt](../server/web/headphone-models.txt) 和 [headphone-aliases.txt](../server/web/headphone-aliases.txt)。网页直接读取这两份静态资源，iPhone、iPad、Mac 和 Vision Pro 在编译时将它们打包。添加新条目时应保留已发布的标准名称，使用单独的别名行记录不同市场名称或型号编号，避免同一别名指向多款设备。涉及原厂车载方案时，应明确车系和方案，保留可能因配置或地区而变化的选装范围。
+
+## 编译与检查
+
+如只需要验证编译，可按 CI 的配置构建通用 iOS 目标：
+
+```bash
+xcodebuild -project PodsStats.xcodeproj -scheme PodsStats \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -derivedDataPath build/DD \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
+  build
+```
+
+构建结果位于 `build/DD/Build/Products/Release-iphoneos/PodsStats.app`，其中嵌入 iOS 小组件和 Watch 伴侣。CI 还会运行现有的独立统计检查：
+
+```bash
+mkdir -p build
+swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o build/statscheck
+./build/statscheck
+```
+
+统计检查使用仓库已有的用例覆盖时长、日期与会话计算等逻辑。HealthKit 授权、App Group 数据刷新、Watch 同步和系统分享需在签名设备上检查。
+
+## 构建 macOS 和 visionOS
+
+生成工程后，选择 `PodsStatsMac` 方案在「My Mac」运行，或为 `PodsStatsVision` 方案选择已安装的 visionOS 模拟器。两个目标共享文件导入和报告代码。可用以下命令进行无签名编译检查。
+
+```bash
+xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsMac -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsVision -destination 'generic/platform=visionOS' CODE_SIGNING_ALLOWED=NO build
+```
+
+`PodsStatsMac` 使用 App Sandbox 与用户选取文件权限。`PodsStatsVision` 在实体设备上读取健康记录时需要 HealthKit 签名能力及系统授权。GitHub Actions 的 [Build macOS and visionOS](../.github/workflows/build-native-platforms.yml) 可手动验证两个方案的编译。
+
+## 真机签名
+
+为 iPhone 与 Watch 构建时，在 Xcode 的 **Signing & Capabilities** 中为下表四个目标选择同一个开发者团队，并配置对应的 Bundle ID 和 provisioning profile。
+
+| Xcode 目标 | Bundle ID | 签名能力 |
+| --- | --- | --- |
+| `PodsStats` | `com.erdong97.podsstats` | HealthKit、App Groups |
+| `PodsStatsWidgets` | `com.erdong97.podsstats.widgets` | App Groups |
+| `PodsStatsWatch` | `com.erdong97.podsstats.watch` | App Groups |
+| `PodsStatsWatchWidgets` | `com.erdong97.podsstats.watch.widgets` | App Groups |
+
+自建签名时，用自己团队可注册的标识替换 Bundle ID，保持嵌套 App 和扩展的前缀关系。将 `PodsStatsWatch` 的 `WKCompanionAppBundleIdentifier` 同步设为新的 iOS 主 App Bundle ID。为四个目标配置同一个已注册的 App Group，并同步更新 [Shared/ListeningSnapshot.swift](../Shared/ListeningSnapshot.swift) 中的 `ListeningSnapshot.group`。主 App 与 iOS 小组件在 iPhone 上通过 App Group 共享快照，Watch 伴侣收到同步后向 Watch 本机的 App Group 写入快照。
+
+GitHub Release 的 `PodsStats.ipa` 使用 CI 的 `codesign --sign -` 签名，不带适用于用户设备的 provisioning profile。真机安装前需要为主 App 和嵌入的三个目标重新签名。HealthKit 直读取决于主 App 的签名能力、设备数据和系统授权。
+
+## GitHub Actions 与发行
+
+| 操作 | 结果 |
+| --- | --- |
+| 向 `main` 推送，或手动运行 **Build IPA** 且留空 `release_tag` | 生成 `PodsStats-IPA` 工作流制品。`main` 构建成功时同时更新 `dist` 分支的 IPA、日志和 `build-status.txt`。 |
+| 在 `main` 手动运行 **Build IPA**，填入与 App 版本一致的 `release_tag` | 校验 `v<CFBundleShortVersionString>`，以运行对应的 commit 创建 GitHub Release，并上传 `PodsStats.ipa`。 |
+| 运行 **CodeQL Advanced** | 分别分析 Actions、Python 和 Swift。Swift 先生成工程，再以 Xcode 手动构建供 CodeQL 分析。 |
+
+发布时同步更新 `project.yml` 四个目标的 `CFBundleShortVersionString`、`CFBundleVersion`，以及 [RELEASE_NOTES.md](../RELEASE_NOTES.md)。工作流当前默认使用 `macos-15-intel`。发布完成后，核对 Actions 的 commit SHA、`dist` 中 `build-status.txt` 的 commit SHA，以及 Release 标签和 IPA 附件。
+
+`dist` 由工作流强制更新。旧 `main` 提交的重跑也有可能覆盖该分支，复验当前版本应从当前 `main` 手动运行。构建失败时优先检查 Actions 的失败步骤和可用的 `Build-logs` 制品。
+
+工作流定义见 [Build IPA](../.github/workflows/build-ipa.yml) 和 [CodeQL Advanced](../.github/workflows/codeql.yml)。网页版和榜单服务的部署流程见 [部署指南](DEPLOYMENT.md)。

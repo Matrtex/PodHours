@@ -1,55 +1,22 @@
 import SwiftUI
 import UniformTypeIdentifiers
-
-enum L10n {
-    static let languageKey = "preferences.language"
-    static let languages: [(code: String, label: String)] = [
-        ("zh-Hans", "简体中文"), ("zh-Hant", "繁體中文"), ("en", "English"),
-        ("ja", "日本語"), ("ko", "한국어"), ("de", "Deutsch"), ("fr", "Français"),
-        ("es", "Español"), ("pt-BR", "Português (Brasil)"), ("it", "Italiano")
-    ]
-    private static let bundles: [String: Bundle] = Dictionary(uniqueKeysWithValues: languages.compactMap { language in
-        Bundle.main.path(forResource: language.code, ofType: "lproj").flatMap(Bundle.init(path:))
-            .map { (language.code, $0) }
-    })
-
-    static var language: String {
-        if let stored = UserDefaults.standard.string(forKey: languageKey) { return stored }
-        let preferred = Locale.preferredLanguages.first ?? "en"
-        if preferred.hasPrefix("zh-Hant") || ["zh-TW", "zh-HK", "zh-MO"].contains(preferred) { return "zh-Hant" }
-        if preferred.hasPrefix("zh") { return "zh-Hans" }
-        let code = preferred.split(separator: "-").first.map(String.init) ?? "en"
-        if code == "pt" { return "pt-BR" }
-        return languages.contains { $0.code == code } ? code : "en"
-    }
-
-    static var locale: Locale { Locale(identifier: language) }
-
-    static func text(_ key: String, language: String = L10n.language) -> String {
-        guard language != "zh-Hans" else { return key }
-        let fallback = bundles["en"]?.localizedString(forKey: key, value: key, table: nil) ?? key
-        return bundles[language]?.localizedString(forKey: key, value: fallback, table: nil) ?? fallback
-    }
-
-    static func format(_ key: String, _ values: CVarArg...) -> String {
-        String(format: text(key), locale: locale, arguments: values)
-    }
-}
+import UIKit
 
 enum ThemeChoice: String, CaseIterable, Identifiable {
-    case system, light, dark, lavender, aurora
+    case indigo, system, light, dark, lavender, aurora
     var id: Self { self }
 
     var scheme: ColorScheme? {
         switch self {
         case .system: return nil
         case .light, .lavender: return .light
-        case .dark, .aurora: return .dark
+        case .indigo, .dark, .aurora: return .dark
         }
     }
 
     var title: String {
         switch self {
+        case .indigo: return L10n.text("靛蓝")
         case .system: return L10n.text("跟随系统")
         case .light: return L10n.text("浅色")
         case .dark: return L10n.text("深色")
@@ -140,7 +107,14 @@ final class Preferences: ObservableObject {
     }
 
     func model(for device: DeviceStats) -> String? {
-        models[device.id] ?? HeadphoneModel.identify(device.model) ?? HeadphoneModel.identify(device.displayName)
+        if let override = modelOverride(for: device) {
+            return override == HeadphoneCatalog.unknownModel ? nil : override
+        }
+        return HeadphoneCatalog.identify(device.model) ?? HeadphoneCatalog.identify(device.displayName)
+    }
+
+    func modelOverride(for device: DeviceStats) -> String? {
+        models[device.id]
     }
 
     func setModel(_ name: String, for device: DeviceStats) {
@@ -193,77 +167,57 @@ enum DeviceColor: String, CaseIterable, Identifiable {
     }
 }
 
-enum HeadphoneModel {
-    private static let products: [(String, [String])] = [
-        ("AirPods 1", ["A1523", "A1722", "0x2002"]),
-        ("AirPods 2", ["A2032", "A2031", "0x200f"]),
-        ("AirPods 3", ["A2565", "A2564", "0x2013"]),
-        ("AirPods 4", ["A3053", "A3050", "A3054", "0x2019"]),
-        ("AirPods 4 (ANC)", ["A3056", "A3055", "A3057", "0x201b"]),
-        ("AirPods 5", ["A3531", "A3532", "A3533"]),
-        ("AirPods 5 with Wireless Charging Case", ["A3439", "A3440", "A3441"]),
-        ("AirPods Pro 1", ["A2084", "A2083", "0x200e"]),
-        ("AirPods Pro 2 (Lightning)", ["A2931", "A2699", "A2698", "0x2014"]),
-        ("AirPods Pro 2 (USB-C)", ["A3047", "A3048", "A3049", "0x2024"]),
-        ("AirPods Pro 3", ["A3063", "A3064", "A3065", "0x2027"]),
-        ("AirPods Max (Lightning)", ["A2096", "0x200a"]),
-        ("AirPods Max (USB-C)", ["A3184", "0x201f"]),
-        ("AirPods Max 2", ["A3454", "0x202d"]),
-        ("Powerbeats 3", ["0x2003"]),
-        ("Powerbeats Pro", ["0x200b"]),
-        ("Powerbeats 4", ["0x200d"]),
-        ("Beats Fit Pro", ["0x2012"]),
-        ("Beats Solo 3", ["0x2006"]),
-        ("Beats Solo Pro", ["0x200c"]),
-        ("Beats Studio Buds", ["0x2011"]),
-        ("Beats Studio 3", ["0x2009"]),
-        ("Beats Solo 4", ["0x2025"]),
-        ("Beats Solo Buds", ["0x2026"]),
-        ("Sony WH-1000XM4", ["WH-1000XM4"]),
-        ("Sony WH-1000XM5", ["WH-1000XM5"]),
-        ("Sony WH-1000XM6", ["WH-1000XM6"]),
-        ("Sony WF-1000XM5", ["WF-1000XM5"]),
-        ("Bose QuietComfort Ultra", ["QuietComfort Ultra"]),
-        ("Bose QuietComfort 45", ["QuietComfort 45", "QC45"]),
-        ("Redmi Buds 5", []),
-        ("Redmi Buds 5 Pro", []),
-        ("Redmi Buds 6", []),
-        ("Redmi Buds 6 Pro", []),
-        ("Xiaomi Buds 5", []),
-        ("Galaxy Buds2 Pro", ["SM-R510"]),
-        ("Galaxy Buds3", ["SM-R530"]),
-        ("Galaxy Buds3 Pro", ["SM-R630"]),
-        ("Nothing Ear (a)", []),
-        ("Sennheiser Momentum 4", ["MOMENTUM 4 Wireless"]),
-        ("Soundcore Liberty 4 NC", ["Liberty 4 NC"]),
-        ("Shokz OpenRun Pro 2", ["OpenRun Pro 2"])
-    ]
-
-    static func identify(_ model: String) -> String? {
-        let search = model.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return products.first { name, codes in
-            name.lowercased() == search || codes.contains { $0.lowercased() == search }
-        }?.0 ?? HeadphoneCatalog.identify(model)
-    }
-}
-
 struct HeadphoneIcon: View {
     let device: DeviceStats
     let model: String?
     let size: CGFloat
     var appearance: DeviceColor = .automatic
+    var showsLocalPhoto = true
+    var fallbackToAudioMark = false
+    @AppStorage(HeadphonePhotoStore.revisionKey) private var photoRevision = ""
+    @State private var localPhoto: UIImage?
+    @State private var loadedDevice: String?
+
+    init(device: DeviceStats, model: String?, size: CGFloat, appearance: DeviceColor = .automatic,
+         showsLocalPhoto: Bool = true, fallbackToAudioMark: Bool = false) {
+        self.device = device
+        self.model = model
+        self.size = size
+        self.appearance = appearance
+        self.showsLocalPhoto = showsLocalPhoto
+        self.fallbackToAudioMark = fallbackToAudioMark
+    }
 
     var body: some View {
         let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
-        let resolved = model ?? device.displayName
-        let icon = HeadphoneCatalog.product(for: resolved)
-            .flatMap { $0.brand == "Apple" ? nil : $0.form.symbol } ?? Fmt.symbol(for: resolved)
-        Image(systemName: icon)
-            .font(.system(size: size, weight: .medium))
-            .foregroundStyle(tint)
-            .frame(width: size + 22, height: size + 22)
-            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-            .accessibilityHidden(true)
+        let icon = model.map(Fmt.symbol) ?? "headphones"
+        let photo = showsLocalPhoto && loadedDevice == device.id ? localPhoto : nil
+        let usesAudioMark = photo == nil && fallbackToAudioMark
+        Group {
+            if let photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(3)
+            } else if usesAudioMark {
+                ReportAudioMark()
+            } else {
+                Image(systemName: UIImage(systemName: icon) == nil ? "headphones" : icon)
+                    .font(.system(size: size, weight: .medium))
+                    .foregroundStyle(tint)
+            }
+        }
+        .frame(width: size + 22, height: size + 22)
+        .background(usesAudioMark ? Color.clear : tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityHidden(true)
+        .task(id: "\(device.id)|\(photoRevision)") {
+            guard showsLocalPhoto, !device.id.isEmpty else { return }
+            let bytes = await HeadphonePhotoStore.load(device.id)
+            guard !Task.isCancelled else { return }
+            localPhoto = bytes.flatMap { UIImage(data: $0) }
+            loadedDevice = device.id
+        }
     }
 }
 
@@ -340,6 +294,7 @@ struct SettingsView: View {
             }
             navigationEntry("聆听提醒", symbol: "bell") { ListeningReminderView() }
             navigationEntry("设置备份", symbol: "icloud") { SettingsBackupView() }
+            navigationEntry("小组件预览", symbol: "rectangle.grid.1x2") { WidgetPreviewView() }
             navigationEntry("整理今日概览", symbol: "rectangle.3.group") { DailyLayoutView() }
             VStack(alignment: .leading, spacing: 13) {
                 Text(L10n.text("外观与语言")).font(.headline)
@@ -382,7 +337,9 @@ struct SettingsView: View {
                 } label: {
                     Label(L10n.text("意见反馈"), systemImage: "bubble.left")
                 }
-                Link(destination: URL(string: "https://github.com/Matrtex/PodHours/releases")!) {
+                NavigationLink {
+                    AppReleaseHistoryView().toolbar(.visible, for: .navigationBar)
+                } label: {
                     Label(L10n.text("版本记录"), systemImage: "clock.arrow.circlepath")
                 }
             }

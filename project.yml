@@ -5,6 +5,8 @@ options:
   deploymentTarget:
     iOS: "16.0"
     watchOS: "10.0"
+    macOS: "14.0"
+    visionOS: "1.0"
 packages:
   ZIPFoundation:
     url: https://github.com/weichsel/ZIPFoundation.git
@@ -15,12 +17,15 @@ targets:
     platform: iOS
     sources:
       - path: PodsStats
-        excludes: [HeadphoneModels.txt]
-      - path: PodsStats/HeadphoneModels.txt
+      - path: server/web/headphone-models.txt
+        buildPhase: resources
+      - path: server/web/headphone-aliases.txt
         buildPhase: resources
       - path: Shared
     dependencies:
       - package: ZIPFoundation
+      - sdk: FoundationModels.framework
+        weak: true
       - target: PodsStatsWidgets
         embed: true
       - target: PodsStatsWatch
@@ -30,15 +35,21 @@ targets:
       properties:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
-        CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it]
-        CFBundleShortVersionString: "2.4.0"
-        CFBundleVersion: "6"
+        CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
+        CFBundleShortVersionString: "2.5.0"
+        CFBundleVersion: "7"
         UILaunchScreen:
           UIColorName: LaunchBackground
         NSHealthShareUsageDescription: "在本机分析耳机音频暴露记录，生成聆听报告。确认加入公开排行榜后，将分享昵称及各周期聆听分钟数。"
+        NSPhotoLibraryAddUsageDescription: "用于将您主动保存的聆听报告与排名海报添加到照片。"
         NSMotionUsageDescription: "在冬日雪景开启时，使用设备倾斜角度移动画面中的雪球。"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
     entitlements:
@@ -62,12 +73,17 @@ targets:
     platform: iOS
     sources:
       - path: PodsStatsWidgets
+      - path: PodsStats/L10n.swift
+      - &localizedUI
+        path: PodsStats
+        includes: ["*.lproj/Localizable.strings"]
       - path: Shared/ListeningSnapshot.swift
+      - path: Shared/ListeningWidgetPresentation.swift
     info:
       path: PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.4.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "2.5.0"
+        CFBundleVersion: "7"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -85,7 +101,10 @@ targets:
     platform: watchOS
     sources:
       - path: PodsStatsWatch
+      - path: PodsStats/L10n.swift
+      - *localizedUI
       - path: Shared
+        excludes: [AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift]
     dependencies:
       - target: PodsStatsWatchWidgets
         embed: true
@@ -93,8 +112,8 @@ targets:
       path: PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "2.4.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "2.5.0"
+        CFBundleVersion: "7"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
     entitlements:
@@ -111,12 +130,15 @@ targets:
     platform: watchOS
     sources:
       - path: PodsStatsWidgets/PodsStatsWidgets.swift
+      - path: PodsStats/L10n.swift
+      - *localizedUI
       - path: Shared/ListeningSnapshot.swift
+      - path: Shared/ListeningWidgetPresentation.swift
     info:
       path: PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "2.4.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "2.5.0"
+        CFBundleVersion: "7"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -128,3 +150,76 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.watch.widgets
         APPLICATION_EXTENSION_API_ONLY: YES
         SWIFT_VERSION: "5.0"
+  PodsStatsMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: PodsStatsPlatform
+      - path: PodsStats/Stats.swift
+      - path: PodsStats/HealthExport.swift
+      - path: PodsStats/L10n.swift
+      - path: PodsStats/ListeningRhythmHeatmap.swift
+      - path: Shared/ListeningMilestones.swift
+      - path: Shared/ListeningAnalysisView.swift
+      - path: Shared/AudioOutputView.swift
+      - path: Shared/HeadphoneDirectory.swift
+      - path: Shared/HeadphoneDirectoryView.swift
+      - path: server/web/headphone-models.txt
+        buildPhase: resources
+      - path: server/web/headphone-aliases.txt
+        buildPhase: resources
+      - *localizedUI
+    dependencies: &desktopDependencies
+      - package: ZIPFoundation
+      - sdk: FoundationModels.framework
+        weak: true
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PodsStats
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
+        MARKETING_VERSION: "2.5.0"
+        CURRENT_PROJECT_VERSION: "7"
+        PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
+        CODE_SIGN_ENTITLEMENTS: Config/PodsStatsMac.entitlements
+        SWIFT_VERSION: "5.0"
+    scheme:
+      build:
+        targets:
+          PodsStatsMac: all
+  PodsStatsVision:
+    type: application
+    platform: visionOS
+    sources:
+      - path: PodsStatsPlatform
+      - path: PodsStats/Stats.swift
+      - path: PodsStats/HealthExport.swift
+      - path: PodsStats/HealthKitReader.swift
+      - path: PodsStats/L10n.swift
+      - path: PodsStats/ListeningRhythmHeatmap.swift
+      - path: Shared/ListeningMilestones.swift
+      - path: Shared/ListeningAnalysisView.swift
+      - path: Shared/AudioOutputView.swift
+      - path: Shared/HeadphoneDirectory.swift
+      - path: Shared/HeadphoneDirectoryView.swift
+      - path: server/web/headphone-models.txt
+        buildPhase: resources
+      - path: server/web/headphone-aliases.txt
+        buildPhase: resources
+      - *localizedUI
+    dependencies: *desktopDependencies
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PodsStats
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
+        MARKETING_VERSION: "2.5.0"
+        CURRENT_PROJECT_VERSION: "7"
+        PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
+        CODE_SIGN_ENTITLEMENTS: Config/PodsStatsVision.entitlements
+        TARGETED_DEVICE_FAMILY: "7"
+        SWIFT_VERSION: "5.0"
+    scheme:
+      build:
+        targets:
+          PodsStatsVision: all

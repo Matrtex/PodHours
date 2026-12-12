@@ -44,7 +44,10 @@ private final class WinterTilt: ObservableObject {
 struct WinterBackdrop: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("preferences.winterTilt") private var winterTilt = true
     @StateObject private var tilt = WinterTilt()
+
+    private var tiltEnabled: Bool { winterTilt && !reduceMotion && scenePhase == .active }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 0.10, paused: reduceMotion || scenePhase != .active)) { context in
@@ -86,8 +89,8 @@ struct WinterBackdrop: View {
                 .padding(.bottom, 98)
             }
         }
-        .task(id: reduceMotion || scenePhase != .active) {
-            if reduceMotion || scenePhase != .active { tilt.stop() } else { tilt.start() }
+        .task(id: tiltEnabled) {
+            if tiltEnabled { tilt.start() } else { tilt.stop() }
         }
         .onDisappear { tilt.stop() }
         .allowsHitTesting(false)

@@ -38,7 +38,7 @@ export function buildLibrary(rows, exportDate) {
   const portions = rows.map((row) => {
     const info = identity(latestByIdentifier.get(row.identifier) ?? row);
     if (!devices.has(info.id)) devices.set(info.id, { ...info, timeline: [] });
-    const portion = { start: row.start, end: row.end, db: row.db, name: info.name, source: row.source };
+    const portion = { start: row.start, end: row.end, db: row.db, name: info.name, deviceId: info.id, source: row.source };
     devices.get(info.id).timeline.push(portion);
     return portion;
   });
@@ -73,7 +73,7 @@ function* withGaps(timeline, maximumGap) {
   for (const row of timeline) {
     // 估算空档只增加收听时长，不参与来源和音量。
     if (previous?.name === row.name && row.start > previous.end && row.start - previous.end <= maximumGap) {
-      yield { start: previous.end, end: row.start, db: null, name: row.name, source: "" };
+      yield { start: previous.end, end: row.start, db: null, name: row.name, deviceId: row.deviceId, source: "" };
     }
     yield row;
     previous = row;
@@ -183,7 +183,7 @@ export function createReport(library, options = {}) {
       volumeBuckets[bucket < 0 ? 5 : bucket].seconds += duration;
     }
     if (!currentSession || row.start - currentSession.end > 180_000) {
-      currentSession = { start: row.start, end: row.start, duration: 0, deviceName: row.name };
+      currentSession = { start: row.start, end: row.start, duration: 0, deviceName: row.name, deviceId: row.deviceId };
       sessions.push(currentSession);
     }
     currentSession.end = row.end;

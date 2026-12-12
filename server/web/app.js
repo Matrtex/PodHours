@@ -1,3 +1,7 @@
+import { listeningPersona, openReportPoster } from './report-poster.js';
+import { bindCatalogSuggestions, installCatalog } from './headphone-catalog.js';
+import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
+
 const find = (id) => document.getElementById(id);
 const scopes = { week: '周榜', month: '月榜', year: '年榜' };
 const credentialKey = 'podhours.rank.credential';
@@ -5,6 +9,10 @@ const dayMs = 86_400_000;
 const dateStart = find('date-start');
 const dateEnd = find('date-end');
 const deviceFilter = find('device-filter');
+const deviceAliases = new Map();
+const deviceDialog = find('device-dialog');
+const deviceAliasInput = find('device-alias');
+const suggestDeviceNames = bindCatalogSuggestions(deviceDialog, deviceAliasInput);
 let worker;
 let report;
 let requestId = 0;
@@ -36,15 +44,20 @@ function plusDays(date, days) {
   return next;
 }
 
-function duration(seconds) {
-  const minutes = Math.floor((seconds || 0) / 60);
-  if (!minutes && seconds > 0) return '不到 1 分钟';
-  if (minutes < 60) return `${minutes} 分钟`;
-  return `${Math.floor(minutes / 60)} 小时${minutes % 60 ? ` ${minutes % 60} 分钟` : ''}`;
+function dateLabel(key, short = false) {
+  if (key.length === 4) return formatNumber(Number(key), { useGrouping: false });
+  const options = { month: short ? 'short' : 'numeric', calendar: 'gregory' };
+  if (!short || key.length === 7) options.year = 'numeric';
+  if (key.length === 10) options.day = 'numeric';
+  return new Intl.DateTimeFormat(locale, options).format(dateValue(key.length === 7 ? `${key}-01` : key));
+}
+
+function rangeLabel(start, end) {
+  return start === end ? start : `${start} – ${end}`;
 }
 
 function level(value) {
-  return Number.isFinite(value) ? `${value.toFixed(1)} dB` : '—';
+  return Number.isFinite(value) ? `${formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} dB` : '—';
 }
 
 function metricBars(id, entries) {
@@ -64,7 +77,7 @@ function metricBars(id, entries) {
     );
     return row;
   }));
-  if (!entries.length) container.append(element('p', '所选范围暂无数据。'));
+  if (!entries.length) container.append(element('p', t('所选范围暂无数据。')));
 }
 
 function dateBounds(value) {
@@ -82,7 +95,7 @@ function columns(container, points, formatLabel = (key) => key) {
     bar.style.height = `${Math.max(2, 100 * seconds / peak)}%`;
     const interval = Math.ceil(points.length / 4);
     const label = index % interval === 0 || index === points.length - 1 ? formatLabel(key) : '';
-    column.title = `${key} · ${duration(seconds)}`;
+    column.title = `${formatLabel(key)} · ${duration(seconds)}`;
     column.setAttribute('aria-label', column.title);
     column.append(bar, element('span', label, 'trend-label'));
     return column;
@@ -92,7 +105,7 @@ function columns(container, points, formatLabel = (key) => key) {
 function renderTrend(value, bounds) {
   const container = find('trend-chart');
   if (!bounds.start || !bounds.end) {
-    container.replaceChildren(element('p', '所选范围暂无数据。'));
+    container.replaceChildren(element('p', t('所选范围暂无数据。')));
     return;
   }
   const start = dateValue(bounds.start);
@@ -122,14 +135,20 @@ function renderTrend(value, bounds) {
       }
     }
   }
-  columns(container, points, (key) => key.length === 10 ? key.slice(5) : key);
+  columns(container, points, (key) => dateLabel(key, true));
 }
 
-const clockTime = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+function clockTime(value) {
+  return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(value);
+}
 
-function sessionText({ start, end, duration: seconds, deviceName }, includeDate = false) {
-  const date = includeDate ? `${dayKey(new Date(start))} ` : '';
-  return `${date}${clockTime.format(start)} 至 ${clockTime.format(end)} · ${deviceName} · ${duration(seconds)}`;
+function deviceName(deviceId, originalName) {
+  return deviceAliases.get(deviceId) ?? (originalName === '未知耳机' ? t(originalName) : originalName);
+}
+
+function sessionText({ start, end, duration: seconds, deviceId, deviceName: originalName }, includeDate = false) {
+  const date = includeDate ? `${dateLabel(dayKey(new Date(start)))} ` : '';
+  return `${date}${rangeLabel(clockTime(start), clockTime(end))} · ${deviceName(deviceId, originalName)} · ${duration(seconds)}`;
 }
 
 function renderCalendar(value, bounds) {
@@ -155,8 +174,10 @@ function renderCalendar(value, bounds) {
     const seconds = value.dailyTotals[day] || 0;
     const button = element('button', undefined, 'calendar-day');
     button.type = 'button';
+    button.dataset.day = day;
+    button.setAttribute('aria-pressed', 'false');
     button.dataset.level = seconds ? String(Math.ceil(seconds / peak * 4)) : '0';
-    button.title = `${day} · ${duration(seconds)}`;
+    button.title = `${dateLabel(day)} · ${duration(seconds)}`;
     button.setAttribute('aria-label', button.title);
     button.addEventListener('click', () => {
       container.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
@@ -175,21 +196,26 @@ function renderCalendar(value, bounds) {
     days.append(button);
   }
   container.append(days);
-  detail.textContent = `${dayKey(first)} 至 ${bounds.end}。选择日期查看时长。`;
+  detail.textContent = t('{range}。选择日期查看时长。', { range: rangeLabel(dateLabel(dayKey(first)), dateLabel(bounds.end)) });
 }
 
 function renderReport(value) {
   report = value;
   const bounds = dateBounds(value);
   const selectedDevice = value.devices.find(({ id }) => id === deviceFilter.value);
-  find('report-title').textContent = selectedDevice ? `${selectedDevice.name}聆听报告` : '聆听报告';
-  find('report-range').textContent = bounds.start && bounds.end ? `${bounds.start} 至 ${bounds.end}` : '全部记录';
+  find('report-title').textContent = selectedDevice
+    ? `${deviceName(selectedDevice.id, selectedDevice.name)} · ${t('聆听报告')}`
+    : t('聆听报告');
+  find('device-rename').hidden = !selectedDevice;
+  find('report-range').textContent = bounds.start && bounds.end
+    ? rangeLabel(dateLabel(bounds.start), dateLabel(bounds.end)) : t('全部记录');
   find('total-duration').textContent = duration(value.totalSeconds);
-  find('active-days').textContent = `${value.activeDayCount} 天`;
+  find('active-days').textContent = formatNumber(value.activeDayCount, { style: 'unit', unit: 'day' });
   find('daily-average').textContent = duration(value.dailyAvgSeconds);
   find('average-volume').textContent = level(value.avgDb);
-  find('high-volume').textContent = Number.isFinite(value.ge80Percent) ? `${value.ge80Percent.toFixed(1)}%` : '—';
-  find('session-count').textContent = `${value.sessionCount} 次`;
+  find('high-volume').textContent = Number.isFinite(value.ge80Percent)
+    ? formatNumber(value.ge80Percent / 100, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—';
+  find('session-count').textContent = formatNumber(value.sessionCount);
   find('longest-session').textContent = duration(value.longestSessionSeconds);
   find('report-empty').hidden = value.totalSeconds > 0;
   find('report-content').hidden = !value.totalSeconds;
@@ -199,17 +225,20 @@ function renderReport(value) {
   renderCalendar(value, bounds);
   metricBars('device-chart', value.devices
     .filter(({ id }) => !deviceFilter.value || id === deviceFilter.value)
-    .map(({ name, totalSeconds }) => [name, totalSeconds]));
+    .map(({ id, name, totalSeconds }) => [deviceName(id, name), totalSeconds]));
   metricBars('volume-chart', value.volumeBuckets.map(({ label, seconds }) => [label, seconds]));
-  const hours = Array.from({ length: 24 }, (_, hour) => [`${String(hour).padStart(2, '0')}:00`, value.hourlyTotals[hour] || 0]);
-  columns(find('hour-chart'), hours);
-  metricBars('weekday-chart', [1, 2, 3, 4, 5, 6, 0].map((day) => [`星期${'日一二三四五六'[day]}`, value.weekdayTotals[day] || 0]));
+  const hours = Array.from({ length: 24 }, (_, hour) => [hour, value.hourlyTotals[hour] || 0]);
+  columns(find('hour-chart'), hours, (hour) => clockTime(new Date(2026, 0, 1, hour)));
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+  metricBars('weekday-chart', [1, 2, 3, 4, 5, 6, 0].map((day) => [
+    weekday.format(Date.UTC(2026, 0, 4 + day)), value.weekdayTotals[day] || 0,
+  ]));
   metricBars('source-chart', Object.entries(value.sourceTotals).sort((first, second) => second[1] - first[1]));
   const details = [
-    ['活跃日平均', duration(value.activeDayAverage)],
-    ['最长连续聆听', value.longestStreak ? `${value.longestStreak.days} 天` : '—'],
-    ['最忙的一天', value.longestDay ? `${value.longestDay.day} · ${duration(value.longestDay.seconds)}` : '—'],
-    ['时长最多的月份', value.bestMonth ? `${value.bestMonth.month} · ${duration(value.bestMonth.seconds)}` : '—'],
+    [t('活跃日平均'), duration(value.activeDayAverage)],
+    [t('最长连续聆听'), value.longestStreak ? formatNumber(value.longestStreak.days, { style: 'unit', unit: 'day' }) : '—'],
+    [t('最忙的一天'), value.longestDay ? `${dateLabel(value.longestDay.day)} · ${duration(value.longestDay.seconds)}` : '—'],
+    [t('时长最多的月份'), value.bestMonth ? `${dateLabel(value.bestMonth.month)} · ${duration(value.bestMonth.seconds)}` : '—'],
   ];
   find('report-details').replaceChildren(...details.map(([label, value]) => {
     const row = element('div');
@@ -219,15 +248,25 @@ function renderReport(value) {
   const sessions = element('ul', undefined, 'day-sessions');
   sessions.append(...(value.recentSessions || []).map((session) => element('li', sessionText(session, true))));
   find('sessions-list').replaceChildren(sessions);
-  const peakHour = hours.reduce((peak, hour) => hour[1] > peak[1] ? hour : peak);
-  find('profile-label').textContent = `最常聆听的时段 · ${peakHour[0]}`;
-  find('profile-detail').textContent = `所选日期的这个时段累计 ${duration(peakHour[1])}。`;
+  const profile = listeningPersona(value);
+  find('profile-label').textContent = profile.title;
+  find('profile-detail').textContent = profile.traits.join(' · ');
+}
+
+function saveDeviceName(alias) {
+  const device = report?.devices.find(({ id }) => id === deviceFilter.value);
+  if (!device) return;
+  if (alias && alias !== device.name) deviceAliases.set(device.id, alias);
+  else deviceAliases.delete(device.id);
+  deviceFilter.selectedOptions[0].textContent = deviceName(device.id, device.name);
+  deviceDialog.close();
+  renderReport(report);
 }
 
 function filterReport() {
   dateEnd.setCustomValidity('');
   if (dateStart.value && dateEnd.value && dateEnd.value < dateStart.value) {
-    dateEnd.setCustomValidity('结束日期必须晚于或等于开始日期。');
+    dateEnd.setCustomValidity(t('结束日期必须晚于或等于开始日期。'));
     dateEnd.reportValidity();
     return;
   }
@@ -264,7 +303,7 @@ function setRangePreset(days) {
 }
 
 function importStatus(message, importing = false) {
-  find('import-status').textContent = message;
+  localizeStatus(find('import-status'), message);
   find('import-progress').hidden = !importing;
   find('import-cancel').hidden = !importing;
 }
@@ -273,6 +312,8 @@ function clearImport() {
   worker?.terminate();
   worker = undefined;
   report = undefined;
+  deviceAliases.clear();
+  if (deviceDialog.open) deviceDialog.close();
   ranking = undefined;
   rankingRequest += 1;
   resetFilters();
@@ -302,17 +343,18 @@ function importFile(file) {
         clearImport();
         importStatus(data.message);
       } else if (data.operation === 'report' && data.requestId === requestId) {
-        find('report-range').textContent = data.message;
+        find('report-range').textContent = t(data.message);
       } else if (data.operation === 'day' && data.requestId === dayRequest) {
-        find('day-sessions').replaceChildren(element('li', data.message));
+        find('day-sessions').replaceChildren(element('li', t(data.message)));
       } else if (data.operation === 'ranking' && data.requestId === rankingRequest) {
         rankingPreviewError(data.message);
       }
     } else if (data.type === 'result') {
-      if (data.requestId === undefined) {
+      const firstReport = data.requestId === undefined;
+      if (firstReport) {
         importStatus('已完成本地分析。');
-        deviceFilter.replaceChildren(new Option('全部耳机', ''), ...data.report.devices
-          .map(({ id, name }) => new Option(name, id)));
+        deviceFilter.replaceChildren(new Option(t('全部耳机'), ''), ...data.report.devices
+          .map(({ id, name }) => new Option(deviceName(id, name), id)));
         find('report').hidden = false;
         find('report-nav').hidden = false;
         find('ranking-form').hidden = false;
@@ -322,6 +364,10 @@ function importFile(file) {
         return;
       }
       renderReport(data.report);
+      if (firstReport && !['#leaderboard', '#catalog'].includes(location.hash)) {
+        location.hash = 'report';
+        find('report').focus({ preventScroll: true });
+      }
     } else if (data.type === 'ranking' && data.requestId === rankingRequest) {
       showRankingPreview(data.results);
     } else if (data.type === 'day' && data.requestId === dayRequest) {
@@ -354,26 +400,28 @@ async function loadBoard(scope) {
     button.setAttribute('aria-pressed', String(button.dataset.period === scope));
   }
   rows.replaceChildren();
-  find('leaderboard-period').textContent = `UTC ${scopes[scope]}`;
-  status.textContent = '正在加载榜单…';
+  find('leaderboard-period').textContent = `${t(scopes[scope])} · UTC`;
+  status.textContent = t('正在加载榜单…');
   empty.hidden = false;
   try {
     const { period, entries } = await api(`/api/v2/board/${scope}`, { signal: controller.signal });
     if (boardRequest !== controller) return;
-    find('leaderboard-period').textContent = `${period} · UTC ${scopes[scope]}`;
-    status.textContent = entries.length ? '' : '本期暂无参榜记录。';
+    find('leaderboard-period').textContent = `${period} · ${t(scopes[scope])} · UTC`;
+    status.textContent = entries.length ? '' : t('本期暂无参榜记录。');
     empty.hidden = entries.length > 0;
     rows.replaceChildren(...entries.map((entry) => {
       const row = element('tr');
-      row.append(element('td', entry.rank), element('td', entry.nickname), element('td', duration(entry.minutes * 60)));
+      const nickname = element('td', entry.nickname);
+      nickname.dir = 'auto';
+      row.append(element('td', formatNumber(entry.rank)), nickname, element('td', duration(entry.minutes * 60)));
       return row;
     }));
   } catch {
     if (boardRequest !== controller) return;
-    const retry = element('button', '重试', 'text-button');
+    const retry = element('button', t('重试'), 'text-button');
     retry.type = 'button';
     retry.addEventListener('click', () => loadBoard(scope));
-    status.replaceChildren(document.createTextNode('暂时无法加载榜单。 '), retry);
+    status.replaceChildren(document.createTextNode(`${t('暂时无法加载榜单。')} `), retry);
   }
 }
 
@@ -383,7 +431,7 @@ async function refreshRankingPreview() {
   const id = ++rankingRequest;
   ranking = undefined;
   find('ranking-submit').disabled = true;
-  find('ranking-preview').textContent = '正在计算当前 UTC 周期…';
+  find('ranking-preview').textContent = t('正在计算当前 UTC 周期…');
   try {
     const { now, periods } = await api('/api/v2/periods');
     if (worker === current && id === rankingRequest) {
@@ -396,19 +444,22 @@ async function refreshRankingPreview() {
 }
 
 function rankingPreviewError(message) {
-  const retry = element('button', '重新计算', 'text-button');
+  const retry = element('button', t('重新计算'), 'text-button');
   retry.type = 'button';
   retry.addEventListener('click', refreshRankingPreview);
-  find('ranking-preview').replaceChildren(document.createTextNode(`${message} `), retry);
+  const detail = element('span');
+  localizeStatus(detail, message);
+  localizeStatus(retry, '重新计算');
+  find('ranking-preview').replaceChildren(detail, document.createTextNode(' '), retry);
 }
 
 function showRankingPreview(results) {
   ranking = results;
   const stats = Object.entries(scopes).map(([key, name]) =>
-    element('span', `${name} ${duration(results[key].minutes * 60)}`));
+    element('span', `${t(name)} · ${duration(results[key].minutes * 60)}`));
   const eligible = Object.values(results).some(({ minutes }) => minutes > 0);
   find('ranking-preview').replaceChildren(...stats);
-  if (!eligible) find('ranking-preview').append(element('p', '当前周期需累计至少 1 分钟才可参榜。'));
+  if (!eligible) find('ranking-preview').append(element('p', t('当前周期需累计至少 1 分钟才可参榜。')));
   find('ranking-submit').disabled = rankingBusy || !eligible;
 }
 
@@ -434,13 +485,13 @@ async function joinBoard(event) {
   rankingBusy = true;
   find('ranking-submit').disabled = true;
   find('ranking-delete').disabled = true;
-  feedback.textContent = '正在提交…';
+  localizeStatus(feedback, '正在提交…');
   try {
     let credential;
     try {
       credential = getCredential() || createCredential();
     } catch {
-      feedback.textContent = '浏览器无法保存参榜凭据。请允许本地存储后重试。';
+      localizeStatus(feedback, '浏览器无法保存参榜凭据。请允许本地存储后重试。');
       return;
     }
     find('ranking-delete').hidden = false;
@@ -449,7 +500,7 @@ async function joinBoard(event) {
       headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname: find('ranking-nickname').value.trim(), results: ranking }),
     });
-    feedback.textContent = '已更新公开榜单。';
+    localizeStatus(feedback, '已更新公开榜单。');
     find('ranking-consent').checked = false;
     loadBoard(activeScope);
   } catch (error) {
@@ -458,7 +509,7 @@ async function joinBoard(event) {
       invalid_minutes: '当前周期的聆听时长无效。请重新计算后提交。',
       period_changed: '榜单周期已更新，请确认新汇总后提交。',
     };
-    feedback.textContent = messages[error.message] || '提交失败，请稍后重试。';
+    localizeStatus(feedback, messages[error.message] || '提交失败，请稍后重试。');
     if (error.message === 'period_changed' || error.message === 'invalid_minutes') {
       find('ranking-consent').checked = false;
       refreshRankingPreview();
@@ -472,7 +523,7 @@ async function joinBoard(event) {
 
 async function leaveBoard() {
   const credential = getCredential();
-  if (!credential || rankingBusy || !confirm('退出排行榜并删除此浏览器提交的公开条目？')) return;
+  if (!credential || rankingBusy || !confirm(t('退出排行榜并删除此浏览器提交的公开条目？'))) return;
   rankingBusy = true;
   find('ranking-delete').disabled = true;
   find('ranking-submit').disabled = true;
@@ -480,14 +531,14 @@ async function leaveBoard() {
   try {
     await api('/api/v2/entry', { method: 'DELETE', headers: { Authorization: `Bearer ${credential}` } });
   } catch {
-    feedback.textContent = '暂时无法退出排行榜，请稍后重试。';
+    localizeStatus(feedback, '暂时无法退出排行榜，请稍后重试。');
     return;
   } finally {
     rankingBusy = false;
     find('ranking-delete').disabled = false;
     find('ranking-submit').disabled = !ranking || !Object.values(ranking).some(({ minutes }) => minutes > 0);
   }
-  feedback.textContent = '已删除周、月、年榜公开条目。';
+  localizeStatus(feedback, '已删除周、月、年榜公开条目。');
   localStorage.removeItem(credentialKey);
   find('ranking-delete').hidden = true;
   find('ranking-consent').checked = false;
@@ -506,39 +557,13 @@ function download(blob, name) {
 function exportCsv() {
   if (!report?.totalSeconds) return;
   const rows = Object.entries(report.dailyTotals).sort(([first], [second]) => first.localeCompare(second));
-  const csv = ['日期,聆听秒数', ...rows.map(([day, seconds]) => `${day},${Math.round(seconds)}`)].join('\r\n');
-  download(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), 'PodHours-每日聆听.csv');
+  const csv = [t('日期,聆听秒数'), ...rows.map(([day, seconds]) => `${day},${Math.round(seconds)}`)].join('\r\n');
+  download(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), t('PodHours-每日聆听.csv'));
 }
 
 function exportImage() {
   if (!report?.totalSeconds) return;
-  const canvas = element('canvas');
-  canvas.width = 1080;
-  canvas.height = 1200;
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  context.fillStyle = '#11191b';
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = '#7de3c6';
-  context.font = '600 42px system-ui, sans-serif';
-  context.fillText('PodHours', 90, 140);
-  context.fillStyle = '#f3f7f5';
-  context.font = '700 70px system-ui, sans-serif';
-  context.fillText('我的聆听报告', 90, 284);
-  context.font = '35px system-ui, sans-serif';
-  context.fillText(find('report-range').textContent, 90, 360, 900);
-  context.fillStyle = '#7de3c6';
-  context.font = '700 88px system-ui, sans-serif';
-  context.fillText(duration(report.totalSeconds), 90, 585, 900);
-  context.fillStyle = '#f3f7f5';
-  context.font = '42px system-ui, sans-serif';
-  context.fillText(`活跃 ${report.activeDayCount} 天 · 聆听 ${report.sessionCount} 次`, 90, 765, 900);
-  context.fillText(`平均音量 ${level(report.avgDb)}`, 90, 856);
-  context.font = '31px system-ui, sans-serif';
-  context.fillText(location.host, 90, 1090);
-  canvas.toBlob((blob) => {
-    if (blob) download(blob, 'PodHours-聆听报告.png');
-  }, 'image/png');
+  openReportPoster(report, dateBounds(report), download);
 }
 
 const healthFile = find('health-file');
@@ -564,9 +589,33 @@ find('import-cancel').addEventListener('click', () => {
 find('clear-import').addEventListener('click', () => {
   clearImport();
   importStatus('已清除本次导入。');
-  find('import').scrollIntoView();
+  location.hash = 'import';
 });
 deviceFilter.addEventListener('change', filterReport);
+find('device-rename').addEventListener('click', () => {
+  const device = report?.devices.find(({ id }) => id === deviceFilter.value);
+  if (!device) return;
+  deviceAliasInput.value = deviceName(device.id, device.name);
+  deviceAliasInput.setCustomValidity('');
+  const originalName = device.name === '未知耳机' ? t(device.name) : device.name;
+  localizeStatus(find('device-original-name'), '原始名称 {value}。修改仅用于本次报告。', { value: originalName });
+  find('device-name-reset').disabled = !deviceAliases.has(device.id);
+  deviceDialog.showModal();
+  deviceAliasInput.select();
+  suggestDeviceNames(device);
+});
+deviceAliasInput.addEventListener('input', () => deviceAliasInput.setCustomValidity(''));
+find('device-rename-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = deviceAliasInput.value.trim();
+  if (name) {
+    saveDeviceName(name);
+  } else {
+    deviceAliasInput.setCustomValidity(t('请输入耳机名称。'));
+    deviceAliasInput.reportValidity();
+  }
+});
+find('device-name-reset').addEventListener('click', () => saveDeviceName(''));
 for (const control of [dateStart, dateEnd]) {
   control.addEventListener('change', () => {
     setRangePreset(dateStart.value || dateEnd.value ? null : 0);
@@ -588,4 +637,21 @@ for (const button of document.querySelectorAll('[data-period]')) {
 find('ranking-form').addEventListener('submit', joinBoard);
 find('ranking-delete').addEventListener('click', leaveBoard);
 find('ranking-delete').hidden = !getCredential();
+installLanguage();
+installCatalog();
 loadBoard(activeScope);
+window.addEventListener(localeEvent, () => {
+  if (report) {
+    const day = find('calendar-chart').querySelector('[aria-pressed="true"]')?.dataset.day;
+    const all = deviceFilter.options[0];
+    all.textContent = t('全部耳机');
+    for (const option of deviceFilter.options) {
+      const device = report.devices.find(({ id }) => id === option.value);
+      if (device) option.textContent = deviceName(device.id, device.name);
+    }
+    renderReport(report);
+    if (day) find('calendar-chart').querySelector(`[data-day="${day}"]`)?.click();
+  }
+  if (ranking) showRankingPreview(ranking);
+  loadBoard(activeScope);
+});

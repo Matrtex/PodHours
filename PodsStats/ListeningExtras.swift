@@ -197,6 +197,7 @@ struct AnnualReportView: View {
                 }
                 .listeningPanel()
             }
+            SourceBreakdown(values: report.library.sourceTotals)
         }
         .navigationTitle(L10n.text("年度报告"))
         .toolbar(.visible, for: .navigationBar)

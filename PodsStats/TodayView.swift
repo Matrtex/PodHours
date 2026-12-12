@@ -37,6 +37,8 @@ struct TodayView: View {
     let source: ReportSource
     let onRefresh: () async -> Void
     @StateObject private var mood = MoodStore()
+    @State private var memory: Memory?
+    @State private var lastMemoryKey: String?
     @AppStorage("preferences.dailyOrder") private var order = ""
     @AppStorage("preferences.dailyHidden") private var hidden = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -46,6 +48,12 @@ struct TodayView: View {
     private var cal: Calendar { Calendar(identifier: .gregorian) }
     private let engine = StatsEngine()
 
+    private struct Memory: Identifiable {
+        let id: String
+        let date: Date
+        let stats: DeviceStats
+    }
+
     var body: some View {
         let now = anchor
         let hiddenSections = Set(hidden.split(separator: ","))
@@ -53,6 +61,7 @@ struct TodayView: View {
         let daily = dayReport(now: now, sections: sections)
         ListeningPage(onRefresh: onRefresh, wallpaper: .today) {
             ListeningHeading(title: L10n.text(source == .health ? "今天" : "导出日概览"), subtitle: Fmt.date(now))
+            AvailableReleaseBanner()
             if let errorText {
                 ListeningEmptyState(title: L10n.text("健康数据读取失败"), symbol: "exclamationmark.triangle",
                                     detail: errorText)
@@ -80,6 +89,9 @@ struct TodayView: View {
                     .foregroundStyle(ListeningTheme.secondary)
             }
         }
+        .sheet(item: $memory) { memory in
+            DayDetailView(stats: memory.stats, date: memory.date)
+        }
     }
 
     private func dayReport(now: Date, sections: [DailySection]) -> DeviceStats? {
@@ -98,6 +110,19 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     sectionTitle(L10n.text("24 小时分布"))
                     DailyTimeline(stats: daily, showsSessions: false)
+                    let sessions = daily.library.dailySessions[Fmt.dayKey(now), default: []]
+                    if !sessions.isEmpty {
+                        DisclosureGroup(L10n.text("每次佩戴")) {
+                            LazyVStack(alignment: .leading, spacing: 6) {
+                                ForEach(sessions, id: \.start) { session in
+                                    ListeningRecord(title: "\(Fmt.time(session.start)) – \(Fmt.time(session.end))",
+                                                    value: Fmt.hm(session.duration), detail: session.deviceName)
+                                }
+                            }
+                            .padding(.top, 8)
+                        }
+                        .listeningPanel()
+                    }
                 }
             }
         case .week:
@@ -216,6 +241,7 @@ struct TodayView: View {
     private func weekCard(_ c: DeviceStats, ending now: Date) -> some View {
         var calendar = cal
         calendar.locale = L10n.locale
+        let today = engine.dayKey(now)
         let labels = calendar.shortStandaloneWeekdaySymbols
         let days: [(label: String, seconds: Double)] = (0..<7).map { i in
             let d = cal.date(byAdding: .day, value: i - 6, to: now)!
@@ -225,7 +251,27 @@ struct TodayView: View {
         return VStack(alignment: .leading, spacing: 12) {
             sectionTitle(L10n.text("近 7 天"))
             TodayWeekChart(days: days)
+            if c.library.dailyTotals.keys.contains(where: { $0 < today }) {
+                Button {
+                    openMemory(from: c, before: now)
+                } label: {
+                    Label(L10n.text("随机回顾"), systemImage: "shuffle")
+                }
+                .listeningActionStyle()
+            }
         }
+    }
+
+    private func openMemory(from device: DeviceStats, before date: Date) {
+        let today = engine.dayKey(date)
+        let earlierDays = device.library.dailyTotals.keys.filter { $0 < today }
+        let nextDays = earlierDays.filter { $0 != lastMemoryKey }
+        guard let key = nextDays.randomElement() ?? earlierDays.first,
+              let day = engine.dayDate(key),
+              let interval = engine.calendar.dateInterval(of: .day, for: day) else { return }
+        let stats = engine.report(for: device, in: interval.start..<interval.end)
+        lastMemoryKey = key
+        memory = Memory(id: key, date: day, stats: stats)
     }
 
     private func sectionTitle(_ title: String) -> some View {

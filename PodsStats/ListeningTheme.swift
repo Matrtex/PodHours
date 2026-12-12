@@ -4,23 +4,28 @@ import UIKit
 enum ListeningTheme {
     private static var lavender: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.lavender.rawValue }
     static var aurora: Bool { UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.aurora.rawValue }
-    static var background: Color { lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf6f5f2, 0x121517) }
-    static let surface = adaptive(0xffffff, 0x1c2022)
-    static let border = adaptive(0xe3e5e3, 0x343b3e)
-    static let text = adaptive(0x1a2021, 0xf3f5f5)
-    static let secondary = adaptive(0x515c5f, 0xb8c2c4)
+    static var background: Color {
+        lavender ? adaptive(0xf5f0fa, 0x17131c) : adaptive(0xf6f5f2, 0x121517, indigo: 0x10142a)
+    }
+    static var surface: Color { adaptive(0xffffff, 0x1c2022, indigo: 0x1b2140) }
+    static var border: Color { adaptive(0xe3e5e3, 0x343b3e, indigo: 0x515b8c) }
+    static var text: Color { adaptive(0x1a2021, 0xf3f5f5, indigo: 0xf2f3ff) }
+    static var secondary: Color { adaptive(0x515c5f, 0xb8c2c4, indigo: 0xbfc7e7) }
     static var accent: Color {
         if aurora { return adaptive(0x14685d, 0x88f3d6) }
         if lavender { return adaptive(0x643da3, 0xd4b1fa) }
-        return adaptive(0x1c665f, 0x9bddd2)
+        return adaptive(0x1c665f, 0x9bddd2, indigo: 0xa8b7ff)
     }
     static var accentFill: Color { accent.opacity(0.13) }
     static var calendarHigh: Color { accent }
     static let warning = adaptive(0xa34512, 0xffb889)
 
-    private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(uiColor: UIColor { trait in
-            let color = trait.userInterfaceStyle == .dark ? dark : light
+    private static func adaptive(_ light: UInt32, _ dark: UInt32, indigo: UInt32? = nil) -> Color {
+        let selected = indigo.flatMap { color in
+            UserDefaults.standard.string(forKey: "preferences.theme") == ThemeChoice.indigo.rawValue ? color : nil
+        }
+        return Color(uiColor: UIColor { trait in
+            let color = selected ?? (trait.userInterfaceStyle == .dark ? dark : light)
             return UIColor(red: CGFloat((color >> 16) & 255) / 255,
                            green: CGFloat((color >> 8) & 255) / 255,
                            blue: CGFloat(color & 255) / 255, alpha: 1)
@@ -28,22 +33,39 @@ enum ListeningTheme {
     }
 }
 
+private struct ListeningContentWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    var listeningContentWidth: CGFloat {
+        get { self[ListeningContentWidthKey.self] }
+        set { self[ListeningContentWidthKey.self] = newValue }
+    }
+}
+
 struct ListeningPage<Content: View>: View {
     var onRefresh: (() async -> Void)? = nil
     var wallpaper: WallpaperPage? = nil
+    var maximumWidth: CGFloat = 860
     @ViewBuilder let content: () -> Content
     @Environment(\.horizontalSizeClass) private var horizontalSize
 
     private var scroller: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 18) {
-                content()
+        GeometryReader { viewport in
+            let horizontalPadding: CGFloat = horizontalSize == .regular ? 32 : 20
+            let pageWidth = min(viewport.size.width, horizontalSize == .regular ? maximumWidth : 640)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 18) {
+                    content()
+                }
+                .environment(\.listeningContentWidth, max(0, pageWidth - horizontalPadding * 2))
+                .padding(.horizontal, horizontalPadding)
+                .padding(.top, 16)
+                .padding(.bottom, 32)
+                .frame(maxWidth: pageWidth)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, horizontalSize == .regular ? 32 : 20)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
-            .frame(maxWidth: horizontalSize == .regular ? 860 : 640)
-            .frame(maxWidth: .infinity)
         }
     }
 
@@ -57,6 +79,23 @@ struct ListeningPage<Content: View>: View {
         }
         .foregroundStyle(ListeningTheme.text)
         .background { ListeningBackdrop(page: wallpaper).ignoresSafeArea() }
+    }
+}
+
+struct ListeningColumns<Leading: View, Trailing: View>: View {
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
+    @Environment(\.listeningContentWidth) private var width
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = width >= 660 && !typeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+        layout {
+            leading().frame(maxWidth: .infinity, alignment: .leading)
+            trailing().frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 

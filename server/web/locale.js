@@ -1,0 +1,330 @@
+import { extraMessages } from './locale-extra.js';
+
+export const languages = {
+  'zh-CN': '简体中文',
+  'zh-TW': '繁體中文',
+  en: 'English',
+  ja: '日本語',
+  ko: '한국어',
+  fr: 'Français',
+  de: 'Deutsch',
+  es: 'Español',
+  'pt-BR': 'Português (Brasil)',
+  ru: 'Русский',
+  ar: 'العربية',
+};
+
+const localeKey = 'podhours.web.language';
+export let locale = 'zh-CN';
+export const localeEvent = 'podhours:language';
+const statusCopy = new WeakMap();
+
+// 每行依次为简体中文、英文、繁体中文和阿拉伯文。花括号中的名称对应运行时参数。
+const messages = new Map(`
+在浏览器中分析 Apple 健康的耳机聆听数据，浏览耳机型号和公开聆听排行榜。|Analyze Apple Health headphone listening data, browse audio devices and view public listening rankings.|在瀏覽器中分析 Apple 健康的耳機聆聽資料，瀏覽音訊裝置與公開聆聽排行榜。|حلّل بيانات الاستماع عبر سماعات الرأس من Apple Health، وتصفّح أجهزة الصوت ولوحة الصدارة العامة.
+PodHours · 耳机聆听报告|PodHours · Headphone Listening Report|PodHours · 耳機聆聽報告|PodHours · تقرير الاستماع عبر سماعات الرأس
+跳到主要内容|Skip to main content|跳至主要內容|تخطَّ إلى المحتوى الرئيسي
+PodHours 首页|PodHours home|PodHours 首頁|الصفحة الرئيسية لـ PodHours
+主要导航|Main navigation|主要導覽|التنقّل الرئيسي
+工作台|Workspace|工作區|مساحة العمل
+报告|Report|報告|التقرير
+设备目录|Devices|裝置目錄|الأجهزة
+排行榜|Rankings|排行榜|الصدارة
+下载 iOS 版|Download for iOS|下載 iOS 版|تنزيل إصدار iOS
+iOS 下载|iOS download|iOS 下載|تنزيل iOS
+更改网页配色|Change website theme|更改網頁配色|تغيير مظهر الموقع
+网页配色|Website theme|網頁配色|مظهر الموقع
+石墨|Graphite|石墨|جرافيت
+深海|Deep sea|深海|أعماق البحر
+暮色|Twilight|暮色|الشفق
+网页语言|Website language|網頁語言|لغة الموقع
+跟随浏览器|Use browser language|使用瀏覽器語言|استخدام لغة المتصفح
+耳机聆听报告|Headphone Listening Report|耳機聆聽報告|تقرير الاستماع عبر سماعات الرأس
+从 Apple 健康导入记录，回看聆听时长、最常用的耳机和每天的使用习惯。|Import your Apple Health records to see listening time, favorite headphones and daily habits.|從 Apple 健康匯入記錄，回顧聆聽時長、最常使用的耳機和每日使用習慣。|استورد سجلات Apple Health لعرض مدة الاستماع والسماعات الأكثر استخدامًا وعاداتك اليومية.
+选择健康文件|Choose health file|選擇健康檔案|اختيار ملف البيانات الصحية
+也可以把 ZIP 或 XML 拖到这里|Or drop a ZIP or XML file here|也可以將 ZIP 或 XML 拖曳至此|أو اسحب ملف ZIP أو XML إلى هنا
+健康数据导入进度|Health data import progress|健康資料匯入進度|تقدّم استيراد البيانات الصحية
+取消导入|Cancel import|取消匯入|إلغاء الاستيراد
+原始健康数据仅在当前浏览器内处理|Your health data is processed in this browser.|原始健康資料僅在目前的瀏覽器內處理|تُعالَج بياناتك الصحية داخل هذا المتصفح.
+从 iPhone 导出健康数据|Export health data from iPhone|從 iPhone 匯出健康資料|تصدير البيانات الصحية من iPhone
+打开 iPhone 的「健康」App，轻点个人头像。|Open the Health app on your iPhone and tap your profile picture.|開啟 iPhone 的「健康」App，點一下個人頭像。|افتح تطبيق «صحتي» على iPhone واضغط على صورة ملفك الشخصي.
+选择「导出所有健康数据」。|Choose “Export All Health Data”.|選擇「匯出所有健康資料」。|اختر «تصدير كل البيانات الصحية».
+将 ZIP 存到「文件」，回到这里选取。|Save the ZIP in Files, then select it here.|將 ZIP 儲存到「檔案」，再回到這裡選取。|احفظ ملف ZIP في تطبيق «الملفات»، ثم اختره هنا.
+聆听报告|Listening report|聆聽報告|تقرير الاستماع
+导出 CSV|Export CSV|匯出 CSV|تصدير CSV
+分享聆听人格|Share listening persona|分享聆聽人格|مشاركة نمط الاستماع
+日期快捷选择|Date presets|日期快速選取|نطاقات التاريخ الجاهزة
+全部|All|全部|الكل
+近 7 天|7 days|近 7 天|آخر ٧ أيام
+近 30 天|30 days|近 30 天|آخر ٣٠ يومًا
+近 90 天|90 days|近 90 天|آخر ٩٠ يومًا
+近一年|Past year|近一年|العام الماضي
+起始日期|Start date|開始日期|تاريخ البدء
+结束日期|End date|結束日期|تاريخ الانتهاء
+耳机|Headphones|耳機|سماعات الرأس
+全部耳机|All headphones|所有耳機|جميع السماعات
+重置筛选|Reset filters|重設篩選|إعادة ضبط عوامل التصفية
+修正耳机名称|Rename headphones|修正耳機名稱|تغيير اسم السماعة
+这个范围内没有耳机聆听记录。|No headphone listening records in this range.|這個範圍內沒有耳機聆聽記錄。|لا توجد سجلات استماع عبر السماعات في هذا النطاق.
+总聆听时长|Listening time|總聆聽時長|مدة الاستماع
+活跃天数|Active days|活躍天數|أيام النشاط
+日均时长|Daily average|每日平均時長|المتوسط اليومي
+平均音量|Average volume|平均音量|متوسط مستوى الصوت
+聆听次数|Sessions|聆聽次數|الجلسات
+高音量占比（≥80 dB）|Time at ≥80 dB|高音量占比（≥80 dB）|الوقت عند ٨٠ ديسيبل فأكثر
+聆听趋势|Listening trends|聆聽趨勢|اتجاهات الاستماع
+聆听日历|Listening calendar|聆聽行事曆|تقويم الاستماع
+选择日期查看当天记录|Select a day to see its activity|選擇日期以查看當天記錄|اختر يومًا لعرض نشاطه
+颜色越亮，聆听时间越长|Brighter colors show longer listening times|顏色越亮，聆聽時間越長|يشير اللون الأكثر سطوعًا إلى مدة استماع أطول
+少|Less|少|أقل
+多|More|多|أكثر
+耳机分布|Headphone breakdown|耳機使用分布|توزيع الاستخدام حسب السماعة
+聆听时段|Listening by hour|聆聽時段|الاستماع حسب الساعة
+星期分布|Listening by weekday|星期分布|الاستماع حسب يوم الأسبوع
+音量分布|Volume breakdown|音量分布|التوزيع حسب مستوى الصوت
+记录来源|Record sources|記錄來源|مصادر السجلات
+近期聆听记录|Recent sessions|近期聆聽記錄|الجلسات الأخيرة
+最长一次|Longest session|最長一次|أطول جلسة
+报告详情|Report details|報告詳情|تفاصيل التقرير
+聆听人格|Listening persona|聆聽人格|نمط الاستماع
+查看聆听排行榜|View listening rankings|查看聆聽排行榜|عرض لوحة صدارة الاستماع
+清除本次导入|Clear imported data|清除本次匯入|مسح البيانات المستوردة
+音频设备目录|Audio device directory|音訊裝置目錄|دليل أجهزة الصوت
+搜索设备|Search devices|搜尋裝置|البحث عن أجهزة
+型号、品牌、分类或编号|Model, brand, category or ID|型號、品牌、分類或編號|الطراز أو العلامة التجارية أو الفئة أو رقم الطراز
+品牌|Brand|品牌|العلامة التجارية
+全部品牌|All brands|所有品牌|جميع العلامات التجارية
+分类|Category|分類|الفئة
+全部分类|All categories|所有分類|جميع الفئات
+只看收藏|Favorites only|僅顯示收藏|المفضّلة فقط
+重试|Retry|重試|إعادة المحاولة
+音频设备型号|Audio device models|音訊裝置型號|طُرُز أجهزة الصوت
+显示更多型号|Show more models|顯示更多型號|عرض المزيد من الطُّرُز
+聆听排行榜|Listening rankings|聆聽排行榜|لوحة صدارة الاستماع
+排行榜周期|Ranking period|排行榜週期|فترة الترتيب
+本周|This week|本週|هذا الأسبوع
+本月|This month|本月|هذا الشهر
+本年|This year|本年|هذا العام
+聆听时长排名|Listening time rankings|聆聽時長排名|الترتيب حسب مدة الاستماع
+排名|Rank|排名|الترتيب
+昵称|Nickname|暱稱|الاسم المستعار
+时长|Time|時長|المدة
+正在获取排行榜…|Loading rankings…|正在取得排行榜…|جارٍ تحميل لوحة الصدارة…
+加入排行榜|Join rankings|加入排行榜|الانضمام إلى لوحة الصدارة
+榜单由参与者自报。确认后仅公开昵称和 UTC 周、月、年的汇总分钟数。请使用同一浏览器更新或移除记录。|Participants submit their own totals. Only your nickname and your weekly, monthly and yearly totals in UTC become public after you confirm. Use this browser to update or remove your entry.|榜單由參與者自行回報。確認後僅公開暱稱及 UTC 週、月、年的彙總分鐘數。請使用同一個瀏覽器更新或移除記錄。|يرسل المشاركون مجموع مددهم بأنفسهم. بعد تأكيدك، يُنشر اسمك المستعار وإجمالي الدقائق للأسبوع والشهر والسنة وفق UTC فقط. استخدم هذا المتصفح لتحديث إدخالك أو حذفه.
+先导入健康文件|Import a health file first|請先匯入健康檔案|استورد ملف البيانات الصحية أولًا
+公开昵称|Public nickname|公開暱稱|الاسم المستعار العلني
+我同意公开以上信息|I agree to make this information public|我同意公開上述資訊|أوافق على نشر هذه المعلومات
+发布到排行榜|Publish to rankings|發佈至排行榜|النشر على لوحة الصدارة
+退出并删除记录|Leave and remove entries|退出並移除記錄|المغادرة وحذف الإدخالات
+设备型号|Device model|裝置型號|طراز الجهاز
+收藏型号|Favorite model|收藏型號|إضافة الطراز إلى المفضّلة
+取消收藏|Remove from favorites|取消收藏|إزالة من المفضّلة
+关闭设备详情|Close device details|關閉裝置詳情|إغلاق تفاصيل الجهاز
+编号与别名|IDs and aliases|編號與別名|الأرقام والأسماء البديلة
+原厂音响配置因车型版本和地区而异。|Factory audio configurations vary by vehicle trim and region.|原廠音響配置因車型版本和地區而異。|تختلف تجهيزات الصوت الأصلية بحسب فئة السيارة والمنطقة.
+关闭名称设置|Close name settings|關閉名稱設定|إغلاق إعدادات الاسم
+报告显示名称|Name shown in the report|報告顯示名稱|الاسم الظاهر في التقرير
+目录型号|Directory models|目錄型號|الطُّرُز في الدليل
+应用|Apply|套用|تطبيق
+还原名称|Restore name|還原名稱|استعادة الاسم
+关闭海报|Close poster|關閉海報|إغلاق الملصق
+聆听人格海报预览|Listening persona poster preview|聆聽人格海報預覽|معاينة ملصق نمط الاستماع
+配色|Color theme|配色|الألوان
+暮色靛蓝|Indigo dusk|暮色靛藍|الشفق النيلي
+沉静森林|Quiet forest|靜謐森林|غابة هادئة
+暖焰|Warm ember|暖焰|جمر دافئ
+比例|Aspect ratio|長寬比|نسبة الأبعاد
+语言|Language|語言|اللغة
+下载图片|Download image|下載圖片|تنزيل الصورة
+系统分享|Share|系統分享|مشاركة
+GitHub 源码|GitHub source|GitHub 原始碼|الشيفرة على GitHub
+半入耳|Semi-in-ear|半入耳式|شبه داخل الأذن
+入耳式|In-ear|入耳式|داخل الأذن
+包耳式|Over-ear|包耳式|محيطة بالأذن
+贴耳式|On-ear|貼耳式|فوق الأذن
+开放式|Open-ear|開放式|مفتوحة الأذن
+骨传导|Bone conduction|骨傳導|توصيل عظمي
+耳夹式|Ear clip|耳夾式|مشبك الأذن
+耳挂式|Ear hook|耳掛式|خطّاف الأذن
+监听耳机|In-ear monitor|監聽耳機|سماعات مراقبة
+游戏耳机|Gaming headset|遊戲耳機|سماعات ألعاب
+车载音响|Car audio|車載音響|صوت السيارة
+音箱|Speakers|揚聲器|مكبّرات صوت
+回音壁|Soundbars|聲霸|مكبّرات صوت شريطية
+功放与接收器|Amps and receivers|擴大機與接收器|مضخّمات ومستقبلات
+电视|Televisions|電視|أجهزة تلفاز
+助听设备|Hearing aids|助聽裝置|معينات سمعية
+数字音频|Digital audio|數位音訊|صوت رقمي
+内置输出|Built-in output|內建輸出|مخرج مدمج
+还没有收藏的型号|No favorite models yet|尚未收藏任何型號|لم تُضف طُرُزًا إلى المفضّلة بعد
+没有符合条件的设备|No matching devices|沒有符合條件的裝置|لا توجد أجهزة مطابقة
+{value} 款设备|Devices found: {value}|{value} 款裝置|الأجهزة المطابقة: {value}
+正在读取音频设备目录…|Loading the audio device directory…|正在讀取音訊裝置目錄…|جارٍ تحميل دليل أجهزة الصوت…
+暂时无法读取音频设备目录|Unable to load the audio device directory|暫時無法讀取音訊裝置目錄|تعذّر تحميل دليل أجهزة الصوت
+周榜|Weekly ranking|週榜|ترتيب الأسبوع
+月榜|Monthly ranking|月榜|ترتيب الشهر
+年榜|Yearly ranking|年榜|ترتيب السنة
+不到 1 分钟|Under 1 minute|不到 1 分鐘|أقل من دقيقة
+所选范围暂无数据。|No data in the selected range.|所選範圍內沒有資料。|لا توجد بيانات في النطاق المحدّد.
+{range}。选择日期查看时长。|{range}. Select a day to see its listening time.|{range}。選擇日期查看時長。|{range}. اختر يومًا لعرض مدة الاستماع فيه.
+全部记录|All records|所有記錄|جميع السجلات
+次数：{value}|Sessions: {value}|次數：{value}|الجلسات: {value}
+活跃日平均|Average on active days|活躍日平均|المتوسط في أيام النشاط
+最长连续聆听|Longest listening streak|最長連續聆聽|أطول سلسلة استماع
+最忙的一天|Top listening day|聆聽最多的一天|أكثر أيام الاستماع
+时长最多的月份|Top listening month|聆聽最多的月份|أكثر أشهر الاستماع
+结束日期必须晚于或等于开始日期。|The end date must be on or after the start date.|結束日期必須晚於或等於開始日期。|يجب ألا يسبق تاريخ الانتهاء تاريخ البدء.
+正在本地读取健康文件…|Reading your health file locally…|正在本機讀取健康檔案…|جارٍ قراءة ملف البيانات الصحية محليًا…
+已完成本地分析。|Local analysis complete.|已完成本機分析。|اكتمل التحليل المحلي.
+健康文件分析器加载失败，请刷新页面后重试。|Couldn't load the health file reader. Reload the page to try again.|健康檔案分析器載入失敗，請重新整理頁面後再試。|تعذّر تحميل قارئ الملفات الصحية. أعد تحميل الصفحة وحاول مجددًا.
+正在加载榜单…|Loading rankings…|正在載入榜單…|جارٍ تحميل لوحة الصدارة…
+本期暂无参榜记录。|No entries for this period yet.|本期尚無參榜記錄。|لا توجد إدخالات لهذه الفترة بعد.
+暂时无法加载榜单。|Couldn't load rankings.|暫時無法載入榜單。|تعذّر تحميل لوحة الصدارة.
+正在计算当前 UTC 周期…|Calculating totals for the current UTC periods…|正在計算目前的 UTC 週期…|جارٍ حساب الإجماليات للفترات الحالية وفق UTC…
+无法获取当前榜单周期。|Couldn't fetch the current ranking periods.|無法取得目前的榜單週期。|تعذّر جلب فترات الترتيب الحالية.
+重新计算|Recalculate|重新計算|إعادة الحساب
+当前周期需累计至少 1 分钟才可参榜。|At least one minute in a current period is required to join.|目前的週期需累計至少 1 分鐘才可參榜。|يلزم تسجيل دقيقة واحدة على الأقل في إحدى الفترات الحالية للانضمام.
+正在提交…|Submitting…|正在送出…|جارٍ الإرسال…
+浏览器无法保存参榜凭据。请允许本地存储后重试。|Couldn't save your ranking credentials. Enable local storage and try again.|瀏覽器無法儲存參榜憑證。請允許使用本機儲存空間後重試。|تعذّر حفظ بيانات اعتماد لوحة الصدارة. اسمح بالتخزين المحلي ثم حاول مجددًا.
+已更新公开榜单。|Public entries updated.|已更新公開榜單。|حُدّثت الإدخالات العامة.
+昵称须为 1 至 24 个字符，并且不能包含控制字符。|Use 1 to 24 characters for your nickname, with no control characters.|暱稱須為 1 至 24 個字元，且不得含有控制字元。|يجب أن يتكوّن الاسم المستعار من ١ إلى ٢٤ حرفًا بدون رموز تحكّم.
+当前周期的聆听时长无效。请重新计算后提交。|The listening time for this period is invalid. Recalculate before submitting.|目前週期的聆聽時長無效。請重新計算後送出。|مدة الاستماع لهذه الفترة غير صالحة. أعد الحساب قبل الإرسال.
+榜单周期已更新，请确认新汇总后提交。|The ranking periods changed. Review the new totals before submitting.|榜單週期已更新，請確認新的彙總後送出。|تغيّرت فترات الترتيب. راجع الإجماليات الجديدة قبل الإرسال.
+提交失败，请稍后重试。|Couldn't submit. Try again later.|送出失敗，請稍後再試。|تعذّر الإرسال. حاول مجددًا لاحقًا.
+退出排行榜并删除此浏览器提交的公开条目？|Leave the rankings and remove the public entries submitted from this browser?|退出排行榜並刪除此瀏覽器送出的公開項目？|هل تريد مغادرة لوحة الصدارة وحذف الإدخالات العامة المرسلة من هذا المتصفح؟
+暂时无法退出排行榜，请稍后重试。|Couldn't leave the rankings. Try again later.|暫時無法退出排行榜，請稍後再試。|تعذّرت مغادرة لوحة الصدارة. حاول مجددًا لاحقًا.
+已删除周、月、年榜公开条目。|Weekly, monthly and yearly entries removed.|已移除週、月及年榜的公開項目。|حُذفت إدخالات الأسبوع والشهر والسنة العامة.
+日期,聆听秒数|Date,Listening seconds|日期,聆聽秒數|التاريخ,ثواني الاستماع
+PodHours-每日聆听.csv|PodHours-daily-listening.csv|PodHours-每日聆聽.csv|PodHours-الاستماع-اليومي.csv
+已取消导入。|Import canceled.|已取消匯入。|أُلغي الاستيراد.
+已清除本次导入。|Imported data cleared.|已清除本次匯入。|مُسحت البيانات المستوردة.
+原始名称 {value}。修改仅用于本次报告。|Original name: {value}. This change applies to the current report.|原始名稱為 {value}。修改僅適用於本次報告。|الاسم الأصلي: {value}. يسري هذا التغيير على التقرير الحالي.
+请输入耳机名称。|Enter a headphone name.|請輸入耳機名稱。|أدخل اسم سماعة الرأس.
+未知耳机|Unknown headphones|未知耳機|سماعة غير معروفة
+请选择有效的设备和日期范围。|Select a valid device and date range.|請選擇有效的裝置和日期範圍。|اختر جهازًا ونطاق تاريخ صالحين.
+无法确定当前榜单周期。|Couldn't determine the current ranking periods.|無法判定目前的榜單週期。|تعذّر تحديد فترات الترتيب الحالية.
+请选择 Apple 健康导出的 ZIP 或 XML。|Select a ZIP or XML exported from Apple Health.|請選擇 Apple 健康匯出的 ZIP 或 XML。|اختر ملف ZIP أو XML مُصدّرًا من Apple Health.
+文件中没有可统计的耳机音频暴露记录。|The file contains no headphone audio exposure records to analyze.|檔案中沒有可統計的耳機音訊暴露記錄。|لا يحتوي الملف على سجلات تعرّض لصوت سماعات الرأس قابلة للتحليل.
+请选择有效的 Apple 健康导出文件。|Select a valid Apple Health export.|請選擇有效的 Apple 健康匯出檔案。|اختر ملف تصدير صالحًا من Apple Health.
+ZIP 中找不到 export.xml。|The ZIP does not contain export.xml.|ZIP 中找不到 export.xml。|لا يحتوي ملف ZIP على export.xml.
+文件导入仍在进行中。|An import is already in progress.|檔案正在匯入中。|هناك عملية استيراد جارية بالفعل.
+请先导入 Apple 健康数据。|Import Apple Health data first.|請先匯入 Apple 健康資料。|استورد بيانات Apple Health أولًا.
+无法读取该健康导出文件。|Couldn't read this health export.|無法讀取這份健康匯出檔案。|تعذّرت قراءة ملف تصدير البيانات الصحية.
+我的聆听人格|My listening persona|我的聆聽人格|نمط الاستماع الخاص بي
+夜间听众|Night listener|夜間聽眾|مستمع ليلي
+白天听众|Daytime listener|日間聽眾|مستمع نهاري
+高音量常客|High-volume regular|高音量常客|مستمع بصوت مرتفع
+全天候听众|All-day listener|全天候聽眾|مستمع طوال اليوم
+长跑听众|Long-distance listener|長跑聽眾|مستمع على المدى الطويل
+长听|Long sessions|長時聆聽|جلسات طويلة
+短听|Short sessions|短時聆聽|جلسات قصيرة
+规律|Consistent|規律|منتظم
+随心|Flexible|隨心|مرن
+轻声|Quiet|輕聲|صوت هادئ
+响亮|Loud|響亮|صوت مرتفع
+累计聆听时长|Total listening time|累計聆聽時長|إجمالي مدة الاستماع
+每日时段分布|Listening by hour|每日時段分布|التوزيع بالساعة
+PodHours-聆听人格.png|PodHours-listening-persona.png|PodHours-聆聽人格.png|PodHours-نمط-الاستماع.png
+当前浏览器无法绘制海报。|This browser couldn't draw the poster.|目前的瀏覽器無法繪製海報。|تعذّر رسم الملصق في هذا المتصفح.
+无法生成图片，请重新选择海报样式。|Couldn't make the image. Choose a different poster style.|無法產生圖片，請改選其他海報樣式。|تعذّر إنشاء الصورة. اختر نمطًا آخر للملصق.
+系统分享暂不可用，可以下载图片。|Sharing is unavailable. Download the image to save it.|目前無法使用系統分享，可下載圖片。|المشاركة غير متاحة. يمكنك تنزيل الصورة لحفظها.
+`.trim().split('\n').map((row) => {
+  const [source, en, hant, ar] = row.split('|');
+  return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];
+}));
+
+export function translate(source, language = locale) {
+  return messages.get(source)?.[language] ?? extraMessages[language]?.[source] ?? source;
+}
+
+export function t(source, parts = {}) {
+  return translate(source).replace(/\{(\w+)\}/gu, (match, key) => parts[key] ?? match);
+}
+
+export function localizeStatus(node, source, parts) {
+  node.textContent = t(source, parts);
+  statusCopy.set(node, { source, parts });
+  node.dataset.localizeStatus = '';
+}
+
+export function formatNumber(value, options, language = locale) {
+  return new Intl.NumberFormat(language, options).format(value);
+}
+
+export function formatDuration(seconds, language = locale) {
+  const minutes = Math.floor((seconds || 0) / 60);
+  if (!minutes && seconds > 0) return translate('不到 1 分钟', language);
+  const unit = (value, unit) => formatNumber(value, { style: 'unit', unit }, language);
+  if (minutes < 60) return unit(minutes, 'minute');
+  const hours = unit(Math.floor(minutes / 60), 'hour');
+  return minutes % 60 ? `${hours} ${unit(minutes % 60, 'minute')}` : hours;
+}
+
+const supportedLocale = (tag) => {
+  if (/^zh(?:-|$)/iu.test(tag)) {
+    return /(?:hant|tw|hk|mo)/iu.test(tag) ? 'zh-TW' : 'zh-CN';
+  }
+  const base = tag.toLowerCase().split('-')[0];
+  if (base === 'pt') return 'pt-BR';
+  return Object.hasOwn(languages, base) ? base : undefined;
+};
+
+function browserLocale() {
+  return (navigator.languages ?? [navigator.language]).map(supportedLocale).find(Boolean) ?? 'en';
+}
+
+export function installLanguage() {
+  const select = document.getElementById('site-language');
+  const bindings = [];
+  // 只注册初始文档内的固定文案，导入数据和目录中的型号不会进入翻译词表。
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const source = node.data.trim();
+    if (messages.has(source)) {
+      const target = node;
+      const original = node.data;
+      bindings.push(() => { target.data = original.replace(source, t(source)); });
+    }
+  }
+  for (const attribute of ['content', 'aria-label', 'title', 'placeholder']) {
+    for (const node of document.querySelectorAll(`[${attribute}]`)) {
+      const source = node.getAttribute(attribute);
+      if (messages.has(source)) bindings.push(() => node.setAttribute(attribute, t(source)));
+    }
+  }
+  const title = document.title;
+  select.append(...Object.entries(languages).map(([code, name]) => new Option(name, code)));
+  try {
+    const saved = localStorage.getItem(localeKey);
+    if (Object.hasOwn(languages, saved)) select.value = saved;
+  } catch {
+    // 隐私模式下仍可切换当前页面的语言。
+  }
+
+  function apply() {
+    locale = select.value || browserLocale();
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+    document.title = t(title);
+    for (const update of bindings) update();
+    for (const node of document.querySelectorAll('[data-localize-status]')) {
+      const { source, parts } = statusCopy.get(node);
+      node.textContent = t(source, parts);
+    }
+    window.dispatchEvent(new Event(localeEvent));
+  }
+
+  select.addEventListener('change', () => {
+    try {
+      localStorage.setItem(localeKey, select.value);
+    } catch {
+      // 隐私模式下仍可切换当前页面的语言。
+    }
+    apply();
+  });
+  window.addEventListener('languagechange', () => {
+    if (!select.value) apply();
+  });
+  apply();
+}

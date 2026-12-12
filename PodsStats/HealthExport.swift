@@ -20,8 +20,21 @@ struct HealthExport: Codable {
         get throws {
             let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                          appropriateFor: nil, create: true)
-            return directory.appendingPathComponent("HealthImports").appendingPathComponent("Latest.json")
+            #if os(macOS)
+            let root = directory.appendingPathComponent(Bundle.main.bundleIdentifier ?? "PodsStats", isDirectory: true)
+            #else
+            let root = directory
+            #endif
+            return root.appendingPathComponent("HealthImports").appendingPathComponent("Latest.json")
         }
+    }
+
+    private static var directoryAttributes: [FileAttributeKey: Any] {
+        #if os(macOS)
+        [.posixPermissions: 0o700]
+        #else
+        [.protectionKey: FileProtectionType.complete]
+        #endif
     }
 
     static func restore() throws -> HealthExport? {
@@ -34,11 +47,15 @@ struct HealthExport: Codable {
         let url = try Self.backupURL
         var directory = url.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
-                                                attributes: [.protectionKey: FileProtectionType.complete])
+                                                attributes: Self.directoryAttributes)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try directory.setResourceValues(values)
+        #if os(macOS)
+        try JSONEncoder().encode(self).write(to: url, options: .atomic)
+        #else
         try JSONEncoder().encode(self).write(to: url, options: [.atomic, .completeFileProtection])
+        #endif
     }
 
     static func remove() throws {
@@ -58,7 +75,7 @@ struct HealthExport: Codable {
         // 只读目标 XML 条目，归档成员名不会作为文件路径使用。
         var directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
-                                                attributes: [.protectionKey: FileProtectionType.complete])
+                                                attributes: directoryAttributes)
         defer { try? FileManager.default.removeItem(at: directory) }
         var values = URLResourceValues()
         values.isExcludedFromBackup = true

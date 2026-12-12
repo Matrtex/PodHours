@@ -1,0 +1,308 @@
+import Charts
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct PlatformReportView: View {
+    let device: DeviceStats
+    let anchor: Date
+    let modelOverride: String?
+    let product: HeadphoneCatalog.Product?
+    @State private var period = Period.month
+    @State private var exporting = false
+    @State private var exportDocument: ListeningCSV?
+    @State private var exportError: String?
+    @State private var customStart: Date
+    @State private var customEnd: Date
+    @State private var filteredReport: FilteredReport?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(device: DeviceStats, anchor: Date, modelOverride: String?, product: HeadphoneCatalog.Product?) {
+        self.device = device
+        self.anchor = anchor
+        self.modelOverride = modelOverride
+        self.product = product
+        let calendar = StatsEngine().calendar
+        let end = calendar.startOfDay(for: anchor)
+        _customEnd = State(initialValue: end)
+        _customStart = State(initialValue: calendar.date(byAdding: .day, value: -29, to: end) ?? end)
+    }
+
+    private enum Period: Int, CaseIterable, Identifiable {
+        case week = 7, month = 30, quarter = 90, year = 365, all = 0, custom = -1
+        var id: Int { rawValue }
+
+        var title: String {
+            switch self {
+            case .week: L10n.text("近 7 天")
+            case .month: L10n.text("近 30 天")
+            case .quarter: L10n.text("近 90 天")
+            case .year: L10n.text("近一年")
+            case .all: L10n.text("全部")
+            case .custom: L10n.text("自定义")
+            }
+        }
+    }
+
+    private struct TrendPoint: Identifiable {
+        let date: Date
+        let seconds: Double
+        var id: Date { date }
+    }
+
+    private struct ReportRequest: Hashable {
+        let deviceID: String
+        let range: Range<Date>
+    }
+
+    private struct FilteredReport {
+        let request: ReportRequest
+        let device: DeviceStats
+    }
+
+    var body: some View {
+        let request = selectedRange.map { ReportRequest(deviceID: device.id, range: $0) }
+        let report: DeviceStats? = request == nil ? device : filteredReport.flatMap { $0.request == request ? $0.device : nil }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(device.id.isEmpty ? L10n.text("全部耳机") : device.displayName)
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    if let first = report?.first, let last = report?.last {
+                        Text("\(displayDate(first)) – \(displayDate(last))")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let product {
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HeadphoneProductSpecifications(product: product)
+                        }
+                        .padding(.vertical, 8)
+                    } label: {
+                        Label(product.name, systemImage: product.symbol)
+                    }
+                } else if let modelOverride {
+                    Label(modelOverride == HeadphoneCatalog.unknownModel ? L10n.text("未知型号") : modelOverride,
+                          systemImage: "headphones")
+                        .foregroundStyle(.secondary)
+                }
+
+                ViewThatFits(in: .horizontal) {
+                    periodPicker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+                    periodPicker.pickerStyle(.menu)
+                }
+
+                if period == .custom {
+                    ViewThatFits(in: .horizontal) {
+                        HStack { customDates }.fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading) { customDates }
+                    }
+                }
+
+                if let report {
+                    if report.totalSeconds > 0 {
+                        summary(report)
+                        ListeningAnalysisButton(report: report)
+                            .buttonStyle(.bordered)
+                            .id(request)
+                            .id(device.id)
+                        trend(report)
+                        ListeningRhythmHeatmap(library: report.library)
+                        milestones(ListeningMilestones(dailyTotals: report.library.dailyTotals))
+                        breakdown(L10n.text("来源设备"), values: report.library.sourceTotals)
+                    } else {
+                        ContentUnavailableView(L10n.text("暂无统计"), systemImage: "chart.bar.xaxis")
+                    }
+                } else {
+                    ProgressView()
+                }
+            }
+            .padding(24)
+            .frame(maxWidth: 980, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .toolbar {
+            Button {
+                guard let report, report.totalSeconds > 0 else { return }
+                exportDocument = ListeningCSV(report: report)
+                exporting = true
+            } label: {
+                Label(L10n.text("导出每日汇总 CSV"), systemImage: "square.and.arrow.up")
+            }
+            .disabled((report?.totalSeconds ?? 0) == 0)
+        }
+        .task(id: request) {
+            guard let request else { return }
+            let result = await Task.detached(priority: .userInitiated) { [device] in
+                StatsEngine().report(for: device, in: request.range)
+            }.value
+            guard !Task.isCancelled else { return }
+            filteredReport = FilteredReport(request: request, device: result)
+        }
+        .fileExporter(isPresented: $exporting, document: exportDocument,
+                      contentType: .commaSeparatedText, defaultFilename: "PodsStats") { result in
+            if case .failure(let error) = result { exportError = error.localizedDescription }
+        }
+        .alert(L10n.text("导出每日汇总 CSV"), isPresented: Binding(
+            get: { exportError != nil },
+            set: { if !$0 { exportError = nil } }
+        )) {
+            Button(L10n.text("关闭")) { exportError = nil }
+        } message: {
+            Text(exportError ?? "")
+        }
+    }
+
+    private var periodPicker: some View {
+        Picker(L10n.text("日期范围"), selection: $period) {
+            ForEach(Period.allCases) { Text($0.title).tag($0) }
+        }
+    }
+
+    @ViewBuilder
+    private var customDates: some View {
+        DatePicker(L10n.text("起始日期"), selection: $customStart, in: ...customEnd, displayedComponents: .date)
+        DatePicker(L10n.text("结束日期"), selection: $customEnd, in: customStart..., displayedComponents: .date)
+    }
+
+    private var selectedRange: Range<Date>? {
+        guard period != .all else { return nil }
+        let calendar = StatsEngine().calendar
+        let lastDay = calendar.startOfDay(for: period == .custom ? customEnd : anchor)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: lastDay),
+              let start = period == .custom
+                ? calendar.startOfDay(for: customStart)
+                : calendar.date(byAdding: .day, value: 1 - period.rawValue, to: lastDay) else {
+            return nil
+        }
+        return start..<end
+    }
+
+    private func summary(_ report: DeviceStats) -> some View {
+        let metrics = [
+            (L10n.text("聆听时长"), duration(report.totalSeconds)),
+            (L10n.text("活跃天数"), report.activeDayCount.formatted()),
+            (L10n.text("日均时长"), duration(report.dailyAvgSeconds)),
+            (L10n.text("平均音量"), report.measuredSeconds > 0 ? String(format: "%.1f dB", report.avgDb) : "—")
+        ]
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 212 : 140))],
+                         alignment: .leading, spacing: 12) {
+            ForEach(metrics, id: \.0) { title, value in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.caption).foregroundStyle(.secondary)
+                    Text(value).font(.title2.weight(.semibold).monospacedDigit())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func trend(_ report: DeviceStats) -> some View {
+        let points = trendPoints(report)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.text("聆听趋势")).font(.headline)
+            Chart(points) { point in
+                BarMark(
+                    x: .value(L10n.text("日期范围"), point.date),
+                    y: .value(L10n.text("聆听时长"), point.seconds / 3600)
+                )
+                .foregroundStyle(Color.accentColor.gradient)
+                .accessibilityLabel(displayDate(point.date))
+                .accessibilityValue(duration(point.seconds))
+            }
+            .chartYAxisLabel("h")
+            .frame(height: 170)
+        }
+    }
+
+    private func trendPoints(_ report: DeviceStats) -> [TrendPoint] {
+        let date = DateFormatter()
+        date.calendar = Calendar(identifier: .gregorian)
+        date.locale = Locale(identifier: "en_US_POSIX")
+        let byMonth = period == .all || period == .year || report.library.dailyTotals.count > 120
+        date.dateFormat = byMonth ? "yyyy-MM" : "yyyy-MM-dd"
+        let values: [(String, Double)] = byMonth
+            ? report.monthly
+            : report.library.dailyTotals.sorted { $0.key < $1.key }
+        return values.compactMap { key, seconds in
+            date.date(from: key).map { TrendPoint(date: $0, seconds: seconds) }
+        }
+    }
+
+    private func milestones(_ milestones: ListeningMilestones) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(L10n.text("聆听里程碑")).font(.headline)
+            ForEach(milestones.upcoming) { next in
+                ProgressView(value: next.fraction) {
+                    Text(L10n.format("下一节点 · %@", milestoneTitle(next.kind)))
+                }
+            }
+            DisclosureGroup(L10n.format("已达成 %lld 项", Int64(milestones.achievements.count))) {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(milestones.achievements) { item in
+                        LabeledContent(milestoneTitle(item.kind), value: item.day)
+                    }
+                }
+                .padding(.vertical, 8)
+            }
+        }
+    }
+
+    private func milestoneTitle(_ kind: ListeningMilestones.Kind) -> String {
+        switch kind {
+        case .firstDay: L10n.text("首次聆听")
+        case .listeningHours(let hours): L10n.format("累计聆听 %lld 小时", Int64(hours))
+        case .activeDays(let days): L10n.format("活跃 %lld 天", Int64(days))
+        }
+    }
+
+    @ViewBuilder
+    private func breakdown(_ title: String, values: [String: Double]) -> some View {
+        if !values.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.headline)
+                let ordered = values.sorted { $0.value > $1.value }
+                ForEach(ordered, id: \.key) { name, seconds in
+                    LabeledContent(name, value: duration(seconds))
+                }
+            }
+        }
+    }
+
+    private func displayDate(_ date: Date) -> String {
+        date.formatted(.dateTime.year().month(.abbreviated).day().locale(L10n.locale))
+    }
+
+    private func duration(_ seconds: Double) -> String {
+        let seconds = Int(seconds.rounded())
+        if seconds >= 3600 { return "\(seconds / 3600) h \(seconds / 60 % 60) min" }
+        if seconds >= 60 { return "\(seconds / 60) min" }
+        return "\(seconds) s"
+    }
+}
+
+private struct ListeningCSV: FileDocument {
+    static let readableContentTypes: [UTType] = [.commaSeparatedText]
+    private let data: Data
+
+    init(report: DeviceStats) {
+        let rows = report.library.dailyTotals.sorted { $0.key < $1.key }.map { day, seconds in
+            "\(day),\(Int(seconds.rounded()))"
+        }
+        data = Data((["date,listening_seconds"] + rows).joined(separator: "\r\n").utf8)
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let contents = configuration.file.regularFileContents else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        data = contents
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}

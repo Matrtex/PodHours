@@ -1,4 +1,5 @@
 import CoreTransferable
+import Photos
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -118,6 +119,74 @@ struct ReportImage: Transferable {
     }
 }
 
+struct ReportPosterActions: View {
+    let image: ReportImage
+    let title: String
+    let preview: UIImage
+    @State private var saving = false
+    @State private var saveNotice: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            Button {
+                saving = true
+                Task { await saveToPhotos() }
+            } label: {
+                Group {
+                    if saving {
+                        ProgressView(L10n.text("正在保存…"))
+                    } else {
+                        Label(L10n.text("保存到相册"), systemImage: "arrow.down.to.line")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .listeningActionStyle()
+            .disabled(saving)
+            ShareLink(item: image, preview: SharePreview(title, image: Image(uiImage: preview))) {
+                Label(L10n.text("分享图片"), systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .listeningActionStyle(prominent: true)
+        }
+        .controlSize(.large)
+        .padding()
+        .background(.regularMaterial)
+        .alert(saveNotice ?? "", isPresented: Binding(
+            get: { saveNotice != nil },
+            set: { if !$0 { saveNotice = nil } }
+        )) {
+            Button(L10n.text("关闭"), role: .cancel) {}
+        }
+    }
+
+    @MainActor
+    private func saveToPhotos() async {
+        defer { saving = false }
+        // 从用户主动保存进入，只请求向照片图库添加文件的权限。
+        let status = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+        let access = status == .notDetermined ? await PHPhotoLibrary.requestAuthorization(for: .addOnly) : status
+        guard access == .authorized || access == .limited else {
+            saveNotice = L10n.text("未获准添加照片。请在系统设置中允许后重试。")
+            return
+        }
+        let data = image.data
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                let request = PHAssetCreationRequest.forAsset()
+                request.addResource(with: .photo, data: data, options: nil)
+            }
+            saveNotice = L10n.text("已保存到相册。")
+        } catch {
+            saveNotice = L10n.text("无法保存图片，请重试。")
+        }
+    }
+}
+
 private struct ReportCSV: Transferable {
     let data: Data
     static var transferRepresentation: some TransferRepresentation {
@@ -136,15 +205,16 @@ struct ShareReportView: View {
     @State private var hideDevice = true
     @State private var includesPersona = true
     @State private var language = L10n.language
-    @State private var image: ReportImage?
+    @State private var renderedCard: RenderedCard?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     private enum CardStyle: String, Identifiable, CaseIterable {
         case theme, blue, plum, ink
         var id: Self { self }
         var colors: [Color] {
             switch self {
-            case .theme: return [ListeningTheme.accent.opacity(0.85), Color(red: 0.04, green: 0.15, blue: 0.13)]
+            case .theme: return [ListeningTheme.accent.opacity(0.34), ListeningTheme.accent.opacity(0.12)]
             case .blue: return [Color(red: 0.12, green: 0.26, blue: 0.55), Color(red: 0.05, green: 0.12, blue: 0.25)]
             case .plum: return [Color(red: 0.36, green: 0.20, blue: 0.48), Color(red: 0.18, green: 0.10, blue: 0.24)]
             case .ink: return [Color(white: 0.24), Color(white: 0.07)]
@@ -170,10 +240,20 @@ struct ShareReportView: View {
         let hidesDevice: Bool
         let includesPersona: Bool
         let language: String
+        let colorScheme: ColorScheme
+    }
+
+    private struct RenderedCard {
+        let request: CardRequest
+        let image: ReportImage
+        let preview: UIImage
     }
 
     var body: some View {
-        NavigationStack {
+        let request = CardRequest(ratio: ratio, style: style, hidesDevice: hideDevice,
+                                  includesPersona: includesPersona, language: language, colorScheme: colorScheme)
+        let activeCard = renderedCard.flatMap { $0.request == request ? $0 : nil }
+        return NavigationStack {
             ListeningPage {
                 Picker(L10n.text("图片比例"), selection: $ratio) {
                     ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
@@ -192,8 +272,8 @@ struct ShareReportView: View {
                         Text(language.label).tag(language.code)
                     }
                 }
-                if let image, let preview = UIImage(data: image.data) {
-                    Image(uiImage: preview).resizable().scaledToFit()
+                if let activeCard {
+                    Image(uiImage: activeCard.preview).resizable().scaledToFit()
                         .frame(maxWidth: 340).frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .accessibilityLabel(L10n.text("分享卡预览"))
@@ -204,15 +284,8 @@ struct ShareReportView: View {
                 .listeningActionStyle()
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if let image, let preview = UIImage(data: image.data) {
-                    ShareLink(item: image, preview: SharePreview("PodsStats", image: Image(uiImage: preview))) {
-                        Label(L10n.text("分享或保存图片"), systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .listeningActionStyle(prominent: true)
-                    .controlSize(.large)
-                    .padding()
-                    .background(.regularMaterial)
+                if let activeCard {
+                    ReportPosterActions(image: activeCard.image, title: "PodsStats", preview: activeCard.preview)
                 }
             }
             .navigationTitle(L10n.text("分享报告"))
@@ -223,8 +296,8 @@ struct ShareReportView: View {
                 }
             }
         }
-        .task(id: CardRequest(ratio: ratio, style: style, hidesDevice: hideDevice, includesPersona: includesPersona, language: language)) {
-            renderImage()
+        .task(id: request) {
+            renderImage(for: request)
         }
     }
 
@@ -240,10 +313,10 @@ struct ShareReportView: View {
     }
 
     @MainActor
-    private func renderImage() {
-        let locale = Locale(identifier: language)
-        let headline = L10n.text(heading, language: language)
-        let persona = ListeningPersona(stats: lifetime, language: language)
+    private func renderImage(for request: CardRequest) {
+        let locale = Locale(identifier: request.language)
+        let headline = L10n.text(heading, language: request.language)
+        let persona = ListeningPersona(stats: lifetime, language: request.language)
         let range = [report.first, report.last].compactMap { $0 }.map {
             $0.formatted(.dateTime.year().month(.abbreviated).day().locale(locale))
         }.joined(separator: " – ")
@@ -253,26 +326,38 @@ struct ShareReportView: View {
             Text(headline).font(.title2.weight(.semibold))
             Text(Fmt.hm(report.totalSeconds))
                 .font(.system(size: 46, weight: .bold, design: .rounded)).minimumScaleFactor(0.55).lineLimit(1)
-            if !hideDevice { Text(title).font(.headline).lineLimit(1) }
+            if !request.hidesDevice { Text(title).font(.headline).lineLimit(1) }
             Text(range).font(.footnote).foregroundStyle(.white.opacity(0.8))
-            if includesPersona {
+            if request.includesPersona {
                 Text(persona.title).font(.footnote.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.9))
             }
             Spacer()
             HStack(spacing: 22) {
-                stat(L10n.text("佩戴次数", language: language), "\(report.sessionCount)")
-                stat(L10n.text("活跃天数", language: language), "\(report.activeDayCount)")
-                stat(L10n.text("平均音量", language: language), String(format: "%.1f dB", report.avgDb))
+                stat(L10n.text("佩戴次数", language: request.language), "\(report.sessionCount)")
+                stat(L10n.text("活跃天数", language: request.language), "\(report.activeDayCount)")
+                stat(L10n.text("平均音量", language: request.language), String(format: "%.1f dB", report.avgDb))
             }
         }
         .padding(28)
-        .frame(width: 360, height: ratio.height, alignment: .leading)
+        .frame(width: 360, height: request.ratio.height, alignment: .leading)
         .foregroundStyle(.white)
-        .background(LinearGradient(colors: style.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-        let renderer = ImageRenderer(content: card.environment(\.dynamicTypeSize, .large))
+        .background {
+            ZStack {
+                Color(white: 0.055)
+                LinearGradient(colors: request.style.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
+        let renderer = ImageRenderer(content: card
+            .environment(\.locale, locale)
+            .environment(\.layoutDirection, L10n.isRightToLeft(request.language) ? .rightToLeft : .leftToRight)
+            .environment(\.colorScheme, request.colorScheme)
+            .environment(\.dynamicTypeSize, .large))
         renderer.scale = 3
-        image = renderer.uiImage?.pngData().map(ReportImage.init(data:))
+        guard !Task.isCancelled,
+              let preview = renderer.uiImage, let data = preview.pngData() else { return }
+        // 只展示与当前选项匹配的图片，切换隐私选项时不会分享上一张海报。
+        renderedCard = RenderedCard(request: request, image: ReportImage(data: data), preview: preview)
     }
 
     private func stat(_ label: String, _ value: String) -> some View {

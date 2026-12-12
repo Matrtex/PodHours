@@ -1,0 +1,204 @@
+AirPods 1|A1523/A1722/0x2002/AirPods (1st generation)
+AirPods 2|A2032/A2031/0x200f/AirPods (2nd generation)
+AirPods 3|A2565/A2564/0x2013/AirPods (3rd generation)
+AirPods 4|A3053/A3050/A3054/0x2019/AirPods (4th generation)
+AirPods 4 (ANC)|A3056/A3055/A3057/0x201b/AirPods 4 with Active Noise Cancellation
+AirPods 5|A3531/A3532/A3533
+AirPods 5 with Wireless Charging Case|A3439/A3440/A3441
+AirPods Pro 1|A2084/A2083/0x200e/AirPods Pro (1st generation)
+AirPods Pro 2 (Lightning)|A2931/A2699/A2698/0x2014/AirPods Pro (2nd generation) Lightning
+AirPods Pro 2 (USB-C)|A3047/A3048/A3049/0x2024/AirPods Pro (2nd generation) USB-C
+AirPods Pro 3|A3063/A3064/A3065/0x2027/AirPods Pro (3rd generation)
+AirPods Max (Lightning)|A2096/0x200a/AirPods Max (1st generation) Lightning
+AirPods Max (USB-C)|A3184/0x201f/AirPods Max (1st generation) USB-C
+AirPods Max 2|A3454/0x202d/AirPods Max (2nd generation)
+Powerbeats 3|0x2003/Powerbeats3 Wireless
+Powerbeats Pro|0x200b
+Powerbeats 4|0x200d
+Beats Fit Pro|0x2012
+Beats Solo 3|0x2006/Solo3 Wireless
+Beats Solo Pro|0x200c
+Beats Studio Buds|0x2011
+Beats Studio 3|0x2009/Studio3 Wireless
+Beats Solo 4|0x2025
+Beats Solo Buds|0x2026
+Sony WH-1000XM3|WH-1000XM3
+Sony WH-1000XM4|WH-1000XM4
+Sony WH-1000XM5|WH-1000XM5
+Sony WH-1000XM6|WH-1000XM6
+Sony WF-1000XM3|WF-1000XM3
+Sony WF-1000XM4|WF-1000XM4
+Sony WF-1000XM5|WF-1000XM5
+Sony WF-1000XM6|WF-1000XM6
+Sony WH-CH720N|WH-CH720N
+Sony WH-CH520|WH-CH520
+Sony WF-C710N|WF-C710N
+Sony WF-C700N|WF-C700N
+Sony WF-C510|WF-C510
+Bose QuietComfort Ultra|QuietComfort Ultra Headphones/Bose QuietComfort Ultra Headphones
+Bose QuietComfort Ultra Earbuds|QuietComfort Ultra Earbuds
+Bose QuietComfort 45|QuietComfort 45/QC45
+Bose QuietComfort 35 II|QuietComfort 35 II/QC35 II
+Bose Ultra Open Earbuds|Ultra Open Earbuds
+Galaxy Buds2 Pro|SM-R510/Samsung Galaxy Buds2 Pro
+Galaxy Buds3|SM-R530/Samsung Galaxy Buds3
+Galaxy Buds3 Pro|SM-R630/Samsung Galaxy Buds3 Pro
+Galaxy Buds FE|SM-R400/Samsung Galaxy Buds FE
+Pixel Buds A-Series|Google Pixel Buds A-Series
+Pixel Buds Pro|Google Pixel Buds Pro
+Pixel Buds Pro 2|Google Pixel Buds Pro 2
+Sennheiser Momentum 4|MOMENTUM 4 Wireless/Sennheiser MOMENTUM 4 Wireless
+Sennheiser ACCENTUM|ACCENTUM Wireless/Sennheiser ACCENTUM Wireless
+Sennheiser ACCENTUM Plus|ACCENTUM Plus Wireless/Sennheiser ACCENTUM Plus Wireless
+Soundcore Liberty 4 NC|Liberty 4 NC
+Soundcore Space Q45|Space Q45
+Soundcore Space A40|Space A40
+Shokz OpenRun Pro 2|OpenRun Pro 2
+Shokz OpenRun Pro|OpenRun Pro
+Shokz OpenRun|OpenRun
+Shokz OpenFit Air|OpenFit Air
+Shokz OpenFit|OpenFit
+Shokz OpenMove|OpenMove
+Technics EAH-AZ80|EAH-AZ80
+Technics EAH-AZ100|EAH-AZ100
+Technics EAH-AZ60M2|EAH-AZ60M2
+Bowers & Wilkins Px7 S2|B&W Px7 S2
+Bowers & Wilkins Px7 S2e|B&W Px7 S2e
+Bowers & Wilkins Px7 S3|B&W Px7 S3
+Bowers & Wilkins Px8|B&W Px8
+Volvo EX90 - Bowers & Wilkins High Fidelity Audio|Volvo EX90 B&W/沃尔沃 EX90 宝华韦健
+Volvo XC90 - Bowers & Wilkins Premium Sound|Volvo XC90 B&W/Volvo XC90 Bowers & Wilkins High-End Sound/沃尔沃 XC90 宝华韦健
+Volvo XC90 - Harman Kardon Premium Sound|Volvo XC90 Harman Kardon/沃尔沃 XC90 哈曼卡顿
+Volvo XC90 - High Performance Sound|沃尔沃 XC90 高性能音响
+Volvo EX30 - Harman Kardon Premium Sound|Volvo EX30 Harman Kardon/沃尔沃 EX30 哈曼卡顿
+BMW iX - Bowers & Wilkins Diamond Surround|BMW iX B&W Diamond/宝马 iX 宝华韦健钻石
+BMW iX - Harman Kardon Surround|BMW iX Harman Kardon/宝马 iX 哈曼卡顿
+BMW 7 Series - Bowers & Wilkins Diamond Surround|BMW 7 Series B&W Diamond/宝马 7系 宝华韦健钻石
+BMW i7 - Bowers & Wilkins Diamond Surround|BMW i7 B&W Diamond/宝马 i7 宝华韦健钻石
+Mercedes-Benz S-Class - Burmester 3D Surround|Mercedes S-Class Burmester 3D/奔驰 S级 柏林之声 3D
+Mercedes-Benz S-Class - Burmester High-End 4D Surround|Mercedes S-Class Burmester 4D/奔驰 S级 柏林之声 4D
+Audi Q8 - Bang & Olufsen Advanced 3D Sound|Audi Q8 B&O Advanced/奥迪 Q8 B&O 3D
+Porsche Taycan - Sound Package Plus|Taycan Sound Package Plus/保时捷 Taycan 基础音响
+Porsche Taycan - Bose Surround|Taycan Bose/保时捷 Taycan Bose
+Porsche Taycan - Burmester 3D High-End Surround|Taycan Burmester 3D/保时捷 Taycan 柏林之声
+Lexus ES - Mark Levinson PurePlay|Lexus ES Mark Levinson/雷克萨斯 ES 马克莱文森
+Lexus RX - Mark Levinson Premium Surround|Lexus RX Mark Levinson/雷克萨斯 RX 马克莱文森
+Lexus LS - Mark Levinson Reference|Lexus LS Mark Levinson/雷克萨斯 LS 马克莱文森
+Toyota Camry - JBL Premium Audio|Camry JBL/丰田 凯美瑞 JBL
+Hyundai IONIQ 5 - Bose Premium Audio|IONIQ 5 Bose/现代 IONIQ 5 Bose
+Hyundai IONIQ 6 - Bose Premium Audio|IONIQ 6 Bose/现代 IONIQ 6 Bose
+Hyundai IONIQ 5 N - Bose Premium Audio|IONIQ 5 N Bose/现代 IONIQ 5 N Bose
+Kia EV6 - Meridian Premium Audio|Kia EV6 Meridian/起亚 EV6 英国之宝
+Ford Mustang Mach-E - Bang & Olufsen Sound System|Mustang Mach-E B&O/福特 Mustang Mach-E B&O
+Mazda CX-5 - Bose Audio|Mazda CX5 Bose/马自达 CX-5 Bose
+Subaru Outback - Harman Kardon Audio|Outback Harman Kardon/斯巴鲁 傲虎 哈曼卡顿
+Subaru Crosstrek - Harman Kardon Audio|Crosstrek Harman Kardon/斯巴鲁 旭豹 哈曼卡顿
+Volkswagen Golf - Harman Kardon Premium Sound|VW Golf Harman Kardon/大众 高尔夫 哈曼卡顿
+Volkswagen Tiguan - Harman Kardon Premium Sound|VW Tiguan Harman Kardon/大众 Tiguan 哈曼卡顿
+Polestar 2 - High-performance Audio|极星 2 高性能音响
+Polestar 2 - Harman Kardon Premium Sound|Polestar 2 Harman Kardon/极星 2 哈曼卡顿
+Polestar 2 - Bowers & Wilkins for Polestar|Polestar 2 B&W/极星 2 宝华韦健
+Polestar 3 - High-performance Audio|极星 3 高性能音响
+Polestar 3 - Bowers & Wilkins for Polestar|Polestar 3 B&W/极星 3 宝华韦健
+Rivian R1S - Rivian Premium Audio|Rivian R1S Premium Audio
+Tesla Model Y - Tesla Audio|Model Y Tesla Audio/特斯拉 Model Y 车载音响
+Tesla Model Y L - Tesla Audio|Model Y L Tesla Audio/特斯拉 Model Y L 车载音响
+BYD Seal - Dynaudio Confidence|BYD Seal Dynaudio/比亚迪 海豹 丹拿
+BYD Sealion 7 - Dynaudio Audio|BYD Sealion 7 Dynaudio/比亚迪 海狮07 EV 丹拿
+BYD Seal 07 EV - Dynaudio Audio|比亚迪 海豹07 EV 丹拿
+BYD Seal 07 DM-i - Dynaudio Audio|比亚迪 海豹07 DM-i 丹拿
+BYD Sealion 07 DM-i - Dynaudio Audio|比亚迪 海狮07 DM-i 丹拿
+BYD Han EV - Dynaudio Audio|比亚迪 汉 EV 丹拿
+BYD Song L EV - Dynaudio Audio|比亚迪 宋 L EV 丹拿
+XPENG G9 - Dynaudio Confidence Xopera|XPENG G9 Dynaudio/小鹏 G9 丹拿
+Xiaomi SU7 Founders Edition - 25-speaker Audio|小米 SU7 创始版 25 扬声器
+Xiaomi SU7 Ultra - 25-speaker Audio|小米 SU7 Ultra 25 扬声器
+Xiaomi YU7 - 25-speaker Premium Audio|小米 YU7 25 扬声器
+NIO ET7 - 7.1.4 Immersive Sound|NIO ET7 Dolby Atmos/蔚来 ET7 7.1.4 音响
+NIO ES7 - 7.1.4 Immersive Sound|NIO EL7 7.1.4 Immersive Sound/蔚来 ES7 7.1.4 音响
+NIO EL8 - 7.1.4 Immersive Sound|NIO EL8 Dolby Atmos
+Li Auto L9 - 21-speaker Dolby Atmos Audio|理想 L9 21 扬声器
+Sony XAV-AX1000|XAV-AX1000
+Sony XAV-AX3200|XAV-AX3200
+Sony XAV-AX4000|XAV-AX4000
+Sony XAV-AX6000|XAV-AX6000
+Sony XAV-AX8500|XAV-AX8500
+Sony XAV-9000ES|XAV-9000ES
+Sony XAV-9500ES|XAV-9500ES
+Kenwood DMX709S|DMX709S
+Kenwood DMX809S|DMX809S
+Kenwood DMX908S|DMX908S
+Kenwood DMX958XR|DMX958XR
+Kenwood DMX9708S|DMX9708S
+Alpine iLX-507|iLX-507
+Alpine iLX-F509|iLX-F509/Alpine Halo9 iLX-F509
+Alpine iLX-F511|iLX-F511/Alpine Halo11 iLX-F511
+Pioneer DMH-WT8600NEX|DMH-WT8600NEX
+Pioneer DMH-4660NEX|DMH-4660NEX
+CarPlay Audio|CarPlay/Apple CarPlay
+Android Auto Audio|Android Auto
+Bluetooth Car Audio|Car Bluetooth/车载蓝牙
+Wired Car Audio|Car AUX/有线车载音频
+HomePod (1st Generation)|Apple HomePod (1st Generation)/HomePod 1
+HomePod (2nd Generation)|Apple HomePod (2nd Generation)/HomePod 2
+HomePod mini|Apple HomePod mini
+Beats Pill (2024)|Beats Pill 2024
+Google Nest Audio|Nest Audio
+Google Nest Mini|Nest Mini
+Google Nest Hub (2nd Gen)|Nest Hub (2nd Gen)
+Google Nest Hub Max|Nest Hub Max
+Xiaomi Sound Pocket|小米蓝牙音箱 Pocket
+Xiaomi Sound Outdoor|小米蓝牙音箱 Outdoor
+Sony BRAVIA Theatre Bar 7|HT-A7100/Sony HT-A7100/Sony BRAVIA Theater Bar 7
+Sony BRAVIA Theatre Bar 8|HT-A8000/Sony HT-A8000/Sony BRAVIA Theater Bar 8
+Sony BRAVIA Theatre Bar 9|HT-A9000/Sony HT-A9000/Sony BRAVIA Theater Bar 9
+Sony BRAVIA Theatre Quad|HT-A9M2/Sony HT-A9M2/Sony BRAVIA Theater Quad
+Samsung HW-Q990D|HW-Q990D/Q990D
+Samsung HW-Q990F|HW-Q990F/Q990F
+Yamaha SR-C20A|SR-C20A
+Yamaha YAS-209|YAS-209
+Sony CRE-C10|CRE-C10
+Sony CRE-C20|CRE-C20
+Sony CRE-E10|CRE-E10
+Jabra Enhance Select 50|Enhance Select 50
+Jabra Enhance Select 50R|Enhance Select 50R
+Jabra Enhance Select 100|Enhance Select 100
+Jabra Enhance Select 200|Enhance Select 200
+Jabra Enhance Select 300|Enhance Select 300
+Jabra Enhance Select 500|Enhance Select 500
+Jabra Enhance Select 700|Enhance Select 700
+Phonak Audeo Sphere Infinio|Phonak Audéo I Sphere/Audeo I Sphere
+Phonak Audeo EON Sphere|Phonak Audéo E Sphere/Audeo E Sphere
+Phonak Audeo Lumity|Phonak Audéo L
+Phonak Audeo Paradise|Phonak Audéo P
+Hearing Device|Hearing Aid/助听设备/助听器
+Bluetooth Speaker|蓝牙音箱
+Wi-Fi Speaker|无线网络音箱
+Powered Desktop Speakers|桌面有源音箱
+Studio Monitor Speakers|录音室监听音箱
+TV Soundbar|Soundbar/回音壁
+Home Theater Speakers|家庭影院音箱
+TV Speakers|Television Speakers/电视扬声器
+Monitor Speakers|Display Speakers/显示器扬声器
+AV Receiver|AVR/AV 功放
+Stereo Amplifier|立体声功放
+Network Audio Receiver|网络音频接收器
+USB Audio|USB Audio Device/USB DAC/USB 音频/USB 解码器
+HDMI Audio|HDMI Audio Output/HDMI 音频
+DisplayPort Audio|DisplayPort Audio Output/DisplayPort 音频
+Optical Audio|TOSLINK/光纤数字音频
+Coaxial Digital Audio|Coaxial SPDIF/同轴数字音频
+AirPlay Audio|AirPlay/隔空播放
+Bluetooth Audio|Bluetooth Audio Output/蓝牙音频
+Analog Line Out|Line Out/AUX Out/模拟音频输出
+Built-in Speakers|Internal Speakers/内置扬声器
+Built-in Receiver|Earpiece/内置听筒
+Built-in Headphone Jack|Headphone Jack/耳机插孔
+Phone Speakers|手机扬声器
+Tablet Speakers|平板扬声器
+Computer Speakers|电脑扬声器
+Headset Built-in Speakers|头显内置扬声器
+iPhone Speakers|iPhone Speaker/iPhone 扬声器
+iPad Speakers|iPad Speaker/iPad 扬声器
+Mac Built-in Speakers|Mac Speakers/Mac 内置扬声器
+Apple Vision Pro Audio Pods|Vision Pro Audio Pods/Apple Vision Pro 扬声器
