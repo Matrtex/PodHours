@@ -11,7 +11,7 @@ import zlib
 SIZE = 1024
 PREVIEW_SIZE = 144
 PALETTES = {
-    "ocean": ((10, 105, 100), (19, 46, 98)),
+    "ocean": ((11, 134, 134), (17, 54, 100)),
     "jade": ((8, 74, 60), (30, 145, 111)),
     "ink": ((16, 21, 23), (60, 74, 79)),
     "plum": ((73, 42, 108), (149, 92, 171)),
@@ -60,12 +60,18 @@ def shape_rows(size):
 
 def render(out_path, colors, size=SIZE):
     raw = bytearray()
+    is_tinted = colors == PALETTES["tinted"]
+    # 共享主图案。高光沿耳罩与背景上缘过渡，单色图标保留纯灰阶以便系统着色。
     for y, spans in enumerate(shape_rows(size)):
-        raw.append(0)  # filter: none
-        background = lerp(*colors, y / size)
-        reflection = lerp((255, 255, 255), colors[0], 0.16 + y / size * 0.25)
-        waveform = lerp(reflection, colors[1], 0.28)
-        if colors == PALETTES["tinted"]:
+        raw.append(0)
+        height = y / size
+        background = lerp(*colors, height ** 0.72)
+        gloss = max(0, 1 - abs(height - 0.12) / 0.23)
+        background = lerp(background, (216, 249, 255), gloss ** 2 * (0 if is_tinted else 0.19))
+        mark_height = (height - 0.23) / 0.53
+        reflection = lerp((250, 255, 255), colors[0], max(0, min(0.32, mark_height * 0.32)))
+        waveform = lerp(reflection, colors[0], 0.19)
+        if is_tinted:
             reflection = (255, 255, 255)
             waveform = (198, 198, 198)
         shades = (bytes(background), bytes(reflection), bytes(waveform))

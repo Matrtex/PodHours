@@ -8,6 +8,7 @@ import AppKit
 
 /// 冬季三大独立效果的存储键与历史开关迁移。
 enum WinterPreferences {
+    static let defaultEnabled = true
     static let snowfallKey = "preferences.winterSnowfall"
     static let frostKey = "preferences.winterFrost"
     static let snowCapKey = "preferences.winterSnowCap"
@@ -16,11 +17,13 @@ enum WinterPreferences {
 
     static func migrateIfNeeded() {
         let defaults = UserDefaults.standard
-        guard defaults.object(forKey: snowfallKey) == nil,
-              defaults.bool(forKey: legacySceneKey) else { return }
-        defaults.set(true, forKey: snowfallKey)
-        defaults.set(true, forKey: frostKey)
-        defaults.set(true, forKey: snowCapKey)
+        if defaults.object(forKey: snowfallKey) == nil,
+           defaults.object(forKey: legacySceneKey) != nil {
+            let enabled = defaults.bool(forKey: legacySceneKey)
+            defaults.set(enabled, forKey: snowfallKey)
+            defaults.set(enabled, forKey: frostKey)
+            defaults.set(enabled, forKey: snowCapKey)
+        }
     }
 }
 
@@ -111,16 +114,19 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
 
     var palette: Palette {
         switch self {
-        case .system, .light, .dark, .aurora:
+        case .system, .light, .dark:
             return Palette(
                 lightBg: 0xeef3f6, darkBg: 0x0b0f14,
                 lightSurface: 0xffffff, darkSurface: 0x161b22,
                 lightBorder: 0xd4dde2, darkBorder: 0x2d3540,
                 lightText: 0x101f22, darkText: 0xf3f6fa,
                 lightSecondary: 0x4b5e63, darkSecondary: 0x9aa7b8,
-                lightAccent: self == .aurora ? 0x0c7b6d : 0x087a69,
+                lightAccent: 0x087a69,
                 darkAccent: 0x7ce8d3
             )
+        case .aurora:
+            return .fixedDark(bg: 0x0b1224, surface: 0x142036, border: 0x344963,
+                              text: 0xf1fbff, secondary: 0xa7bcd3, accent: 0x78edd3)
         case .frost:
             return .fixedLight(bg: 0xebf3fb, surface: 0xffffff, border: 0xc8ddf2,
                                text: 0x0f2030, secondary: 0x486178, accent: 0x0f76d4)
@@ -207,92 +213,115 @@ struct WinterFrostOverlay: View {
 
     var body: some View {
         let isDark = colorScheme == .dark
-        let iceTint = isDark ? Color(red: 0.72, green: 0.90, blue: 1.0) : Color(red: 0.36, green: 0.68, blue: 0.96)
-        let crystalTint = isDark ? Color.white : Color(red: 0.88, green: 0.96, blue: 1.0)
+        let frostFog = isDark ? Color(red: 0.94, green: 0.97, blue: 1.0) : Color(red: 0.48, green: 0.74, blue: 0.96)
+        let crystalTint = isDark ? Color.white : Color(red: 0.72, green: 0.88, blue: 1.0)
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
         Canvas { graphics, size in
             guard size.width > 12, size.height > 12 else { return }
-
-            // 右上角冷霜渐变底晕
-            graphics.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .radialGradient(
-                    Gradient(colors: [iceTint.opacity(isDark ? 0.24 : 0.16), .clear]),
-                    center: CGPoint(x: size.width, y: 0),
-                    startRadius: 2,
-                    endRadius: min(size.width * 0.55, 160)
-                )
-            )
-            // 左上角副冷霜
-            graphics.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .radialGradient(
-                    Gradient(colors: [iceTint.opacity(isDark ? 0.16 : 0.11), .clear]),
-                    center: .zero,
-                    startRadius: 2,
-                    endRadius: min(size.width * 0.42, 120)
-                )
-            )
-
-            // 结晶分支几何
-            var branches = Path()
             let w = size.width
             let h = size.height
-            let s = min(1.0, max(0.55, min(w, h) / 140))
 
-            // 右上角针状结晶簇
-            let trRays: [(CGPoint, CGPoint)] = [
-                (CGPoint(x: w - 3, y: 3), CGPoint(x: w - 38 * s, y: 36 * s)),
-                (CGPoint(x: w - 18 * s, y: 17 * s), CGPoint(x: w - 23 * s, y: 33 * s)),
-                (CGPoint(x: w - 24 * s, y: 23 * s), CGPoint(x: w - 38 * s, y: 20 * s)),
-                (CGPoint(x: w - 4, y: 22 * s), CGPoint(x: w - 44 * s, y: 52 * s)),
-                (CGPoint(x: w - 20 * s, y: 34 * s), CGPoint(x: w - 26 * s, y: 49 * s)),
-                (CGPoint(x: w - 18 * s, y: 3), CGPoint(x: w - 54 * s, y: 24 * s)),
-                (CGPoint(x: w - 34 * s, y: 12 * s), CGPoint(x: w - 42 * s, y: 4)),
-                (CGPoint(x: w - 3, y: min(h - 6, 46 * s)), CGPoint(x: w - 28 * s, y: min(h - 4, 72 * s)))
-            ]
-            for (from, to) in trRays {
-                branches.move(to: from)
-                branches.addLine(to: to)
+            // 仅在四边角落极窄内沿形成柔和白霜雾，中间内容区保持通透
+            graphics.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .radialGradient(
+                    Gradient(colors: [frostFog.opacity(isDark ? 0.15 : 0.18), .clear]),
+                    center: CGPoint(x: w, y: min(h * 0.22, 24)),
+                    startRadius: 1,
+                    endRadius: min(w * 0.26, 76)
+                )
+            )
+            graphics.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .radialGradient(
+                    Gradient(colors: [frostFog.opacity(isDark ? 0.13 : 0.16), .clear]),
+                    center: CGPoint(x: w, y: max(h - 24, h * 0.78)),
+                    startRadius: 1,
+                    endRadius: min(w * 0.24, 72)
+                )
+            )
+            graphics.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .radialGradient(
+                    Gradient(colors: [frostFog.opacity(isDark ? 0.11 : 0.14), .clear]),
+                    center: CGPoint(x: 0, y: max(h - 20, h * 0.82)),
+                    startRadius: 1,
+                    endRadius: min(w * 0.20, 64)
+                )
+            )
+
+            // 确定性伪随机生成紧贴四周边框的多角度交叉短冰丝与大量微粒霜尘
+            func hash(_ seed: Int) -> CGFloat {
+                let x = sin(Double(seed) * 12.9898 + 78.233) * 43758.5453
+                return CGFloat(x - floor(x))
             }
 
-            // 左上角结晶分支
-            let tlRays: [(CGPoint, CGPoint)] = [
-                (CGPoint(x: 4, y: 4), CGPoint(x: 30 * s, y: 28 * s)),
-                (CGPoint(x: 16 * s, y: 15 * s), CGPoint(x: 28 * s, y: 11 * s)),
-                (CGPoint(x: 4, y: 22 * s), CGPoint(x: 26 * s, y: 38 * s)),
-                (CGPoint(x: 18 * s, y: 4), CGPoint(x: 40 * s, y: 18 * s))
+            var branches = Path()
+            let cornerSpots: [(CGFloat, CGFloat, CGFloat, Int)] = [
+                (w - 10, 10, .pi * 0.82, 16),
+                (w - 10, h - 10, -.pi * 0.82, 15),
+                (w - 6, h * 0.5, .pi, 8),
+                (10, h - 10, -.pi * 0.18, 12),
+                (10, 10, .pi * 0.22, 8)
             ]
-            for (from, to) in tlRays {
-                branches.move(to: from)
-                branches.addLine(to: to)
+
+            var seed = 101
+            for (cx, cy, baseAngle, count) in cornerSpots {
+                for _ in 0..<count {
+                    seed += 1
+                    let x0 = max(1, min(w - 1, cx + (hash(seed) - 0.5) * 24))
+                    seed += 1
+                    let y0 = max(1, min(h - 1, cy + (hash(seed) - 0.5) * min(22, h * 0.42)))
+                    seed += 1
+                    let ang = baseAngle + (hash(seed) - 0.5) * 1.7
+                    seed += 1
+                    let len: CGFloat = 4 + hash(seed) * 9
+                    let x1 = max(1, min(w - 1, x0 + cos(ang) * len))
+                    let y1 = max(1, min(h - 1, y0 + sin(ang) * len))
+                    branches.move(to: CGPoint(x: x0, y: y0))
+                    branches.addLine(to: CGPoint(x: x1, y: y1))
+                    if hash(seed + 7) < 0.55 {
+                        let mx = (x0 + x1) * 0.5
+                        let my = (y0 + y1) * 0.5
+                        let bAng = ang + (hash(seed + 11) > 0.5 ? 0.8 : -0.8)
+                        let bLen = len * 0.48
+                        branches.move(to: CGPoint(x: mx, y: my))
+                        branches.addLine(to: CGPoint(
+                            x: max(1, min(w - 1, mx + cos(bAng) * bLen)),
+                            y: max(1, min(h - 1, my + sin(bAng) * bLen))
+                        ))
+                    }
+                }
             }
 
-            // 左下角微霜纹
-            let blRays: [(CGPoint, CGPoint)] = [
-                (CGPoint(x: 4, y: h - 4), CGPoint(x: 26 * s, y: h - 26 * s)),
-                (CGPoint(x: 14 * s, y: h - 14 * s), CGPoint(x: 26 * s, y: h - 10 * s))
-            ]
-            for (from, to) in blRays {
-                branches.move(to: from)
-                branches.addLine(to: to)
-            }
+            graphics.stroke(branches, with: .color(crystalTint.opacity(isDark ? 0.32 : 0.50)),
+                            style: StrokeStyle(lineWidth: 0.50, lineCap: .round))
 
-            graphics.stroke(branches, with: .color(crystalTint.opacity(isDark ? 0.34 : 0.55)),
-                            style: StrokeStyle(lineWidth: 0.9, lineCap: .round))
-
-            // 边角碎雪微尘点
-            let specks: [(CGFloat, CGFloat, CGFloat)] = [
-                (w - 10, 12, 1.1), (w - 22, 9, 0.8), (w - 14, 30, 1.0), (w - 30, 36, 0.85),
-                (w - 44, 14, 0.75), (w - 9, 54, 0.9), (w - 22, 64, 0.7),
-                (12, 12, 1.0), (24, 9, 0.75), (10, 30, 0.85),
-                (14, h - 12, 0.85), (w - 16, h - 12, 0.8)
-            ]
-            for (dx, dy, r) in specks where dx > 0 && dy > 0 && dx < w && dy < h {
+            // 沿右侧边与左下角散落的 140 颗高密度微粒雪尘
+            let rightBand = min(w * 0.18, 72)
+            let leftBand = min(w * 0.14, 56)
+            for idx in 0..<95 {
+                let rx = hash(idx * 3 + 1)
+                let x = w - (rx * rx) * rightBand
+                let y = hash(idx * 3 + 2) * h
+                let r: CGFloat = 0.32 + hash(idx * 3 + 3) * 0.48
+                let fade = max(0.18, 1.0 - (w - x) / max(1, rightBand) * 0.84)
                 graphics.fill(
-                    Path(ellipseIn: CGRect(x: dx - r, y: dy - r, width: r * 2, height: r * 2)),
-                    with: .color(crystalTint.opacity(isDark ? 0.52 : 0.72))
+                    Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                    with: .color(crystalTint.opacity((isDark ? 0.52 : 0.65) * fade))
+                )
+            }
+            for idx in 100..<148 {
+                let rx = hash(idx * 3 + 1)
+                let x = (rx * rx) * leftBand
+                let ry = hash(idx * 3 + 2)
+                let y = h - (ry * ry) * min(h * 0.85, 64)
+                let r: CGFloat = 0.32 + hash(idx * 3 + 3) * 0.45
+                let fade = max(0.18, 1.0 - x / max(1, leftBand) * 0.84)
+                graphics.fill(
+                    Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                    with: .color(crystalTint.opacity((isDark ? 0.46 : 0.58) * fade))
                 )
             }
         }
@@ -301,14 +330,14 @@ struct WinterFrostOverlay: View {
             shape.strokeBorder(
                 LinearGradient(
                     colors: [
-                        Color.white.opacity(isDark ? 0.42 : 0.88),
-                        iceTint.opacity(isDark ? 0.34 : 0.45),
-                        iceTint.opacity(0.14)
+                        Color.white.opacity(isDark ? 0.44 : 0.88),
+                        Color.white.opacity(isDark ? 0.14 : 0.42),
+                        Color.white.opacity(isDark ? 0.36 : 0.78)
                     ],
                     startPoint: .topTrailing,
                     endPoint: .bottomLeading
                 ),
-                lineWidth: 1.1
+                lineWidth: 1.0
             )
         }
         .allowsHitTesting(false)
@@ -319,7 +348,7 @@ struct WinterFrostOverlay: View {
 /// 贴合圆角容器顶边的起伏积雪帽，还原输入框和玻璃卡片积雪质感。
 struct WinterSnowCapOverlay: View {
     let cornerRadius: CGFloat
-    var height: CGFloat = 13
+    var height: CGFloat = 9
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -327,44 +356,43 @@ struct WinterSnowCapOverlay: View {
         GeometryReader { geo in
             let w = geo.size.width
             if w > 24 {
-                let inset = min(cornerRadius * 0.42, 10)
-                let snowTop = isDark ? Color.white : Color(red: 0.98, green: 0.995, blue: 1.0)
-                let snowMid = Color(red: 0.89, green: 0.96, blue: 1.0)
-                let snowShadow = Color(red: 0.62, green: 0.82, blue: 0.98)
+                let inset = min(cornerRadius * 0.36, 9)
+                let snowTop = isDark ? Color.white : Color(red: 0.985, green: 0.995, blue: 1.0)
+                let snowMid = Color(red: 0.91, green: 0.96, blue: 1.0)
+                let snowShadow = Color(red: 0.68, green: 0.85, blue: 0.98)
 
                 ZStack(alignment: .top) {
                     Canvas { graphics, size in
                         let span = size.width - inset * 2
                         guard span > 12 else { return }
-                        let x0 = inset
-                        let x1 = size.width - inset
+                        let h = size.height
+                        let segs = max(14, Int(span / 22))
+                        var pts: [CGPoint] = []
+                        for i in 0...segs {
+                            let t = CGFloat(i) / CGFloat(segs)
+                            let x = inset + span * t
+                            let edge = min(CGFloat(i) / 2.2, CGFloat(segs - i) / 2.2, 1.0)
+                            let wave = 0.22 * sin(CGFloat(i) * 1.4) + 0.14 * cos(CGFloat(i) * 2.5)
+                            let y = h * (0.78 - edge * (0.56 + wave))
+                            pts.append(CGPoint(x: x, y: max(h * 0.08, min(h * 0.78, y))))
+                        }
 
-                        var cap = Path()
-                        cap.move(to: CGPoint(x: x0, y: 6.5))
+                        var ridge = Path()
+                        ridge.move(to: pts[0])
+                        for i in 1..<pts.count {
+                            let prev = pts[i - 1]
+                            let cur = pts[i]
+                            let mid = CGPoint(x: (prev.x + cur.x) * 0.5, y: (prev.y + cur.y) * 0.5)
+                            ridge.addQuadCurve(to: mid, control: prev)
+                        }
+                        ridge.addLine(to: pts.last ?? .zero)
+
+                        var cap = ridge
+                        cap.addLine(to: CGPoint(x: size.width - inset, y: h * 0.84))
                         cap.addCurve(
-                            to: CGPoint(x: size.width * 0.5, y: 2.2),
-                            control1: CGPoint(x: x0 + span * 0.14, y: 0.5),
-                            control2: CGPoint(x: x0 + span * 0.34, y: 1.6)
-                        )
-                        cap.addCurve(
-                            to: CGPoint(x: x1, y: 6.5),
-                            control1: CGPoint(x: x0 + span * 0.66, y: 2.8),
-                            control2: CGPoint(x: x0 + span * 0.86, y: 0.5)
-                        )
-                        cap.addCurve(
-                            to: CGPoint(x: x0 + span * 0.72, y: 9.2),
-                            control1: CGPoint(x: x1 - span * 0.08, y: 9.8),
-                            control2: CGPoint(x: x0 + span * 0.82, y: 7.4)
-                        )
-                        cap.addCurve(
-                            to: CGPoint(x: x0 + span * 0.38, y: 9.5),
-                            control1: CGPoint(x: x0 + span * 0.60, y: 11.4),
-                            control2: CGPoint(x: x0 + span * 0.48, y: 7.8)
-                        )
-                        cap.addCurve(
-                            to: CGPoint(x: x0, y: 6.5),
-                            control1: CGPoint(x: x0 + span * 0.24, y: 11.2),
-                            control2: CGPoint(x: x0 + span * 0.08, y: 9.6)
+                            to: CGPoint(x: inset, y: h * 0.84),
+                            control1: CGPoint(x: inset + span * 0.68, y: h * 0.96),
+                            control2: CGPoint(x: inset + span * 0.32, y: h * 0.80)
                         )
                         cap.closeSubpath()
 
@@ -372,26 +400,18 @@ struct WinterSnowCapOverlay: View {
                             cap,
                             with: .linearGradient(
                                 Gradient(colors: [
-                                    snowTop.opacity(isDark ? 0.96 : 0.98),
-                                    snowMid.opacity(isDark ? 0.88 : 0.94),
-                                    snowShadow.opacity(isDark ? 0.56 : 0.68)
+                                    snowTop.opacity(0.98),
+                                    snowMid.opacity(isDark ? 0.90 : 0.95),
+                                    snowShadow.opacity(isDark ? 0.66 : 0.74)
                                 ]),
                                 startPoint: CGPoint(x: size.width * 0.5, y: 0),
-                                endPoint: CGPoint(x: size.width * 0.5, y: size.height)
+                                endPoint: CGPoint(x: size.width * 0.5, y: h)
                             )
                         )
-
-                        var ridge = Path()
-                        ridge.move(to: CGPoint(x: x0 + span * 0.06, y: 4.5))
-                        ridge.addCurve(
-                            to: CGPoint(x: x1 - span * 0.06, y: 4.5),
-                            control1: CGPoint(x: x0 + span * 0.34, y: 1.4),
-                            control2: CGPoint(x: x0 + span * 0.66, y: 1.6)
-                        )
-                        graphics.stroke(ridge, with: .color(.white.opacity(0.9)), lineWidth: 1.0)
+                        graphics.stroke(ridge, with: .color(.white.opacity(0.92)), lineWidth: 0.9)
                     }
                     .frame(height: height)
-                    .shadow(color: snowShadow.opacity(isDark ? 0.35 : 0.45), radius: 3, y: 2)
+                    .shadow(color: snowShadow.opacity(isDark ? 0.22 : 0.34), radius: 1.5, y: 1)
                 }
             }
         }
@@ -569,18 +589,19 @@ private struct WinterCardDecorationModifier: ViewModifier {
     let cornerRadius: CGFloat
     let capHeight: CGFloat
     let capOffset: CGFloat
-    @AppStorage(WinterPreferences.frostKey) private var winterFrost = false
-    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = false
+    var enabled: Bool = true
+    @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
+    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
 
     func body(content: Content) -> some View {
         content
             .overlay {
-                if winterFrost {
+                if enabled && winterFrost {
                     WinterFrostOverlay(cornerRadius: cornerRadius)
                 }
             }
             .overlay(alignment: .top) {
-                if winterSnowCap {
+                if enabled && winterSnowCap {
                     WinterSnowCapOverlay(cornerRadius: cornerRadius, height: capHeight)
                         .offset(y: capOffset)
                 }
@@ -591,7 +612,7 @@ private struct WinterCardDecorationModifier: ViewModifier {
 private struct ListeningFrostInputModifier: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage(WinterPreferences.frostKey) private var winterFrost = false
+    @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
 
     func body(content: Content) -> some View {
         let isDark = colorScheme == .dark
@@ -604,18 +625,18 @@ private struct ListeningFrostInputModifier: ViewModifier {
             }
             .overlay {
                 shape.strokeBorder(
-                    Color.white.opacity(winterFrost ? (isDark ? 0.34 : 0.88) : (isDark ? 0.16 : 0.6)),
+                    Color.white.opacity(winterFrost ? (isDark ? 0.38 : 0.90) : (isDark ? 0.16 : 0.6)),
                     lineWidth: 1
                 )
                 .allowsHitTesting(false)
             }
-            .modifier(WinterCardDecorationModifier(cornerRadius: cornerRadius, capHeight: 11, capOffset: -5))
+            .modifier(WinterCardDecorationModifier(cornerRadius: cornerRadius, capHeight: 7, capOffset: -3.2))
     }
 }
 
 extension View {
-    func winterCardDecoration(cornerRadius: CGFloat, capHeight: CGFloat = 13, capOffset: CGFloat = -5.5) -> some View {
-        modifier(WinterCardDecorationModifier(cornerRadius: cornerRadius, capHeight: capHeight, capOffset: capOffset))
+    func winterCardDecoration(cornerRadius: CGFloat, capHeight: CGFloat = 9, capOffset: CGFloat = -4.2, enabled: Bool = true) -> some View {
+        modifier(WinterCardDecorationModifier(cornerRadius: cornerRadius, capHeight: capHeight, capOffset: capOffset, enabled: enabled))
     }
 
     func listeningFrostInput(cornerRadius: CGFloat = 12) -> some View {

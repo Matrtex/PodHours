@@ -113,7 +113,7 @@ private struct ListeningBackdrop: View {
     let page: WallpaperPage?
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
-    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @Environment(\.colorScheme) private var colorScheme
     @State private var wallpaper: UIImage?
 
@@ -261,7 +261,6 @@ private struct ListeningPanelModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .winterCardDecoration(cornerRadius: cornerRadius)
             .shadow(color: Color.black.opacity(isDark ? 0.26 : 0.06), radius: 16, y: 6)
     }
 }
@@ -384,7 +383,6 @@ private struct ListeningTintedTileModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .winterCardDecoration(cornerRadius: cornerRadius)
             .shadow(color: tint.opacity(isDark ? 0.10 : 0.06), radius: 12, y: 4)
     }
 }

@@ -150,8 +150,13 @@ private struct WatchListeningView: View {
     }
 
     private func duration(_ seconds: Double) -> String {
-        let minutes = Int(seconds / 60)
-        return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+        let formatter = DateComponentsFormatter()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        formatter.calendar = calendar
+        formatter.allowedUnits = seconds < 60 ? [.second] : [.hour, .minute]
+        formatter.unitsStyle = .abbreviated
+        return formatter.string(from: seconds) ?? "—"
     }
 
     private func localized(_ key: String) -> String { L10n.text(key, language: language) }

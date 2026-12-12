@@ -32,8 +32,7 @@ struct ListeningPlacesButton: View {
                                 .foregroundStyle(ListeningTheme.mint)
                         }
                         if let weather = latest.weather {
-                            let temperature = weather.temperature.formatted(.number.precision(.fractionLength(1)).locale(L10n.locale))
-                            Label("\(temperature) °C", systemImage: weather.condition.symbol)
+                            Label(weatherTitle(weather), systemImage: weather.condition.symbol)
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(ListeningTheme.blue)
                         }
@@ -107,9 +106,7 @@ private struct ListeningPlacesView: View {
                 ForEach(notes) { entry in
                     noteRow(entry)
                 }
-                if notes.contains(where: { $0.weather != nil }) {
-                    weatherSourceLink
-                }
+                if notes.contains(where: { $0.weather != nil }) { weatherSourceLink }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -143,6 +140,11 @@ private struct ListeningPlacesView: View {
                 Spacer(minLength: 4)
                 Menu {
                     Button { editing = entry } label: { Label(L10n.text("编辑"), systemImage: "pencil") }
+                        if let city = entry.city {
+                            Button { openMap(city) } label: {
+                                Label(L10n.text("在地图中打开"), systemImage: "map")
+                            }
+                        }
                     Button(role: .destructive) { pendingRemoval = entry } label: {
                         Label(L10n.text("删除"), systemImage: "trash")
                     }
@@ -163,6 +165,12 @@ private struct ListeningPlacesView: View {
         .listeningPanel()
     }
 
+    private func openMap(_ city: ListeningCity) {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: city.coordinate))
+        item.name = city.name
+        item.openInMaps()
+    }
+
     private func save(_ entry: ListeningPlace) throws {
         saved = try JSONEncoder().encode([entry] + notes.filter { $0.id != entry.id })
         if let city = entry.city { region = city.region }
@@ -174,10 +182,12 @@ private struct ListeningWeatherLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            let temperature = weather.temperature.formatted(.number.precision(.fractionLength(1)).locale(L10n.locale))
-            Label("\(L10n.text(weather.condition.title)) · \(temperature) °C", systemImage: weather.condition.symbol)
+            Label(weatherTitle(weather, showCondition: true), systemImage: weather.condition.symbol)
                 .foregroundStyle(ListeningTheme.blue)
-            if let air = weather.airQuality {
+            if let zone = weather.timeZone.flatMap(TimeZone.init(identifier:)) {
+                if let sunrise = weather.sunrise { daylight("日出", symbol: "sunrise", time: sunrise, zone: zone) }
+                if let sunset = weather.sunset { daylight("日落", symbol: "sunset", time: sunset, zone: zone) }
+            } else if let air = weather.airQuality {
                 Text("US AQI \(air.formatted(.number.precision(.fractionLength(0)).locale(L10n.locale)))")
             }
             Text(L10n.format("更新于 %@", Fmt.updated(weather.date)))
@@ -186,6 +196,25 @@ private struct ListeningWeatherLabel: View {
         .font(.caption)
         .accessibilityElement(children: .combine)
     }
+
+    private func daylight(_ title: String, symbol: String, time: Date, zone: TimeZone) -> some View {
+        let style = Date.FormatStyle(date: .omitted, time: .shortened, locale: L10n.locale, timeZone: zone)
+        return Label("\(L10n.text(title)) \(time.formatted(style))", systemImage: symbol)
+    }
+}
+
+private func weatherTitle(_ weather: ListeningWeather, showCondition: Bool = false) -> String {
+    let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1)).locale(L10n.locale)
+    let condition = L10n.text(weather.condition.title)
+    let degrees: String
+    if let temperature = weather.temperature {
+        degrees = "\(temperature.formatted(style)) °C"
+    } else if let low = weather.low, let high = weather.high {
+        degrees = "\(low.formatted(style)) – \(high.formatted(style)) °C"
+    } else {
+        return condition
+    }
+    return showCondition ? "\(condition) · \(degrees)" : degrees
 }
 
 private struct ListeningPlaceEditor: View {
@@ -246,10 +275,11 @@ private struct ListeningPlaceEditor: View {
                         .frame(height: 140)
                         .accessibilityHidden(true)
                         if let weather = entry.weather { ListeningWeatherLabel(weather: weather) }
-                        if Calendar.current.isDateInToday(entry.date) {
-                            Button { loadWeather(city) } label: { Label(L10n.text("查询当前天气"), systemImage: "cloud.sun") }
-                                .disabled(loadingWeather)
+                        Button { loadWeather(city) } label: {
+                            Label(L10n.text(Calendar.current.isDateInToday(entry.date) ? "查询当前天气" : "查询历史天气"),
+                                  systemImage: "cloud.sun")
                         }
+                        .disabled(loadingWeather)
                         if loadingWeather { ProgressView() }
                         if let weatherMessage { Text(weatherMessage).foregroundStyle(ListeningTheme.secondary) }
                     } footer: {
@@ -318,7 +348,7 @@ private struct ListeningPlaceEditor: View {
         weatherTask = Task {
             defer { if !Task.isCancelled { loadingWeather = false } }
             do {
-                let weather = try await ListeningPlaceService.weather(in: city)
+                let weather = try await ListeningPlaceService.weather(in: city, on: entry.date)
                 guard !Task.isCancelled, entry.city?.id == city.id else { return }
                 entry.weather = weather
             } catch {
@@ -329,6 +359,6 @@ private struct ListeningPlaceEditor: View {
 }
 
 private var weatherSourceLink: some View {
-    Link("Open-Meteo / CAMS", destination: URL(string: "https://open-meteo.com/en/docs/air-quality-api")!)
+    Link("Open-Meteo / CAMS", destination: URL(string: "https://open-meteo.com/en/docs")!)
         .font(.caption)
 }

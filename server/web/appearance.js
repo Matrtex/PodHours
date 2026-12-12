@@ -48,7 +48,10 @@ function writeStorage(key, value) {
 function readWinterFlag(key) {
   const stored = readStorage(key);
   if (stored === 'true' || stored === 'false') return stored === 'true';
-  return readStorage(legacyWinterKey) === 'true';
+  const legacy = readStorage(legacyWinterKey);
+  if (legacy === 'true' || legacy === 'false') return legacy === 'true';
+  // 默认开启冬季三件套特效，用户可随时在调色盘面板关闭并记住选择。
+  return true;
 }
 
 const rememberedTheme = readStorage(themeKey);
@@ -383,13 +386,20 @@ function closeMenuOutside(event) {
 document.addEventListener('pointerdown', closeMenuOutside);
 document.addEventListener('focusin', closeMenuOutside);
 
-// 为独立文本与日期输入框包一层微容器，使其在开启结冰/积雪时呈现统一边框霜纹与顶部雪帽。
-for (const input of document.querySelectorAll('#date-start, #date-end, #catalog-search, #ranking-nickname, #device-alias')) {
-  if (input.parentElement?.classList.contains('snow-input-wrap')) continue;
+// 为所有独立文本/搜索/日期输入框包一层微容器，使其在开启结冰/积雪时呈现统一边框霜纹与顶部雪帽。
+function wrapSnowInput(input) {
+  if (!(input instanceof HTMLInputElement)) return;
+  if (!['text', 'search', 'date', 'number', 'email', 'url', 'password'].includes(input.type)) return;
+  if (input.classList.contains('menu-search')) return;
+  if (input.parentElement?.classList.contains('snow-input-wrap')) return;
   const wrap = document.createElement('span');
   wrap.className = 'snow-input-wrap';
   input.before(wrap);
   wrap.append(input);
+}
+
+for (const input of document.querySelectorAll('input')) {
+  wrapSnowInput(input);
 }
 
 // 统一全站下拉选择器样式并提供可搜索液态玻璃悬浮面板（兼容弹窗 Top Layer 与动态插入的 <select>）。
@@ -712,7 +722,9 @@ new MutationObserver((records) => {
     for (const node of record.addedNodes) {
       if (!(node instanceof Element)) continue;
       if (node.tagName === 'SELECT') enhanceSelect(node);
+      if (node.tagName === 'INPUT') wrapSnowInput(node);
       for (const nested of node.querySelectorAll('select')) enhanceSelect(nested);
+      for (const nested of node.querySelectorAll('input')) wrapSnowInput(nested);
     }
   }
 }).observe(document.body, { childList: true, subtree: true });
@@ -805,4 +817,10 @@ if (navContainer) {
 window.addEventListener('podhours:language', () => requestAnimationFrame(updateNavIndicator));
 window.addEventListener('hashchange', () => syncActiveView({ scrollTop: true }));
 window.addEventListener('podhours:report-state', () => syncActiveView());
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  const main = document.getElementById('main');
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ block: 'start' });
+});
 syncActiveView();

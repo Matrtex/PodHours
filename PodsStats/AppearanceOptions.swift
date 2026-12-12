@@ -20,9 +20,9 @@ enum WallpaperPage: String, CaseIterable, Identifiable {
 struct AppearanceOptions: View {
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
-    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
-    @AppStorage(WinterPreferences.frostKey) private var winterFrost = false
-    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = false
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
+    @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
+    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.tiltKey) private var winterTilt = true
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var icons = AppIconSelection.shared

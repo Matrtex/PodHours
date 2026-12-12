@@ -793,7 +793,7 @@ html[dir="rtl"] .winter-toggle[aria-pressed="true"] .winter-switch-dot::after {
 .appearance-options [data-theme-choice="amber"] i { background: linear-gradient(135deg, #271a0e 40%, #ffbe5c); }
 .appearance-options [data-theme-choice="rose"] i { background: linear-gradient(135deg, #2d1221 40%, #ff8ec0); }
 
-/* 输入框冬季雪霜外框与全局结冰 / 积雪特效（与截图输入框同款） */
+/* 输入框冬季雪霜外框与全局结冰 / 积雪特效（高对比还原参考图霜裂与厚积雪质感） */
 .snow-input-wrap {
   position: relative;
   display: flex;
@@ -807,79 +807,101 @@ html[dir="rtl"] .winter-toggle[aria-pressed="true"] .winter-switch-dot::after {
   min-inline-size: 0;
 }
 
-html[data-winter-frost="true"] .glass-panel:not(.import-hero) {
-  background-image: url("/assets/winter-frost.svg");
-  background-position: right top;
-  background-size: 260px auto;
+/* 适当点缀焦点卡片、交互输入框与选择器（保留目录与常规卡片纯粹 Liquid Glass 通透质感） */
+html[data-winter-frost="true"] .summary-metrics,
+html[data-winter-frost="true"] .join-panel,
+html[data-winter-frost="true"] .poster-dialog {
+  background-image: url("/assets/winter-frost.svg"), url("/assets/winter-frost.svg");
+  background-position: top center, bottom center;
+  background-size: 100% 84px, 100% 84px;
   background-repeat: no-repeat;
-  border-color: color-mix(in srgb, #bce5ff 46%, var(--glass-border));
+  border-color: color-mix(in srgb, #eef6ff 34%, var(--glass-border));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.56),
-    inset 0 0 22px rgba(174, 224, 255, 0.16),
-    var(--glass-shadow);
-}
-
-html[data-winter-frost="true"] .catalog-card,
-html[data-winter-frost="true"] .select-field,
-html[data-winter-frost="true"] .menu-search-wrap,
-html[data-winter-frost="true"] .snow-input-wrap > input {
-  background-image: url("/assets/winter-frost.svg");
-  background-position: right center;
-  background-size: 165px auto;
-  background-repeat: no-repeat;
-  border-color: color-mix(in srgb, #bce5ff 46%, var(--glass-border));
-}
-
-html[data-winter-frost="true"] .catalog-card {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 0 18px rgba(174, 224, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
     var(--glass-shadow);
 }
 
 html[data-winter-frost="true"] .select-field,
-html[data-winter-frost="true"] .menu-search-wrap,
 html[data-winter-frost="true"] .snow-input-wrap > input {
+  background-image: url("/assets/winter-frost.svg");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-color: color-mix(in srgb, #f2f8ff 38%, var(--glass-border));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+html[data-scheme="light"][data-winter-frost="true"] :is(.summary-metrics, .join-panel, .poster-dialog) {
+  background-image:
+    url("/assets/winter-frost.svg"),
+    url("/assets/winter-frost.svg"),
+    radial-gradient(200px 90px at 98% 12%, rgba(126, 192, 245, 0.14), transparent 70%),
+    radial-gradient(160px 80px at 2% 88%, rgba(138, 198, 248, 0.12), transparent 70%);
+  background-position: top center, bottom center, right top, left bottom;
+  background-size: 100% 84px, 100% 84px, auto, auto;
+  border-color: color-mix(in srgb, #6cb2eb 44%, var(--glass-border));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 14px rgba(174, 224, 255, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 12px rgba(108, 174, 232, 0.10),
+    var(--glass-shadow);
+}
+
+html[data-scheme="light"][data-winter-frost="true"] :is(.select-field, .snow-input-wrap > input) {
+  background-image:
+    url("/assets/winter-frost.svg"),
+    radial-gradient(150px 58px at 96% 50%, rgba(120, 188, 246, 0.16), transparent 72%),
+    radial-gradient(110px 50px at 4% 80%, rgba(132, 194, 248, 0.12), transparent 70%);
+  background-position: center, right center, left bottom;
+  background-size: 100% 100%, auto, auto;
+  border-color: color-mix(in srgb, #6ab0ea 48%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 0 10px rgba(106, 172, 230, 0.12);
 }
 
 html[data-winter-frost="true"] .import-hero {
   --frost: url("/assets/winter-frost.svg");
-  border-color: color-mix(in srgb, #bce5ff 48%, var(--glass-border));
+  border-color: color-mix(in srgb, #eef6ff 36%, var(--glass-border));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.58),
-    inset 0 0 26px rgba(174, 224, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
     var(--glass-shadow);
 }
 
-html[data-winter-snowcap="true"] :is(.glass-panel, .catalog-card, .snow-input-wrap, .menu-search-wrap, .select-field, .site-nav)::after {
-  content: "";
-  position: absolute;
-  inset-block-start: -7px;
-  inset-inline: 8px;
-  block-size: 16px;
-  pointer-events: none;
-  z-index: 4;
-  background: url("/assets/winter-snowcap.svg") center top / 100% 100% no-repeat;
-  filter: drop-shadow(0 2px 5px rgba(145, 205, 250, 0.30));
+/* 积雪顶部点缀：聚焦导航胶囊、核心焦点卡与输入框/选择器，避免满屏堆砌 */
+html[data-winter-snowcap="true"] .summary-metrics,
+html[data-winter-snowcap="true"] .join-panel,
+html[data-winter-snowcap="true"] .snow-input-wrap,
+html[data-winter-snowcap="true"] .select-field,
+html[data-winter-snowcap="true"] .site-nav {
+  overflow: visible;
 }
 
-html[data-scheme="light"][data-winter-snowcap="true"] :is(.glass-panel, .catalog-card, .snow-input-wrap, .menu-search-wrap, .select-field, .site-nav)::after {
-  filter: drop-shadow(0 2px 5px rgba(72, 138, 210, 0.44));
+html[data-winter-snowcap="true"] :is(.import-hero, .summary-metrics, .join-panel, .snow-input-wrap, .select-field, .site-nav)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline: 10px;
+  block-size: 10px;
+  pointer-events: none;
+  z-index: 6;
+  background: url("/assets/winter-snowcap.svg") center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(180, 220, 255, 0.22));
+}
+
+html[data-scheme="light"][data-winter-snowcap="true"] :is(.import-hero, .summary-metrics, .join-panel, .snow-input-wrap, .select-field, .site-nav)::after {
+  filter: drop-shadow(0 1px 2px rgba(80, 140, 210, 0.30));
 }
 
 html[data-winter-snowcap="true"] .import-hero::after {
-  inset-block-start: -2px;
-  inset-inline: 6px;
-  block-size: 16px;
+  inset-block-start: 0;
+  inset-inline: 12px;
+  block-size: 10px;
 }
 
-html[data-winter-snowcap="true"] :is(.snow-input-wrap, .menu-search-wrap, .select-field, .site-nav)::after {
-  inset-block-start: -6px;
-  inset-inline: 6px;
-  block-size: 12px;
+html[data-winter-snowcap="true"] :is(.snow-input-wrap, .select-field, .site-nav)::after {
+  inset-block-start: -4px;
+  inset-inline: 7px;
+  block-size: 8px;
 }
 
 /* 主内容容器 */
@@ -910,7 +932,8 @@ main {
   padding: clamp(26px, 4vw, 46px);
   gap: 20px;
   background:
-    var(--frost, none) right top / 280px auto no-repeat,
+    var(--frost, none) top center / 100% 92px no-repeat,
+    var(--frost, none) bottom center / 100% 92px no-repeat,
     linear-gradient(var(--hero-angle), var(--hero-shade) 12%, var(--hero-middle) 48%, transparent 95%),
     linear-gradient(var(--accent-soft), var(--accent-soft)),
     url("/assets/listening-hero.webp") center 52% / cover no-repeat;
@@ -1364,7 +1387,7 @@ input[type="date"], input[type="text"], input[type="search"], select, .select-fi
   padding: 6px 13px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: var(--glass-bg-subtle);
+  background-color: var(--glass-bg-subtle);
   color: var(--text);
   font-size: 15px;
 }
@@ -1814,6 +1837,7 @@ input[type="date"], input[type="text"], input[type="search"], select, .select-fi
 }
 
 .catalog-card {
+  position: relative;
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr) auto;
   align-items: center;
@@ -1824,7 +1848,7 @@ input[type="date"], input[type="text"], input[type="search"], select, .select-fi
   border: 1px solid var(--glass-border);
   border-radius: 20px;
   color: var(--text);
-  background: var(--glass-bg);
+  background-color: var(--glass-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 20px rgba(0, 0, 0, 0.12);
@@ -1835,7 +1859,7 @@ input[type="date"], input[type="text"], input[type="search"], select, .select-fi
 .catalog-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--accent) 55%, var(--glass-border));
-  background: var(--glass-bg-elevated);
+  background-color: var(--glass-bg-elevated);
 }
 .catalog-card strong { display: block; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
 .catalog-card small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }

@@ -421,7 +421,6 @@ export function installLanguage() {
   const list = document.getElementById('language-list') ?? panel;
   const searchInput = document.getElementById('language-search');
   const emptyState = document.getElementById('language-empty');
-  const languageName = document.getElementById('language-name');
   const bindings = [];
   // 只注册初始文档内的固定文案，导入数据和目录中的型号不会进入翻译词表。
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -476,14 +475,14 @@ export function installLanguage() {
     locale = selectedLanguage || browserLocale();
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
-    languageName.textContent = languages[locale];
-    languageName.lang = locale;
     for (const choice of choices) {
       choice.setAttribute('aria-pressed', String(choice.dataset.language === selectedLanguage));
     }
     document.title = t(title);
     for (const update of bindings) update();
-    summary.title = `${t('网页语言')} · ${languages[locale]}`;
+    const label = `${t('网页语言')} · ${languages[locale]}`;
+    summary.setAttribute('aria-label', label);
+    summary.title = label;
     for (const node of document.querySelectorAll('[data-localize-status]')) {
       const { source, parts } = statusCopy.get(node);
       node.textContent = t(source, parts);

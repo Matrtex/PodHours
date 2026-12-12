@@ -301,9 +301,9 @@ private struct PlatformWorkspace: View {
 
 private struct PlatformAppearanceControl: View {
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
-    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
-    @AppStorage(WinterPreferences.frostKey) private var winterFrost = false
-    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = false
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
+    @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
+    @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
     @State private var showsThemePicker = false
 
     private var activeTheme: ThemeChoice { ThemeChoice(rawValue: themeRaw) ?? .system }

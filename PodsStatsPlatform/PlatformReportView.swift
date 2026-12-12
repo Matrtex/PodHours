@@ -14,9 +14,8 @@ struct PlatformReportView: View {
     @State private var customStart: Date
     @State private var customEnd: Date
     @State private var filteredReport: FilteredReport?
-    @State private var glowDrift = false
     @AppStorage("preferences.theme") private var selectedThemeRaw = ThemeChoice.system.rawValue
-    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = false
+    @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -120,7 +119,7 @@ struct PlatformReportView: View {
                             .id(request)
                             .id(device.id)
                         trend(report)
-                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
+                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true))
                         ListeningRhythmHeatmap(library: report.library)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         milestones(ListeningMilestones(dailyTotals: report.library.dailyTotals))
@@ -145,22 +144,15 @@ struct PlatformReportView: View {
             let bg = Color.adaptive(light: palette.lightBg, dark: palette.darkBg)
             ZStack {
                 bg
-                // 桌面端背景环境光随周期轻微呼吸偏移，增强液态玻璃层的纵深感
                 RadialGradient(colors: [accent.opacity(colorScheme == .dark ? 0.18 : 0.12), .clear],
                                center: .topTrailing, startRadius: 10, endRadius: 500)
-                    .offset(x: glowDrift ? -18 : 18, y: glowDrift ? 12 : -12)
                 RadialGradient(colors: [Color.blue.opacity(colorScheme == .dark ? 0.12 : 0.08), .clear],
                                center: .bottomLeading, startRadius: 10, endRadius: 460)
-                    .offset(x: glowDrift ? 16 : -16, y: glowDrift ? -14 : 14)
                 if winterSnowfall {
                     WinterSnowfallCanvas(horizonBottomOffset: 54)
                 }
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 9).repeatForever(autoreverses: true), value: glowDrift)
             .ignoresSafeArea()
-            .onAppear {
-                if !reduceMotion { glowDrift = true }
-            }
         }
         .tint({
             let palette = (ThemeChoice(rawValue: selectedThemeRaw) ?? .system).palette
@@ -391,6 +383,7 @@ struct PlatformReportView: View {
 private struct PlatformGlassCard: ViewModifier {
     let reduceTransparency: Bool
     let colorScheme: ColorScheme
+    var frosted = false
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -413,7 +406,7 @@ private struct PlatformGlassCard: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .winterCardDecoration(cornerRadius: 22)
+            .winterCardDecoration(cornerRadius: 22, enabled: frosted)
             .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.16 : 0.05), radius: 14, y: 5)
     }
 }

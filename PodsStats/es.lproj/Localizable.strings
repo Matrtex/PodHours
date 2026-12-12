@@ -419,3 +419,8 @@
 "健康数据的读取选择仅自己可见。请在「设置 → 隐私与安全性 → 健康 → PodsStats」核对。" = "Solo tú puedes ver qué datos de salud has permitido leer. Compruébalo en Ajustes → Privacidad y seguridad → Salud → PodsStats.";
 "步数、运动时间、睡眠、静息心率和心率变异性" = "Pasos, tiempo de ejercicio, sueño, frecuencia cardiaca en reposo y variabilidad de la frecuencia cardiaca";
 "未收到授权结果，请重试。" = "No se recibió respuesta a la solicitud de permiso. Inténtalo de nuevo.";
+
+"查询历史天气" = "Consultar el tiempo histórico";
+"在地图中打开" = "Abrir en Mapas";
+"日出" = "Amanecer";
+"日落" = "Atardecer";

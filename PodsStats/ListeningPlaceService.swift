@@ -19,9 +19,14 @@ struct ListeningCity: Codable, Identifiable, Equatable {
 
 struct ListeningWeather: Codable {
     let date: Date
-    let temperature: Double
+    let temperature: Double?
     let code: Int
     let airQuality: Double?
+    var low: Double? = nil
+    var high: Double? = nil
+    var sunrise: Date? = nil
+    var sunset: Date? = nil
+    var timeZone: String? = nil
 
     var condition: (title: String, symbol: String) {
         switch code {
@@ -75,6 +80,18 @@ enum ListeningPlaceService {
         let current: Value
     }
 
+    private struct ArchiveResponse: Decodable {
+        struct Daily: Decodable {
+            let weather_code: [Int?]
+            let temperature_2m_min: [Double?]
+            let temperature_2m_max: [Double?]
+            let sunrise: [TimeInterval?]
+            let sunset: [TimeInterval?]
+        }
+        let timezone: String
+        let daily: Daily
+    }
+
     private static func request<Value: Decodable>(_ host: String, path: String, items: [URLQueryItem]) async throws -> Value {
         var parts = URLComponents()
         parts.scheme = "https"
@@ -109,12 +126,19 @@ enum ListeningPlaceService {
         }
     }
 
-    static func weather(in city: ListeningCity) async throws -> ListeningWeather {
-        let coordinates = [
+    private static func coordinates(_ city: ListeningCity) -> [URLQueryItem] {
+        [
             URLQueryItem(name: "latitude", value: String(city.latitude)),
             URLQueryItem(name: "longitude", value: String(city.longitude)),
             URLQueryItem(name: "timeformat", value: "unixtime")
         ]
+    }
+
+    static func weather(in city: ListeningCity, on day: Date) async throws -> ListeningWeather {
+        if !Calendar.current.isDateInToday(day) {
+            return try await archive(in: city, day: day)
+        }
+        let coordinates = coordinates(city)
         async let forecast: CurrentResponse<CurrentWeather> = request(
             "api.open-meteo.com", path: "/v1/forecast",
             items: coordinates + [URLQueryItem(name: "current", value: "temperature_2m,weather_code")]
@@ -128,5 +152,24 @@ enum ListeningPlaceService {
         return ListeningWeather(date: Date(timeIntervalSince1970: current.time),
                                 temperature: current.temperature_2m, code: current.weather_code,
                                 airQuality: airQuality)
+    }
+
+    // 请求手记中的日历日期，由天气服务按所选城市时区返回整日资料。
+    private static func archive(in city: ListeningCity, day: Date) async throws -> ListeningWeather {
+        let key = StatsEngine().dayKey(day)
+        let response: ArchiveResponse = try await request("archive-api.open-meteo.com", path: "/v1/archive",
+            items: coordinates(city) + [
+                URLQueryItem(name: "timezone", value: "auto"),
+                URLQueryItem(name: "daily", value: "temperature_2m_min,temperature_2m_max,weather_code,sunrise,sunset"),
+                URLQueryItem(name: "start_date", value: key),
+                URLQueryItem(name: "end_date", value: key)
+            ])
+        let data = response.daily
+        guard let code = data.weather_code.first ?? nil else { throw URLError(.resourceUnavailable) }
+        return ListeningWeather(date: .now, temperature: nil, code: code, airQuality: nil,
+                                low: data.temperature_2m_min.first ?? nil, high: data.temperature_2m_max.first ?? nil,
+                                sunrise: (data.sunrise.first ?? nil).map(Date.init(timeIntervalSince1970:)),
+                                sunset: (data.sunset.first ?? nil).map(Date.init(timeIntervalSince1970:)),
+                                timeZone: response.timezone)
     }
 }
