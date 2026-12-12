@@ -1,0 +1,131 @@
+name: Cleanup Artifacts
+
+on:
+  schedule:
+    - cron: '17 19 * * 0'
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "清理超过多少天的构建产物与缓存"
+        required: false
+        type: string
+        default: "7"
+      keep_latest:
+        description: "每个同名构建产物至少保留最新份数"
+        required: false
+        type: string
+        default: "2"
+      clean_caches:
+        description: "同时清理过期 Actions 缓存（Gradle / npm）"
+        required: false
+        type: boolean
+        default: true
+      dry_run:
+        description: "仅演练统计，不实际删除"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cleanup-artifacts
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Prune Expired Artifacts & Caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RETENTION_DAYS: ${{ inputs.retention_days || '7' }}
+      KEEP_LATEST: ${{ inputs.keep_latest || '2' }}
+      CLEAN_CACHES: ${{ github.event_name == 'schedule' && 'true' || inputs.clean_caches }}
+      DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+    steps:
+      - name: Clean up expired workflow artifacts and caches
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import subprocess
+          import sys
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          retention_days = max(0, int(os.environ.get("RETENTION_DAYS", "7")))
+          keep_latest = max(0, int(os.environ.get("KEEP_LATEST", "2")))
+          clean_caches = os.environ.get("CLEAN_CACHES", "true").lower() == "true"
+          dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
+          cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=retention_days)
+
+          def gh_api(path: str, method: str = "GET", paginate: bool = False):
+              cmd = ["gh", "api", "-X", method]
+              if paginate:
+                  cmd.extend(["--paginate", "--slurp"])
+              cmd.append(path)
+              res = subprocess.run(cmd, capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise RuntimeError(f"gh api {method} {path} failed: {res.stderr.strip()}")
+              return json.loads(res.stdout) if res.stdout.strip() else None
+
+          def parse_ts(value: str) -> dt.datetime:
+              return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+          # 1. 收集全部未过期删除的 Artifacts
+          pages = gh_api(f"repos/{repo}/actions/artifacts?per_page=100", paginate=True) or []
+          artifacts = []
+          for page in pages:
+              artifacts.extend(page.get("artifacts", []))
+
+          # 按名称分组，保护每个名称下最新的 keep_latest 份
+          by_name = {}
+          for art in artifacts:
+              if art.get("expired"):
+                  continue
+              by_name.setdefault(art["name"], []).append(art)
+
+          deleted_count = 0
+          freed_bytes = 0
+          kept_count = 0
+
+          for name, items in sorted(by_name.items()):
+              items.sort(key=lambda x: x["created_at"], reverse=True)
+              for idx, art in enumerate(items):
+                  created = parse_ts(art["created_at"])
+                  if idx < keep_latest or created >= cutoff:
+                      kept_count += 1
+                      continue
+                  size_b = int(art.get("size_in_bytes", 0))
+                  tag = "[DRY-RUN]" if dry_run else "[DELETE]"
+                  print(f"{tag} artifact id={art['id']} name={name} created={art['created_at']} size={size_b / 1048576:.2f}MB")
+                  if not dry_run:
+                      gh_api(f"repos/{repo}/actions/artifacts/{art['id']}", method="DELETE")
+                  deleted_count += 1
+                  freed_bytes += size_b
+
+          print(f"Artifacts summary: deleted={deleted_count}, kept={kept_count}, freed={freed_bytes / 1048576:.2f} MB")
+
+          # 2. 按需清理过期 Actions Caches（保留在保留期内访问过的热缓存）
+          if clean_caches:
+              c_pages = gh_api(f"repos/{repo}/actions/caches?per_page=100", paginate=True) or []
+              caches = []
+              for page in c_pages:
+                  caches.extend(page.get("actions_caches", []))
+              c_deleted = 0
+              c_freed = 0
+              for cache in caches:
+                  last_used = parse_ts(cache.get("last_accessed_at") or cache["created_at"])
+                  if last_used >= cutoff:
+                      continue
+                  size_b = int(cache.get("size_in_bytes", 0))
+                  tag = "[DRY-RUN]" if dry_run else "[DELETE]"
+                  print(f"{tag} cache id={cache['id']} key={cache['key']} last_accessed={cache['last_accessed_at']} size={size_b / 1048576:.2f}MB")
+                  if not dry_run:
+                      gh_api(f"repos/{repo}/actions/caches/{cache['id']}", method="DELETE")
+                  c_deleted += 1
+                  c_freed += size_b
+              print(f"Caches summary: deleted={c_deleted}, freed={c_freed / 1048576:.2f} MB")
+          PY
