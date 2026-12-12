@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Unlock PodHours</string>
+    <string name="lock_settings">App lock</string>
+    <string name="lock_device">Use device authentication</string>
+    <string name="lock_device_password">Use screen lock</string>
+    <string name="lock_device_unavailable">Set up a secure screen lock on this device first.</string>
+    <string name="lock_enable_device">Enable device authentication</string>
+    <string name="lock_remove_device">Disable device authentication</string>
+    <string name="lock_set_pin">Set a four-digit PIN</string>
+    <string name="lock_change_pin">Change PIN</string>
+    <string name="lock_remove_pin">Remove PIN</string>
+    <string name="lock_pin">Four-digit PIN</string>
+    <string name="lock_confirm_pin">Confirm PIN</string>
+    <string name="lock_invalid_pin">Enter four digits and confirm the same PIN.</string>
+    <string name="lock_wrong_pin">Incorrect PIN.</string>
+    <string name="lock_retry">Try again in %1$d s.</string>
+    <string name="lock_unlock_pin">Use PIN</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_save">Save PIN</string>
+    <string name="lock_now">Lock now</string>
+    <string name="lock_storage_error">Could not save or read the app lock settings.</string>
+    <string name="lock_scope">Protection scope</string>
+    <string name="lock_entire_app">Entire app</string>
+    <string name="lock_reports">Listening workspace only</string>
+    <string name="lock_background">Relock after time in background</string>
+    <string name="lock_session">Unlock duration</string>
+    <string name="lock_cold_launch">Cold launch only</string>
+    <string name="lock_immediate">Immediately</string>
+    <string name="lock_unlimited">Unlimited</string>
+    <string name="lock_seconds">%1$d s</string>
+    <string name="lock_minutes">%1$d min</string>
+</resources>

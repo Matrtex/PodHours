@@ -7,11 +7,12 @@ struct PodsStatsApp: App {
     @StateObject private var preferences = Preferences()
     @StateObject private var releaseHistory = AppReleaseHistory()
     @StateObject private var automaticBackup = AutomaticSettingsBackup()
+    @StateObject private var appLock = AppLock()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AppLockGate(lock: appLock) { ContentView() }
                 .environmentObject(preferences)
                 .environmentObject(releaseHistory)
                 .environmentObject(automaticBackup)

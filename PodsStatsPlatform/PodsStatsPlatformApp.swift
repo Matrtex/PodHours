@@ -4,14 +4,19 @@ import UniformTypeIdentifiers
 @main
 struct PodsStatsPlatformApp: App {
     @StateObject private var library = PlatformLibrary()
+    @StateObject private var appLock = AppLock()
     @AppStorage(L10n.languageKey) private var language = L10n.language
 
     var body: some Scene {
         WindowGroup("PodsStats") {
-            PlatformWorkspace(library: library, language: $language)
-                .environment(\.locale, Locale(identifier: language))
-                .environment(\.layoutDirection, L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight)
-                .task { await library.restore() }
+            let activeTheme = ThemeChoice(rawValue: themeRaw) ?? .system
+            AppLockGate(lock: appLock) {
+                PlatformWorkspace(library: library, language: $language)
+                    .task { await library.restore() }
+            }
+            .environment(\.locale, Locale(identifier: language))
+            .environment(\.layoutDirection, L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight)
+            .preferredColorScheme(activeTheme.scheme)
         }
         .defaultSize(width: 1060, height: 740)
     }
@@ -114,6 +119,7 @@ private struct PlatformWorkspace: View {
     @State private var confirmRemoval = false
     @State private var showsDirectory = false
     @State private var showsAudioOutput = false
+    @State private var showsAppLock = false
     @State private var editingDevice: DeviceStats?
     @AppStorage("preferences.platformHeadphoneModels") private var savedModels = Data()
 
@@ -173,6 +179,9 @@ private struct PlatformWorkspace: View {
             }
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
+                    Button { showsAppLock = true } label: {
+                        Label(L10n.text("应用锁"), systemImage: "lock.shield")
+                    }
                     Button { showsAudioOutput = true } label: {
                         Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
                     }
@@ -225,6 +234,19 @@ private struct PlatformWorkspace: View {
         }
         .sheet(isPresented: $showsDirectory) { HeadphoneDirectoryView() }
         .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
+        .sheet(isPresented: $showsAppLock) {
+            NavigationStack {
+                AppLockSettings()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(L10n.text("关闭")) { showsAppLock = false }
+                        }
+                    }
+            }
+            #if os(macOS)
+            .frame(minWidth: 360, minHeight: 280)
+            #endif
+        }
         .sheet(item: $editingDevice) { device in
             HeadphoneDirectoryView(modelOverride: models[device.id]) { model in
                 var updated = overrides

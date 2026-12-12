@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">解锁 PodHours</string>
+    <string name="lock_settings">应用锁</string>
+    <string name="lock_device">使用系统身份验证</string>
+    <string name="lock_device_password">使用系统锁屏凭据</string>
+    <string name="lock_device_unavailable">请先在设备上设置安全的锁屏方式。</string>
+    <string name="lock_enable_device">启用系统身份验证</string>
+    <string name="lock_remove_device">关闭系统身份验证</string>
+    <string name="lock_set_pin">设置四位数字 PIN</string>
+    <string name="lock_change_pin">更改 PIN</string>
+    <string name="lock_remove_pin">移除 PIN</string>
+    <string name="lock_pin">四位数字 PIN</string>
+    <string name="lock_confirm_pin">确认 PIN</string>
+    <string name="lock_invalid_pin">请输入四位数字，并确认两次输入相同。</string>
+    <string name="lock_wrong_pin">PIN 不正确。</string>
+    <string name="lock_retry">%1$d 秒后可重试。</string>
+    <string name="lock_unlock_pin">使用 PIN</string>
+    <string name="lock_unlock">解锁</string>
+    <string name="lock_save">保存 PIN</string>
+    <string name="lock_now">立即锁定</string>
+    <string name="lock_storage_error">暂时无法保存或读取应用锁设置。</string>
+    <string name="lock_scope">保护范围</string>
+    <string name="lock_entire_app">整个应用</string>
+    <string name="lock_reports">仅聆听工作台</string>
+    <string name="lock_background">后台重新上锁</string>
+    <string name="lock_session">单次解锁时长</string>
+    <string name="lock_cold_launch">仅冷启动</string>
+    <string name="lock_immediate">立即</string>
+    <string name="lock_unlimited">不限</string>
+    <string name="lock_seconds">%1$d 秒</string>
+    <string name="lock_minutes">%1$d 分钟</string>
+</resources>

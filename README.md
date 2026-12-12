@@ -75,6 +75,7 @@ Apple Watch 伴侣随 IPA 提供。Wear OS 手表使用独立 APK，配对 Andro
 | 记录聆听地点 | 在「今天」添加城市手记，查看地图和当前天气、空气质量，并附上当日已读取的时长。 |
 | 随手查看 | 支持 iPhone 主屏幕和锁屏小组件、Apple Watch 伴侣及表盘组件、Wear OS 聆听摘要。 |
 | 自定义外观 | iPhone 和 iPad 可以预览并切换 133 款主屏幕图标。 |
+| [应用锁](docs/USAGE.md#应用锁) | 可用四位数字 PIN 或设备支持的系统验证保护应用，独立设置保护范围、单次解锁时间和后台重新锁定时间。 |
 | 换机和参榜 | 个人设置可手动导出，也可选择 iCloud 云盘或本机文件夹自动备份。公开榜单提供周、月、年榜。 |
 
 功能表涵盖当前源码。最新正式包具备的功能以 [Release 发布记录](https://github.com/Matrtex/PodHours/releases/latest)为准。操作位置、统计口径和隐私说明见[使用指南](docs/USAGE.md)。

@@ -1,0 +1,61 @@
+.workspace-lock-command {
+  inline-size: var(--control-size);
+  flex: none;
+  padding-inline: 0;
+  justify-content: center;
+}
+
+.workspace-lock {
+  max-inline-size: 420px;
+}
+
+.workspace-lock-content,
+.workspace-lock-content form {
+  display: grid;
+  gap: 10px;
+}
+
+.workspace-lock-content {
+  padding-block-start: 12px;
+}
+
+.workspace-lock-content label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+.workspace-lock-content input,
+.workspace-lock-content select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 42px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  color: var(--text);
+}
+
+.workspace-lock-content input {
+  text-align: center;
+}
+
+.workspace-lock-content .status-message:empty {
+  display: none;
+}
+
+.workspace-blocking dialog.workspace-lock::backdrop {
+  background: var(--background);
+}
+
+.workspace-restricted :is(.join-panel, #loaded-report-banner) {
+  display: none !important;
+}
+
+.workspace-screen-hidden body > :is(header, main, footer, dialog),
+.workspace-blocking body > :is(main, footer, dialog:not(.workspace-lock)) {
+  visibility: hidden;
+}

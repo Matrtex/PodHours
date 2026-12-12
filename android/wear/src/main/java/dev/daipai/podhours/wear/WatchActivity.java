@@ -7,19 +7,23 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import dev.daipai.podhours.WearSummary;
+import dev.daipai.podhours.WorkspaceLock;
 import java.text.NumberFormat;
 
 public final class WatchActivity extends Activity {
     private final SharedPreferences.OnSharedPreferenceChangeListener summaryChanged = (store, key) -> render();
     private SharedPreferences store;
     private WatchPage page;
+    private WorkspaceLock workspaceLock;
+    private AlertDialog clearDialog;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         store = WatchSummaryService.store(this);
         page = new WatchPage(this);
-        setContentView(page);
+        workspaceLock = new WorkspaceLock(this, page, R.string.tools, this::openTools, this::dismissClearDialog);
+        setContentView(workspaceLock.view());
     }
 
     @Override
@@ -31,8 +35,36 @@ public final class WatchActivity extends Activity {
 
     @Override
     protected void onStop() {
+        workspaceLock.background();
+        dismissClearDialog();
         store.unregisterOnSharedPreferenceChangeListener(summaryChanged);
         super.onStop();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        workspaceLock.foreground();
+    }
+
+    @Override protected void onDestroy() {
+        workspaceLock.close();
+        super.onDestroy();
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        workspaceLock.receiveCredential(request, result);
+    }
+
+    private void openTools() {
+        startActivity(new Intent(this, HeadphoneToolsActivity.class));
+    }
+
+    private void dismissClearDialog() {
+        if (clearDialog != null) {
+            clearDialog.dismiss();
+            clearDialog = null;
+        }
     }
 
     private void render() {
@@ -44,7 +76,8 @@ public final class WatchActivity extends Activity {
         } else {
             renderSummary(summary);
         }
-        page.button(R.string.tools, () -> startActivity(new Intent(this, HeadphoneToolsActivity.class)));
+        page.button(R.string.tools, this::openTools);
+        page.button(R.string.lock_settings, workspaceLock::settings);
         if (summary != null) page.button(R.string.watch_clear, this::confirmClear);
     }
 
@@ -65,7 +98,7 @@ public final class WatchActivity extends Activity {
     }
 
     private void confirmClear() {
-        new AlertDialog.Builder(this)
+        clearDialog = new AlertDialog.Builder(this)
                 .setMessage(R.string.watch_clear_confirm)
                 .setPositiveButton(R.string.watch_clear, (dialog, button) -> store.edit()
                         .remove(WatchSummaryService.SUMMARY_KEY).apply())

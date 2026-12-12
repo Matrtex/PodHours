@@ -13,6 +13,8 @@ import java.util.List;
 
 final class WearReportSync {
     private final Activity activity;
+    private AlertDialog dialog;
+    private int request;
 
     WearReportSync(Activity activity) {
         this.activity = activity;
@@ -20,13 +22,14 @@ final class WearReportSync {
 
     void chooseWatch(WearSummary summary) {
         if (!active()) return;
+        int current = ++request;
         if (summary == null) {
             announce(R.string.watch_sync_no_report);
             return;
         }
         Wearable.getCapabilityClient(activity).getCapability(WearSummary.CAPABILITY, CapabilityClient.FILTER_REACHABLE)
                 .addOnCompleteListener(activity, task -> {
-                    if (!active()) return;
+                    if (!active() || request != current) return;
                     if (!task.isSuccessful()) {
                         announce(R.string.watch_sync_unavailable);
                         return;
@@ -41,7 +44,7 @@ final class WearReportSync {
                     else {
                         String[] names = new String[nearby.size()];
                         for (int index = 0; index < names.length; index++) names[index] = nearby.get(index).getDisplayName();
-                        new AlertDialog.Builder(activity)
+                        dialog = new AlertDialog.Builder(activity)
                                 .setTitle(R.string.watch_sync_choose)
                                 .setItems(names, (dialog, index) -> confirm(nearby.get(index), summary))
                                 .setNegativeButton(android.R.string.cancel, null)
@@ -51,7 +54,7 @@ final class WearReportSync {
     }
 
     private void confirm(Node watch, WearSummary summary) {
-        new AlertDialog.Builder(activity)
+        dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.watch_sync_confirm_title)
                 .setMessage(activity.getString(R.string.watch_sync_consent, watch.getDisplayName(), summary.start, summary.end))
                 .setPositiveButton(R.string.watch_sync_send, (dialog, button) -> send(watch, summary))
@@ -60,10 +63,11 @@ final class WearReportSync {
     }
 
     private void send(Node watch, WearSummary summary) {
+        int current = request;
         // 确认后重新核对附近连接，避免向已经远离的手表发起请求。
         Wearable.getCapabilityClient(activity).getCapability(WearSummary.CAPABILITY, CapabilityClient.FILTER_REACHABLE)
                 .addOnCompleteListener(activity, result -> {
-                    if (!active()) return;
+                    if (!active() || request != current) return;
                     if (result.isSuccessful()) {
                         for (Node node : result.getResult().getNodes()) {
                             if (node.isNearby() && node.getId().equals(watch.getId())) {
@@ -88,6 +92,14 @@ final class WearReportSync {
 
     private boolean active() {
         return !activity.isFinishing() && !activity.isDestroyed();
+    }
+
+    void close() {
+        request++;
+        if (dialog != null) {
+            dialog.dismiss();
+            dialog = null;
+        }
     }
 
     private void announce(int message) {

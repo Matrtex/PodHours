@@ -295,6 +295,8 @@ struct SettingsView: View {
                 navigationRow("权限管理", symbol: "hand.raised", tint: ListeningTheme.blue) {
                     PermissionSettingsView(requestingPermissions: $requestingPermissions)
                 }
+                Divider()
+                navigationRow("应用锁", symbol: "lock.shield", tint: ListeningTheme.mint) { AppLockSettings() }
             }
             .listeningPanel()
 

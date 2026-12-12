@@ -1,6 +1,7 @@
 package dev.daipai.podhours;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -53,6 +54,8 @@ public final class MainActivity extends Activity {
     private ReportFileSaver reportSaver;
     private AudioOutputBridge audioBridge;
     private WearReportSync wearSync;
+    private WorkspaceLock workspaceLock;
+    private AlertDialog publicOutputs;
     private AudioManager audio;
     private ValueCallback<Uri[]> fileChooser;
     private FoldingFeature fold;
@@ -104,7 +107,8 @@ public final class MainActivity extends Activity {
             if (l != oldL || t != oldT || r != oldR || b != oldB) layoutPanes();
         });
 
-        setContentView(shell);
+        workspaceLock = new WorkspaceLock(this, shell, R.string.audio_outputs, this::showPublicOutputs, this::dismissDialogs);
+        setContentView(workspaceLock.view());
         configureReportView();
         if (state == null || reportView.restoreState(state) == null) reportView.loadUrl(START_PAGE);
     }
@@ -126,8 +130,14 @@ public final class MainActivity extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(reportView, "PodHoursWear", Collections.singleton(origin),
                     (web, message, source, mainFrame, reply) -> {
-                        if (!mainFrame || !origin.equals(source.toString())) return;
+                        if (!mainFrame || !origin.equals(source.toString()) || workspaceLock.isLocked()) return;
                         wearSync.chooseWatch(WearSummary.read(message.getData()));
+                    });
+            WebViewCompat.addWebMessageListener(reportView, "PodHoursAppLock", Collections.singleton(origin),
+                    (web, message, source, mainFrame, reply) -> {
+                        if (mainFrame && origin.equals(source.toString()) && "settings".equals(message.getData())) {
+                            workspaceLock.settings();
+                        }
                     });
         }
 
@@ -191,6 +201,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (workspaceLock.receiveCredential(request, result)) return;
         if (request == ReportFileSaver.REQUEST) {
             reportSaver.finish(result, data);
             return;
@@ -217,6 +228,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        workspaceLock.foreground();
         refreshOutputs(false);
     }
 
@@ -228,6 +240,8 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        workspaceLock.background();
+        dismissDialogs();
         windowTracker.removeWindowLayoutInfoListener(windowLayoutListener);
         if (audio != null) audio.unregisterAudioDeviceCallback(audioDeviceListener);
         super.onStop();
@@ -235,6 +249,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        workspaceLock.close();
         if (fileChooser != null) fileChooser.onReceiveValue(null);
         reportPane.removeView(reportView);
         reportView.destroy();
@@ -321,6 +336,24 @@ public final class MainActivity extends Activity {
     private void refreshOutputs(boolean changed) {
         String result = audioBridge.update(new AudioOutputs(audio), changed);
         outputSummary.setText(result);
+    }
+
+    private void showPublicOutputs() {
+        TextView content = outputText();
+        content.setText(audioBridge.update(new AudioOutputs(audio), false));
+        publicOutputs = new AlertDialog.Builder(this)
+                .setTitle(R.string.audio_outputs)
+                .setView(content)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void dismissDialogs() {
+        wearSync.close();
+        if (publicOutputs != null) {
+            publicOutputs.dismiss();
+            publicOutputs = null;
+        }
     }
 
     private int dp(int value) {

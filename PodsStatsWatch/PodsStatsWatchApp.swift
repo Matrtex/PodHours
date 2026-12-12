@@ -3,12 +3,15 @@ import SwiftUI
 @main
 struct PodsStatsWatchApp: App {
     @StateObject private var sync = WatchSummarySync.shared
+    @StateObject private var appLock = AppLock()
 
     var body: some Scene {
         WindowGroup {
-            TimelineView(.everyMinute) { context in
-                WatchListeningView(snapshot: sync.summary, now: context.date, requestStatus: sync.requestStatus,
-                                   onRequest: { sync.requestSummary() })
+            AppLockGate(lock: appLock) {
+                TimelineView(.everyMinute) { context in
+                    WatchListeningView(snapshot: sync.summary, now: context.date, requestStatus: sync.requestStatus,
+                                       onRequest: { sync.requestSummary() })
+                }
             }
         }
     }
@@ -41,6 +44,11 @@ private struct WatchListeningView: View {
                     HeadphoneChecksView()
                 } label: {
                     Label(localized("耳机工具"), systemImage: "headphones")
+                }
+                NavigationLink {
+                    AppLockSettings()
+                } label: {
+                    Label(localized("应用锁"), systemImage: "lock.shield")
                 }
                 if let snapshot {
                     ForEach(snapshot.headphones ?? []) { device in

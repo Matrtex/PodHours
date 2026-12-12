@@ -4,6 +4,7 @@ import { installHeadphoneTools } from './headphone-tools.js';
 import { inAndroidApp } from './audio-devices.js';
 import { installImportSources, saveAndroidReport } from './import-sources.js';
 import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
+import { installWorkspaceLock } from './workspace-lock.js';
 
 const find = (id) => document.getElementById(id);
 const scopes = { week: '周榜', month: '月榜', year: '年榜' };
@@ -757,6 +758,7 @@ find('ranking-form').addEventListener('submit', joinBoard);
 find('ranking-delete').addEventListener('click', leaveBoard);
 find('ranking-delete').hidden = !getCredential();
 installLanguage();
+installWorkspaceLock();
 installCatalog();
 installHeadphoneTools();
 installImportSources(importFile);

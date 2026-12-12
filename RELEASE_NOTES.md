@@ -1,3 +1,10 @@
+## PodsStats 2.10.0
+
+- 新增可选应用锁。iPhone、iPad、Mac、Vision Pro、Android 和 Wear OS 可使用设备支持的系统验证和独立四位数字 PIN。Apple Watch、Windows 和 Linux 可使用四位数字 PIN。兼容浏览器可在 HTTPS 上设置系统验证。
+- 可保护整个应用或仅保护聆听工作台，分别设置单次解锁期限和后台重新锁定时间，也可手动立即锁定。应用锁默认关闭。
+- 网页浅色主题保留首页耳机背景图，语言菜单使用与配色菜单一致的样式。
+- 发布包与 Actions 制品采用统一的版本、平台、架构和包类型命名。
+
 ## PodsStats 2.9.0
 
 - macOS 14 及以上分芯片提供下载。打开苹果菜单 →「关于本机」，显示 Apple M 系列芯片时选 `PodHours-macOS-Apple-Silicon-arm64.dmg`，显示 Intel 处理器时选 `PodHours-macOS-Intel-x86_64.dmg`。
