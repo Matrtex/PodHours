@@ -222,66 +222,66 @@ struct WinterFrostOverlay: View {
             let w = size.width
             let h = size.height
 
-            // 仅在右上下角与左下角产生极柔磨砂冷雾晕，绝不侵入中心内容区
+            // 仅在右上角与左下角呈现非均匀斜向磨砂寒雾，右下角与左上角保持通透
             graphics.fill(
                 Path(CGRect(origin: .zero, size: size)),
                 with: .radialGradient(
-                    Gradient(colors: [frostFog.opacity(isDark ? 0.14 : 0.16), .clear]),
-                    center: CGPoint(x: w, y: min(h * 0.22, 22)),
+                    Gradient(colors: [frostFog.opacity(isDark ? 0.18 : 0.20), frostFog.opacity(0.05), .clear]),
+                    center: CGPoint(x: w, y: 0),
                     startRadius: 1,
-                    endRadius: min(w * 0.24, 72)
+                    endRadius: min(w * 0.34, 96)
                 )
             )
             graphics.fill(
                 Path(CGRect(origin: .zero, size: size)),
                 with: .radialGradient(
-                    Gradient(colors: [frostFog.opacity(isDark ? 0.12 : 0.14), .clear]),
-                    center: CGPoint(x: w, y: max(h - 22, h * 0.78)),
+                    Gradient(colors: [frostFog.opacity(isDark ? 0.09 : 0.11), .clear]),
+                    center: CGPoint(x: w * 0.90, y: min(h * 0.14, 18)),
                     startRadius: 1,
-                    endRadius: min(w * 0.22, 66)
+                    endRadius: min(w * 0.20, 62)
                 )
             )
             graphics.fill(
                 Path(CGRect(origin: .zero, size: size)),
                 with: .radialGradient(
-                    Gradient(colors: [frostFog.opacity(isDark ? 0.10 : 0.12), .clear]),
-                    center: CGPoint(x: 0, y: max(h - 18, h * 0.84)),
+                    Gradient(colors: [frostFog.opacity(isDark ? 0.14 : 0.16), frostFog.opacity(0.04), .clear]),
+                    center: CGPoint(x: 0, y: h),
                     startRadius: 1,
-                    endRadius: min(w * 0.18, 56)
+                    endRadius: min(w * 0.28, 78)
                 )
             )
 
-            // 羽状渐隐自然冰花脉络（越向内越淡出透明）
+            // 确定性伪随机生成仅位于右上角与左下角的非均匀斜向羽状冰晶与扇形霜尘
             func hash(_ seed: Int) -> CGFloat {
                 let x = sin(Double(seed) * 12.9898 + 78.233) * 43758.5453
                 return CGFloat(x - floor(x))
             }
 
-            var branches = Path()
-            let stems: [(CGPoint, CGFloat, CGFloat)] = [
-                (CGPoint(x: w - 2, y: min(10, h * 0.2)), .pi * 0.86, 22),
-                (CGPoint(x: w - 12, y: 2), .pi * 0.76, 18),
-                (CGPoint(x: w - 2, y: min(h - 6, h * 0.48)), .pi * 0.96, 18),
-                (CGPoint(x: w - 2, y: max(6, h - 14)), -.pi * 0.84, 20),
-                (CGPoint(x: 3, y: max(6, h - 8)), -.pi * 0.20, 16)
+            var trBranches = Path()
+            let trStems: [(CGPoint, CGFloat, CGFloat)] = [
+                (CGPoint(x: w - 2, y: 2), .pi * 0.80, 32),
+                (CGPoint(x: w - 14, y: 1.5), .pi * 0.72, 24),
+                (CGPoint(x: w - 1.5, y: min(14, h * 0.26)), .pi * 0.90, 26),
+                (CGPoint(x: w - 2, y: min(26, h * 0.44)), .pi * 0.97, 17),
+                (CGPoint(x: max(w * 0.65, w - 30), y: 2), .pi * 0.62, 18)
             ]
-            for (idx, item) in stems.enumerated() {
+            for (idx, item) in trStems.enumerated() {
                 let (origin, ang, len) = item
                 let end = CGPoint(
                     x: max(1, min(w - 1, origin.x + cos(ang) * len)),
                     y: max(1, min(h - 1, origin.y + sin(ang) * len))
                 )
-                branches.move(to: origin)
-                branches.addLine(to: end)
+                trBranches.move(to: origin)
+                trBranches.addLine(to: end)
                 for step in 1...3 {
-                    let t = CGFloat(step) * 0.26
+                    let t = CGFloat(step) * 0.27
                     let bx = origin.x + (end.x - origin.x) * t
                     let by = origin.y + (end.y - origin.y) * t
                     for side in [-1.0, 1.0] {
-                        let sAng = ang + CGFloat(side) * (0.6 + hash(idx * 10 + step) * 0.35)
-                        let sLen = len * (0.38 - CGFloat(step) * 0.06)
-                        branches.move(to: CGPoint(x: bx, y: by))
-                        branches.addLine(to: CGPoint(
+                        let sAng = ang + CGFloat(side) * (0.55 + hash(idx * 10 + step) * 0.40)
+                        let sLen = len * (0.40 - CGFloat(step) * 0.07)
+                        trBranches.move(to: CGPoint(x: bx, y: by))
+                        trBranches.addLine(to: CGPoint(
                             x: max(1, min(w - 1, bx + cos(sAng) * sLen)),
                             y: max(1, min(h - 1, by + sin(sAng) * sLen))
                         ))
@@ -290,39 +290,86 @@ struct WinterFrostOverlay: View {
             }
 
             graphics.stroke(
-                branches,
-                with: .linearGradient(
-                    Gradient(colors: [crystalTint.opacity(isDark ? 0.30 : 0.44), .clear]),
-                    startPoint: CGPoint(x: w, y: h * 0.5),
-                    endPoint: CGPoint(x: max(0, w - 70), y: h * 0.5)
+                trBranches,
+                with: .radialGradient(
+                    Gradient(colors: [crystalTint.opacity(isDark ? 0.38 : 0.54), .clear]),
+                    center: CGPoint(x: w, y: 0),
+                    startRadius: 2,
+                    endRadius: min(w * 0.32, 74)
                 ),
-                style: StrokeStyle(lineWidth: 0.48, lineCap: .round)
+                style: StrokeStyle(lineWidth: 0.50, lineCap: .round)
             )
 
-            // 弥散超微粒寒雾尘
-            let rightBand = min(w * 0.16, 62)
-            let leftBand = min(w * 0.12, 46)
-            for idx in 0..<110 {
-                let rx = hash(idx * 3 + 1)
-                let x = w - (rx * rx * rx) * rightBand
-                let y = hash(idx * 3 + 2) * h
-                let r: CGFloat = 0.25 + hash(idx * 3 + 3) * 0.32
-                let fade = max(0.10, 1.0 - (w - x) / max(1, rightBand) * 0.90)
+            var blBranches = Path()
+            let blStems: [(CGPoint, CGFloat, CGFloat)] = [
+                (CGPoint(x: 2, y: h - 2), -.pi * 0.18, 26),
+                (CGPoint(x: 12, y: h - 1.5), -.pi * 0.28, 20),
+                (CGPoint(x: 1.5, y: max(h * 0.72, h - 14)), -.pi * 0.08, 18)
+            ]
+            for (idx, item) in blStems.enumerated() {
+                let (origin, ang, len) = item
+                let end = CGPoint(
+                    x: max(1, min(w - 1, origin.x + cos(ang) * len)),
+                    y: max(1, min(h - 1, origin.y + sin(ang) * len))
+                )
+                blBranches.move(to: origin)
+                blBranches.addLine(to: end)
+                for step in 1...2 {
+                    let t = CGFloat(step) * 0.34
+                    let bx = origin.x + (end.x - origin.x) * t
+                    let by = origin.y + (end.y - origin.y) * t
+                    for side in [-1.0, 1.0] {
+                        let sAng = ang + CGFloat(side) * (0.55 + hash(50 + idx * 10 + step) * 0.35)
+                        let sLen = len * 0.34
+                        blBranches.move(to: CGPoint(x: bx, y: by))
+                        blBranches.addLine(to: CGPoint(
+                            x: max(1, min(w - 1, bx + cos(sAng) * sLen)),
+                            y: max(1, min(h - 1, by + sin(sAng) * sLen))
+                        ))
+                    }
+                }
+            }
+
+            graphics.stroke(
+                blBranches,
+                with: .radialGradient(
+                    Gradient(colors: [crystalTint.opacity(isDark ? 0.30 : 0.44), .clear]),
+                    center: CGPoint(x: 0, y: h),
+                    startRadius: 2,
+                    endRadius: min(w * 0.26, 58)
+                ),
+                style: StrokeStyle(lineWidth: 0.46, lineCap: .round)
+            )
+
+            // 右上角与左下角扇形错落冰雾尘粒子
+            let trRadius = min(w * 0.26, 78)
+            let blRadius = min(w * 0.20, 62)
+            for idx in 0..<95 {
+                let theta = CGFloat.pi * (0.52 + hash(idx * 3 + 1) * 0.46)
+                let bias = 1.0 + 0.30 * sin((theta - .pi * 0.5) * 4.0)
+                let dist = pow(hash(idx * 3 + 2), 2.2) * trRadius * bias
+                let x = w + cos(theta) * dist
+                let y = sin(theta) * (dist * min(0.85, h / max(w * 0.5, 40)))
+                guard x > 0 && y > 0 && x < w && y < h else { continue }
+                let r: CGFloat = 0.24 + hash(idx * 3 + 3) * 0.36
+                let fade = max(0.08, 1.0 - dist / max(1, trRadius))
                 graphics.fill(
                     Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                    with: .color(crystalTint.opacity((isDark ? 0.40 : 0.52) * fade))
+                    with: .color(crystalTint.opacity((isDark ? 0.44 : 0.56) * fade))
                 )
             }
-            for idx in 120..<170 {
-                let rx = hash(idx * 3 + 1)
-                let x = (rx * rx * rx) * leftBand
-                let ry = hash(idx * 3 + 2)
-                let y = h - (ry * ry) * min(h * 0.78, 52)
-                let r: CGFloat = 0.25 + hash(idx * 3 + 3) * 0.30
-                let fade = max(0.10, 1.0 - x / max(1, leftBand) * 0.90)
+            for idx in 100..<160 {
+                let theta = -CGFloat.pi * (0.02 + hash(idx * 3 + 1) * 0.46)
+                let bias = 1.0 + 0.28 * cos(theta * 4.0)
+                let dist = pow(hash(idx * 3 + 2), 2.2) * blRadius * bias
+                let x = cos(theta) * dist
+                let y = h + sin(theta) * (dist * min(0.85, h / max(w * 0.5, 40)))
+                guard x > 0 && y > 0 && x < w && y < h else { continue }
+                let r: CGFloat = 0.22 + hash(idx * 3 + 3) * 0.32
+                let fade = max(0.08, 1.0 - dist / max(1, blRadius))
                 graphics.fill(
                     Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                    with: .color(crystalTint.opacity((isDark ? 0.32 : 0.44) * fade))
+                    with: .color(crystalTint.opacity((isDark ? 0.36 : 0.48) * fade))
                 )
             }
         }

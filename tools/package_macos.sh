@@ -19,8 +19,24 @@ ditto build/DD/Build/Products/Release/PodsStatsMac.app "$app"
 codesign --force --sign - --entitlements Config/PodsStatsMac.entitlements --timestamp=none "$app"
 ln -s /Applications "$stage/Applications"
 hdiutil create -srcfolder "$stage" -volname PodHours -format UDZO -ov "$image"
-hdiutil verify "$image"
-hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+for attempt in 1 2 3; do
+  sleep 2
+  if hdiutil verify "$image"; then
+    break
+  fi
+  if [[ "$attempt" -eq 3 ]]; then
+    exit 1
+  fi
+done
+for attempt in 1 2 3; do
+  if hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"; then
+    break
+  fi
+  sleep 2
+  if [[ "$attempt" -eq 3 ]]; then
+    exit 1
+  fi
+done
 trap 'hdiutil detach "$mount" && rm -r -- "$scratch"' EXIT
 
 app="$mount/PodsStats.app"
