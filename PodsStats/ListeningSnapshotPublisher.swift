@@ -1,0 +1,75 @@
+import Foundation
+import WidgetKit
+
+/// 小组件、Watch 和实时活动共享一次计算得到的设备列表与时间基准。
+@MainActor
+struct ListeningSnapshotPublisher {
+    let library: ListeningLibrary?
+    let source: ReportSource
+    let preferences: Preferences
+
+    func publish() {
+        refreshLiveActivity()
+        let engine = StatsEngine()
+        let observedAt = library?.observedAt
+        let day = engine.calendar.startOfDay(for: observedAt ?? Date())
+        do {
+            if let device = library?.stats.combined, device.totalSeconds > 0,
+               let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
+                let stats = engine.report(for: device, in: day..<end)
+                let dayKeys = (-6...0).map { offset in
+                    engine.calendar.date(byAdding: .day, value: offset, to: day).map(engine.dayKey)
+                }
+                func recentTotals(for library: LibraryStats) -> [Double] {
+                    dayKeys.map { key in key.flatMap { library.dailyTotals[$0] } ?? 0 }
+                }
+                let includesWeek = library?.includesWeek == true
+                var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds,
+                                                 dailySeconds: includesWeek ? recentTotals(for: device.library) : [],
+                                                 hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
+                                                 totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
+                                                 language: preferences.language)
+                snapshot.updatedAt = observedAt
+                snapshot.dailyGoalMinutes = source == .health && preferences.dailyLimit > 0 ? preferences.dailyLimit : nil
+                snapshot.headphones = (library?.devices ?? []).prefix(ListeningSnapshot.watchHeadphoneLimit).map {
+                    ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
+                                                todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
+                                                totalSeconds: $0.totalSeconds,
+                                                dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
+                                                iconName: preferences.model(for: $0).map(Fmt.symbol))
+                }
+                try snapshot.save()
+                WatchSummarySync.shared.publish(snapshot)
+            } else {
+                try ListeningSnapshot.clear()
+                WatchSummarySync.shared.publish(nil)
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            // 小组件缓存写入失败时保留上一份可用快照。
+            print("Listening widget snapshot: \(error.localizedDescription)")
+        }
+    }
+
+    private func refreshLiveActivity() {
+        guard #available(iOS 16.2, *) else { return }
+        let activity = ListeningLiveActivity.shared
+        let engine = StatsEngine()
+        let now = Date()
+        guard source == .health else {
+            activity.clear()
+            return
+        }
+        // 冷启动等待 HealthKit 读取时，系统仍可显示未过期的上一份快照。
+        guard let lastUpdated = library?.observedAt else { return }
+        guard engine.calendar.isDate(lastUpdated, inSameDayAs: now),
+              let day = engine.calendar.dateInterval(of: .day, for: now),
+              let device = library?.stats.combined, device.totalSeconds > 0 else {
+            activity.clear()
+            return
+        }
+        let seconds = device.library.dailyTotals[engine.dayKey(now), default: 0]
+        activity.publish(day: day.start, endOfDay: day.end, seconds: seconds, goalMinutes: preferences.dailyLimit,
+                         updatedAt: lastUpdated, language: preferences.language)
+    }
+}

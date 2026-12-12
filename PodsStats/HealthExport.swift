@@ -37,6 +37,10 @@ struct HealthExport: Codable {
         #endif
     }
 
+    static func hasBackup() throws -> Bool {
+        try FileManager.default.fileExists(atPath: backupURL.path)
+    }
+
     static func restore() throws -> HealthExport? {
         let url = try backupURL
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
@@ -92,7 +96,7 @@ struct HealthExport: Codable {
         parser.shouldResolveExternalEntities = false
         parser.delegate = collector
         guard parser.parse(), collector.isHealthData else { throw ImportError.malformed }
-        guard let latest = collector.rows.map(\.end).max() else { throw ImportError.empty }
+        guard let latest = collector.rows.lazy.map(\.end).max() else { throw ImportError.empty }
         return HealthExport(samples: collector.rows, date: max(collector.exportDate ?? .distantPast,
                                                                Date(timeIntervalSince1970: latest)))
     }

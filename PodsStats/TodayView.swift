@@ -38,6 +38,7 @@ struct TodayView: View {
     let coverageStart: Date?
     @Binding var selectedDay: Date?
     let onRefresh: () async -> Void
+    let openDataSource: () -> Void
     @State private var memory: Memory?
     @State private var lastMemoryKey: String?
     @AppStorage("preferences.dailyOrder") private var order = ""
@@ -98,6 +99,12 @@ struct TodayView: View {
                                         ? L10n.text("请在「设置 → 隐私与安全性 → 健康 → PodsStats」检查「耳机音频暴露」权限。")
                                         : nil,
                                     tint: ListeningTheme.rose)
+            }
+            if combined == nil || errorText != nil {
+                Button(action: openDataSource) {
+                    Label(L10n.text("数据来源"), systemImage: "square.and.arrow.down")
+                }
+                .listeningActionStyle(prominent: true)
             }
             ForEach(sections) { section in
                 if section == .mood {

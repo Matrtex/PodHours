@@ -27,106 +27,17 @@ struct PodsStatsPlatformApp: App {
     }
 }
 
-@MainActor
-private final class PlatformLibrary: ObservableObject {
-    struct ReportSource {
-        let id = UUID()
-        let stats: StatsEngine.Computed
-        let anchor: Date
-
-        init(samples: [RawSample], anchor: Date) {
-            stats = StatsEngine().compute(samples: samples, countedGap: 60)
-            self.anchor = anchor
-        }
-    }
-
-    @Published private var imported: ReportSource?
-    @Published private var health: ReportSource?
-    @Published var showsImport = true
-    @Published private(set) var busy = false
-    @Published var error: String?
-    private var restored = false
-
-    var data: ReportSource? { showsImport ? imported : health }
-    var hasImport: Bool { imported != nil }
-
-    func restore() async {
-        guard !restored, !busy else { return }
-        restored = true
-        await run {
-            try await Task.detached(priority: .userInitiated) {
-                try HealthExport.restore().map { ReportSource(samples: $0.samples, anchor: $0.date) }
-            }.value
-        } onSuccess: { result in
-            imported = result
-        }
-    }
-
-    func importFile(_ url: URL) async {
-        await run {
-            try await Task.detached(priority: .userInitiated) {
-                let export = try HealthExport.read(url)
-                let result = ReportSource(samples: export.samples, anchor: export.date)
-                try export.save()
-                return result
-            }.value
-        } onSuccess: { result in
-            imported = result
-            showsImport = true
-        }
-    }
-
-    func clearImport() async {
-        await run {
-            try await Task.detached { try HealthExport.remove() }.value
-        } onSuccess: { _ in
-            imported = nil
-            showsImport = health == nil
-        }
-    }
-
-    #if os(visionOS)
-    func readHealth() async {
-        await run {
-            let samples = try await HealthKitReader().fetch()
-            guard !samples.isEmpty else { throw HealthExport.ImportError.empty }
-            return await Task.detached(priority: .userInitiated) {
-                ReportSource(samples: samples, anchor: Date())
-            }.value
-        } onSuccess: { result in
-            health = result
-            showsImport = false
-        }
-    }
-    #endif
-
-    private func run<Value>(_ operation: () async throws -> Value,
-                            onSuccess: (Value) -> Void) async {
-        guard !busy else { return }
-        busy = true
-        error = nil
-        defer { busy = false }
-        do {
-            onSuccess(try await operation())
-        } catch is CancellationError {
-            return
-        } catch {
-            self.error = error.localizedDescription
-        }
-    }
-}
-
 private struct PlatformWorkspace: View {
     @ObservedObject var library: PlatformLibrary
     @Binding var language: String
     @State private var selection: String? = ""
     @State private var isImporting = false
     @State private var confirmRemoval = false
-    @State private var showsDirectory = false
-    @State private var showsAudioOutput = false
-    @State private var showsAppLock = false
-    @State private var showsAppearancePopover = false
-    @State private var showsLanguageSheet = false
+    @State private var sheet: WorkspaceSheet?
+    private enum WorkspaceSheet: String, Identifiable {
+        case directory, output, tools, lock, appearance, language
+        var id: Self { self }
+    }
     @State private var editingDevice: DeviceStats?
     @AppStorage("preferences.platformHeadphoneModels") private var savedModels = Data()
 
@@ -186,39 +97,40 @@ private struct PlatformWorkspace: View {
             }
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { showsAppLock = true } label: {
-                        Label(L10n.text("应用锁"), systemImage: "lock.shield")
-                    }
-                    Button { showsAudioOutput = true } label: {
-                        Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
-                    }
-                    Button { showsDirectory = true } label: {
-                        Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
-                    }
-                    Button { showsAppearancePopover = true } label: {
-                        Label(L10n.text("主题"), systemImage: "paintpalette")
-                            .labelStyle(.iconOnly)
-                    }
-                    .help(L10n.text("主题"))
-                    .popover(isPresented: $showsAppearancePopover) {
-                        PlatformAppearanceControl()
-                    }
-                    Button { showsLanguageSheet = true } label: {
-                        Label(L10n.text("语言"), systemImage: "globe")
-                            .labelStyle(.iconOnly)
-                    }
-                    .help(L10n.text("语言"))
-                    .sheet(isPresented: $showsLanguageSheet) {
-                        SearchableLanguagePickerView(selection: $language)
-                            #if os(macOS)
-                            .frame(minWidth: 360, minHeight: 420)
-                            #endif
-                    }
-                    if let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
-                        Button { editingDevice = device } label: {
-                            Label(L10n.text("校正型号"), systemImage: "slider.horizontal.3")
+                    Menu {
+                        Button { sheet = .output } label: {
+                            Label(L10n.text("当前音频输出"), systemImage: "speaker.wave.2")
                         }
+                        Button { sheet = .tools } label: {
+                            Label(L10n.text("耳机工具"), systemImage: "headphones")
+                        }
+                        Button { sheet = .directory } label: {
+                            Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
+                        }
+                        if let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
+                            Divider()
+                            Button { editingDevice = device } label: {
+                                Label(L10n.text("校正型号"), systemImage: "slider.horizontal.3")
+                            }
+                        }
+                    } label: {
+                        Label(L10n.text("设备"), systemImage: "headphones")
                     }
+                    .help(L10n.text("设备"))
+                    Menu {
+                        Button { sheet = .appearance } label: {
+                            Label(L10n.text("主题"), systemImage: "paintpalette")
+                        }
+                        Button { sheet = .language } label: {
+                            Label(L10n.text("语言"), systemImage: "globe")
+                        }
+                        Button { sheet = .lock } label: {
+                            Label(L10n.text("应用锁"), systemImage: "lock.shield")
+                        }
+                    } label: {
+                        Label(L10n.text("设置"), systemImage: "gearshape")
+                    }
+                    .help(L10n.text("设置"))
                     Button { isImporting = true } label: {
                         Label(L10n.text("导入健康 ZIP 或 XML"), systemImage: "square.and.arrow.down")
                     }
@@ -247,20 +159,34 @@ private struct PlatformWorkspace: View {
                 }
             }
         }
-        .sheet(isPresented: $showsDirectory) { HeadphoneDirectoryView() }
-        .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
-        .sheet(isPresented: $showsAppLock) {
-            NavigationStack {
-                AppLockSettings()
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.text("关闭")) { showsAppLock = false }
+        .sheet(item: $sheet) { destination in
+            switch destination {
+            case .directory: HeadphoneDirectoryView()
+            case .output: AudioOutputView()
+            case .language:
+                SearchableLanguagePickerView(selection: $language)
+                    #if os(macOS)
+                    .frame(minWidth: 360, minHeight: 420)
+                    #endif
+            case .lock, .tools, .appearance:
+                NavigationStack {
+                    Group {
+                        switch destination {
+                        case .tools: HeadphoneChecksView()
+                        case .appearance: PlatformAppearanceControl().navigationTitle(L10n.text("主题"))
+                        default: AppLockSettings()
                         }
                     }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(L10n.text("关闭")) { sheet = nil }
+                        }
+                    }
+                }
+                #if os(macOS)
+                .frame(minWidth: 380, minHeight: 380)
+                #endif
             }
-            #if os(macOS)
-            .frame(minWidth: 360, minHeight: 280)
-            #endif
         }
         .sheet(item: $editingDevice) { device in
             HeadphoneDirectoryView(modelOverride: models[device.id]) { model in
@@ -270,8 +196,8 @@ private struct PlatformWorkspace: View {
                 editingDevice = nil
             }
         }
-        .onChange(of: library.data?.stats.devices.map(\.id)) { _, devices in
-            if let selection, !selection.isEmpty, devices?.contains(selection) != true {
+        .onChange(of: library.data?.id) { _, _ in
+            if let selection, !selection.isEmpty, library.data?.stats.devices.contains(where: { $0.id == selection }) != true {
                 self.selection = ""
             }
         }

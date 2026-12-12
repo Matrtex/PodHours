@@ -32,7 +32,7 @@ struct StatsTabView: View {
     let combined: DeviceStats?
     let devices: [DeviceStats]
     let anchor: Date
-    let revision: Date?
+    let revision: UUID?
     let coverageStart: Date?
     @Binding var selectedID: String
     let onRefresh: () async -> Void
@@ -64,7 +64,7 @@ struct StatsTabView: View {
     private struct Request: Hashable {
         let device: String
         let range: Range<Date>
-        let refresh: Date?
+        let refresh: UUID?
         let period: ReportPeriod
         let coverageStart: Date?
     }
@@ -86,7 +86,6 @@ struct StatsTabView: View {
         return NavigationStack {
             ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
                 ListeningHeading(title: L10n.text("聆听报告"))
-                insightsQuickHub(report: report, isUpdating: report?.request != request)
                 if let first = combined?.first, let device, let request {
                     filters(device: device, earliest: first)
                     if let report {
@@ -102,6 +101,7 @@ struct StatsTabView: View {
                     }
                 } else {
                     ListeningEmptyState(title: L10n.text("暂无统计"), symbol: "chart.bar", tint: ListeningTheme.mint)
+                    ReportDestinations(combined: nil, devices: [], revision: revision)
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -133,64 +133,6 @@ struct StatsTabView: View {
         }
     }
 
-    @ViewBuilder
-    private func insightsQuickHub(report: ReportSnapshot?, isUpdating: Bool) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
-        LazyVGrid(columns: columns, spacing: 10) {
-            if let combined {
-                NavigationLink {
-                    AnnualReportView(combined: combined, devices: devices)
-                } label: {
-                    insightHubTile(L10n.text("年度报告"), symbol: "calendar.badge.clock", tint: ListeningTheme.rose)
-                }
-                .buttonStyle(ListeningPressStyle())
-            }
-            NavigationLink {
-                HealthCorrelationView(listening: combined)
-            } label: {
-                insightHubTile(L10n.text("健康关联分析"), symbol: "heart.text.square", tint: ListeningTheme.mint)
-            }
-            .buttonStyle(ListeningPressStyle())
-            NavigationLink {
-                LeaderboardView(combined: combined)
-            } label: {
-                insightHubTile(L10n.text("排行榜"), symbol: "trophy", tint: ListeningTheme.amber)
-            }
-            .buttonStyle(ListeningPressStyle())
-            if let report, report.current.totalSeconds > 0, !isUpdating {
-                ListeningAnalysisButton(report: report.current, history: report.lifetime,
-                                        range: report.request.range, previousSeconds: report.previous) {
-                    insightHubTile(L10n.text("聆听分析"), symbol: "sparkles", tint: ListeningTheme.blue)
-                }
-                .buttonStyle(ListeningPressStyle())
-                .id(report.request)
-            }
-        }
-    }
-
-    private func insightHubTile(_ title: String, symbol: String, tint: Color) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(ListeningTheme.text)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: 2)
-            Image(systemName: "chevron.forward")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(ListeningTheme.secondary)
-                .accessibilityHidden(true)
-        }
-        .listeningTintedTile(tint, padding: 13, cornerRadius: 19)
-        .contentShape(Rectangle())
-    }
-
     private func bounds(device: DeviceStats) -> Range<Date> {
         let calendar = engine.calendar
         let endDay = calendar.startOfDay(for: anchor)
@@ -206,6 +148,7 @@ struct StatsTabView: View {
 
     @MainActor
     private func load(_ device: DeviceStats, request: Request) async {
+        guard report?.request != request else { return }
         let engine = self.engine
         let sourceDevices = devices
         let range = request.range
@@ -338,6 +281,7 @@ struct StatsTabView: View {
         let range = report.request.range
         let days = dayCount(range)
         reportSummary(report, isUpdating: isUpdating)
+        ReportDestinations(combined: combined, devices: devices, revision: revision)
         if current.totalSeconds > 0 {
             if !report.milestones.achievements.isEmpty {
                 ListeningMilestonesView(milestones: report.milestones)
@@ -411,6 +355,12 @@ struct StatsTabView: View {
             if report.current.totalSeconds > 0 {
                 ListeningActivityStrip(hourly: report.current.library.hourlyTotals, tint: ListeningTheme.blue,
                                        highlight: ListeningTheme.mint)
+            }
+            if report.current.totalSeconds > 0 {
+                ListeningAnalysisButton(report: report.current, history: report.lifetime,
+                                        range: report.request.range, previousSeconds: report.previous)
+                    .listeningActionStyle(prominent: false)
+                    .id(report.request)
             }
             if !isUpdating, let previous = report.previous, previous > 0 {
                 let difference = (report.current.totalSeconds - previous) / previous

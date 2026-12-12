@@ -105,26 +105,6 @@ struct DailyTimeline: View {
     }
 }
 
-struct PersonalRecords: View {
-    let stats: DeviceStats
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.text("个人纪录")).font(.headline)
-            if let streak = stats.library.longestStreak {
-                ListeningRecord(title: L10n.text("最长连续使用"),
-                                value: L10n.format("%lld 天", Int64(streak.days)),
-                                detail: "\(Fmt.prettyDay(streak.from)) – \(Fmt.prettyDay(streak.to))")
-            }
-            if let month = stats.library.bestMonth {
-                ListeningRecord(title: L10n.text("单月最高"), value: Fmt.hm(month.seconds),
-                                detail: Fmt.prettyMonth(month.month))
-            }
-        }
-        .listeningPanel()
-    }
-}
-
 struct SourceBreakdown: View {
     let values: [String: Double]
 
@@ -137,92 +117,6 @@ struct SourceBreakdown: View {
                 }
             }
             .listeningPanel()
-        }
-    }
-}
-
-struct AnnualReportView: View {
-    let combined: DeviceStats
-    let devices: [DeviceStats]
-    @EnvironmentObject private var preferences: Preferences
-    @State private var year: Int
-    @State private var sharing = false
-    @State private var rank: Int?
-    private let engine = StatsEngine()
-
-    init(combined: DeviceStats, devices: [DeviceStats]) {
-        self.combined = combined
-        self.devices = devices
-        _year = State(initialValue: Calendar.current.component(.year, from: combined.last ?? Date()))
-    }
-
-    private var years: [Int] {
-        let available = combined.monthly.compactMap { Int($0.month.prefix(4)) }
-        return Set(available).sorted(by: >)
-    }
-
-    var body: some View {
-        let start = engine.calendar.date(from: DateComponents(year: year, month: 1, day: 1))!
-        let end = engine.calendar.date(byAdding: .year, value: 1, to: start)!
-        let range = start..<end
-        let report = engine.report(for: combined, in: range)
-        let top = devices.map { ($0, engine.seconds(for: $0, in: range)) }
-            .filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
-        ListeningPage {
-            Picker(L10n.text("年份"), selection: $year) {
-                ForEach(years, id: \.self) { Text(String($0)).tag($0) }
-            }
-            .pickerStyle(.menu)
-            ListeningSummary(title: L10n.text("全年聆听"), seconds: report.totalSeconds, detail: nil)
-            ListeningMetrics(values: [
-                (L10n.text("活跃天数"), "\(report.activeDayCount)"),
-                (L10n.text("佩戴次数"), "\(report.sessionCount)")
-            ])
-            .listeningPanel()
-            if let rank {
-                LabeledContent(L10n.text("当年排行榜名次"), value: "#\(rank)")
-                    .listeningPanel()
-            }
-            VStack(alignment: .leading, spacing: 9) {
-                Text(L10n.text("每月时长")).font(.headline)
-                let monthly = Dictionary(uniqueKeysWithValues: report.monthly.map { ($0.month, $0.seconds) })
-                ListeningBars(data: (1...12).map { month in
-                    (String(month), monthly[String(format: "%04d-%02d", year, month), default: 0])
-                }, height: 75)
-            }
-            .listeningPanel()
-            if !top.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L10n.text("年度常用耳机")).font(.headline)
-                    ForEach(top.prefix(5), id: \.0.id) { device, seconds in
-                        LabeledContent(preferences.name(for: device), value: Fmt.hm(seconds))
-                            .font(.subheadline)
-                    }
-                }
-                .listeningPanel()
-            }
-            SourceBreakdown(values: report.library.sourceTotals)
-        }
-        .navigationTitle(L10n.text("年度报告"))
-        .toolbar(.visible, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
-                    .accessibilityLabel(L10n.text("分享报告"))
-            }
-        }
-        .sheet(isPresented: $sharing) {
-            ShareReportView(report: report, title: top.first.map { preferences.name(for: $0.0) } ?? String(year),
-                            lifetime: report, heading: "年度报告")
-        }
-        .task(id: year) {
-            rank = nil
-            do {
-                let value = try await LeaderboardSync.annualRank(year: year)
-                if !Task.isCancelled { rank = value }
-            } catch {
-                if !Task.isCancelled { print("Annual rank: \(error.localizedDescription)") }
-            }
         }
     }
 }

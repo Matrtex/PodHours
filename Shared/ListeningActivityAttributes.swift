@@ -2,6 +2,10 @@
 import ActivityKit
 import Foundation
 
+enum ListeningLink {
+    static let today = URL(string: "podsstats://today")!
+}
+
 @available(iOS 16.2, *)
 struct ListeningActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
@@ -13,6 +17,6 @@ struct ListeningActivityAttributes: ActivityAttributes {
 
     let day: Date
 
-    static let summaryURL = URL(string: "podsstats://today")!
+    static let summaryURL = ListeningLink.today
 }
 #endif

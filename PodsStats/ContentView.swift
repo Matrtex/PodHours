@@ -1,63 +1,4 @@
 import SwiftUI
-import WidgetKit
-
-/// Shared formatting helpers, PodsStats style ("4298 h 31 min").
-enum Fmt {
-    static func hm(_ s: Double) -> String {
-        durationParts(s).map { "\($0.value) \($0.unit)" }.joined(separator: " ")
-    }
-
-    static func durationParts(_ seconds: Double) -> [(value: Int, unit: String)] {
-        let minutes = Int((seconds / 60).rounded())
-        if minutes >= 60 { return [(minutes / 60, "h"), (minutes % 60, "min")] }
-        if minutes > 0 { return [(minutes, "min")] }
-        return [(Int(seconds.rounded()), "s")]
-    }
-
-    static func date(_ d: Date) -> String {
-        d.formatted(.dateTime.year().month(.abbreviated).day().locale(L10n.locale))
-    }
-
-    static func time(_ d: Date) -> String { timeFmt.string(from: d) }
-
-    static func dayKey(_ d: Date) -> String { keyFmt.string(from: d) }
-
-    static func prettyDay(_ key: String) -> String {
-        let p = key.split(separator: "-")
-        guard p.count == 3, let y = Int(p[0]), let m = Int(p[1]), let d = Int(p[2]) else { return key }
-        guard let date = Calendar.current.date(from: DateComponents(year: y, month: m, day: d)) else { return key }
-        return self.date(date)
-    }
-
-    static func prettyMonth(_ key: String) -> String {
-        let p = key.split(separator: "-")
-        guard p.count == 2, let y = Int(p[0]), let m = Int(p[1]) else { return key }
-        guard let date = Calendar.current.date(from: DateComponents(year: y, month: m)) else { return key }
-        return date.formatted(.dateTime.year().month(.abbreviated).locale(L10n.locale))
-    }
-
-    static func symbol(for deviceName: String) -> String {
-        HeadphoneCatalog.product(for: deviceName)?.symbol ?? "headphones"
-    }
-
-    static let timeFmt: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "HH:mm"
-        return f
-    }()
-
-    static let keyFmt: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
-
-    static func updated(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(L10n.locale))
-    }
-}
 
 private enum ListeningTab: Int, CaseIterable, Identifiable {
     case today = 1, reports, devices, profile
@@ -109,10 +50,9 @@ struct ListeningNavigationCommands: Commands {
 }
 
 struct ContentView: View {
-    @State private var health: (stats: StatsEngine.Computed, coverageStart: Date?)?
-    @State private var healthIncludesWeek = false
-    @State private var imported: StatsEngine.Computed?
-    @State private var backup: HealthExport?
+    @State private var library: ListeningLibrary?
+    @State private var hasBackup = false
+    @State private var didStart = false
     @State private var importing = false
     @State private var importError: String?
     @AppStorage("preferences.source") private var source = ReportSource.health
@@ -121,24 +61,32 @@ struct ContentView: View {
     @State private var selectedDevice = ""
     @State private var tab: ListeningTab = .today
     @State private var overviewDay: Date?
+    @State private var showDataSource = false
     @State private var loading = false
     @State private var hasLoaded = false
     @State private var requestingPermissions = false
     @State private var showReadRecovery = false
     @State private var errorText: String? = nil
-    @State private var lastUpdated: Date? = nil
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var preferences: Preferences
 
     private let reader = HealthKitReader()
 
-    private var data: StatsEngine.Computed? { source == .imported ? imported : health?.stats }
+    private var data: ListeningLibrary? { library?.source == source ? library : nil }
+    private var organization: DeviceOrganization {
+        DeviceOrganization(groups: preferences.groups, hidden: preferences.hidden)
+    }
+
+    private var pendingImportGap: Int? {
+        guard source == .imported, !importing, data?.gap != countedGap else { return nil }
+        return countedGap
+    }
 
     var body: some View {
-        let combined = data.flatMap { $0.combined.totalSeconds > 0 ? $0.combined : nil }
-        let rawDevices = data?.devices ?? []
-        let devices = organizedDevices(rawDevices)
-        let anchor = source == .imported ? (backup?.date ?? Date()) : Date()
+        let combined = data.flatMap { $0.stats.combined.totalSeconds > 0 ? $0.stats.combined : nil }
+        let rawDevices = data?.stats.devices ?? []
+        let devices = data?.devices ?? []
+        let anchor = source == .imported ? (data?.observedAt ?? Date()) : Date()
         listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
             .id("\(preferences.theme.rawValue)|\(preferences.language)")
             .focusedSceneValue(\.listeningTab, $tab)
@@ -155,13 +103,16 @@ struct ContentView: View {
                 }
             }
             .onOpenURL { url in
-                if #available(iOS 16.2, *), url == ListeningActivityAttributes.summaryURL {
+                if url == ListeningLink.today {
                     Task { await openDailySummary() }
                 }
             }
             .task {
-                await restoreImport()
+                guard !didStart else { return }
+                didStart = true
                 if source == .health {
+                    do { hasBackup = try HealthExport.hasBackup() }
+                    catch { importError = error.localizedDescription }
                     if UserDefaults.standard.bool(forKey: "health.readInProgress") {
                         errorText = L10n.text("上一次读取中断。可先读取较短的历史，再到个人页扩大范围。")
                         showReadRecovery = true
@@ -181,20 +132,30 @@ struct ContentView: View {
             .onChange(of: source) { value in
                 selectedDevice = ""
                 overviewDay = nil
-                refreshSnapshot()
+                if library?.source != value { library = nil }
                 if value == .health {
+                    hasLoaded = false
                     Task { await load() }
                 } else {
                     Task { await ListeningReminder.shared.updateSummary(nil) }
                 }
             }
+            .task(id: pendingImportGap) {
+                if let gap = pendingImportGap { await restoreImport(gap: gap) }
+            }
+            .task(id: DeviceOrganization.Request(revision: data?.revision, layout: organization)) {
+                await reorganizeDevices()
+            }
+            .onChange(of: data?.revision) { _ in
+                if !devices.contains(where: { $0.id == selectedDevice }) { selectedDevice = "" }
+                refreshSnapshot()
+            }
             .onChange(of: preferences.language) { _ in refreshSnapshot() }
             .onChange(of: preferences.dailyLimit) { _ in refreshSnapshot() }
+            .onChange(of: preferences.names) { _ in refreshSnapshot() }
+            .onChange(of: preferences.models) { _ in refreshSnapshot() }
             .onChange(of: countedGap) { _ in
-                Task {
-                    await restoreImport()
-                    if source == .health { await load() }
-                }
+                if source == .health { Task { await load() } }
             }
             .onChange(of: healthHistoryDays) { _ in
                 if source == .health { Task { await load() } }
@@ -241,33 +202,43 @@ struct ContentView: View {
         switch destination {
         case .today:
             TodayView(combined: combined, devices: devices,
-                      hasLoaded: source == .imported || hasLoaded || errorText != nil,
+                      hasLoaded: source == .imported ? data != nil : hasLoaded || errorText != nil,
                       errorText: source == .health ? errorText : nil,
-                      lastUpdated: source == .health ? lastUpdated : nil,
+                      lastUpdated: source == .health ? data?.observedAt : nil,
                       anchor: anchor, source: source,
-                      coverageStart: source == .health ? health?.coverageStart : nil,
-                      selectedDay: $overviewDay, onRefresh: refresh)
+                      coverageStart: data?.coverageStart,
+                      selectedDay: $overviewDay, onRefresh: refresh, openDataSource: openDataSource)
                 .listeningBarBackground(for: .tabBar)
         case .reports:
             StatsTabView(combined: combined, devices: devices, anchor: anchor,
-                         revision: source == .health ? lastUpdated : backup?.date,
-                         coverageStart: source == .health ? health?.coverageStart : nil,
+                         revision: data?.revision,
+                         coverageStart: data?.coverageStart,
                          selectedID: $selectedDevice, onRefresh: refresh)
         case .devices:
             DevicesView(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor,
-                        revision: source == .health ? lastUpdated : backup?.date, onRefresh: refresh) { device in
+                        revision: data?.revision, onRefresh: refresh) { device in
                 selectedDevice = device.id
                 tab = .reports
             }
         case .profile:
             NavigationStack {
-                SettingsView(source: $source, requestingPermissions: $requestingPermissions,
-                             combined: combined, devices: devices, backup: backup, importing: importing,
-                             importFile: startImport, removeImport: removeImport, importError: importError)
+                SettingsView(requestingPermissions: $requestingPermissions, showDataSource: $showDataSource,
+                             source: source, importError: importError)
                     .toolbar(.hidden, for: .navigationBar)
                     .listeningBarBackground(for: .tabBar)
+                    .navigationDestination(isPresented: $showDataSource) {
+                        DataSourceSettings(source: $source, hasBackup: hasBackup,
+                                           exportDate: source == .imported ? data?.observedAt : nil,
+                                           importing: importing, importFile: startImport,
+                                           removeImport: removeImport, importError: importError)
+                    }
             }
         }
+    }
+
+    private func openDataSource() {
+        tab = .profile
+        showDataSource = true
     }
 
     private func restartRead(days: Int) {
@@ -275,85 +246,21 @@ struct ContentView: View {
     }
 
     private func refreshSnapshot() {
-        refreshLiveActivity()
-        let engine = StatsEngine()
-        let observedAt = source == .health ? lastUpdated : backup?.date
-        let day = engine.calendar.startOfDay(for: observedAt ?? Date())
-        do {
-            if let device = data?.combined, device.totalSeconds > 0,
-               let end = engine.calendar.date(byAdding: .day, value: 1, to: day) {
-                let stats = engine.report(for: device, in: day..<end)
-                let dayKeys = (-6...0).map { offset in
-                    engine.calendar.date(byAdding: .day, value: offset, to: day).map(engine.dayKey)
-                }
-                func recentTotals(for library: LibraryStats) -> [Double] {
-                    dayKeys.map { key in key.flatMap { library.dailyTotals[$0] } ?? 0 }
-                }
-                let includesWeek = source == .imported || healthIncludesWeek
-                var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds,
-                                                 dailySeconds: includesWeek ? recentTotals(for: device.library) : [],
-                                                 hourlySeconds: (0..<24).map { stats.library.hourlyTotals[$0] ?? 0 },
-                                                 totalSeconds: device.totalSeconds, sessions: stats.sessionCount,
-                                                 language: preferences.language)
-                snapshot.updatedAt = observedAt
-                snapshot.dailyGoalMinutes = source == .health && preferences.dailyLimit > 0 ? preferences.dailyLimit : nil
-                snapshot.headphones = organizedDevices(data?.devices ?? []).prefix(ListeningSnapshot.watchHeadphoneLimit).map {
-                    ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
-                                                todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
-                                                totalSeconds: $0.totalSeconds,
-                                                dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
-                                                iconName: preferences.model(for: $0).map(Fmt.symbol))
-                }
-                try snapshot.save()
-                WatchSummarySync.shared.publish(snapshot)
-            } else {
-                try ListeningSnapshot.clear()
-                WatchSummarySync.shared.publish(nil)
-            }
-            WidgetCenter.shared.reloadAllTimelines()
-        } catch {
-            // 小组件缓存写入失败时保留上一份可用快照。
-            print("Listening widget snapshot: \(error.localizedDescription)")
-        }
+        ListeningSnapshotPublisher(library: data, source: source, preferences: preferences).publish()
     }
 
-    private func refreshLiveActivity() {
-        guard #available(iOS 16.2, *) else { return }
-        let activity = ListeningLiveActivity.shared
-        let engine = StatsEngine()
-        let now = Date()
-        guard source == .health else {
-            activity.clear()
-            return
-        }
-        // 冷启动等待 HealthKit 读取时，系统仍可显示未过期的上一份快照。
-        guard let lastUpdated else { return }
-        guard engine.calendar.isDate(lastUpdated, inSameDayAs: now),
-              let day = engine.calendar.dateInterval(of: .day, for: now),
-              let device = health?.stats.combined, device.totalSeconds > 0 else {
-            activity.clear()
-            return
-        }
-        let seconds = device.library.dailyTotals[engine.dayKey(now), default: 0]
-        activity.publish(day: day.start, endOfDay: day.end, seconds: seconds, goalMinutes: preferences.dailyLimit,
-                         updatedAt: lastUpdated, language: preferences.language)
-    }
-
-    private func organizedDevices(_ devices: [DeviceStats]) -> [DeviceStats] {
-        let available = Set(devices.map(\.id))
-        let groups = Dictionary(grouping: devices) { device -> String in
-            if let parent = preferences.groups[device.id], available.contains(parent) { return parent }
-            return device.id
-        }
-        return devices.compactMap { device in
-            guard !preferences.hidden.contains(device.id), let members = groups[device.id] else { return nil }
-            let others = members.filter { $0.id != device.id && !preferences.hidden.contains($0.id) }
-            return others.isEmpty ? device : StatsEngine().merged(device, with: others)
-        }
+    private func reorganizeDevices() async {
+        let layout = organization
+        guard let current = data, current.organization != layout else { return }
+        let result = await Task.detached(priority: .userInitiated) {
+            current.reorganized(using: layout)
+        }.value
+        guard !Task.isCancelled, data?.revision == current.revision, organization == layout else { return }
+        library = result
     }
 
     private func load() async {
-        if loading { return }
+        guard source == .health, !loading else { return }
         loading = true
         if !hasLoaded { errorText = nil }
         UserDefaults.standard.set(true, forKey: "health.readInProgress")
@@ -361,32 +268,40 @@ struct ContentView: View {
             UserDefaults.standard.removeObject(forKey: "health.readInProgress")
             loading = false
         }
-        let gap = countedGap
-        let days = healthHistoryDays
-        do {
-            let (rows, coverageStart) = try await reader.fetchWithCoverage(days: days)
-            let readAt = Date()
-            let (result, summary) = await Task.detached(priority: .userInitiated) {
-                let engine = StatsEngine()
-                let result = engine.compute(samples: rows, countedGap: gap)
-                let summary = ListeningReminder.Summary.latest(for: result.combined, readAt: readAt, engine: engine)
-                return (result, summary)
-            }.value
-            health = (result, coverageStart)
-            healthIncludesWeek = days == 0 || days >= 7
-            if days == 0 && source == .health { LeaderboardSync.publish(result.combined) }
-            lastUpdated = readAt
-            refreshSnapshot()
-            errorText = nil
-            if source == .health {
+        // 授权或读取期间切换范围时，只提交最新选择下的结果。
+        while source == .health && !Task.isCancelled {
+            let gap = countedGap
+            let days = healthHistoryDays
+            do {
+                let (rows, coverageStart) = try await reader.fetchWithCoverage(days: days)
+                guard source == .health, !Task.isCancelled else { return }
+                if gap != countedGap || days != healthHistoryDays { continue }
+                let readAt = Date()
+                let layout = organization
+                let (result, summary) = await Task.detached(priority: .userInitiated) {
+                    let engine = StatsEngine()
+                    let stats = engine.compute(samples: rows, countedGap: gap)
+                    let result = ListeningLibrary(source: .health, observedAt: readAt, coverageStart: coverageStart,
+                                                  includesWeek: days == 0 || days >= 7, gap: gap,
+                                                  stats: stats, organization: layout)
+                    let summary = ListeningReminder.Summary.latest(for: stats.combined, readAt: readAt, engine: engine)
+                    return (result, summary)
+                }.value
+                guard source == .health, !Task.isCancelled else { return }
+                if gap != countedGap || days != healthHistoryDays { continue }
+                library = result
+                if days == 0 { LeaderboardSync.publish(result.stats.combined) }
+                errorText = nil
+                hasLoaded = true
                 await ListeningReminder.shared.updateSummary(summary)
+            } catch is CancellationError {
+                return
+            } catch {
+                guard source == .health else { return }
+                errorText = error.localizedDescription
+                hasLoaded = true
             }
-        } catch {
-            errorText = error.localizedDescription
-        }
-        hasLoaded = true
-        if gap != countedGap || days != healthHistoryDays {
-            Task { await load() }
+            if gap == countedGap && days == healthHistoryDays { return }
         }
     }
 
@@ -400,23 +315,24 @@ struct ContentView: View {
         if hasLoaded { await refresh() }
     }
 
-    private func restoreImport() async {
+    private func restoreImport(gap: Int) async {
+        let layout = organization
         do {
-            let gap = countedGap
-            let result = try await Task.detached {
-                try HealthExport.restore().map { ($0, StatsEngine().compute(samples: $0.samples, countedGap: gap)) }
+            let result = try await Task.detached(priority: .userInitiated) {
+                try HealthExport.restore().map { ListeningLibrary(export: $0, gap: gap, organization: layout) }
             }.value
-            guard gap == countedGap else { return }
-            if let (export, data) = result {
-                backup = export
-                imported = data
-                if source == .imported { refreshSnapshot() }
-            } else if source == .imported {
+            guard !Task.isCancelled, pendingImportGap == gap else { return }
+            hasBackup = result != nil
+            if let result {
+                library = result
+                importError = nil
+            } else {
                 source = .health
             }
         } catch {
+            guard !Task.isCancelled, pendingImportGap == gap else { return }
             importError = error.localizedDescription
-            if source == .imported { source = .health }
+            source = .health
         }
     }
 
@@ -428,18 +344,19 @@ struct ContentView: View {
             defer { importing = false }
             do {
                 let gap = countedGap
-                let (export, data) = try await Task.detached(priority: .userInitiated) {
+                let layout = organization
+                let result = try await Task.detached(priority: .userInitiated) {
                     let export = try HealthExport.read(url)
-                    let data = StatsEngine().compute(samples: export.samples, countedGap: gap)
+                    let result = ListeningLibrary(export: export, gap: gap, organization: layout)
                     try export.save()
-                    return (export, data)
+                    return result
                 }.value
-                backup = export
-                imported = data
+                hasBackup = true
+                library = result
                 selectedDevice = ""
                 overviewDay = nil
                 source = .imported
-                refreshSnapshot()
+                showDataSource = false
                 tab = .reports
             } catch {
                 importError = error.localizedDescription
@@ -450,122 +367,11 @@ struct ContentView: View {
     private func removeImport() {
         do {
             try HealthExport.remove()
+            hasBackup = false
             source = .health
-            backup = nil
-            imported = nil
-            refreshSnapshot()
             importError = nil
         } catch {
             importError = error.localizedDescription
         }
-    }
-}
-
-struct VolumeBadge: View {
-    let avgDb: Double
-    var body: some View {
-        Label(L10n.format("平均音量 %@ dB", String(format: "%.1f", avgDb)),
-              systemImage: avgDb < 80 ? "speaker.wave.2" : "exclamationmark.triangle")
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(avgDb < 80 ? ListeningTheme.text : ListeningTheme.warning)
-    }
-}
-
-struct HourlyBars: View {
-    let hourly: [Int: Double]
-    var height: CGFloat = 64
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            let data = (0..<24).map { (label: String(format: "%02d:00", $0), seconds: hourly[$0] ?? 0) }
-            ListeningBars(data: data, height: height, showsLabels: false)
-            HStack {
-                Text("00:00")
-                Spacer()
-                Text("06:00")
-                Spacer()
-                Text("12:00")
-                Spacer()
-                Text("18:00")
-                Spacer()
-                Text("24:00")
-            }
-            .font(.caption2.monospacedDigit())
-            .foregroundStyle(ListeningTheme.secondary)
-            .accessibilityHidden(true)
-        }
-    }
-}
-
-/// 24-hour ring: one arc segment per hour, opacity by listening share, supports tap selection.
-struct HourlyRing: View {
-    let hourly: [Int: Double]
-    @State private var selectedHour: Int?
-    @State private var appeared = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let maxSec = max(hourly.values.max() ?? 1, 1)
-        let peak = hourly.max(by: { $0.value < $1.value })
-        let activeHour = selectedHour ?? peak?.key
-        let activeValue = activeHour.map { hourly[$0] ?? 0 } ?? 0
-
-        ZStack {
-            ForEach(0..<24, id: \.self) { h in
-                let frac = (hourly[h] ?? 0) / maxSec
-                let isSelected = activeHour == h && activeValue > 0
-                Circle()
-                    .trim(from: CGFloat(h) / 24 + 0.003, to: CGFloat(h + 1) / 24 - 0.003)
-                    .stroke(
-                        ListeningTheme.accent.opacity(appeared || reduceMotion ? (0.14 + 0.86 * frac) : 0.08),
-                        style: StrokeStyle(lineWidth: isSelected ? 19 : 15, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.78).delay(Double(h) * 0.012),
-                               value: appeared)
-                    .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76), value: isSelected)
-            }
-            VStack(spacing: 3) {
-                if let hour = activeHour, activeValue > 0 || selectedHour != nil {
-                    Text(String(format: "%02d:00", hour))
-                        .font(.headline.monospacedDigit())
-                        .contentTransition(reduceMotion ? .identity : .numericText())
-                    if selectedHour != nil {
-                        Text(Fmt.hm(activeValue))
-                            .font(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(ListeningTheme.accent)
-                            .contentTransition(reduceMotion ? .identity : .numericText())
-                    } else {
-                        Text(L10n.text("最常听的时段"))
-                            .font(.caption)
-                            .foregroundStyle(ListeningTheme.secondary)
-                    }
-                } else {
-                    Text(L10n.text("暂无"))
-                        .foregroundStyle(ListeningTheme.secondary)
-                }
-            }
-        }
-        .frame(width: 174, height: 174)
-        .contentShape(Circle())
-        .gesture(
-            SpatialTapGesture().onEnded { value in
-                let center = CGPoint(x: 87, y: 87)
-                let dx = value.location.x - center.x
-                let dy = value.location.y - center.y
-                let dist = hypot(dx, dy)
-                guard dist >= 32 else {
-                    selectedHour = nil
-                    return
-                }
-                var angle = atan2(dy, dx) + .pi / 2
-                if angle < 0 { angle += 2 * .pi }
-                let hour = min(23, max(0, Int((angle / (2 * .pi)) * 24)))
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76)) {
-                    selectedHour = selectedHour == hour ? nil : hour
-                }
-            }
-        )
-        .onAppear { appeared = true }
     }
 }

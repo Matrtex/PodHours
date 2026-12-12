@@ -302,14 +302,25 @@ enum HeadphoneCatalog {
         let source: URL
         let licenseURL: URL
 
+        // 同一分类的多个型号共用封面，限制解码缓存大小，内存紧张时由系统回收。
+        private static let thumbnails: NSCache<NSString, CGImage> = {
+            let cache = NSCache<NSString, CGImage>()
+            cache.totalCostLimit = 16 * 1024 * 1024
+            return cache
+        }()
+
         func image(maxPixelSize: Int) -> CGImage? {
+            let key = "\(file)@\(maxPixelSize)" as NSString
+            if let cached = Self.thumbnails.object(forKey: key) { return cached }
             guard let url = Bundle.main.url(forResource: file, withExtension: nil, subdirectory: "device-photos"),
                   let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-            return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
-            ] as CFDictionary)
+            ] as CFDictionary) else { return nil }
+            Self.thumbnails.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
+            return image
         }
     }
 

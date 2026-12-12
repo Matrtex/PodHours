@@ -40,19 +40,23 @@ private struct WatchListeningView: View {
                         .font(.footnote)
                 }
                 syncControls
-                NavigationLink {
-                    HeadphoneChecksView()
-                } label: {
-                    Label(localized("耳机工具"), systemImage: "headphones")
+                if let snapshot, let headphones = snapshot.headphones, !headphones.isEmpty {
+                    Section(localized("设备")) {
+                        ForEach(headphones) { device in
+                            deviceLink(device, snapshot: snapshot)
+                        }
+                    }
                 }
-                NavigationLink {
-                    AppLockSettings()
-                } label: {
-                    Label(localized("应用锁"), systemImage: "lock.shield")
-                }
-                if let snapshot {
-                    ForEach(snapshot.headphones ?? []) { device in
-                        deviceLink(device, snapshot: snapshot)
+                Section {
+                    NavigationLink {
+                        HeadphoneChecksView()
+                    } label: {
+                        Label(localized("耳机工具"), systemImage: "headphones")
+                    }
+                    NavigationLink {
+                        AppLockSettings()
+                    } label: {
+                        Label(localized("应用锁"), systemImage: "lock.shield")
                     }
                 }
             }

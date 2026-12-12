@@ -193,11 +193,12 @@ struct StatsEngine {
         let start = range.lowerBound.timeIntervalSince1970
         let end = range.upperBound.timeIntervalSince1970
         let clipped = overlapping(device.timeline, start: start, end: end)
-        guard includeGaps, device.countedGap > 0 else {
-            return clipped.reduce(0) { $0 + min(end, $1.end) - max(start, $1.start) }
+        let gap = includeGaps ? device.countedGap : 0
+        var duration = 0.0
+        for portion in withCountedGaps(clipped, maximum: gap) {
+            duration += min(end, portion.end) - max(start, portion.start)
         }
-        return withCountedGaps(Array(clipped), maximum: device.countedGap)
-            .reduce(0) { $0 + min(end, $1.end) - max(start, $1.start) }
+        return duration
     }
 
     private func union(_ portions: [Portion]) -> [Portion] {
@@ -213,18 +214,19 @@ struct StatsEngine {
         return result
     }
 
-    private func withCountedGaps(_ timeline: [Portion], maximum: Int) -> [Portion] {
-        guard maximum > 0 else { return timeline }
-        var result: [Portion] = []
-        for next in timeline {
-            if let previous = result.last, previous.name == next.name,
+    // 逐段插入估算空档，按设备汇总和年度统计无需为整段历史再分配临时数组。
+    private func withCountedGaps(_ timeline: ArraySlice<Portion>, maximum: Int) -> some Sequence<Portion> {
+        sequence(state: (remaining: timeline, previous: Optional<Portion>.none)) { state -> Portion? in
+            guard let next = state.remaining.first else { return nil }
+            if maximum > 0, let previous = state.previous, previous.name == next.name,
                next.start > previous.end, next.start - previous.end <= Double(maximum) {
-                // 估算的空档只增加时长，不参与音量和来源统计。
-                result.append(Portion(start: previous.end, end: next.start, db: .nan, name: next.name, source: nil))
+                // 实测片段留到下次迭代，空档只计时长，不计音量和来源。
+                state.previous = nil
+                return Portion(start: previous.end, end: next.start, db: .nan, name: next.name, source: nil)
             }
-            result.append(next)
+            state.previous = next
+            return state.remaining.popFirst()
         }
-        return result
     }
 
     private func analyze(_ device: DeviceStats, timeline: [Portion]) -> DeviceStats {
@@ -239,7 +241,7 @@ struct StatsEngine {
         var months: [String: Double] = [:]
         var sessions: [SessionInfo] = []
         var current = SessionInfo(start: result.first!, end: result.first!, duration: 0, deviceName: first.name)
-        for portion in withCountedGaps(timeline, maximum: result.countedGap) {
+        for portion in withCountedGaps(timeline[...], maximum: result.countedGap) {
             let duration = portion.end - portion.start
             let hasVolume = portion.db.isFinite
             let weight = hasVolume ? pow(10, portion.db / 10) : 0

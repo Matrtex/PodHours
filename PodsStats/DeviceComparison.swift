@@ -3,7 +3,7 @@ import SwiftUI
 struct DeviceComparisonView: View {
     let devices: [DeviceStats]
     let anchor: Date
-    let revision: Date?
+    let revision: UUID?
 
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -12,7 +12,7 @@ struct DeviceComparisonView: View {
     @State private var period: ReportPeriod = .month
     @State private var comparison: Comparison?
 
-    init(devices: [DeviceStats], anchor: Date, revision: Date?) {
+    init(devices: [DeviceStats], anchor: Date, revision: UUID?) {
         self.devices = devices
         self.anchor = anchor
         self.revision = revision
@@ -24,7 +24,7 @@ struct DeviceComparisonView: View {
         let first: String
         let second: String
         let range: Range<Date>?
-        let revision: Date?
+        let revision: UUID?
     }
 
     private struct Comparison {

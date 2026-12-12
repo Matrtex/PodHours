@@ -5,7 +5,7 @@ struct DevicesView: View {
     let devices: [DeviceStats]
     let rawDevices: [DeviceStats]
     let anchor: Date
-    let revision: Date?
+    let revision: UUID?
     let onRefresh: () async -> Void
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
@@ -13,10 +13,12 @@ struct DevicesView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
-    @State private var organizing = false
-    @State private var browsingCatalog = false
-    @State private var showsAudioOutput = false
-    @State private var showsTools = false
+    @State private var sheet: DeviceSheet?
+
+    private enum DeviceSheet: String, Identifiable {
+        case organize, catalog, output, tools
+        var id: Self { self }
+    }
 
     private var orderedDevices: [DeviceStats] {
         switch sort {
@@ -34,7 +36,7 @@ struct DevicesView: View {
                         Picker(L10n.text("排序"), selection: $sort) {
                             ForEach(DeviceSort.allCases) { Text($0.title).tag($0) }
                         }
-                        Button { organizing = true } label: { Label(L10n.text("整理设备"), systemImage: "square.stack") }
+                        Button { sheet = .organize } label: { Label(L10n.text("整理设备"), systemImage: "square.stack") }
                     } label: {
                         Image(systemName: "line.3.horizontal.decrease")
                             .font(.subheadline.weight(.semibold))
@@ -44,13 +46,13 @@ struct DevicesView: View {
                     .accessibilityLabel(L10n.text("整理设备"))
                     .disabled(rawDevices.isEmpty)
                 }
-                deviceActionHub
                 if let combined {
                     let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
                     ListeningSummary(title: L10n.text("耳机总佩戴时长"), seconds: combined.totalSeconds,
                                      detail: L10n.format("%lld 副耳机 · 日均 %@", Int64(devices.count), Fmt.hm(combined.dailyAvgSeconds)),
                                      tint: ListeningTheme.mint)
                         .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
+                    deviceActionHub
                     let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
                     ForEach(sections.keys.sorted(), id: \.self) { name in
                         if !name.isEmpty { Text(name).listeningSectionHeading() }
@@ -67,81 +69,50 @@ struct DevicesView: View {
                         }
                     }
                 } else {
+                    deviceActionHub
                     ListeningEmptyState(title: L10n.text("暂无设备"))
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
             .listeningBarBackground(for: .tabBar)
-            .sheet(isPresented: $organizing) { DeviceOrganizationView(devices: rawDevices) }
-            .sheet(isPresented: $browsingCatalog) { HeadphoneDirectoryView() }
-            .sheet(isPresented: $showsAudioOutput) { AudioOutputView() }
-            .sheet(isPresented: $showsTools) {
-                NavigationStack {
-                    HeadphoneChecksView()
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button(L10n.text("关闭")) { showsTools = false }
+            .sheet(item: $sheet) { destination in
+                switch destination {
+                case .organize: DeviceOrganizationView(devices: rawDevices)
+                case .catalog: HeadphoneDirectoryView()
+                case .output: AudioOutputView()
+                case .tools:
+                    NavigationStack {
+                        HeadphoneChecksView()
+                            .toolbar {
+                                ToolbarItem(placement: .cancellationAction) {
+                                    Button(L10n.text("关闭")) { sheet = nil }
+                                }
                             }
-                        }
+                    }
                 }
             }
         }
     }
 
-    @ViewBuilder
     private var deviceActionHub: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
-        LazyVGrid(columns: columns, spacing: 10) {
-            Button { showsAudioOutput = true } label: {
-                deviceHubTile(L10n.text("当前音频输出"), symbol: "speaker.wave.2", tint: ListeningTheme.mint, liveDot: true)
+        ListeningActionGrid {
+            Button { sheet = .output } label: {
+                ListeningActionLabel(title: L10n.text("当前音频输出"), symbol: "speaker.wave.2", tint: ListeningTheme.mint)
             }
-            .buttonStyle(ListeningPressStyle())
-            Button { showsTools = true } label: {
-                deviceHubTile(L10n.text("耳机工具"), symbol: "slider.horizontal.3", tint: ListeningTheme.amber)
+            Button { sheet = .tools } label: {
+                ListeningActionLabel(title: L10n.text("耳机工具"), symbol: "slider.horizontal.3", tint: ListeningTheme.amber)
             }
-            .buttonStyle(ListeningPressStyle())
-            Button { browsingCatalog = true } label: {
-                deviceHubTile(L10n.text("音频设备目录"), symbol: "books.vertical", tint: ListeningTheme.blue)
+            Button { sheet = .catalog } label: {
+                ListeningActionLabel(title: L10n.text("音频设备目录"), symbol: "books.vertical", tint: ListeningTheme.blue)
             }
-            .buttonStyle(ListeningPressStyle())
             if devices.count >= 2 {
                 NavigationLink {
                     DeviceComparisonView(devices: orderedDevices, anchor: anchor, revision: revision)
                 } label: {
-                    deviceHubTile(L10n.text("对比耳机"), symbol: "arrow.left.arrow.right", tint: ListeningTheme.rose)
+                    ListeningActionLabel(title: L10n.text("对比耳机"), symbol: "arrow.left.arrow.right", tint: ListeningTheme.rose)
                 }
-                .buttonStyle(ListeningPressStyle())
             }
         }
-    }
-
-    private func deviceHubTile(_ title: String, symbol: String, tint: Color, liveDot: Bool = false) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .overlay(alignment: .topTrailing) {
-                    if liveDot {
-                        LivePulseDot(color: tint)
-                            .offset(x: 2, y: -2)
-                    }
-                }
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(ListeningTheme.text)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: 2)
-            Image(systemName: "chevron.forward")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(ListeningTheme.secondary)
-                .accessibilityHidden(true)
-        }
-        .listeningTintedTile(tint, padding: 13, cornerRadius: 19)
-        .contentShape(Rectangle())
     }
 
     private func deviceColumns(for deviceCount: Int) -> [GridItem] {
@@ -222,33 +193,6 @@ struct DevicesView: View {
                     Text(item.value).font(.subheadline.weight(.semibold).monospacedDigit())
                 }
                 .accessibilityElement(children: .combine)
-            }
-        }
-    }
-}
-
-private struct LivePulseDot: View {
-    let color: Color
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pulsing = false
-
-    var body: some View {
-        ZStack {
-            if !reduceMotion {
-                Circle()
-                    .fill(color.opacity(0.45))
-                    .frame(width: 10, height: 10)
-                    .scaleEffect(pulsing ? 1.8 : 0.9)
-                    .opacity(pulsing ? 0 : 0.7)
-            }
-            Circle()
-                .fill(color)
-                .frame(width: 7, height: 7)
-        }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
-                pulsing = true
             }
         }
     }
