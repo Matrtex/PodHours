@@ -197,12 +197,10 @@ struct DevicesView: View {
                     let appearance = DeviceColor(rawValue: custom.color) ?? .automatic
                     let tint = appearance.color(for: "\(custom.name) \(custom.model)")
                     let pseudo = DeviceStats(
-                        id: custom.id, displayName: custom.name, model: custom.model,
+                        id: custom.id,
+                        displayName: custom.name,
                         subtitle: L10n.text("外观展示（不计入健康统计）"),
-                        totalSeconds: 0, measuredSeconds: 0, activeDayCount: 0, sessionCount: 0,
-                        avgSessionSeconds: 0, longestSession: 0, dailyAvgSeconds: 0,
-                        activeDayAverage: 0, avgDb: 0, ge80Percent: 0, first: nil, last: nil,
-                        monthly: [], library: LibraryStats()
+                        model: custom.model
                     )
                     HStack(spacing: 12) {
                         HeadphoneIcon(device: pseudo, model: custom.model.isEmpty ? nil : custom.model,
