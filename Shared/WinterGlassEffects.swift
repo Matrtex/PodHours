@@ -303,7 +303,7 @@ struct WinterSnowCapOverlay: View {
                         for i in 0...segs {
                             let t = CGFloat(i) / CGFloat(segs)
                             let x = px0 + span * t
-                            let fade = pow(sin(.pi * t), 0.72)
+                            let fade = pow(sin(CGFloat.pi * t), CGFloat(0.72))
                             let drift = fade * max(0.08, min(0.95, patch.shape(t)))
                             pts.append(CGPoint(x: x, y: h * (1.0 - drift)))
                         }
