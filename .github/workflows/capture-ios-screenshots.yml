@@ -1,0 +1,348 @@
+name: Capture iOS Screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS Runner（默认 Apple Silicon）/ macOS runner for iOS Simulator"
+        required: false
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
+          - macos-15-intel
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capture-ios-screenshots
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Build Simulator App & Capture iPhone Screenshots
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode and inspect Simulator runtimes
+        run: |
+          for version in 27.2 26.6 26.3; do
+            developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
+            if [[ -d "$developer_dir" ]]; then
+              export DEVELOPER_DIR="$developer_dir"
+              echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+
+      - name: Pick and boot latest iPhone Pro Simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          SIM_UDID=$(python3 - <<'PY'
+          import json, subprocess
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
+          data = json.loads(raw)
+          candidates = []
+          for runtime, devs in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      candidates.append((runtime, d["name"], d["udid"]))
+
+          preferred = [
+              "iPhone 17 Pro Max",
+              "iPhone 17 Pro",
+              "iPhone 16 Pro Max",
+              "iPhone 16 Pro",
+              "iPhone 15 Pro Max",
+              "iPhone 15 Pro",
+          ]
+          chosen = None
+          for name in preferred:
+              matches = [c for c in candidates if c[1] == name]
+              if matches:
+                  chosen = sorted(matches, reverse=True)[0]
+                  break
+          if not chosen and candidates:
+              chosen = sorted(candidates, reverse=True)[0]
+          assert chosen, "No available iOS Simulator iPhone device found"
+          print(f"{chosen[2]}|{chosen[1]}|{chosen[0]}")
+          PY
+          )
+          UDID="${SIM_UDID%%|*}"
+          REST="${SIM_UDID#*|}"
+          NAME="${REST%%|*}"
+          RUNTIME="${REST#*|}"
+          echo "Selected Simulator: $NAME ($UDID) on $RUNTIME"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override \
+            --time "9:41" \
+            --dataNetwork wifi \
+            --wifiMode active \
+            --wifiBars 3 \
+            --cellularMode active \
+            --cellularBars 4 \
+            --batteryState charged \
+            --batteryLevel 100
+
+      - name: Apply ephemeral Simulator capture patches in runner workspace
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          # 1. Remove watchOS embed dependency so no watchOS Simulator runtime is required
+          proj = Path("project.yml")
+          proj_txt = proj.read_text(encoding="utf-8")
+          old_dep = "      - target: PodsStatsWatch\n        embed: true\n"
+          assert old_dep in proj_txt, "Expected PodsStatsWatch embed block not found in project.yml"
+          proj.write_text(proj_txt.replace(old_dep, "", 1), encoding="utf-8")
+
+          # 2. Extend podsstats:// deep links locally for deterministic tab switching
+          cv = Path("PodsStats/ContentView.swift")
+          cv_txt = cv.read_text(encoding="utf-8")
+          old_url = "\n".join([
+              "            .onOpenURL { url in",
+              "                if url == ListeningLink.today {",
+              "                    Task { await openDailySummary() }",
+              "                }",
+              "            }",
+          ])
+          new_url = "\n".join([
+              "            .onOpenURL { url in",
+              "                if url == ListeningLink.today {",
+              "                    Task { await openDailySummary() }",
+              '                } else if url.scheme == "podsstats" {',
+              "                    switch url.host {",
+              '                    case "stats", "reports": tab = .reports',
+              '                    case "devices": tab = .devices',
+              '                    case "profile", "settings": tab = .profile',
+              "                    default: break",
+              "                    }",
+              "                }",
+              "            }",
+          ])
+          assert old_url in cv_txt, "Expected onOpenURL block not found in ContentView.swift"
+          cv.write_text(cv_txt.replace(old_url, new_url, 1), encoding="utf-8")
+
+          # 3. Allow HealthKitReader on iOS Simulator to read seeded Latest.json cleanly
+          hk = Path("PodsStats/HealthKitReader.swift")
+          hk_txt = hk.read_text(encoding="utf-8")
+          old_hk = "    func fetchWithCoverage(days: Int) async throws -> (samples: [RawSample], coverageStart: Date?) {"
+          new_hk = "\n".join([
+              old_hk,
+              "        #if targetEnvironment(simulator)",
+              "        if let export = try? HealthExport.restore(), !export.samples.isEmpty {",
+              r"            let start = export.samples.map(\.start).min().map { Date(timeIntervalSince1970: $0) }",
+              "            return (export.samples, start)",
+              "        }",
+              "        #endif",
+          ])
+          assert old_hk in hk_txt, "Expected fetchWithCoverage signature not found in HealthKitReader.swift"
+          hk.write_text(hk_txt.replace(old_hk, new_hk, 1), encoding="utf-8")
+          print("Applied runner-local project, deep-link & simulator HealthKit seed patches.")
+          PY
+
+      - name: Generate Xcode project
+        run: bash tools/prepare_project.sh
+
+      - name: Build PodsStats for iOS Simulator
+        run: |
+          set -o pipefail
+          HOST_ARCH="$(uname -m)"
+          echo "Building Debug iphonesimulator ($HOST_ARCH) for Simulator UDID ${{ steps.sim.outputs.udid }}"
+          xcodebuild -project PodsStats.xcodeproj \
+            -scheme PodsStats \
+            -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/SimDD \
+            ARCHS="$HOST_ARCH" \
+            ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            build 2>&1 | tee sim-build.log
+
+      - name: Install app, seed realistic Apple Health import, and capture screenshots
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.sim.outputs.udid }}"
+          BUNDLE="com.erdong97.podsstats"
+          APP="build/SimDD/Build/Products/Debug-iphonesimulator/PodsStats.app"
+          test -d "$APP"
+
+          xcrun simctl install "$UDID" "$APP"
+          APP_DATA="$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)"
+          mkdir -p "$APP_DATA/Library/Application Support/HealthImports"
+          mkdir -p ios-screenshots
+
+          # Generate realistic 30-day multi-headphone listening archive using exact HealthExport schema
+          cat <<'SWIFT' > /tmp/seed_health.swift
+          import Foundation
+
+          struct RawSample: Codable {
+              var start: TimeInterval
+              var end: TimeInterval
+              var db: Double
+              var name: String
+              var mfr: String
+              var model: String
+              var lid: String
+              var sourceName: String? = nil
+          }
+
+          struct HealthExport: Codable {
+              let samples: [RawSample]
+              let date: Date
+          }
+
+          let outPath = CommandLine.arguments[1]
+          let now = Date()
+          var cal = Calendar(identifier: .gregorian)
+          cal.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .current
+          let todayStart = cal.startOfDay(for: now)
+
+          let devices: [(String, String, String, String)] = [
+              ("AirPods Pro 2", "Apple Inc.", "A3047", "0x2024"),
+              ("Sony WH-1000XM6", "Sony", "WH-1000XM6", "wh-1000xm6"),
+              ("AirPods Max", "Apple Inc.", "A3184", "0x201f"),
+          ]
+
+          var samples: [RawSample] = []
+
+          func appendSpan(start: Date, minutes: Int, db: Double, devIdx: Int) {
+              let end = min(now.addingTimeInterval(-60), start.addingTimeInterval(Double(minutes * 60)))
+              guard end > start.addingTimeInterval(120) else { return }
+              let d = devices[devIdx]
+              var cursor = start.timeIntervalSince1970
+              let stop = end.timeIntervalSince1970
+              var step = 0
+              while cursor < stop {
+                  let chunk = min(stop, cursor + 900.0)
+                  let delta = Double((step % 3) - 1) * 1.4
+                  samples.append(RawSample(
+                      start: cursor,
+                      end: chunk,
+                      db: ((db + delta) * 10).rounded() / 10,
+                      name: d.0,
+                      mfr: d.1,
+                      model: d.2,
+                      lid: d.3,
+                      sourceName: "iPhone"
+                  ))
+                  cursor = chunk
+                  step += 1
+              }
+          }
+
+          func appendSession(dayOffset: Int, startHour: Int, startMinute: Int, minutes: Int, db: Double, devIdx: Int) {
+              let day = cal.date(byAdding: .day, value: -dayOffset, to: todayStart)!
+              let start = cal.date(bySettingHour: startHour, minute: startMinute, second: 0, of: day)!
+              appendSpan(start: start, minutes: minutes, db: db, devIdx: devIdx)
+          }
+
+          // Today (rich multi-period timeline ending strictly before now)
+          let elapsedMins = max(180, Int(now.timeIntervalSince(todayStart) / 60))
+          let slots: [(Double, Int, Double, Int)] = [
+              (0.14, 46, 67.4, 0),
+              (0.32, 52, 64.8, 0),
+              (0.56, 68, 62.5, 1),
+              (0.76, 44, 71.2, 0),
+              (0.90, 38, 66.0, 2),
+          ]
+          for (frac, mins, db, dev) in slots {
+              let offsetMins = min(elapsedMins - mins - 3, max(10, Int(Double(elapsedMins) * frac)))
+              if offsetMins > 0 {
+                  appendSpan(start: todayStart.addingTimeInterval(Double(offsetMins * 60)), minutes: mins, db: db, devIdx: dev)
+              }
+          }
+
+          // Past 29 days
+          for d in 1...29 {
+              let wave = (d * 17) % 45
+              appendSession(dayOffset: d, startHour: 8, startMinute: 30, minutes: 38 + (wave % 20), db: 66.2, devIdx: 0)
+              appendSession(dayOffset: d, startHour: 13, startMinute: 45, minutes: 42 + ((wave * 3) % 35), db: d % 4 == 0 ? 74.5 : 63.4, devIdx: d % 2 == 0 ? 1 : 0)
+              if d % 3 != 0 {
+                  appendSession(dayOffset: d, startHour: 19, startMinute: 15, minutes: 35 + (wave % 25), db: 68.8, devIdx: d % 5 == 0 ? 2 : 0)
+              }
+              if d % 7 == 0 {
+                  appendSession(dayOffset: d, startHour: 21, startMinute: 30, minutes: 28, db: 81.2, devIdx: 1)
+              }
+          }
+
+          let payload = HealthExport(samples: samples, date: now)
+          let data = try JSONEncoder().encode(payload)
+          try data.write(to: URL(fileURLWithPath: outPath))
+          print("Seeded HealthExport samples=\(samples.count) -> \(outPath)")
+          SWIFT
+          TZ=Asia/Shanghai swift /tmp/seed_health.swift "$APP_DATA/Library/Application Support/HealthImports/Latest.json"
+
+          xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.source -string "health"
+          xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.dailyLimit -int 300
+          xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.autoHolidayTheme -bool false
+          xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.nickname -string "PodsStats"
+
+          capture_shot() {
+            local lang="$1"
+            local theme="$2"
+            local route="$3"
+            local filename="$4"
+
+            xcrun simctl terminate "$UDID" "$BUNDLE" || true
+            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.language -string "$lang"
+            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.theme -string "$theme"
+            SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$UDID" "$BUNDLE"
+            sleep 4
+            if [[ "$route" != "today" ]]; then
+              xcrun simctl openurl "$UDID" "podsstats://$route"
+              sleep 3
+            fi
+            xcrun simctl io "$UDID" screenshot "ios-screenshots/$filename"
+            echo "Captured ios-screenshots/$filename"
+          }
+
+          # Chinese native screenshots across all 4 tabs
+          capture_shot "zh-Hans" "christmas" "today"   "ios-zh-today-christmas.png"
+          capture_shot "zh-Hans" "christmas" "stats"   "ios-zh-stats-christmas.png"
+          capture_shot "zh-Hans" "aurora"    "devices" "ios-zh-devices-aurora.png"
+          capture_shot "zh-Hans" "frost"     "profile" "ios-zh-profile-frost.png"
+
+          # English native screenshots across all 4 tabs
+          capture_shot "en" "christmas" "today"   "ios-en-today-christmas.png"
+          capture_shot "en" "aurora"    "stats"   "ios-en-stats-aurora.png"
+          capture_shot "en" "ocean"     "devices" "ios-en-devices-ocean.png"
+          capture_shot "en" "frost"     "profile" "ios-en-profile-frost.png"
+
+          ls -lh ios-screenshots
+
+      - name: Upload captured iOS screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-screenshots
+          path: ios-screenshots/*.png
+          if-no-files-found: error
+
+      - name: Upload simulator build log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-build-log-${{ github.run_id }}
+          path: sim-build.log
+          if-no-files-found: ignore
