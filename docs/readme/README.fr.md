@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="Interface Web et Bureau de PodHours">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="Interface Web et Bureau de PodHours"></picture>
   <p><sub>Capture réelle Web & Bureau (interface partagée Windows / Linux) · Les fichiers Santé bruts sont analysés à 100 % en local</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 Exportez `export.zip` ou `export.xml` depuis l’app Santé sur iPhone, puis glissez-le dans la fenêtre pour obtenir la durée totale, la courbe quotidienne, le calendrier thermique et les sessions récentes. Aucun fichier sous la main ? Essayez en un clic le **rapport d’exemple sur 180 jours**.
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="Rapport global, courbes et calendrier d’écoute PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Rapport global, courbes et calendrier d’écoute PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="Machine à remonter le temps audio, 12 badges et duel d’écouteurs"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Machine à remonter le temps audio, 12 badges et duel d’écouteurs"></picture>
   <p><sub>Gauche : Indicateurs, courbe et calendrier thermique (Blanc Polaire) · Droite : Temps fort, badges et duel d’écouteurs (Mer de Minuit)</sub></p>
 </div>
 
@@ -60,9 +58,9 @@ Exportez `export.zip` ou `export.xml` depuis l’app Santé sur iPhone, puis gli
 Alternez entre le mode système et 12 thèmes Apple Liquid Glass clairs ou sombres, avec flocons, bords enneigés et givre en option. Exportez votre profil d’écoute en plusieurs formats ou rejoignez, si vous le confirmez, les classements hebdomadaires, mensuels et annuels avec un pseudo.
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="Fenêtre d’affiche de profil d’écoute multi-formats"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Fenêtre d’affiche de profil d’écoute multi-formats"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="Classements publics hebdomadaire, mensuel et annuel"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Classements publics hebdomadaire, mensuel et annuel"></picture>
   <p><sub>Gauche : Affiche d’écoute multi-formats (Indigo Crépuscule) · Droite : Classements publics (Mousse Forestière)</sub></p>
 </div>
 
@@ -71,17 +69,32 @@ Alternez entre le mode système et 12 thèmes Apple Liquid Glass clairs ou sombr
 Explorez **1 777 écouteurs, casques et sorties audio répartis en 19 catégories**, dont **53 visuels détourés**, **110 fiches détaillées** et **39 gammes documentées**, avec votre « Étagère à casques ». Côté outils : test à l’aveugle spatial 360°, balayage des hautes fréquences, ajustement des embouts et table de mixage hivernale Web Audio.
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="Catalogue de 1 777 appareils audio PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="Catalogue de 1 777 appareils audio PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Fiche détaillée et caractéristiques du Sony WH-1000XM6"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Fiche détaillée et caractéristiques du Sony WH-1000XM6"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Mixeur de bruits blancs et ambiance d’hiver Web Audio"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Mixeur de bruits blancs et ambiance d’hiver Web Audio"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="Radar de test audio spatial 360° à l’aveugle"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="Radar de test audio spatial 360° à l’aveugle"></picture>
   <p><sub>Haut : Répertoire des appareils (Glacier) & fiche technique · Bas : Mixeur d’hiver (Bleu Glacier) & radar spatial 360° (Coucher Ambré)</sub></p>
 </div>
 
-> **Note de transparence** : toutes les captures ci-dessus proviennent directement de l’interface Web / Bureau réelle, présentées dans un châssis MacBook Pro (Noir sidéral) récent. Aucune capture Web n’est utilisée pour simuler les applications natives Apple ou Wear OS non encore filmées.
+## Application native iPhone (PodsStats · iOS 26 Liquid Glass)
+
+L’application SwiftUI native s’organise autour de quatre onglets (**Aujourd’hui, Statistiques, Appareils, Profil**) avec **horloge matricielle LED**, thèmes festifs dont le sapin de Noël, barre flottante **iOS 26 Liquid Glass**, courbes lumineuses, **scène d’appareils à halo de particules** et gestion ProMotion 120 Hz.
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone onglet Aujourd’hui thème Noël"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone onglet Statistiques"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone scène Appareils thème Aurore"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone Profil thème Glacier clair"></a>
+  <p><sub>De gauche à droite : Aujourd’hui (Veille de Noël · sapin & horloge LED) · Rapports · Scène appareils (Aurore) · Réglages (Bleu Glacier clair)</sub></p>
+</div>
+
+> **Note de transparence** : les captures Web / Bureau proviennent directement de l’interface réelle dans un châssis **MacBook Pro OLED 2026 (Argent clair en mode clair / Gris sidéral en mode sombre · pilule Dynamic Island)** ; les captures iOS natives sont prises depuis l’app SwiftUI `PodsStats` sous Xcode iOS 26 dans un châssis **iPhone 18 Pro Max (Bleu glacier en mode clair / Gris sidéral en mode sombre)**. Aucune plateforme sans capture dédiée (Wear OS, HarmonyOS) n’est simulée par une autre.
 
 ---
 

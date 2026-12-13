@@ -2,7 +2,7 @@
 
 Language / 语言: [简体中文](BUILD.md) | **English**
 
-This guide is for contributors and builders. Every platform (iOS / watchOS / macOS / visionOS / Android / Wear OS / Windows / Linux / Web) shares a single version number, release pipeline, and device catalog.
+This guide is for contributors and builders. Every platform (iOS / watchOS / macOS / visionOS / Android / Wear OS / HarmonyOS NEXT / Windows / Linux / Web) shares a single version number, release pipeline, and device catalog.
 
 ---
 
@@ -79,7 +79,16 @@ cd android
 gradle :assembleDebug :wear:assembleDebug
 ```
 
-Debug APKs are created in `android/build/outputs/apk/debug/` and `android/wear/build/outputs/apk/debug/`. To enable phone-to-watch sync, both APKs must be signed with the exact same certificate (CI uses secrets `PODHOURS_ANDROID_KEYSTORE_BASE64` and `PODHOURS_ANDROID_KEYSTORE_PASSWORD`).
+Debug APKs are created in `android/build/outputs/apk/debug/` and `android/wear/build/outputs/apk/debug/`. To enable phone-to-watch sync, both APKs must be signed with the exact same certificate (CI uses secrets `PODHOURS_ANDROID_KEYSTORE_BASE64` and `PODHOURS_ANDROID_KEYSTORE_PASSWORD`). On Android 14+, the app natively integrates `HealthConnectManager` for read-only steps/sleep/heart-rate summaries alongside local persisted headphone tracking.
+
+### 4. HarmonyOS NEXT (Stage Model / ArkTS)
+Requires **DevEco Studio 5.0+** (HarmonyOS SDK API 12+) and Node.js:
+
+```bash
+node harmonyos/scripts/sync-web-assets.mjs
+```
+
+After syncing the offline workbench assets into `rawfile/web/`, open [harmonyos/](../harmonyos/) in DevEco Studio, configure signing under **Signing Configs**, and build/run the `.hap` package. See [harmonyos/README.md](../harmonyos/README.md) for Health Service Kit AGC setup notes.
 
 ---
 
@@ -114,6 +123,7 @@ Workflows are split by path and trigger to minimize CI usage on routine edits:
    - [desktop/package-lock.json](../desktop/package-lock.json) (top-level and root package `version`)
    - [server/web/index.html](../server/web/index.html) (`footer-version`)
    - [android/build.gradle](../android/build.gradle) (`podHoursVersionName` & `podHoursVersionCode`)
+   - [harmonyos/AppScope/app.json5](../harmonyos/AppScope/app.json5) & [harmonyos/entry/oh-package.json5](../harmonyos/entry/oh-package.json5) (`versionName`, `versionCode` & `version`)
    - [RELEASE_NOTES.md](../RELEASE_NOTES.md) (top section headed `## PodsStats X.Y.Z`)
 2. Validate locally:
    ```bash

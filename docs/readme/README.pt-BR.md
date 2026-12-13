@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="Interface Web e Desktop do PodHours">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="Interface Web e Desktop do PodHours"></picture>
   <p><sub>Captura real do app Web e Desktop (interface idêntica no Windows / Linux) · Os dados brutos de Saúde são processados 100% localmente</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 Exporte `export.zip` ou `export.xml` no app Saúde do iPhone e arraste para a janela para visualizar tempo total, curvas diárias, calendário térmico e sessões recentes. Sem arquivo por perto? Carregue com um clique o **relatório de exemplo de 180 dias**.
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="Resumo geral, tendências e calendário térmico no PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Resumo geral, tendências e calendário térmico no PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="Máquina do Tempo auditiva, 12 medalhas e duelo de fones"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Máquina do Tempo auditiva, 12 medalhas e duelo de fones"></picture>
   <p><sub>Esquerda: Métricas, curva em onda e mapa de calor (Branco Polar) · Direita: Máquina do tempo, conquistas e duelo de fones (Mar da Meia-Noite)</sub></p>
 </div>
 
@@ -60,9 +58,9 @@ Exporte `export.zip` ou `export.xml` no app Saúde do iPhone e arraste para a ja
 Alterne entre o tema do sistema e 12 visuais claros ou escuros no estilo Apple Liquid Glass, com flocos de neve, neve nas bordas e rachaduras de gelo opcionais. Exporte pôsteres de personalidade musical em vários formatos ou entre voluntariamente com um apelido nos rankings semanal, mensal e anual.
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="Modal de pôster multiformato de personalidade auditiva"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Modal de pôster multiformato de personalidade auditiva"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="Ranking público semanal, mensal e anual do PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Ranking público semanal, mensal e anual do PodHours"></picture>
   <p><sub>Esquerda: Pôster de escuta multiformato (Índigo Crepúsculo) · Direita: Rankings públicos (Musgo da Floresta)</sub></p>
 </div>
 
@@ -71,17 +69,32 @@ Alterne entre o tema do sistema e 12 visuais claros ou escuros no estilo Apple L
 Explore **1.777 modelos com fio, sem fio e saídas de áudio em 19 categorias**, incluindo **53 renders recortados**, **110 fichas técnicas detalhadas**, **39 especificações de série** e seu próprio «Armário de Fones». O laboratório traz teste cego espacial 360°, varredura de altas frequências, verificação de encaixe e mixer invernal em Web Audio.
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="Catálogo com 1.777 dispositivos de áudio no PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="Catálogo com 1.777 dispositivos de áudio no PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Detalhes e especificações acústicas do Sony WH-1000XM6"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Detalhes e especificações acústicas do Sony WH-1000XM6"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Mixer de ruído branco e paisagem sonora de inverno Web Audio"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Mixer de ruído branco e paisagem sonora de inverno Web Audio"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="Radar de teste cego de áudio espacial 360 graus"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="Radar de teste cego de áudio espacial 360 graus"></picture>
   <p><sub>Acima: Catálogo de dispositivos (Gelo Glacial) e ficha técnica · Abaixo: Mixer de inverno (Azul Glacial) e radar espacial 360° (Âmbar)</sub></p>
 </div>
 
-> **Nota sobre as capturas**: todas as imagens desta página foram capturadas diretamente da interface Web / Desktop real e apresentadas na moldura do MacBook Pro (Preto-espacial) atual. Nunca substituímos telas nativas Apple ou Wear OS não gravadas por capturas web.
+## App nativo para iPhone (PodsStats · iOS 26 Liquid Glass)
+
+O cliente nativo em SwiftUI organiza tudo em **Hoje, Estatísticas, Dispositivos e Perfil**, com **relógio em matriz de LED**, temas festivos com árvore de Natal, barra flutuante **iOS 26 Liquid Glass**, curvas luminosas, **palco de dispositivos com halo de partículas** e controle de 120 Hz.
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone aba Hoje tema Natal"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone aba Relatórios"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone palco de dispositivos Aurora"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone Perfil Azul Glacial claro"></a>
+  <p><sub>Da esquerda para a direita: Hoje (Natal · árvore e relógio LED) · Relatórios · Palco de dispositivos (Aurora) · Perfil (Azul Glacial claro)</sub></p>
+</div>
+
+> **Nota sobre as capturas**: as imagens Web / Desktop vêm diretamente da interface real na moldura do **MacBook Pro OLED 2026 (Prata claro no modo claro / Cinza espacial no modo escuro · pílula Dynamic Island)**; as telas iOS vêm do app nativo SwiftUI `PodsStats` no simulador Xcode iOS 26 em moldura **iPhone 18 Pro Max (Azul geleira no modo claro / Cinza espacial no modo escuro)**. Nenhuma plataforma sem captura própria (Wear OS, HarmonyOS) é substituída por outra.
 
 ---
 

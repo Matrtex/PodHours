@@ -7,6 +7,41 @@ const repoBase = 'https://github.com/Matrtex/PodHours';
 // 内置全版本变更数据（支持离线与 CSP 严格环境秒开，无需外部请求）
 const changelogData = [
   {
+    version: '3.2.0',
+    major: true,
+    stage: '2026-12',
+    titles: {
+      'zh-CN': '全端本机 AI（含 Windows NPU / WebNN / WebGPU）、鸿蒙原生端与全厂商健康导入',
+      'zh-TW': '全端本機 AI（含 Windows NPU / WebNN / WebGPU）、鴻蒙原生端與全廠商健康匯入',
+      en: 'Cross-Platform On-Device AI (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT & Multi-Vendor Health',
+      ja: '全端末オンデバイス AI（Windows NPU / WebNN / WebGPU）・HarmonyOS NEXT・全メーカー健康データ対応',
+      ko: '전 플랫폼 온디바이스 AI(Windows NPU / WebNN / WebGPU), HarmonyOS NEXT 및 전체 제조사 건강 지원',
+      fr: 'IA locale multiplateforme (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT & santé multi-fabricants',
+      de: 'Plattformübergreifende lokale KI (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT & Multi-Hersteller-Import',
+      es: 'IA local multiplataforma (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT e importación multivendedor',
+      'pt-BR': 'IA local multiplataforma (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT e saúde multi-fabricantes',
+      ru: 'Локальный ИИ на всех платформах (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT и импорт всех брендов',
+      ar: 'ذكاء اصطناعي محلي لكل المنصات (Windows NPU / WebNN / WebGPU)، ودعم HarmonyOS NEXT وجميع الشركات',
+    },
+    items: {
+      'zh-CN': [
+        '全端本机 AI 聆听解读：按 NPU → GPU → CPU 自动择优，网页端原生调用 WebNN / WebGPU Compute Shader / Built-in AI 与 CPU 兜底；桌面端支持 Windows NPU（Intel AI Boost / Ryzen AI / Hexagon）、Foundry Local、Ollama 与 GGUF 模型导入。',
+        'HarmonyOS NEXT 鸿蒙原生端与全厂商健康解析：新增标准鸿蒙 Stage 模型 ArkTS 工程（AudioKit + HealthServiceKit）；工作台统一支持华为、三星、小米、OPPO、vivo、荣耀、Google 与 Apple 导出包，Android 14+ 原生接入 Health Connect 与本机耳机持久化记录。',
+        '全语种补齐与双模展示升级：补满 Apple 10 门核心语言及 Web 11 语全部漏词，修复 Xcode 26 编译与主题重绘问题，11 语 README 接入随 GitHub 深浅色自动切换的 2026 OLED MacBook Pro 与 iPhone 18 Pro Max 真机图。',
+      ],
+      'zh-TW': [
+        '全端本機 AI 聆聽解讀：依 NPU → GPU → CPU 自動擇優，網頁支援 WebNN / WebGPU / Built-in AI；桌面端新增 Windows NPU 偵測、Foundry Local、Ollama 與本地 GGUF 模型。',
+        'HarmonyOS NEXT 鴻蒙原生端與全廠商健康解析：新增鴻蒙原生工程，工作台統一支援華為、三星、小米、OPPO、vivo、榮耀與 Google 匯出包，Android 14+ 接入 Health Connect 與本機耳機記錄。',
+        '全語種補齊與雙模展示升級：補齊 Apple 10 語及 Web 11 語全部漏詞，README 支援依 GitHub 深淺模式自動切換白／灰 Mac 與藍／灰 iPhone 實機圖。',
+      ],
+      en: [
+        'Cross-Platform On-Device AI: automatic NPU → GPU → CPU inference using WebNN, WebGPU WGSL Compute Shaders, Chrome/Edge Built-in AI, and CPU fallback on Web; Windows NPU detection (Intel AI Boost / Ryzen AI / Hexagon), Microsoft Foundry Local, Ollama, and local GGUF/ONNX models on Desktop.',
+        'HarmonyOS NEXT & Multi-Vendor Health: added native Stage-model ArkTS HarmonyOS client (AudioKit + HealthServiceKit); unified local parser for Apple, Huawei, Samsung, Xiaomi, OPPO, vivo, Honor & Google exports plus Android 14+ Health Connect & persisted local headphone tracking.',
+        '100% Core Localization & Adaptive READMEs: closed every missing key across 10 Apple languages and 11 Web languages, fixed Xcode 26 / AppLock / dark-theme bugs, and upgraded READMEs with GitHub light/dark adaptive 2026 OLED MacBook Pro & iPhone 18 Pro Max renders.',
+      ],
+    },
+  },
+  {
     version: '3.1.0',
     major: true,
     stage: '2026-12',

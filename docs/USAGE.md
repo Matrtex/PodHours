@@ -22,6 +22,14 @@
 - **Mac、Vision Pro**。使用窗口工具栏的导入按钮。Mac 支持 ⌘O，Vision Pro 也可选择 Apple 健康。
 - **Wear OS**。在已配对的 Android 手机上导入，选好日期和耳机，点报告页的「同步手表」。本次筛选有聆听记录时才会出现此按钮。
 
+### 安卓、鸿蒙与全厂商健康数据导入 / 本机记录
+工作台现已内置多厂商统一解析器，可直接拖入或选择以下格式的个人健康导出文件（全部在本机解析，绝不上传）：
+- **Apple 健康**：`export.zip` / `export.xml`（完整实测耳机分贝与精确时长）。
+- **华为运动健康 / 鸿蒙 HarmonyOS NEXT**：支持导入华为隐私中心导出包（ZIP / JSON）；使用鸿蒙原生端时，还可通过 `@kit.AudioKit` 实时识别当前耳机并持久化记录聆听时长与估算音量、通过 `@kit.HealthServiceKit` 读取近 30 天步数/心率摘要。
+- **三星健康（Samsung Health）**：支持导入「下载个人数据」生成的双表头 CSV / ZIP 归档，并支持通过 Android Health Connect 读取通用健康摘要。
+- **小米运动健康 / Zepp Life、OPPO 欢太健康 (OHealth)、vivo 健康、荣耀运动健康、Google Takeout**：均支持导入其隐私中心导出的 ZIP / CSV / JSON 文件及 `PodHours-Local-Sessions.json`。
+- **关于 Android / 鸿蒙耳机分贝接口的诚实说明**：目前 Android Health Connect 与 HarmonyOS Health Service Kit 均仅公开步数、睡眠、心率等标准体征数据，未向第三方应用开放系统级耳机音频暴露分贝直读接口；若某厂商导出包中仅包含步数/睡眠/心率而无耳机分贝记录，导入时会明确提示已识别的数据概况，你可在 Android / 鸿蒙 App 内开启 **「开始计时（本机耳机记录）」** 自动沉淀本机佩戴历史并一键生成完整报告。
+
 「近 7 天」等快捷日期以所选数据来源为准。健康直读以今天为截止日，历史导出包以导出日为准。网页会把晚于导出时间的有效记录也纳入可选范围。
 
 ---
@@ -48,6 +56,7 @@
 - **除尘护理**：打扫完耳机后勾选记录护理时间；摘下耳机后还可以调低音量放一段短扫频，听听喇叭里有没有杂音。
 - **一分钟静音休息与听音实验室**：在网页、Windows、Linux 或 Android 的 **「耳机工具」** 页顶部点「休息一分钟」并可评估每日 WHO 声暴露安全预算；下方的互动实验室还提供 **高频听力极限扫频**、**360° 空间声场盲测雷达** 与纯浏览器 Web Audio 合成的 **专注白噪音 & 冬日音景混音台**。
 - **示例报告与趣味报告组件**：暂时手边没有 Apple 健康文件时，在工作台点「没有健康包？试试示例报告」即可立即载入 180 天模拟数据体验荧光波浪趋势图、24 小时点阵雷达时钟、**聆听时光机**、**12 枚成就勋章**、**双耳机 PK 对决台** 与 **7 套海报导出样式（含点阵霓虹、黑胶唱片等）**。
+- **全端本机 AI 聆听解读（NPU / GPU / CPU 自适应）**：导入或载入示例报告后，在报告页「概览」底部的 **「本机 AI 聆听解读」** 卡片即可一键分析护耳健康指数、节律稳定度与沉浸深度。引擎按 `NPU → GPU → CPU` 自动择优：网页端原生支持 **WebNN（NPU/GPU/CPU）**、**WebGPU Compute Shader**、**Chrome/Edge Built-in AI** 与 CPU 离线兜底；Windows / Linux 桌面端额外支持 **Windows NPU 探测（Intel AI Boost / AMD Ryzen AI / Qualcomm Hexagon）**、**Microsoft Foundry Local**、**Ollama**、**LM Studio** 及导入本机 `.gguf` / `.onnx` 模型；Android 与鸿蒙端同步识别 SoC NPU / NNAPI / 麒麟 NPU，全过程仅使用聚合指标、绝不上传原始健康文件。
 
 ### 4. 应用锁（把自己的记录锁起来）
 - 打开网页 / 桌面 / Android 顶部 **锁图标**（或 iPhone「个人 → 应用锁」），默认关闭。

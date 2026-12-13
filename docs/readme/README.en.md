@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="PodHours web and desktop workspace screenshot">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours web and desktop workspace screenshot"></picture>
   <p><sub>Actual Web & Desktop (Windows / Linux) interface · Raw Apple Health files are parsed 100% locally in your browser or device</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 Export `export.zip` or `export.xml` from Apple Health on your iPhone and drop it into the window to break down total hours, daily trends, a heatmap calendar, and recent sessions. No export on hand? Launch the **180-day sample report** in one click.
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="PodHours summary report, trend curves, and heatmap calendar"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="PodHours summary report, trend curves, and heatmap calendar"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="Listening Time Machine, 12 achievement badges, and head-to-head comparison"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine, 12 achievement badges, and head-to-head comparison"></picture>
   <p><sub>Left: Overview metrics, wave trends & calendar heatmap (Polar White) · Right: Listening Time Machine, badges & headphone vs. showdown (Midnight Sea)</sub></p>
 </div>
 
@@ -60,9 +58,9 @@ Export `export.zip` or `export.xml` from Apple Health on your iPhone and drop it
 Switch across system-synced and 12 curated light/dark Apple Liquid Glass themes with optional snowfall, snowcaps, and frosted crack accents. Export multi-aspect-ratio listening persona posters or opt in with a nickname to join weekly, monthly, and yearly leaderboards.
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="PodHours multi-ratio listening persona share poster modal"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="PodHours multi-ratio listening persona share poster modal"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="PodHours weekly, monthly, and yearly public leaderboard"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="PodHours weekly, monthly, and yearly public leaderboard"></picture>
   <p><sub>Left: Shareable listening persona poster (Dusk Indigo) · Right: Opt-in weekly / monthly / yearly leaderboard (Forest Moss)</sub></p>
 </div>
 
@@ -71,17 +69,32 @@ Switch across system-synced and 12 curated light/dark Apple Liquid Glass themes 
 Browse **1,777 wired, wireless, and audio output models across 19 categories**, complete with **53 cutout product renders**, **110 curated spec profiles**, **39 series datasheets**, and a personal gear rack. Built-in lab tools cover a 360° spatial soundstage blind test, high-frequency limit sweep, ear-tip seal check, and a real-time Web Audio winter soundscape mixer.
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="PodHours 1,777 audio device catalog and filters"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="PodHours 1,777 audio device catalog and filters"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Sony WH-1000XM6 detail sheet and acoustic specifications"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 detail sheet and acoustic specifications"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Web Audio focus white noise and winter soundscape mixer"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Web Audio focus white noise and winter soundscape mixer"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="360-degree spatial soundstage blind test radar"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360-degree spatial soundstage blind test radar"></picture>
   <p><sub>Top: 1,777-model directory (Glacier Ice) & model spec card · Bottom: Winter soundscape mixer (Glacier Blue) & 360° spatial radar (Amber Sunset)</sub></p>
 </div>
 
-> **Screenshot honesty note**: Every screenshot on this page is captured directly from the live Web / Desktop UI and framed inside a Space Black MacBook Pro hardware shell to match the desktop experience. Native Apple and Wear OS builds adhere strictly to one-platform-per-capture — we never substitute web screenshots for unrecorded native apps.
+## Native iPhone App (PodsStats · iOS 26 Liquid Glass)
+
+The native SwiftUI iOS client organizes listening insights across **Today, Reports, Devices, and Profile**, featuring an **LED dot-matrix clock**, seasonal holiday themes with interactive Christmas trees, native **iOS 26 Liquid Glass** floating tab bar, glowing trend waves, particle-halo **device carousel stage**, 120 Hz ProMotion controls, and diagnostics logs.
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone Today tab in Christmas Eve theme"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone Reports tab trend chart"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone Devices particle stage in Aurora theme"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone Profile settings in Glacier Frost light mode"></a>
+  <p><sub>Left to right: Today overview (Christmas Eve · tree & LED clock) · Listening reports (Christmas Eve) · Device stage (Aurora · particle halo) · Profile settings (Glacier Frost light glass)</sub></p>
+</div>
+
+> **Screenshot honesty note**: Web and Desktop captures above are taken directly from the live browser / Electron workbench and framed in a **2026 OLED MacBook Pro (Silver White in light mode / Space Gray in dark mode · Dynamic Island pill cutout)** hardware shell. Native iOS screenshots are captured directly from the live `PodsStats` SwiftUI app running in Xcode iOS 26 Simulator and framed in an **iPhone 18 Pro Max (Glacier Blue in light mode / Space Gray in dark mode)** shell. Standalone targets without live captures (such as Wear OS or HarmonyOS) adhere strictly to one-platform-per-capture and are never faked with another platform’s UI.
 
 ---
 
@@ -98,7 +111,8 @@ Browse **1,777 wired, wireless, and audio output models across 19 categories**, 
 | **visionOS** | Build from source | Native spatial SwiftUI window experience |
 | **Windows** | `-installer.exe` / `-portable.exe` | Electron desktop app with local export parsing, OS audio output detection & full listening lab |
 | **Linux** | `-linux-x86_64-portable.AppImage` | Portable Electron AppImage ready to launch |
-| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | Phone app parses Health exports & rough playback timer; watch receives synced report summaries |
+| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | Multi-vendor export parser (ZIP/XML/JSON/CSV), persisted local headphone tracking & Android 14+ Health Connect summaries; watch receives synced reports |
+| **HarmonyOS NEXT** | Build `.hap` from [harmonyos/](../../harmonyos/README.md) | Native Stage-model ArkTS client using `@kit.ArkWeb`, `@kit.AudioKit` local headphone tracking & `@kit.HealthServiceKit` bridge |
 
 <details>
   <summary>Native Apple client (PodsStats) highlights & cross-platform guide</summary>
@@ -118,7 +132,7 @@ Browse **1,777 wired, wireless, and audio output models across 19 categories**, 
 | `Shared/` | Shared Apple Liquid Glass UI, winter effects, device catalog, app lock, and stats engine |
 | `server/web/` | Web workbench, audio catalog assets & lab tools (all Health parsing runs in a Web Worker) |
 | `server/leaderboard.py` | Lightweight Python WSGI static server + SQLite opt-in leaderboard |
-| `desktop/`, `android/` | Electron desktop wrappers (Windows / Linux) & native Android / Wear OS projects |
+| `desktop/`, `android/`, `harmonyos/` | Electron desktop wrappers (Windows / Linux), native Android / Wear OS projects & HarmonyOS NEXT (ArkTS Stage model) client |
 | `tools/`, `.github/workflows/` | Xcode project generation, cross-platform version checks, CI release & cleanup workflows |
 
 ```bash

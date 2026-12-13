@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="PodHours 웹 및 데스크톱 워크스페이스 화면">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours 웹 및 데스크톱 워크스페이스 화면"></picture>
   <p><sub>웹 및 데스크톱(Windows / Linux 공통 UI) 실제 스크린샷 · 원본 건강 데이터는 브라우저 또는 로컬 기기에서만 처리되며 서버로 업로드되지 않습니다</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 iPhone「건강」앱에서 내보낸 `export.zip` 또는 `export.xml`을 창에 끌어다 놓으면 총 청취 시간, 일일 추이 그래프, 히트맵 캘린더, 최근 기록을 바로 계산해 줍니다. 파일이 없더라도 클릭 한 번으로 **180일 샘플 리포트**를 체험할 수 있습니다.
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="PodHours 요약 리포트, 추이 그래프 및 히트맵 캘린더"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="PodHours 요약 리포트, 추이 그래프 및 히트맵 캘린더"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="리스닝 타임머신, 12종 업적 배지 및 두 기기 대결"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="리스닝 타임머신, 12종 업적 배지 및 두 기기 대결"></picture>
   <p><sub>좌: 요약 지표, 웨이브 추세 및 히트맵 캘린더(오로라 화이트) · 우: 리스닝 타임머신, 업적 배지 및 기기 맞대결(미드나이트 씨)</sub></p>
 </div>
 
@@ -60,9 +58,9 @@ iPhone「건강」앱에서 내보낸 `export.zip` 또는 `export.xml`을 창에
 시스템 설정 연동과 12가지 라이트·다크 Apple Liquid Glass 테마를 제공하며, 눈 내림·창틀 쌓인 눈·얼음 균열 효과를 취향에 맞게 켜고 끌 수 있습니다. 청취 페르소나 포스터를 다양한 비율로 저장하거나, 원하는 경우 닉네임만으로 주간·월간·연간 공개 순위표에 참여할 수 있습니다.
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="PodHours 다중 비율 청취 성향 포스터 공유 팝업"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="PodHours 다중 비율 청취 성향 포스터 공유 팝업"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="PodHours 주간 월간 연간 공개 순위표"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="PodHours 주간 월간 연간 공개 순위표"></picture>
   <p><sub>좌: 다중 비율 청취 성향 포스터(더스크 인디고) · 우: 주간/월간/연간 공개 순위표(포레스트 모스)</sub></p>
 </div>
 
@@ -71,17 +69,32 @@ iPhone「건강」앱에서 내보낸 `export.zip` 또는 `export.xml`을 창에
 **19개 분류, 1,777종의 유선·무선 이어폰과 오디오 출력 기기**를 수록했습니다. **53장의 투명 배경 제품 이미지**, **110종의 상세 스펙 프로필**, **39개의 시리즈 데이터** 및 '내 이어폰 보관함'을 지원하며, 360° 공간 음향 블라인드 테스트, 고주파 한계 스윕, 이어팁 밀착 확인, Web Audio 겨울 사운드스케이프 믹서까지 함께 제공합니다.
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="PodHours 1,777종 오디오 기기 카탈로그"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="PodHours 1,777종 오디오 기기 카탈로그"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Sony WH-1000XM6 상세 소개 및 음향 사양 카드"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 상세 소개 및 음향 사양 카드"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Web Audio 집중 백색소음 및 겨울 사운드 믹서"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Web Audio 집중 백색소음 및 겨울 사운드 믹서"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="360도 공간 음향 블라인드 테스트 레이더"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360도 공간 음향 블라인드 테스트 레이더"></picture>
   <p><sub>상단: 1,777종 기기 목록(글레이셔 아이스) 및 모델 상세 카드 · 하단: 겨울 사운드 믹서(글레이셔 블루) 및 360° 공간 음향 레이더(앰버 선셋)</sub></p>
 </div>
 
-> **스크린샷 안내**: 본 페이지의 모든 화면 이미지는 실제 실행 중인 웹/데스크톱 화면을 직접 촬영하여 최신 MacBook Pro(스페이스 블랙) 하드웨어 프레임에 담아 구성했습니다. 미촬영된 Apple 네이티브 앱이나 Wear OS 화면을 웹 스크린샷으로 대체하지 않습니다.
+## iPhone 네이티브 앱 (PodsStats · iOS 26 Liquid Glass)
+
+네이티브 SwiftUI iOS 앱은 **오늘·통계·기기·프로필** 4개 탭으로 구성되며, **LED 도트 매트릭스 시계**, 크리스마스 트리를 포함한 홀리데이 테마, **iOS 26 Liquid Glass** 플로팅 탭 바, 발광 트렌드 그래프, **파티클 헤일로 기기 스테이지** 및 120 Hz 주사율 제어를 제공합니다.
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone 오늘 탭 크리스마스 테마"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone 통계 리포트 탭"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone 기기 스테이지"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone 프로필 설정 라이트 모드"></a>
+  <p><sub>왼쪽부터: 오늘 요약(크리스마스 이브 · 트리 & LED 시계) · 통계 트렌드 · 기기 스테이지(오로라) · 프로필 설정(글레이셔 블루 라이트)</sub></p>
+</div>
+
+> **스크린샷 안내**: 웹/데스크톱 화면은 실제 실행 화면을 직접 캡처해 **2026년형 OLED MacBook Pro(라이트 모드 실버 화이트 / 다크 모드 스페이스 그레이 · 필 타입 Dynamic Island)** 프레임에 담았으며, iOS 네이티브 스크린샷은 Xcode iOS 26 시뮬레이터에서 실행된 `PodsStats` SwiftUI 앱을 직접 촬영해 **iPhone 18 Pro Max(라이트 모드 글레이셔 블루 / 다크 모드 스페이스 그레이)** 프레임에 넣었습니다. 미수록 플랫폼(Wear OS, HarmonyOS 등)은 타 플랫폼 화면으로 대체하지 않습니다.
 
 ---
 

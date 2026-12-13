@@ -3,17 +3,17 @@ import { locale } from './locale.js';
 // 设备直读面板的动态文案受平台能力影响，只在当前界面选取对应语言。
 const messages = {
   history: {
-    'zh-CN': '可直接检测音频设备。历史报告需导入 Apple 健康文件。',
-    'zh-TW': '可直接偵測音訊裝置。歷史報告需匯入 Apple 健康檔案。',
-    en: 'Check audio devices here. For listening history, import an Apple Health file.',
-    ja: 'オーディオ機器を検出できます。履歴にはヘルスケアのファイルが必要です。',
-    ko: '오디오 기기를 확인하세요. 청취 기록은 Apple 건강 파일을 가져와야 합니다.',
-    fr: 'Détectez les sorties audio. Pour consulter l’historique, importez un fichier Santé d’Apple.',
-    de: 'Audiogeräte direkt prüfen. Für den Verlauf eine Apple Health-Datei importieren.',
-    es: 'Detecta los dispositivos de audio. Para ver el historial, importa un archivo de Salud de Apple.',
-    'pt-BR': 'Detecte dispositivos de áudio. Para ver o histórico, importe um arquivo do app Saúde da Apple.',
-    ru: 'Проверьте аудиоустройства. Для просмотра истории импортируйте файл Apple Health.',
-    ar: 'افحص أجهزة الصوت هنا. لعرض سجل الاستماع، استورد ملفًا من تطبيق صحتي من Apple.',
+    'zh-CN': '可直接检测音频设备。支持导入 Apple / 华为·鸿蒙 / 三星 / 小米 / OPPO / vivo / 荣耀 / Google 健康导出包。',
+    'zh-TW': '可直接偵測音訊裝置。支援匯入 Apple / 華為·鴻蒙 / 三星 / 小米 / OPPO / vivo / 榮耀 / Google 健康匯出檔。',
+    en: 'Check audio devices here. Import health exports from Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor, or Google.',
+    ja: 'オーディオ機器を検出できます。Apple・Huawei/HarmonyOS・Samsung・Xiaomi・OPPO・vivo・Honor・Google のデータを取り込めます。',
+    ko: '오디오 기기를 확인하세요. Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor, Google 건강 내보내기를 지원합니다.',
+    fr: 'Détectez les sorties audio. Importez les exports Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor ou Google.',
+    de: 'Audiogeräte prüfen. Unterstützt Exporte von Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor und Google.',
+    es: 'Detecta dispositivos de audio. Importa archivos de Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor o Google.',
+    'pt-BR': 'Detecte dispositivos de áudio. Importe arquivos de Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor ou Google.',
+    ru: 'Проверьте аудиоустройства. Поддерживается импорт из Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor и Google.',
+    ar: 'افحص أجهزة الصوت هنا. يدعم استيراد بيانات Apple وHuawei/HarmonyOS وSamsung وXiaomi وOPPO وvivo وHonor وGoogle.',
   },
   ios: {
     'zh-CN': '在 PodsStats 内授权读取 Apple 健康，或在网页导入文件。',

@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="Рабочее пространство веб- и десктоп-версии PodHours">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="Рабочее пространство веб- и десктоп-версии PodHours"></picture>
   <p><sub>Реальный интерфейс веб-версии и клиента (одинаковый для Windows / Linux) · Исходные данные Здоровья обрабатываются на 100 % локально</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 Выгрузите `export.zip` или `export.xml` из приложения «Здоровье» на iPhone и перетащите файл в окно: вы сразу увидите общее время, кривую по дням, тепловой календарь и недавние сессии. Нет файла под рукой? Запустите **демо-отчёт за 180 дней** в один клик.
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="Сводный отчёт, тренды и тепловой календарь PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Сводный отчёт, тренды и тепловой календарь PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="Машина времени прослушивания, 12 достижений и дуэль наушников"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Машина времени прослушивания, 12 достижений и дуэль наушников"></picture>
   <p><sub>Слева: Сводка, графики и календарь (Полярный белый) · Справа: Машина времени, значки и сравнение наушников (Полуночное море)</sub></p>
 </div>
 
@@ -60,9 +58,9 @@
 Переключайтесь между системной темой и 12 светлыми/тёмными темами в стиле Apple Liquid Glass с опциональным снегопадом, сугробами и ледяной кромкой. Сохраняйте постеры со своим профилем прослушивания в разных форматах или присоединяйтесь по никнейму к еженедельному, месячному и годовому рейтингам.
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="Окно создания постера профиля прослушивания в разных форматах"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Окно создания постера профиля прослушивания в разных форматах"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="Публичный рейтинг PodHours за неделю, месяц и год"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Публичный рейтинг PodHours за неделю, месяц и год"></picture>
   <p><sub>Слева: Постер профиля прослушивания (Сумеречный индиго) · Справа: Публичный рейтинг (Лесной мох)</sub></p>
 </div>
 
@@ -71,17 +69,32 @@
 В базе собраны **1 777 проводных, беспроводных и других аудиоустройств в 19 категориях**, включая **53 вырезанных фото**, **110 подробных описаний** и **39 карточек серий**, а также личную полку наушников. Во вкладке инструментов доступны слепой тест 360° пространственного звука, проверка порога высоких частот, посадка амбушюр и микшер зимних звуков на Web Audio.
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="Каталог из 1 777 аудиоустройств PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="Каталог из 1 777 аудиоустройств PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Карточка устройства и акустические параметры Sony WH-1000XM6"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Карточка устройства и акустические параметры Sony WH-1000XM6"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Микшер белого шума и зимней атмосферы Web Audio"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Микшер белого шума и зимней атмосферы Web Audio"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="Радар слепого теста пространственного звука 360°"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="Радар слепого теста пространственного звука 360°"></picture>
   <p><sub>Сверху: Каталог моделей (Ледяная глазурь) и карточка характеристик · Снизу: Зимний микшер (Ледяной синий) и радар 360° (Янтарный закат)</sub></p>
 </div>
 
-> **Примечание о скриншотах**: все изображения сняты напрямую с работающего веб- и десктоп-интерфейса и оформлены в корпусе актуального MacBook Pro (Космический чёрный). Мы принципиально не подменяем веб-скриншотами ещё не снятые экраны нативных приложений Apple и Wear OS.
+## Нативное приложение для iPhone (PodsStats · iOS 26 Liquid Glass)
+
+Нативный клиент на SwiftUI объединяет вкладки **Сегодня, Статистика, Устройства и Профиль**, включая **матричные LED-часы**, праздничные темы с ёлкой, парящую панель **iOS 26 Liquid Glass**, неоновые графики, **сцену устройств с кольцом частиц** и настройку частоты до 120 Гц.
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone вкладка Сегодня"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone вкладка Статистика"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone сцена устройств"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone профиль"></a>
+  <p><sub>Слева направо: Сегодня (Рождество · ёлка и LED-часы) · Отчёты · Сцена устройств (Аврора) · Профиль (Ледяной синий)</sub></p>
+</div>
+
+> **Примечание о скриншотах**: веб- и десктоп-изображения сняты с реального интерфейса в корпусе **MacBook Pro OLED 2026 (серебристо-белый в светлой теме / серый космос в темной · вырез Dynamic Island)**; нативные скриншоты iOS получены напрямую из SwiftUI-приложения `PodsStats` в симуляторе Xcode iOS 26 в корпусе **iPhone 18 Pro Max (ледниковый синий в светлой теме / серый космос в темной)**. Платформы без собственных скриншотов (Wear OS, HarmonyOS) не подменяются другими.
 
 ---
 

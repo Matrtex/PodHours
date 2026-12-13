@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "PodHours 鸿蒙原生耳机聆听分析工作台"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "PodHours 主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "PodHours"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "仅在您主动参与公开榜单或访问外部官网链接时使用网络。"
+    },
+    {
+      "name": "perm_health_reason",
+      "value": "仅在本机读取您授权的步数、睡眠与心率健康摘要，原始数据绝不上传。"
+    }
+  ]
+}

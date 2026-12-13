@@ -5,8 +5,9 @@ import { installLeaderboard, setRankingSource } from './leaderboard.js';
 import { listeningPersona, openReportPoster } from './report-poster.js';
 import { bindCatalogSuggestions, installCatalog } from './headphone-catalog.js';
 import { installHeadphoneTools } from './headphone-tools.js';
-import { inAndroidApp } from './audio-devices.js';
+import { inAndroidApp, inNativeApp } from './audio-devices.js';
 import { installImportSources, saveAndroidReport } from './import-sources.js';
+import { installVendorGuides } from './vendor-guides.js';
 import { formatDuration as duration, formatNumber, installLanguage, locale, localeEvent, localizeStatus, t } from './locale.js';
 import { installWorkspaceLock } from './workspace-lock.js';
 import { installListeningBreak } from './listening-break.js';
@@ -15,6 +16,7 @@ import { clearReportFun, installReportFun, receiveDeviceCompare, renderReportFun
 import { installDiagnosticsUI, logDiag, setDiagMetric } from './diagnostics.js';
 import { installFeedbackUI } from './feedback.js';
 import { installChangelogUI } from './changelog.js';
+import { installLocalAI } from './local-ai.js';
 
 const dayMs = 86_400_000;
 const dateFormats = new Map();
@@ -399,6 +401,7 @@ function renderReport(value) {
   find('profile-label').textContent = profile.title;
   find('profile-detail').replaceChildren(...profile.traits.map((trait) => element('span', trait, 'trait-pill')));
   renderReportFun(value, deviceAliases);
+  localAI.setReport(value);
 }
 
 function saveDeviceName(alias) {
@@ -493,6 +496,7 @@ function clearImport() {
   deviceAliasInput.value = '';
   deviceFilter.replaceChildren(new Option(t('全部耳机'), ''));
   clearReportFun();
+  localAI.setReport(null);
   for (const node of document.querySelectorAll('#report-content :is(.day-sessions, .metric-bars, .trend-chart, .calendar-chart), #report-details, #profile-detail')) {
     node.replaceChildren();
   }
@@ -590,8 +594,20 @@ function loadSampleReport() {
   current.postMessage({ type: 'sample', rows: sample.rows, exportDate: sample.exportDate });
 }
 
+function loadNativeSessions(rows) {
+  if (!Array.isArray(rows) || !rows.length || document.documentElement.classList.contains('workspace-restricted') || !find('import-progress').hidden) return;
+  clearImport();
+  isSampleReport = false;
+  importStatus('正在本地读取健康文件…', true);
+  const startedAt = performance.now();
+  const current = new Worker(new URL('./import.js', import.meta.url), { type: 'module' });
+  worker = current;
+  attachWorkerHandlers(current, { sampleMode: false, startedAt });
+  current.postMessage({ type: 'nativeSessions', rows, exportDate: Date.now() });
+}
+
 function download(blob, name) {
-  if (inAndroidApp) {
+  if (inNativeApp && window.PodHoursSave) {
     saveAndroidReport(blob, name);
     return;
   }
@@ -717,7 +733,9 @@ installReportFun((firstId, secondId) => {
     requestId: compareRequest,
   });
 });
-const importSources = installImportSources(importFile);
+const localAI = installLocalAI();
+installVendorGuides();
+const importSources = installImportSources(importFile, loadNativeSessions, download);
 if (inAndroidApp) {
   // Android 在用户点击同步时读取当前已显示报告的汇总字段。
   window.podHoursWearSummary = () => watchSummary ?? null;

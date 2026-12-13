@@ -50,7 +50,7 @@ final class AppReleaseHistory: ObservableObject {
 
     var installedVersion: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? "3.1.0"
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? "3.2.0"
     }
 
     var available: AppRelease? {
@@ -193,6 +193,13 @@ private enum BuiltInReleaseCatalog {
     static func entries(for lang: String) -> [Seed] {
         [
             Seed(
+                version: "3.2.0",
+                stage: "2026-12",
+                isMajor: true,
+                title: title320[lang] ?? title320["en"]!,
+                bullets: bullets320[lang] ?? bullets320["en"]!
+            ),
+            Seed(
                 version: "3.1.0",
                 stage: "2026-12",
                 isMajor: true,
@@ -257,6 +264,38 @@ private enum BuiltInReleaseCatalog {
             ),
         ]
     }
+
+    private static let title320: [String: String] = [
+        "zh-Hans": "全端本机 AI（含 Windows NPU）、鸿蒙原生端、全厂商健康解析与 10 语全覆盖",
+        "zh-Hant": "全端本機 AI（含 Windows NPU）、鴻蒙原生端、全廠商健康解析與 10 語全覆蓋",
+        "en": "Cross-Platform Local AI (Windows NPU / WebNN / WebGPU), HarmonyOS NEXT & Full 10-Language Polish",
+        "ja": "全端末オンデバイス AI・HarmonyOS NEXT・全メーカー健康データ＆10言語完全対応",
+        "ko": "전 플랫폼 온디바이스 AI, HarmonyOS NEXT, 전체 제조사 건강 지원 및 10개 언어 완성",
+        "fr": "IA locale multiplateforme, HarmonyOS NEXT, santé multi-fabricants & traductions complètes",
+        "de": "Plattformübergreifende lokale KI, HarmonyOS NEXT, Multi-Hersteller-Import & 100 % Lokalisierung",
+        "es": "IA local multiplataforma, HarmonyOS NEXT, salud multivendedor y localización completa",
+        "pt-BR": "IA local multiplataforma, HarmonyOS NEXT, saúde multi-fabricantes e localização completa",
+        "ru": "Локальный ИИ на всех платформах, HarmonyOS NEXT, импорт всех брендов и полная локализация",
+        "ar": "الذكاء الاصطناعي المحلي لكل المنصات وHarmonyOS NEXT ودعم جميع الشركات واكتمال الترجمات",
+    ]
+
+    private static let bullets320: [String: [String]] = [
+        "zh-Hans": [
+            "修复 Xcode 26 Debug 编译超时、无钥匙串权限模拟器 AppLock 误锁与深色主题互切背景实时刷新问题。",
+            "全量补齐 Apple 端 10 门核心语言（共 867 条词条 100% 覆盖）及 Web 端 11 语漏词。",
+            "全端上线 NPU → GPU → CPU 自适应本机 AI 解读（含 Windows NPU / WebNN / WebGPU）、HarmonyOS NEXT 原生工程、全厂商健康数据导出解析及 Android 14+ Health Connect 摘要。",
+        ],
+        "zh-Hant": [
+            "修復 Xcode 26 編譯逾時、模擬器 AppLock 誤鎖與深色主題切換即時重繪問題。",
+            "全量補齊 Apple 端 10 門核心語言（867 條詞條 100% 覆蓋）與 Web 端 11 語漏詞。",
+            "全端上線 NPU → GPU → CPU 自適應本機 AI 解讀、HarmonyOS NEXT 鴻蒙原生工程與全廠商健康匯入。",
+        ],
+        "en": [
+            "Fixed Xcode 26 Debug type-checking timeout, unsigned-simulator AppLock lockout, and live dark-theme backdrop refresh.",
+            "Completed 100% localization coverage across all 10 core Apple languages (867 keys each) and all 11 Web languages.",
+            "Shipped cross-platform NPU → GPU → CPU local AI insights (Windows NPU / WebNN / WebGPU), native HarmonyOS NEXT client, multi-vendor health export parsing, and Android 14+ Health Connect support.",
+        ],
+    ]
 
     private static let title310: [String: String] = [
         "zh-Hans": "全球 15 大节日自动切换、圣诞树重制与非商用协议升级",

@@ -1,6 +1,9 @@
-const { app, BrowserWindow, Menu, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shell } = require('electron');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
+const { generateDesktopInsight, probeDesktopAI } = require('./local-ai.cjs');
+
+let selectedModelPath = '';
 
 const origin = 'podhours://workspace';
 const rankingOrigin = 'https://podhours.daipai.dev';
@@ -149,7 +152,13 @@ function openWorkspace() {
     backgroundColor: '#0b0f14',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     autoHideMenuBar: true,
-    webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+    },
   });
   installDesktopMenu(window);
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -169,6 +178,31 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, allow) => allow(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
   protocol.handle('podhours', workspaceResponse);
+
+  // 注册桌面端本机 AI 硬件探测与推理 IPC（支持 Windows NPU / DirectML / Foundry Local / Ollama / GGUF）
+  ipcMain.handle('podhours-ai:probe', () => probeDesktopAI(selectedModelPath));
+  ipcMain.handle('podhours-ai:generate', (_event, payload) => generateDesktopInsight({
+    systemPrompt: String(payload?.systemPrompt || '').slice(0, 2000),
+    userPrompt: String(payload?.userPrompt || '').slice(0, 4000),
+    preferredBackend: String(payload?.preferredBackend || 'auto'),
+    modelPath: selectedModelPath,
+  }));
+  ipcMain.handle('podhours-ai:pick-model', async () => {
+    const win = BrowserWindow.getFocusedWindow();
+    const res = await dialog.showOpenDialog(win ?? undefined, {
+      title: '选择本地 GGUF 或 ONNX 模型文件',
+      properties: ['openFile'],
+      filters: [{ name: 'Local AI Model', extensions: ['gguf', 'onnx'] }],
+    });
+    if (res.canceled || !res.filePaths?.length) return { selected: false, model: selectedModelPath ? path.basename(selectedModelPath) : '' };
+    selectedModelPath = res.filePaths[0];
+    return { selected: true, model: path.basename(selectedModelPath) };
+  });
+  ipcMain.handle('podhours-ai:clear-model', () => {
+    selectedModelPath = '';
+    return { cleared: true };
+  });
+
   openWorkspace();
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) openWorkspace();

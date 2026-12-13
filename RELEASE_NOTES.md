@@ -1,3 +1,21 @@
+## PodsStats 3.2.0
+
+### 简体中文
+- **全端本机 AI 聆听解读（NPU / GPU / CPU 自动择优）**：全面打破“仅限 Apple 端本地 AI”限制，按 `NPU → GPU → CPU` 自动调用本机最优算力离线生成护耳健康分、节律稳定度、沉浸度与个性化建议。网页端原生支持 **WebNN（NPU/GPU/CPU）**、**WebGPU WGSL Compute Shader**、**Chrome/Edge Built-in AI** 及 CPU 兜底；Windows / Linux 桌面端新增 **Windows NPU 硬件探测（Intel AI Boost / AMD Ryzen AI / Qualcomm Hexagon）**，支持 **Microsoft Foundry Local (Windows NPU / DirectML)**、Ollama、LM Studio 与本机 `.gguf`/`.onnx` 模型；Android 与鸿蒙端同步支持 SoC NPU / NNAPI / AICore / 麒麟 NPU 能力探测。
+- **新增 HarmonyOS NEXT（鸿蒙原生 Stage 模型工程）**：在 `harmonyos/` 新增标准 API 12+ ArkTS 客户端工程，集成 `@kit.ArkWeb` 离线工作台、`@kit.AudioKit` 蓝牙/USB 耳机识别与音量估算持久化记录、`@kit.HealthServiceKit` 步数/心率健康摘要及原生本机 AI 桥接。
+- **全厂商健康数据解析与 Android Health Connect 接入**：统一本地解析引擎新增支持 **华为运动健康 / 鸿蒙、三星健康（双表头 CSV/ZIP）、小米运动健康 / Zepp（嵌入式 JSON CSV）、OPPO 欢太健康 (OHealth)、vivo 健康、荣耀运动健康、Google Takeout 与 PodHours 通用 JSON/CSV**；首页新增 8 厂商可切换导出指南（全 11 语）；Android 端升级 `PlaybackMeter` 为持久化本机耳机监听记录器，并在 Android 14+ 原生接入 `HealthConnectManager` 只读步数/睡眠/静息心率与各厂商健康 App 快捷直达。
+- **Apple / Web 全量多语言补齐与原生修复**：修复 Xcode 26 `StatsTabView` Debug 编译类型推导超时、无签名模拟器 `AppLock` 误锁及深色主题切换实时重绘问题；将 Apple 端 10 门核心语言（`en` / `zh-Hant` / `ja` / `ko` / `fr` / `de` / `es` / `pt-BR` / `ru` / `ar`）全部 867 条词条及 Web 端 11 语全部补满至 100% 覆盖。
+- **11 语 README 真机双模视觉升级**：实拍 18 张 2026 OLED MacBook Pro（浅色模式银白 / 深色模式深空灰）与 4 张 iPhone 18 Pro Max（浅色模式冰川蓝 / 深色模式深空灰）原生实机图，并接入 GitHub 原生 `<picture>` 随深浅色主题自动切换。
+
+### English
+- **Cross-Platform On-Device AI Insights (NPU → GPU → CPU Auto-Fallback)**: Extended local AI listening insights beyond Apple to every platform with automatic `NPU → GPU → CPU` hardware selection, computing Hearing Health, Rhythm Stability, Immersion scores, and personalized guidance strictly on-device. Web browsers leverage **WebNN (NPU/GPU/CPU)**, **WebGPU WGSL Compute Shaders**, **Chrome/Edge Built-in AI**, and vectorized CPU fallback; Desktop adds **Windows NPU detection (Intel AI Boost / AMD Ryzen AI / Qualcomm Hexagon)** with **Microsoft Foundry Local (Windows NPU / DirectML)**, Ollama, LM Studio, and local `.gguf`/`.onnx` model support; Android and HarmonyOS NEXT expose SoC NPU/NNAPI/AICore/Kirin NPU capabilities.
+- **Native HarmonyOS NEXT Client (`harmonyos/`)**: Added a full Stage-model ArkTS (API 12+) HarmonyOS project featuring an offline `@kit.ArkWeb` workbench, `@kit.AudioKit` headphone route & volume-estimated session persistence, `@kit.HealthServiceKit` steps/heart-rate summaries, and local AI hardware probing.
+- **Multi-Vendor Health Parser & Android Health Connect**: Expanded the on-device parser to automatically detect and read **Huawei Health / HarmonyOS, Samsung Health (dual-header CSV/ZIP), Xiaomi Mi Fitness / Zepp (embedded-JSON CSV), OPPO OHealth, vivo Health, Honor Health, Google Takeout, and portable PodHours JSON/CSV** with an interactive 8-vendor export guide in 11 languages. Upgraded Android `PlaybackMeter` to persist headphone history locally and integrated native Android 14+ `HealthConnectManager` read-only summaries plus one-tap OEM health app launchers.
+- **Apple Fixes & 100% Core Localization Coverage**: Fixed Xcode 26 Debug type-checker timeout in `StatsTabView`, unsigned-simulator `AppLock` lockout, and dark-to-dark backdrop reactivity; filled every missing key across all 10 core Apple `.lproj` bundles (867 keys each) and all 11 Web languages.
+- **GitHub Adaptive Light/Dark Hardware Showcases**: Upgraded all 11 README files with `<picture>` adaptive screenshots (Silver White 2026 OLED MacBook Pro & Glacier Blue iPhone 18 Pro Max in light mode; Space Gray hardware in dark mode).
+
+---
+
 ## PodsStats 3.1.0
 
 ### 简体中文

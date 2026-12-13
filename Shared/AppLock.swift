@@ -85,7 +85,8 @@ final class AppLock: ObservableObject {
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
         var value: CFTypeRef?
         let status = SecItemCopyMatching(lookup as CFDictionary, &value)
-        if status == errSecItemNotFound && !UserDefaults.standard.bool(forKey: Self.key) {
+        // 未开启应用锁时，若无钥匙串记录或未签名调试环境缺少钥匙串权限，直接放行避免锁死主界面。
+        if (status == errSecItemNotFound || status == errSecMissingEntitlement) && !UserDefaults.standard.bool(forKey: Self.key) {
             ready = true
             return
         }

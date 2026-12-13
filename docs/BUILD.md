@@ -2,7 +2,7 @@
 
 语言 / Language: **简体中文** | [English](BUILD.en.md)
 
-这份文档面向开发者和想自己编译打包的人。仓库使用统一的版本检查和全端发版流水线，所有平台（iOS / watchOS / macOS / visionOS / Android / Wear OS / Windows / Linux / Web）共用同一套版本号与设备目录。
+这份文档面向开发者和想自己编译打包的人。仓库使用统一的版本检查和全端发版流水线，所有平台（iOS / watchOS / macOS / visionOS / Android / Wear OS / HarmonyOS NEXT / Windows / Linux / Web）共用同一套版本号与设备目录。
 
 ---
 
@@ -79,7 +79,16 @@ cd android
 gradle :assembleDebug :wear:assembleDebug
 ```
 
-调试包会生成在 `android/build/outputs/apk/debug/` 和 `android/wear/build/outputs/apk/debug/`。要同步传摘要给手表时，手机和手表端必须由同一套签名证书签署（正式发版在 GitHub Secret 里用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 与 `PODHOURS_ANDROID_KEYSTORE_PASSWORD`）。
+调试包会生成在 `android/build/outputs/apk/debug/` 和 `android/wear/build/outputs/apk/debug/`。要同步传摘要给手表时，手机和手表端必须由同一套签名证书签署（正式发版在 GitHub Secret 里用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 与 `PODHOURS_ANDROID_KEYSTORE_PASSWORD`）。Android 14+ 设备会自动启用系统内置 `HealthConnectManager` 只读步数、睡眠与静息心率摘要，并结合 `PlaybackMeter` 持久化保存本机耳机佩戴记录。
+
+### 4. HarmonyOS NEXT（鸿蒙原生 Stage 模型）
+需要 **DevEco Studio 5.0+**（HarmonyOS SDK API 12+）与 Node.js：
+
+```bash
+node harmonyos/scripts/sync-web-assets.mjs
+```
+
+执行完静态资源同步后，用 DevEco Studio 打开 [harmonyos/](../harmonyos/) 目录，在 **Signing Configs** 配置个人调试证书即可编译运行 `.hap`。详细权限与 AGC `Health Service Kit` 签名说明见 [harmonyos/README.md](../harmonyos/README.md)。
 
 ---
 
@@ -114,6 +123,7 @@ gradle :assembleDebug :wear:assembleDebug
    - [desktop/package-lock.json](../desktop/package-lock.json)（文件顶层与根包的 `version`）
    - [网页页脚](../server/web/index.html)（`footer-version`）
    - [android/build.gradle](../android/build.gradle)（`podHoursVersionName` 与 `podHoursVersionCode`）
+   - [harmonyos/AppScope/app.json5](../harmonyos/AppScope/app.json5) 与 [harmonyos/entry/oh-package.json5](../harmonyos/entry/oh-package.json5)（`versionName`、`versionCode` 与 `version`）
    - [RELEASE_NOTES.md](../RELEASE_NOTES.md)（最顶部按 `## PodsStats X.Y.Z` 格式写好本版更新日志）
 2. 本地跑一次确认没漏：
    ```bash

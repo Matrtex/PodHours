@@ -236,7 +236,7 @@
 
         <div id="drop-zone" class="drop-zone glass-panel import-upload-card">
           <div class="upload-card-main">
-            <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" aria-describedby="file-hint">
+            <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,.json,.csv,application/zip,application/xml,text/xml,application/json,text/csv" aria-describedby="file-hint">
             <label for="health-file" class="file-picker">
               <span class="file-symbol" aria-hidden="true">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -245,7 +245,7 @@
               </span>
               <span class="file-picker-label">
                 <strong>选择健康文件</strong>
-                <small id="file-hint">也可以把 ZIP 或 XML 拖到这里</small>
+                <small id="file-hint">支持 Apple / 华为·鸿蒙 / 三星 / 小米 / OPPO / vivo / 荣耀 / Google（ZIP / XML / JSON / CSV）</small>
               </span>
             </label>
             <div class="upload-card-actions">
@@ -268,9 +268,13 @@
 
         <div class="import-tools">
           <div class="import-guides-grid">
-            <section class="glass-panel guide-card" aria-labelledby="guide-export-title">
-              <h2 id="guide-export-title">从 iPhone 导出健康数据</h2>
-              <ol class="export-steps">
+            <section id="guide-export-card" class="glass-panel guide-card" aria-labelledby="guide-export-title">
+              <div class="guide-card-head">
+                <h2 id="guide-export-title">从 iPhone 导出健康数据</h2>
+                <p id="vendor-guide-badge" class="vendor-guide-badge" hidden></p>
+              </div>
+              <div id="vendor-guide-tabs" class="vendor-guide-tabs" role="tablist" aria-label="选择健康数据来源厂商"></div>
+              <ol class="export-steps" id="vendor-export-steps">
                 <li>
                   <div>
                     <b>打开「健康」App，轻点右上角个人头像</b>
@@ -421,6 +425,30 @@
                 <p class="muted">最长一次 <strong id="longest-session">–</strong></p>
               </div>
               <div id="sessions-list" class="sessions-list"></div>
+            </section>
+            <section id="local-ai-panel" class="glass-panel metric-panel local-ai-panel" aria-labelledby="local-ai-title">
+              <div class="local-ai-head">
+                <div class="local-ai-title-wrap">
+                  <h3 id="local-ai-title">本机 AI 聆听解读</h3>
+                  <span id="local-ai-hw-badge" class="vendor-guide-badge">正在探测本机算力…</span>
+                </div>
+                <div class="local-ai-controls">
+                  <select id="local-ai-pref" aria-label="AI 加速设备偏好">
+                    <option value="auto">自动择优（NPU → GPU → CPU）</option>
+                    <option value="npu">NPU 优先</option>
+                    <option value="gpu">GPU 优先</option>
+                    <option value="cpu">CPU 省电</option>
+                  </select>
+                  <button id="local-ai-pick-model" type="button" class="button button-secondary button-small" hidden>导入本地模型</button>
+                  <button id="local-ai-generate" type="button" class="button button-primary button-small">生成本机 AI 解读</button>
+                  <button id="local-ai-copy" type="button" class="button button-quiet button-small" hidden>复制解读</button>
+                </div>
+              </div>
+              <p class="muted local-ai-privacy">仅在当前设备调用 NPU / GPU / CPU 本地推理（桌面端支持 Windows NPU Foundry Local、Ollama 与 GGUF），绝不上传原始健康记录。</p>
+              <p id="local-ai-status" class="status-message" role="status" hidden></p>
+              <div id="local-ai-scores" class="ai-scores-grid" hidden></div>
+              <div id="local-ai-output" class="local-ai-output" hidden></div>
+              <p id="local-ai-engine-meta" class="muted local-ai-engine-meta" hidden></p>
             </section>
           </div>
         </div>
@@ -1086,7 +1114,7 @@
             <img src="/assets/favicon.svg" width="26" height="26" alt="">
             <span class="footer-brand">PodHours</span>
             <button id="open-changelog-badge" type="button" class="footer-version-trigger" aria-label="更新日志" title="更新日志">
-              <span class="footer-version">v3.1.0</span>
+              <span class="footer-version">v3.2.0</span>
             </button>
           </div>
           <p class="footer-summary">从 Apple 健康导入记录，回看聆听时长、最常用的耳机和每天的使用习惯。</p>

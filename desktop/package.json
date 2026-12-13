@@ -1,6 +1,6 @@
 {
   "name": "podhours-desktop",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "Private listening reports for Windows and Linux",
@@ -34,7 +34,7 @@
   "build": {
     "appId": "dev.daipai.podhours",
     "productName": "PodHours",
-    "files": ["main.cjs", "package.json"],
+    "files": ["main.cjs", "preload.cjs", "local-ai.cjs", "package.json"],
     "extraResources": [
       { "from": "../server/web", "to": "web" },
       { "from": "../LICENSE", "to": "LICENSE" },

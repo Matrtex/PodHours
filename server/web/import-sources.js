@@ -1,26 +1,26 @@
-import { bluetoothBattery, browserOutputs, canChooseOutput, hostName, inAndroidApp, platformName } from './audio-devices.js';
+import { bluetoothBattery, browserOutputs, canChooseOutput, healthBridge, hostName, inAndroidApp, inHarmonyApp, inNativeApp, platformName } from './audio-devices.js';
 import { deviceCopy } from './device-source-copy.js';
-import { formatNumber, localeEvent, localizeStatus, t } from './locale.js';
+import { formatDuration, formatNumber, localeEvent, localizeStatus, t } from './locale.js';
 import { currentViewId, viewEvent } from './navigation.js';
 
 export async function saveAndroidReport(blob, filename) {
   const bridge = window.PodHoursSave;
   if (!bridge || !blob.size || blob.size > 8 * 1024 * 1024) {
-    localizeStatus(document.getElementById('report-export-status'), '无法保存报告。请更新 Android System WebView 或缩小文件。');
+    localizeStatus(document.getElementById('report-export-status'), '无法保存报告。请更新系统 WebView 或缩小文件。');
     return;
   }
   try {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const send = (message) => bridge.postMessage(JSON.stringify(message));
     send({ stage: 'start', filename, mime: blob.type.split(';', 1)[0], size: bytes.byteLength });
-    // 分块通过 WebView 的同源通道传输，保存位置由 Android 文件选择器授权。
+    // 分块通过原生同源通道传输，保存位置由系统文件选择器授权（Android 与 HarmonyOS 共用协议）。
     for (let index = 0; index < bytes.length; index += 12_288) {
       const chunk = bytes.subarray(index, index + 12_288);
       send({ stage: 'chunk', data: btoa(String.fromCharCode(...chunk)) });
     }
     send({ stage: 'finish' });
   } catch {
-    localizeStatus(document.getElementById('report-export-status'), '无法保存报告。请更新 Android System WebView 或缩小文件。');
+    localizeStatus(document.getElementById('report-export-status'), '无法保存报告。请更新系统 WebView 或缩小文件。');
   }
 }
 
@@ -33,34 +33,99 @@ function action(parent, onClick, primary = false) {
   return button;
 }
 
-function installPlayback(bridge, actions, reading, title) {
+function installPlayback(bridge, actions, reading, title, onLoadNativeSessions, onDownload) {
   const clock = document.createElement('p');
   clock.setAttribute('role', 'timer');
   clock.dir = 'auto';
-  reading.append(clock);
+  const savedInfo = document.createElement('p');
+  savedInfo.className = 'muted';
+  savedInfo.hidden = true;
+  reading.append(clock, savedInfo);
+
   const toggle = action(actions, () => bridge.postMessage(running ? 'stop' : 'start'), true);
+  const loadSaved = action(actions, () => {
+    pendingExportAction = 'load';
+    bridge.postMessage('export');
+  });
+  const exportSaved = action(actions, () => {
+    pendingExportAction = 'download';
+    bridge.postMessage('export');
+  });
   const reset = action(actions, () => bridge.postMessage('reset'));
+
   let running = false;
   let playing = false;
   let seconds = 0;
+  let activeDevice = '';
+  let estimatedDb = null;
+  let savedCount = 0;
+  let savedSeconds = 0;
+  let pendingExportAction = null;
 
   function render() {
     const copy = deviceCopy();
     toggle.textContent = running ? copy.pause : copy.start;
+    loadSaved.textContent = t('载入本机记录');
+    exportSaved.textContent = t('导出记录 .json');
     reset.textContent = copy.reset;
-    reset.hidden = running || !seconds;
+    const hasSaved = savedCount > 0 || savedSeconds > 0;
+    loadSaved.hidden = !hasSaved;
+    exportSaved.hidden = !hasSaved;
+    reset.hidden = running || (!seconds && !hasSaved);
     clock.hidden = !running && !seconds;
+
     const time = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
       .map((n) => String(n).padStart(2, '0')).join(':');
     const state = !running ? copy.paused : playing ? copy.playing : copy.waiting;
-    clock.textContent = `${state} · ${time}`;
+    const parts = [state];
+    if (activeDevice) parts.push(activeDevice);
+    if (Number.isFinite(estimatedDb)) parts.push(`~${Math.round(estimatedDb)} dB`);
+    parts.push(time);
+    clock.textContent = parts.join(' · ');
+
+    if (hasSaved) {
+      savedInfo.hidden = false;
+      savedInfo.textContent = t('本机已累计记录 {count} 段耳机聆听（约 {duration}，按系统媒体音量估算）', {
+        count: formatNumber(savedCount),
+        duration: formatDuration(savedSeconds),
+      });
+    } else {
+      savedInfo.hidden = true;
+    }
   }
 
   bridge.onmessage = ({ data }) => {
-    const snapshot = JSON.parse(data);
-    title.textContent = snapshot.host || 'Android';
-    ({ running, playing, seconds } = snapshot);
-    render();
+    try {
+      const snapshot = JSON.parse(data);
+      if (snapshot.type === 'sessions' && Array.isArray(snapshot.sessions)) {
+        const mode = pendingExportAction;
+        pendingExportAction = null;
+        if (mode === 'download' && onDownload) {
+          const payload = JSON.stringify({
+            schema: 'podhours-sessions-v1',
+            vendor: inHarmonyApp ? 'HarmonyOS' : 'Android',
+            host: snapshot.host || platformName(),
+            exportedAt: new Date().toISOString(),
+            sessions: snapshot.sessions,
+          }, null, 2);
+          onDownload(new Blob([payload], { type: 'application/json;charset=utf-8' }), 'PodHours-Local-Sessions.json');
+        } else if (onLoadNativeSessions) {
+          onLoadNativeSessions(snapshot.sessions);
+        }
+        return;
+      }
+      title.textContent = snapshot.host || (inHarmonyApp ? 'HarmonyOS' : 'Android');
+      running = Boolean(snapshot.running);
+      playing = Boolean(snapshot.playing);
+      seconds = Number(snapshot.seconds) || 0;
+      activeDevice = snapshot.activeDevice || '';
+      estimatedDb = Number.isFinite(snapshot.estimatedDb) ? Number(snapshot.estimatedDb) : null;
+      savedCount = Number(snapshot.savedCount) || 0;
+      savedSeconds = Number(snapshot.savedSeconds) || 0;
+      render();
+    } catch {
+      // 忽略异常桥接帧
+    }
   };
   bridge.postMessage('status');
   render();
@@ -68,12 +133,68 @@ function installPlayback(bridge, actions, reading, title) {
   return { stop: () => bridge.postMessage('stop') };
 }
 
-export function installImportSources(importFile) {
+function installNativeHealth(bridge, actions, reading) {
+  const summaryLine = document.createElement('p');
+  summaryLine.className = 'health-summary-chip';
+  summaryLine.hidden = true;
+  reading.append(summaryLine);
+
+  const readBtn = action(actions, () => bridge.postMessage('read'));
+  const vendorBtn = action(actions, () => bridge.postMessage('open_vendor_health'));
+
+  let state = {
+    provider: inHarmonyApp ? 'Health Service Kit' : 'Health Connect',
+    vendorName: '',
+    available: true,
+    note: '',
+    stepsAvg: 0,
+    sleepHours: 0,
+    restingHr: 0,
+    days: 0,
+  };
+
+  function render() {
+    readBtn.textContent = t(inHarmonyApp ? '读取鸿蒙健康摘要' : '读取 Health Connect');
+    vendorBtn.textContent = state.vendorName
+      ? t('打开 {vendor}', { vendor: state.vendorName })
+      : t('打开厂商健康 App');
+
+    const metrics = [];
+    if (state.stepsAvg > 0) metrics.push(t('日均 {steps} 步', { steps: formatNumber(Math.round(state.stepsAvg)) }));
+    if (state.sleepHours > 0) metrics.push(t('睡眠 {hours}h', { hours: state.sleepHours.toFixed(1) }));
+    if (state.restingHr > 0) metrics.push(t('静息心率 {hr} bpm', { hr: Math.round(state.restingHr) }));
+
+    if (metrics.length) {
+      summaryLine.hidden = false;
+      summaryLine.textContent = `${state.provider}${state.days ? ` (${state.days}d)` : ''} · ${metrics.join(' · ')}`;
+    } else if (state.note) {
+      summaryLine.hidden = false;
+      summaryLine.textContent = state.note;
+    } else {
+      summaryLine.hidden = true;
+    }
+  }
+
+  bridge.onmessage = ({ data }) => {
+    try {
+      const payload = JSON.parse(data);
+      state = { ...state, ...payload };
+      render();
+    } catch {
+      // 忽略异常消息
+    }
+  };
+  bridge.postMessage('status');
+  render();
+  window.addEventListener(localeEvent, render);
+}
+
+export function installImportSources(importFile, onLoadNativeSessions, onDownload) {
   const panel = document.getElementById('device-source');
   const input = document.getElementById('health-file');
   const ios = platformName() === 'iOS / iPadOS';
-  const browser = !inAndroidApp && location.protocol !== 'podhours:';
-  const playback = inAndroidApp && window.PodHoursPlayback?.postMessage ? window.PodHoursPlayback : null;
+  const browser = !inNativeApp && location.protocol !== 'podhours:';
+  const playback = inNativeApp && window.PodHoursPlayback?.postMessage ? window.PodHoursPlayback : null;
   const reading = document.createElement('div');
   reading.className = 'source-reading';
   const title = document.createElement('strong');
@@ -93,13 +214,15 @@ export function installImportSources(importFile) {
   panel.append(reading, actions, status);
   panel.hidden = false;
 
-  const meter = playback ? installPlayback(playback, actions, reading, title) : null;
+  const meter = playback ? installPlayback(playback, actions, reading, title, onLoadNativeSessions, onDownload) : null;
+  if (healthBridge) installNativeHealth(healthBridge, actions, reading);
+
   const open = document.createElement('a');
   open.className = 'button button-secondary button-small';
   open.href = ios ? 'podsstats://today' : '/tools';
-  if (ios || inAndroidApp || !navigator.mediaDevices?.enumerateDevices) actions.append(open);
+  if (ios || inNativeApp || !navigator.mediaDevices?.enumerateDevices) actions.append(open);
   const scan = action(actions, () => run(readOutputs, '无法读取输出，请在系统中确认。'));
-  scan.hidden = inAndroidApp || (!canChooseOutput && !navigator.mediaDevices?.enumerateDevices);
+  scan.hidden = inNativeApp || (!canChooseOutput && !navigator.mediaDevices?.enumerateDevices);
   const battery = action(actions, () => run(readBattery, 'batteryError'));
   battery.hidden = !browser || !isSecureContext || !navigator.bluetooth?.requestDevice;
   const reread = action(actions, () => run((signal) => readFile(handle, signal), 'fileError'));
@@ -193,7 +316,15 @@ export function installImportSources(importFile) {
     event.preventDefault();
     void run(async (signal) => {
       const [selected] = await window.showOpenFilePicker({
-        types: [{ description: 'Apple Health', accept: { 'application/zip': ['.zip'], 'application/xml': ['.xml'] } }],
+        types: [{
+          description: 'Health Data Archive',
+          accept: {
+            'application/zip': ['.zip'],
+            'application/xml': ['.xml'],
+            'application/json': ['.json'],
+            'text/csv': ['.csv'],
+          },
+        }],
         multiple: false,
       });
       if (!signal.aborted) await readFile(selected, signal);

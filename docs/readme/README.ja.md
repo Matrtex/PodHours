@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="PodHours Web 版・デスクトップ版のワークスペース画面">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Web 版・デスクトップ版のワークスペース画面"></picture>
   <p><sub>Web 版・デスクトップ版（Windows / Linux クライアント共通 UI）の実機スクリーンショット · 元のヘルスケアデータはすべてローカルで処理され、サーバーへ送信されません</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 iPhone の「ヘルスケア」から書き出した `export.zip` または `export.xml` をウィンドウにドラッグ＆ドロップするだけで、総聴取時間・日次推移・ヒートマップカレンダー・直近の履歴を即座に集計します。手元にデータがない場合でも、ボタン一つで **180 日間のサンプルレポート** を体験できます。
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="PodHours サマリーレポート・トレンドグラフ・聴取カレンダー"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="PodHours サマリーレポート・トレンドグラフ・聴取カレンダー"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="リスニングタイムマシン・12個の実績バッジ・ヘッドフォン対決"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="リスニングタイムマシン・12個の実績バッジ・ヘッドフォン対決"></picture>
   <p><sub>左：概要指標・波形トレンド・カレンダー（極光ホワイト） · 右：タイムマシン・実績バッジ・機種別対決（ミッドナイトシー）</sub></p>
 </div>
 
@@ -60,9 +58,9 @@ iPhone の「ヘルスケア」から書き出した `export.zip` または `exp
 OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを用意し、舞い落ちる雪・積雪・氷のひび割れエフェクトも自在に切り替え可能。リスニング傾向をポスター画像として書き出したり、任意のニックネームで週・月・年別のランキングへ参加したりできます。
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="PodHours リスニングタイプ共有ポスター生成ダイアログ"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="PodHours リスニングタイプ共有ポスター生成ダイアログ"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="PodHours 週間・月間・年間ランキングボード"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="PodHours 週間・月間・年間ランキングボード"></picture>
   <p><sub>左：マルチ比率のリスニングポスター生成（ダスクインディゴ） · 右：週間／月間／年間公開ランキング（フォレストモス）</sub></p>
 </div>
 
@@ -71,17 +69,32 @@ OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを�
 有線・ワイヤレス・スピーカーなど **19 カテゴリ・1,777 機種**を収録。**53 点**の透過実機画像、**110 機種**の詳細解説＆音響スペック、**39 本**のシリーズ仕様データを搭載し、「マイイヤホン棚」でお気に入り管理も行えます。さらに 360° 空間音響ブラインドテスト、可聴高周波チェック、イヤーチップ密閉確認、Web Audio による冬の環境音ミキサーを内蔵しています。
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="PodHours 1,777 機種カタログと絞り込み画面"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="PodHours 1,777 機種カタログと絞り込み画面"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Sony WH-1000XM6 詳細紹介とスペックカード"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 詳細紹介とスペックカード"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Web Audio 集中ホワイトノイズ・冬の環境音ミキサー"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Web Audio 集中ホワイトノイズ・冬の環境音ミキサー"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="360° 空間音場ブラインドテストレーダー"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360° 空間音場ブラインドテストレーダー"></picture>
   <p><sub>上：オーディオ図鑑（グレイシャーアイス）＆機種詳細モーダル · 下：冬のサウンドスケープミキサー（グレイシャーブルー）＆ 360° 空間レーダー（アンバーサンセット）</sub></p>
 </div>
 
-> **スクリーンショットに関する補足**：本ページの画像はすべて実際の Web 版／デスクトップ版の動作画面を撮影し、最新の MacBook Pro（スペースブラック）ハードウェアフレームに収めたものです。未収録の Apple ネイティブ版や Wear OS 画面を Web 画像で代用することはありません。
+## iPhone ネイティブアプリ（PodsStats · iOS 26 Liquid Glass）
+
+ネイティブ SwiftUI 版 iOS アプリは「今日・統計・デバイス・プロフィール」の 4 タブ構成で、**LED ドットマトリックス時計**、クリスマスツリーを含む季節テーマ、**iOS 26 Liquid Glass** タブバー、発光トレンド波形、**粒子リング付きデバイスステージ**、120 Hz 高リフレッシュレート設定を搭載しています。
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone 今日タブ（クリスマスイブ）"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone 統計タブ"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone デバイスステージ"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone 設定（グレイシャーブルー）"></a>
+  <p><sub>左から：今日（クリスマス・ツリー＆LED時計） · 統計トレンド · デバイスステージ（オーロラ） · プロフィール設定（グレイシャーライト）</sub></p>
+</div>
+
+> **スクリーンショットに関する補足**：Web 版／デスクトップ版画像は実際の動作画面を撮影し、**2026 年型 OLED MacBook Pro（ライト時はシルバーホワイト／ダーク時はスペースグレイ・ピル型 Dynamic Island）** フレームに収めています。iOS 版スクリーンショットは Xcode iOS 26 シミュレータ上のネイティブ `PodsStats` SwiftUI アプリを実写し、**iPhone 18 Pro Max（ライト時はグレイシャーブルー／ダーク時はスペースグレイ）** フレームに収めています。未収録の Wear OS や HarmonyOS 画面を別プラットフォームの画像で代替することはありません。
 
 ---
 

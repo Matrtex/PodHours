@@ -284,6 +284,103 @@ PodHours 不隶属于 Apple Inc.。AirPods、Apple Watch 等属于 Apple Inc. �
 已开启自动更新：后续每次导入健康数据将自动更新榜单。|Auto-update enabled: future health imports will automatically update your ranking.|已開啟自動更新：後續每次匯入健康資料將自動更新榜單。|تم تفعيل التحديث التلقائي: سيتم تحديث ترتيبك تلقائيًا في عمليات الاستيراد القادمة.
 已关闭自动更新：后续仅在手动点击发布时更新榜单。|Auto-update disabled: rankings will only update when you submit manually.|已關閉自動更新：後續僅在手動點擊發布時更新榜單。|تم إيقاف التحديث التلقائي: لن يتم تحديث الترتيب إلا عند الإرسال يدويًا.
 已自动更新公开榜单。|Public leaderboard updated automatically.|已自動更新公開榜單。|تم تحديث لوحة الصدارة العامة تلقائيًا.
+支持 Apple / 华为·鸿蒙 / 三星 / 小米 / OPPO / vivo / 荣耀 / Google（ZIP / XML / JSON / CSV）|Supports Apple, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor & Google (ZIP / XML / JSON / CSV)|支援 Apple / 華為·鴻蒙 / 三星 / 小米 / OPPO / vivo / 榮耀 / Google（ZIP / XML / JSON / CSV）|يدعم Apple وHuawei/HarmonyOS وSamsung وXiaomi وOPPO وvivo وHonor وGoogle ‏(ZIP / XML / JSON / CSV)
+无法保存报告。请更新系统 WebView 或缩小文件。|Couldn't save the report. Update system WebView or try a smaller file.|無法儲存報告。請更新系統 WebView 或縮小檔案。|تعذّر حفظ التقرير. حدّث WebView للنظام أو جرّب ملفًا أصغر.
+选择健康数据来源厂商|Choose health data vendor|選擇健康資料來源廠商|اختر مزوّد البيانات الصحية
+载入本机记录|Load local history|載入本機記錄|تحميل السجل المحلي
+导出记录 .json|Export .json|匯出記錄 .json|تصدير .json
+本机已累计记录 {count} 段耳机聆听（约 {duration}，按系统媒体音量估算）|{count} local headphone sessions saved ({duration}, volume-estimated)|本機已累計記錄 {count} 段耳機聆聽（約 {duration}，依系統媒體音量估算）|تم حفظ {count} جلسات استماع محلية ({duration}، بتقدير مستوى الصوت)
+读取鸿蒙健康摘要|Read HarmonyOS Health|讀取鴻蒙健康摘要|قراءة ملخص صحة HarmonyOS
+读取 Health Connect|Read Health Connect|讀取 Health Connect|قراءة Health Connect
+打开 {vendor}|Open {vendor}|開啟 {vendor}|فتح {vendor}
+打开厂商健康 App|Open OEM Health App|開啟廠商健康 App|فتح تطبيق الصحة للشركة المصنّعة
+日均 {steps} 步|{steps} steps/day|日均 {steps} 步|{steps} خطوة/يوم
+睡眠 {hours}h|Sleep {hours}h|睡眠 {hours}h|النوم {hours}س
+静息心率 {hr} bpm|RHR {hr} bpm|靜息心率 {hr} bpm|نبض الراحة {hr} bpm
+Apple 健康|Apple Health|Apple 健康|صحتي من Apple
+原生支持耳机分贝 + 时长（ZIP / XML）|Native headphone dB + duration (ZIP / XML)|原生支援耳機分貝 + 時長（ZIP / XML）|ديسيبل السماعة والمدة أصليًا (ZIP / XML)
+华为 · 鸿蒙|Huawei / HarmonyOS|華為 · 鴻蒙|Huawei / HarmonyOS
+支持隐私包 JSON/ZIP + 鸿蒙原生 AudioKit / 健康服务|Privacy ZIP/JSON + HarmonyOS AudioKit & Health Service|支援隱私包 JSON/ZIP + 鴻蒙原生 AudioKit / 健康服務|أرشيف الخصوصية JSON/ZIP + خدمات HarmonyOS
+从华为运动健康 / 鸿蒙导出与直读|Huawei Health & HarmonyOS NEXT|從華為運動健康 / 鴻蒙匯出與直讀|التصدير والقراءة من Huawei Health وHarmonyOS
+三星健康|Samsung Health|三星健康|Samsung Health
+支持导出 ZIP/CSV + Android Health Connect|Export ZIP/CSV + Android Health Connect|支援匯出 ZIP/CSV + Android Health Connect|تصدير ZIP/CSV +‏ Android Health Connect
+从 Samsung Health 导出与接入|Export from Samsung Health|從 Samsung Health 匯出與接入|التصدير والربط من Samsung Health
+小米 / Zepp|Xiaomi / Zepp|小米 / Zepp|Xiaomi / Zepp
+支持小米隐私导出 CSV/JSON/ZIP + 本机监听|Xiaomi / Zepp CSV/JSON/ZIP + On-device tracking|支援小米隱私匯出 CSV/JSON/ZIP + 本機監聽|تصدير Xiaomi / Zepp بصيغ CSV/JSON/ZIP + التتبع المحلي
+从小米运动健康 / Zepp 导出数据|Export from Mi Fitness / Zepp|從小米運動健康 / Zepp 匯出資料|التصدير من Mi Fitness / Zepp
+OPPO / 一加|OPPO / OnePlus|OPPO / 一加|OPPO / OnePlus
+支持欢太健康 OHealth 归档 + Health Connect|OHealth archive + Health Connect|支援歡太健康 OHealth 歸檔 + Health Connect|أرشيف OHealth +‏ Health Connect
+从 OPPO 欢太健康 (OHealth) 导出与接入|OPPO OHealth / OnePlus|從 OPPO 歡太健康 (OHealth) 匯出與接入|التصدير والربط من OPPO OHealth
+vivo / iQOO|vivo / iQOO|vivo / iQOO|vivo / iQOO
+支持 vivo 隐私导出包 + Health Connect|vivo privacy archive + Health Connect|支援 vivo 隱私匯出包 + Health Connect|أرشيف خصوصية vivo +‏ Health Connect
+从 vivo 健康导出与接入|vivo Health / iQOO|從 vivo 健康匯出與接入|التصدير والربط من vivo Health
+荣耀健康|Honor Health|榮耀健康|Honor Health
+支持荣耀运动健康 JSON/ZIP + 本机监听|Honor Health JSON/ZIP + On-device tracking|支援榮耀運動健康 JSON/ZIP + 本機監聽|أرشيف Honor Health بصيغ JSON/ZIP + التتبع المحلي
+从荣耀运动健康导出与接入|Honor Health|從榮耀運動健康匯出與接入|التصدير والربط من Honor Health
+Google / 通用|Google / Generic|Google / 通用|Google / عام
+Health Connect 直读 + Takeout / CSV / JSON 通用导入|Health Connect + Takeout / CSV / JSON|Health Connect 直讀 + Takeout / CSV / JSON 通用匯入|قراءة Health Connect + استيراد Takeout / CSV / JSON
+Android Health Connect 与通用 CSV / JSON|Health Connect & Generic CSV / JSON|Android Health Connect 與通用 CSV / JSON|Android Health Connect وملفات CSV / JSON
+打开「华为运动健康」→ 我的 → 隐私管理 → 获取个人数据副本|Open Huawei Health → Me → Privacy → Request personal data copy|打開「華為運動健康」→ 我的 → 隱私管理 → 取得個人資料副本|افتح Huawei Health ← أنا ← الخصوصية ← طلب نسخة البيانات
+华为隐私中心会打包 JSON/ZIP 健康归档（含步数、睡眠、心率与听力/噪声记录）|Huawei packages your health archive as ZIP/JSON (steps, sleep, heart rate & audio/noise if available)|華為隱私中心會打包 JSON/ZIP 健康歸檔（含步數、睡眠、心率與聽力／噪聲記錄）|يُجهّز مركز خصوصية Huawei أرشيفًا بصيغة JSON/ZIP لبياناتك الصحية
+鸿蒙 HarmonyOS NEXT 用户可直接使用 PodHours 鸿蒙原生版|On HarmonyOS NEXT, use the native PodHours HarmonyOS app directly|鴻蒙 HarmonyOS NEXT 使用者可直接使用 PodHours 鴻蒙原生版|لمستخدمي HarmonyOS NEXT يمكن استخدام تطبيق PodHours الأصلي مباشرة
+通过 @kit.AudioKit 识别 FreeBuds 等耳机与音量估算，并经 @kit.HealthServiceKit 读取系统健康摘要|Tracks FreeBuds & headphones via @kit.AudioKit and reads summaries via @kit.HealthServiceKit|透過 @kit.AudioKit 辨識 FreeBuds 等耳機與音量估算，並經 @kit.HealthServiceKit 讀取系統健康摘要|يتعرّف على سماعات FreeBuds عبر @kit.AudioKit ويقرأ الملخص الصحي عبر @kit.HealthServiceKit
+将隐私导出包或本机导出的 JSON 直接拖入上方|Drop the privacy ZIP/JSON archive or local session JSON above|將隱私匯出包或本機匯出的 JSON 直接拖入上方|اسحب أرشيف الخصوصية ZIP/JSON أو ملف الجلسات المحلي للأعلى
+所有文件均在本机浏览器/端侧解析，不经过任何云端中转|All files are parsed strictly on-device with zero cloud relay|所有檔案均在本機瀏覽器／端側解析，不經過任何雲端中轉|تُحلَّل جميع الملفات محليًا بالكامل دون أي خادم سحابي
+打开「三星健康」→ 右上角菜单 → 设置 → 下载个人数据|Open Samsung Health → Menu → Settings → Download personal data|打開「三星健康」→ 右上角選單 → 設定 → 下載個人資料|افتح Samsung Health ← القائمة ← الإعدادات ← تنزيل البيانات الشخصية
+三星会在本地目录生成含 com.samsung.health.* CSV/JSON 的归档包|Samsung generates a local archive containing com.samsung.health.* CSV/JSON files|三星會在本機目錄產生含 com.samsung.health.* CSV/JSON 的歸檔包|يُنشئ Samsung Health أرشيفًا محليًا بملفات com.samsung.health.* CSV/JSON
+在设置中同步开启「Health Connect」权限|Enable Health Connect sync in Samsung Health settings|在設定中同步開啟「Health Connect」權限|فعّل مزامنة Health Connect داخل إعدادات Samsung Health
+可在 PodHours Android App 内直接汇总近 30 天步数、睡眠与心率|PodHours Android summarizes your 30-day steps, sleep & heart rate directly|可在 PodHours Android App 內直接彙總近 30 天步數、睡眠與心率|يُلخّص تطبيق PodHours Android خطواتك ونومك ونبضك لآخر 30 يومًا مباشرة
+拖入三星导出 ZIP/CSV，或开启 App 本机耳机监听|Drop the Samsung ZIP/CSV or turn on on-device headphone tracking|拖入三星匯出 ZIP/CSV，或開啟 App 本機耳機監聽|اسحب ملف Samsung ZIP/CSV أو فعّل التتبع المحلي للسماعات
+因三星未开放第三方直读耳机分贝，可结合本机监听记录自动生成完整报告|Since Samsung doesn’t expose headphone dB to third-party apps, on-device tracking builds full reports|因三星未開放第三方直讀耳機分貝，可結合本機監聽記錄自動產生完整報告|لأن Samsung لا تتيح ديسيبل السماعات للتطبيقات الخارجية، يبني التتبع المحلي تقريرًا متكاملاً
+登录小米隐私中心（privacy.mi.com）或小米运动健康 → 设置 → 隐私 → 导出数据|Open Mi Fitness → Settings → Privacy → Export data (or privacy.mi.com)|登入小米隱私中心（privacy.mi.com）或小米運動健康 → 設定 → 隱私 → 匯出資料|افتح Mi Fitness ← الإعدادات ← الخصوصية ← تصدير البيانات (أو privacy.mi.com)
+勾选运动健康与音频相关记录，下载 ZIP/CSV（含 hlth_center_*.csv）|Select fitness & audio records and download the ZIP/CSV (including hlth_center_*.csv)|勾選運動健康與音訊相關記錄，下載 ZIP/CSV（含 hlth_center_*.csv）|حدّد سجلات الصحة والصوت ونزّل ملف ZIP/CSV ‏(يشمل hlth_center_*.csv)
+在小米运动健康中打开「同步至 Health Connect」|Turn on “Sync to Health Connect” inside Mi Fitness|在小米運動健康中打開「同步至 Health Connect」|فعّل «المزامنة مع Health Connect» داخل Mi Fitness
+在 PodHours Android App 内一键读取同步后的健康摘要|Read synced health summaries with one tap in PodHours Android|在 PodHours Android App 內一鍵讀取同步後的健康摘要|اقرأ الملخص الصحي المتزامن بضغطة واحدة في PodHours Android
+将 ZIP / CSV / JSON 拖入上方，或用本机耳机记录生成报告|Drop ZIP / CSV / JSON above, or generate reports from local headphone tracking|將 ZIP / CSV / JSON 拖入上方，或用本機耳機記錄產生報告|اسحب ZIP / CSV / JSON للأعلى أو أنشئ التقرير من سجل السماعات المحلي
+完整兼容小米嵌入式 JSON CSV 列格式与 PodHours JSON|Fully parses Xiaomi’s embedded-JSON CSV columns and PodHours JSON|完整相容小米嵌入式 JSON CSV 欄格式與 PodHours JSON|يدعم بالكامل أعمدة JSON المضمنة في CSV من Xiaomi وصيغة PodHours JSON
+打开「欢太健康 / OHealth」→ 我的 → 设置 → 隐私 → 获取个人数据|Open OHealth → Profile → Settings → Privacy → Request personal data|打開「歡太健康 / OHealth」→ 我的 → 設定 → 隱私 → 取得個人資料|افتح OHealth ← الملف الشخصي ← الإعدادات ← الخصوصية ← طلب البيانات
+或前往欢太隐私中心导出健康归档（ZIP / JSON / CSV）|Or download your health archive (ZIP / JSON / CSV) from the HeyTap privacy portal|或前往歡太隱私中心匯出健康歸檔（ZIP / JSON / CSV）|أو صدّر أرشيفك الصحي (ZIP / JSON / CSV) من بوابة خصوصية HeyTap
+在 OHealth 设置中关联 Android Health Connect|Link OHealth with Android Health Connect in settings|在 OHealth 設定中關聯 Android Health Connect|اربط OHealth مع Android Health Connect في الإعدادات
+PodHours Android 可直接读取步数、睡眠与静息心率摘要|PodHours Android reads your steps, sleep & resting heart rate summary directly|PodHours Android 可直接讀取步數、睡眠與靜息心率摘要|يقرأ PodHours Android ملخص الخطوات والنوم ونبض الراحة مباشرة
+开启 PodHours 本机耳机记录自动沉淀每日佩戴时长|Enable on-device headphone tracking in PodHours to build daily listening history|開啟 PodHours 本機耳機記錄自動累積每日佩戴時長|فعّل التتبع المحلي في PodHours لتسجيل مدة الاستماع اليومية تلقائيًا
+由于系统未开放耳机分贝给第三方 App，本机记录按蓝牙耳机与音量估算 dB|Because Android doesn’t expose headphone dB to third-party apps, local tracking estimates dB from volume|由於系統未開放耳機分貝給第三方 App，本機記錄依藍牙耳機與音量估算 dB|لأن النظام لا يتيح ديسيبل السماعة للتطبيقات الخارجية، يقدّر التتبع المحلي dB من مستوى الصوت
+打开「vivo 健康」→ 我的 → 设置 → 隐私设置 → 导出个人数据|Open vivo Health → Me → Settings → Privacy → Export personal data|打開「vivo 健康」→ 我的 → 設定 → 隱私設定 → 匯出個人資料|افتح vivo Health ← أنا ← الإعدادات ← الخصوصية ← تصدير البيانات
+系统将生成标准 JSON / CSV / ZIP 健康数据包|Generates a standard JSON / CSV / ZIP health archive|系統將產生標準 JSON / CSV / ZIP 健康資料包|يُنشئ النظام حزمة بيانات صحية قياسية بصيغة JSON / CSV / ZIP
+在 OriginOS 隐私与健康中开启 Health Connect 互通（若机型支持）|Enable Health Connect sync in OriginOS privacy/health settings if supported|在 OriginOS 隱私與健康中開啟 Health Connect 互通（若機型支援）|فعّل مزامنة Health Connect في إعدادات OriginOS إذا كان الجهاز يدعمها
+方便 PodHours Android 汇总近 30 天日常健康指标|Lets PodHours Android display your 30-day daily health metrics|方便 PodHours Android 彙總近 30 天日常健康指標|يتيح لـ PodHours Android تلخيص مؤشرات صحتك اليومية لآخر 30 يومًا
+拖入导出包或开启本机耳机记录，一键生成完整可视化报告|Drop the archive or use on-device tracking to generate full visual reports|拖入匯出包或開啟本機耳機記錄，一鍵產生完整視覺化報告|اسحب الأرشيف أو فعّل التتبع المحلي لإنشاء تقارير مرئية كاملة
+可随时导出 PodHours 通用 JSON，跨手机/电脑无缝迁移|Export portable PodHours JSON anytime to analyze across phones and desktops|可隨時匯出 PodHours 通用 JSON，跨手機／電腦無縫遷移|صدّر ملف PodHours JSON في أي وقت للانتقال بسلاسة بين الهاتف والكمبيوتر
+打开「荣耀运动健康」→ 我的 → 隐私管理 → 获取个人数据副本|Open Honor Health → Me → Privacy → Request personal data copy|打開「榮耀運動健康」→ 我的 → 隱私管理 → 取得個人資料副本|افتح Honor Health ← أنا ← الخصوصية ← طلب نسخة البيانات الشخصية
+下载包含健康明细的 ZIP / JSON 压缩包|Download the ZIP / JSON archive containing your health records|下載包含健康明細的 ZIP / JSON 壓縮檔|نزّل أرشيف ZIP / JSON الذي يتضمن تفاصيل بياناتك الصحية
+通过 PodHours Android 版开启本机耳机监听记录|Turn on local headphone tracking inside PodHours Android|透過 PodHours Android 版開啟本機耳機監聽記錄|فعّل التتبع المحلي للسماعات داخل تطبيق PodHours Android
+自动识别当前连接的蓝牙/USB 耳机并记录每日聆听时长与估算声压|Automatically detects Bluetooth/USB headphones and logs daily listening time & estimated dB|自動辨識目前連線的藍牙／USB 耳機並記錄每日聆聽時長與估算聲壓|يتعرّف تلقائيًا على سماعات Bluetooth/USB ويسجّل المدة اليومية والديسيبل التقديري
+直接拖入荣耀导出包或一键载入本机记录|Drop the Honor archive or load on-device history with one tap|直接拖入榮耀匯出包或一鍵載入本機記錄|اسحب أرشيف Honor مباشرة أو حمّل السجل المحلي بضغطة واحدة
+原始数据始终保存在本地，绝不上传任何第三方服务器|Raw data always stays on your device and is never uploaded to third-party servers|原始資料始終儲存在本機，絕不上傳任何第三方伺服器|تبقى البيانات الأصلية على جهازك دائمًا ولا تُرفع لأي خادم خارجي
+Android 14+ 设备内置「Health Connect」，旧机可在应用商店安装|Android 14+ includes Health Connect built-in; older phones can install it from the store|Android 14+ 裝置內建「Health Connect」，舊機可在應用程式商店安裝|يتضمّن Android 14+ خدمة Health Connect مدمجة ويمكن تثبيتها على الأجهزة الأقدم
+在 PodHours Android 上方点击「读取 Health Connect」即可授权读取步数/睡眠/心率|Tap “Read Health Connect” above in PodHours Android to authorize steps, sleep & heart rate|在 PodHours Android 上方點擊「讀取 Health Connect」即可授權讀取步數／睡眠／心率|اضغط «قراءة Health Connect» في PodHours Android لمنح إذن الخطوات والنوم والنبض
+Android 系统目前未向第三方公开耳机分贝接口（Sound Dose）|Android does not currently expose Sound Dose headphone dB to third-party apps|Android 系統目前未向第三方公開耳機分貝介面（Sound Dose）|لا يتيح نظام Android حاليًا واجهة ديسيبل السماعة (Sound Dose) للتطبيقات الخارجية
+因此 PodHours 在 Android 与鸿蒙原生端均提供「本机耳机记录」，自动沉淀耳机佩戴历史|PodHours provides on-device headphone tracking on both Android and HarmonyOS to build history|因此 PodHours 在 Android 與鴻蒙原生端均提供「本機耳機記錄」，自動累積耳機佩戴歷史|لذلك يوفّر PodHours التتبع المحلي للسماعات على Android وHarmonyOS لتجميع سجلك تلقائيًا
+支持导入 Google Takeout 及任意标准 CSV / JSON 听力记录|Supports Google Takeout and any standard CSV / JSON listening log|支援匯入 Google Takeout 及任意標準 CSV / JSON 聽力記錄|يدعم استيراد Google Takeout وأي سجل استماع قياسي بصيغة CSV / JSON
+列名含 start/end/duration/db/device 即可自动识别生成全套报告|Columns like start, end/duration, db, and device are detected automatically for full reports|欄位名稱含 start/end/duration/db/device 即可自動辨識產生全套報告|يتم التعرّف تلقائيًا على أعمدة start/end/duration/db/device لإنشاء التقرير الكامل
+本机 AI 聆听解读|On-Device AI Listening Insights|本機 AI 聆聽解讀|تحليل الاستماع بالذكاء الاصطناعي المحلي
+正在探测本机算力…|Probing local accelerators…|正在偵測本機算力…|جارٍ فحص مسرّعات الجهاز…
+AI 加速设备偏好|AI accelerator preference|AI 加速裝置偏好|تفضيل مسرّع الذكاء الاصطناعي
+自动择优（NPU → GPU → CPU）|Auto best (NPU → GPU → CPU)|自動擇優（NPU → GPU → CPU）|تلقائي (NPU ← GPU ← CPU)
+NPU 优先|NPU first|NPU 優先|أولوية NPU
+GPU 优先|GPU first|GPU 優先|أولوية GPU
+CPU 省电|CPU power saver|CPU 省電|توفير طاقة CPU
+导入本地模型|Import local model|匯入本機模型|استيراد نموذج محلي
+生成本机 AI 解读|Generate on-device AI insight|產生本機 AI 解讀|إنشاء تحليل الذكاء الاصطناعي المحلي
+复制解读|Copy insight|複製解讀|نسخ التحليل
+仅在当前设备调用 NPU / GPU / CPU 本地推理（桌面端支持 Windows NPU Foundry Local、Ollama 与 GGUF），绝不上传原始健康记录。|Runs strictly on-device via NPU / GPU / CPU (Desktop supports Windows NPU Foundry Local, Ollama & GGUF); raw health data is never uploaded.|僅在目前裝置呼叫 NPU / GPU / CPU 本機推論（桌面端支援 Windows NPU Foundry Local、Ollama 與 GGUF），絕不上傳原始健康記錄。|يعمل محليًا بالكامل عبر NPU / GPU / CPU (يدعم سطح المكتب Windows NPU وFoundry Local وOllama وGGUF) دون رفع البيانات الخام أبدًا.
+护耳健康指数|Hearing Health|護耳健康指數|مؤشر صحة السمع
+节律稳定度|Rhythm Stability|節律穩定度|استقرار الإيقاع
+聆听沉浸度|Listening Immersion|聆聽沉浸度|عمق الانغماس
+正在调用本机硬件加速推理…|Running on-device hardware inference…|正在呼叫本機硬體加速推論…|جارٍ تشغيل الاستدلال المحلي…
+推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理|Engine: {engine} · {ms} ms · 100% on-device offline|推論後端：{engine} · 耗時 {ms} ms · 純本機離線處理|المحرك: {engine} · {ms} مللي ثانية · محلي بالكامل
+本机推理暂时不可用，请重试。|On-device inference unavailable; please try again.|本機推論暫時無法使用，請重試。|الاستدلال المحلي غير متاح مؤقتًا، حاول مجددًا.
+已绑定本机模型：{model}|Local model selected: {model}|已綁定本機模型：{model}|تم اختيار النموذج المحلي: {model}
+已复制 AI 解读|AI insight copied!|已複製 AI 解讀|تم نسخ التحليل!
 `.trim().split('\n');
 
 export const funMessages = new Map(

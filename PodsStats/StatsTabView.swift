@@ -823,9 +823,12 @@ private struct ReportCalendar: View {
     var body: some View {
         let cells = values()
         let nonzero = cells.map(\.seconds).filter { $0 > 0 }.sorted()
-        // 扣除面板两侧内边距与列间距，优先将一年排成完整的行。
-        let monthsPerRow = [12, 6, 4].first { count in
-            CGFloat(count) * compactDaySize + CGFloat(count - 1) * 4 <= pageWidth - 32
+        // 扣除面板两侧内边距与列间距，优先将一年排成完整的行；拆分为显式类型避免 Debug 类型推导超时。
+        let availableWidth: CGFloat = pageWidth - 32
+        let monthsPerRow: Int = ([12, 6, 4] as [Int]).first { (count: Int) -> Bool in
+            let w: CGFloat = CGFloat(count) * compactDaySize
+            let gaps: CGFloat = CGFloat(count - 1) * 4
+            return w + gaps <= availableWidth
         } ?? 3
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: monthMode ? monthsPerRow : 7)
         VStack(alignment: .leading, spacing: 10) {

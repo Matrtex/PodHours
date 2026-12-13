@@ -36,9 +36,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="PodHours 網頁版與桌面端工作台介面">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours 網頁版與桌面端工作台介面"></picture>
   <p><sub>網頁版與桌面端（Windows / Linux 用戶端介面相同）實機截圖 · 原始健康資料僅於目前裝置本機解析，不上傳伺服器</sub></p>
 </div>
 
@@ -49,9 +47,9 @@
 從 iPhone「健康」App 匯出 `export.zip` 或 `export.xml`，直接拖進視窗就能算出總聆聽時長、日均曲線、聆聽熱力月曆與近期配戴紀錄；手邊沒有健康檔案時，也可一鍵載入 **180 天範例報告**搶先體驗。
 
 <div align="center">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="PodHours 總覽報告、趨勢曲線與聆聽熱力月曆"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="PodHours 總覽報告、趨勢曲線與聆聽熱力月曆"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="聆聽時光機、12 枚成就勳章與雙耳機對決台"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="聆聽時光機、12 枚成就勳章與雙耳機對決台"></picture>
   <p><sub>左：總覽指標、波浪趨勢與熱力月曆（極光白主題） · 右：聆聽時光機、成就勳章與雙耳機對比（午夜星海主題）</sub></p>
 </div>
 
@@ -60,9 +58,9 @@
 內建隨系統切換與 12 套淺色／深色 Apple 液態玻璃主題，搭配可自由開關的雪花飄落、視窗積雪與冰裂紋點綴；你可以把統計匯出成多種比例的聆聽人格海報，或以暱稱自願參與每週、每月、每年的公開排行榜。
 
 <div align="center">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="PodHours 聆聽人格多比例分享海報彈窗"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="PodHours 聆聽人格多比例分享海報彈窗"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="PodHours 週月年公開排行榜"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="PodHours 週月年公開排行榜"></picture>
   <p><sub>左：聆聽人格多比例分享海報（暮色靛藍主題） · 右：週／月／年公開榜單與隱私提示（森苔青主題）</sub></p>
 </div>
 
@@ -71,17 +69,32 @@
 收錄 **19 類、1,777 款**有線／無線耳機及各類音訊輸出裝置，內建 **53 張**透明背景實物圖、**110 款**精選產品規格與 **39 筆**系列參數檔案，並支援「我的耳機櫃」收藏整理；工具區同時提供 360° 空間聲場盲測、高頻聽覺極限掃頻、耳塞密合測試與瀏覽器 Web Audio 即時合成的冬日白噪音混音台。
 
 <div align="center">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="PodHours 1,777 款音訊裝置目錄與篩選檢視"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="PodHours 1,777 款音訊裝置目錄與篩選檢視"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="Sony WH-1000XM6 裝置詳情與聲學參數彈窗"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 裝置詳情與聲學參數彈窗"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="Web Audio 專注白噪音與冬日音景混音台"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Web Audio 專注白噪音與冬日音景混音台"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="360° 空間聲場盲測雷達工具"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360° 空間聲場盲測雷達工具"></picture>
   <p><sub>上：音訊裝置目錄篩選（冰川雪青）與型號參數卡片 · 下：專注冬日音景混音台（冰川藍）與 360° 空間聲場盲測（琥珀落日）</sub></p>
 </div>
 
-> **截圖來源說明**：本頁所有介面圖皆直接擷取自實際執行的網頁版／桌面端視窗，並統一配上最新 MacBook Pro（太空黑）硬體外框呈現完整視效；對於尚未補齊實機錄影的 Apple 原生端與 Wear OS 端，嚴格遵循「對應端只展示對應端」原則，不以網頁畫面替代。
+## iPhone 原生用戶端（PodsStats · iOS 26 液態玻璃）
+
+原生 SwiftUI 用戶端依「今天、統計、裝置、個人」四個分頁組織體驗，內建 **LED 點陣時鐘**、聖誕樹與多節日主題、**iOS 26 液態玻璃**浮動底欄、發光平滑波浪趨勢圖、**星塵粒子裝置舞台**、120 Hz 高刷新率開關與診斷日誌中心。
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone 今天頁面與聖誕夜主題"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone 統計報表與趨勢曲線"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone 裝置舞台與極光墨主題"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone 個人設定與冰川藍淺色主題"></a>
+  <p><sub>由左至右：今天概覽（聖誕夜 · 聖誕樹與 LED 時鐘） · 統計趨勢（聖誕夜） · 裝置舞台（極光墨 · 星塵粒子環） · 個人設定（冰川藍淺色液態玻璃）</sub></p>
+</div>
+
+> **截圖來源說明**：本頁網頁版與桌面端截圖皆直接擷取自實際執行的瀏覽器／Electron 工作台，並配上 **2026 款 OLED MacBook Pro（淺色模式銀白 / 深色模式太空灰 · 藥丸動態島）** 硬體外框；iPhone 原生端截圖來自 Xcode iOS 26 模擬器執行原生 `PodsStats` SwiftUI App 的真實擷取，並配上 **iPhone 18 Pro Max（淺色模式冰川藍 / 深色模式太空灰）** 硬體外框。尚未補齊實機畫面之 Wear OS／HarmonyOS 等獨立裝置皆不跨端借圖替代。
 
 ---
 

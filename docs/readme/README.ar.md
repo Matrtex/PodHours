@@ -38,9 +38,7 @@
 
   <br>
 
-  <a href="../images/screenshots/web/workbench-hero.png">
-    <img src="../images/screenshots/web/workbench-hero.png" width="90%" alt="واجهة مساحة عمل PodHours للويب وسطح المكتب">
-  </a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="واجهة مساحة عمل PodHours للويب وسطح المكتب"></picture>
   <p><sub>لقطة فعلية من نسخة الويب وسطح المكتب (واجهة موحّدة لنظامي Windows و Linux) · تُعالج ملفات الصحة الأصلية محليًا بنسبة 100% دون رفعها للخادم</sub></p>
 </div>
 
@@ -51,9 +49,9 @@
 قم بتصدير ملف `export.zip` أو `export.xml` من تطبيق «صحتي» على iPhone واسحبه إلى النافذة لعرض إجمالي الساعات والمنحنى اليومي والتقويم الحراري وآخر الجلسات فورًا. لا يتوفر لديك ملف حاليًا؟ جرّب **تقرير العيّنة لمدة 180 يومًا** بنقرة واحدة.
 
 <div align="center" dir="ltr">
-  <a href="../images/screenshots/web/report-overview.png"><img src="../images/screenshots/web/report-overview.png" width="48%" alt="التقرير العام ومنحنيات الاتجاه والتقويم الحراري في PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="التقرير العام ومنحنيات الاتجاه والتقويم الحراري في PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/report-fun.png"><img src="../images/screenshots/web/report-fun.png" width="48%" alt="آلة زمن الاستماع و12 شارة إنجاز ومواجهة السماعات"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="آلة زمن الاستماع و12 شارة إنجاز ومواجهة السماعات"></picture>
   <p dir="rtl"><sub>يمين: آلة الزمن، الشارات ومقارنة سماعتين (بحر منتصف الليل) · يسار: المؤشرات العامة والتقويم الحراري (الأبيض القطبي)</sub></p>
 </div>
 
@@ -62,9 +60,9 @@
 بدّل بين مظهر النظام و12 سمة فاتحة وداكنة بأسلوب الزجاج السائل من Apple، مع تساقط الثلوج وتراكمها وشقوق الجليد الاختيارية. صدّر ملصق شخصيتك الصوتية بعدة أبعاد أو انضم اختياريًا باسم مستعار إلى لوحات الصدارة الأسبوعية والشهرية والسنوية.
 
 <div align="center" dir="ltr">
-  <a href="../images/screenshots/web/poster-share.png"><img src="../images/screenshots/web/poster-share.png" width="48%" alt="نافذة مشاركة ملصق شخصية الاستماع متعدد النسب"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="نافذة مشاركة ملصق شخصية الاستماع متعدد النسب"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/leaderboard.png"><img src="../images/screenshots/web/leaderboard.png" width="48%" alt="لوحة الصدارة العامة الأسبوعية والشهرية والسنوية"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="لوحة الصدارة العامة الأسبوعية والشهرية والسنوية"></picture>
   <p dir="rtl"><sub>يمين: لوحات الصدارة العامة (طحلب الغابة) · يسار: ملصق شخصية الاستماع متعدد المقاسات (نيلي الغسق)</sub></p>
 </div>
 
@@ -73,17 +71,32 @@
 تصفّح **1,777 طرازًا من السماعات السلكية واللاسلكية ومخارج الصوت ضمن 19 فئة**، منها **53 صورة مقصوصة بخلفية شفافة** و**110 ملفات مواصفات مفصّلة** و**39 مواصفة للسلاسل** مع خزانة سماعاتك الخاصة. ويضم المختبر اختبار الصوت المكاني الأعمى 360°، وفحص الحد الأعلى للترددات العالية، وملاءمة أطراف السماعات، ومازج الضوضاء البيضاء الشتوية عبر Web Audio.
 
 <div align="center" dir="ltr">
-  <a href="../images/screenshots/web/catalog-grid.png"><img src="../images/screenshots/web/catalog-grid.png" width="48%" alt="دليل 1,777 جهازًا صوتيًا في PodHours"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="دليل 1,777 جهازًا صوتيًا في PodHours"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/catalog-detail.png"><img src="../images/screenshots/web/catalog-detail.png" width="48%" alt="بطاقة التفاصيل والمواصفات الصوتية لسماعة Sony WH-1000XM6"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="بطاقة التفاصيل والمواصفات الصوتية لسماعة Sony WH-1000XM6"></picture>
   <br><br>
-  <a href="../images/screenshots/web/tools-lab.png"><img src="../images/screenshots/web/tools-lab.png" width="48%" alt="مازج الضوضاء البيضاء والمشهد الشتوي عبر Web Audio"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="مازج الضوضاء البيضاء والمشهد الشتوي عبر Web Audio"></picture>
   &nbsp;
-  <a href="../images/screenshots/web/tools-spatial.png"><img src="../images/screenshots/web/tools-spatial.png" width="48%" alt="رادار الاختبار الأعمى للصوت المكاني 360 درجة"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="رادار الاختبار الأعمى للصوت المكاني 360 درجة"></picture>
   <p dir="rtl"><sub>أعلى: دليل الأجهزة (جليد الأنهار) وبطاقة الطراز · أسفل: مازج الشتاء (الأزرق الجليدي) ورادار الصوت المكاني 360° (الغروب الكهرماني)</sub></p>
 </div>
 
-> **ملاحظة حول اللقطات**: جميع الصور أعلاه ملتقطة مباشرة من تطبيق الويب / سطح المكتب الفعلي وموضوعة داخل إطار جهاز MacBook Pro (الأسود الفضائي) الحديث، ولا نستخدم إطلاقًا لقطات الويب كبديل لشاشات تطبيقات Apple أو Wear OS الأصلية التي لم تُصوَّر بعد.
+## تطبيق iPhone الأصلي (PodsStats · iOS 26 Liquid Glass)
+
+ينظّم تطبيق SwiftUI الأصلي التجربة عبر تبويبات **اليوم والإحصائيات والأجهزة والملف الشخصي**، مع **ساعة مصفوفة LED**، وثيمات الأعياد مع شجرة عيد الميلاد، وشريط **iOS 26 Liquid Glass** العائم، ومنحنيات التوهج، ومنصة أجهزة بهالة الجسيمات، وخيار معدل التحديث 120 هرتز.
+
+<div align="center">
+  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="تطبيق PodsStats على iPhone تبويب اليوم"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="تطبيق PodsStats على iPhone تبويب الإحصائيات"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="تطبيق PodsStats على iPhone منصة الأجهزة"></a>
+  &nbsp;
+  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="تطبيق PodsStats على iPhone الإعدادات الفاتحة"></a>
+  <p dir="rtl"><sub>من اليسار لليمين: ملخص اليوم (عيد الميلاد وساعة LED) · تقارير الاستماع · منصة الأجهزة (الشفق) · الإعدادات (الأزرق الجليدي الفاتح)</sub></p>
+</div>
+
+> **ملاحظة حول اللقطات**: التُقطت صور الويب وسطح المكتب مباشرة من الواجهة الحقيقية داخل إطار **MacBook Pro OLED 2026 (أبيض فضي في الوضع الفاتح / رمادي فلكي في الوضع الداكن · فتحة Dynamic Island)**، ولقطات iOS الأصلية من تطبيق `PodsStats` في محاكي Xcode iOS 26 داخل إطار **iPhone 18 Pro Max (أزرق جليدي في الوضع الفاتح / رمادي فلكي في الوضع الداكن)**. لا يتم استبدال أي منصة دون لقطات فعلية (مثل Wear OS أو HarmonyOS) بصور من منصة أخرى.
 
 ---
 

@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+
+    <!-- Android 11+ 包可见性声明：仅用于快捷探测并打开已安装的各厂商健康 App -->
+    <queries>
+        <package android:name="com.huawei.health" />
+        <package android:name="com.hihonor.health" />
+        <package android:name="com.sec.android.app.shealth" />
+        <package android:name="com.mi.health" />
+        <package android:name="com.huami.watch.hmwatchmanager" />
+        <package android:name="com.oplus.health" />
+        <package android:name="com.heytap.health" />
+        <package android:name="com.vivo.health" />
+        <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="com.google.android.apps.fitness" />
+        <package android:name="com.google.android.aicore" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_podhours"
@@ -17,6 +36,11 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Android 14+ Health Connect 隐私说明入口声明 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity>
     </application>

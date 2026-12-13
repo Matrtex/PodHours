@@ -39,6 +39,14 @@ def collect_versions() -> dict[str, set[str]]:
     gradle = (ROOT / "android" / "build.gradle").read_text(encoding="utf-8")
     m = re.search(r"ext\.podHoursVersionName\s*=\s*['\"]([^'\"]+)['\"]", gradle)
     versions["android/build.gradle"] = {m.group(1).strip() if m else ""}
+
+    hm_app = (ROOT / "harmonyos" / "AppScope" / "app.json5").read_text(encoding="utf-8")
+    hm_m = re.search(r'"versionName"\s*:\s*"([^"]+)"', hm_app)
+    versions["harmonyos/AppScope/app.json5"] = {hm_m.group(1).strip() if hm_m else ""}
+
+    hm_entry = (ROOT / "harmonyos" / "entry" / "oh-package.json5").read_text(encoding="utf-8")
+    hme_m = re.search(r'"version"\s*:\s*"([^"]+)"', hm_entry)
+    versions["harmonyos/entry/oh-package.json5"] = {hme_m.group(1).strip() if hme_m else ""}
     return versions
 
 
@@ -62,7 +70,12 @@ def check_versions(expected_version: str | None = None) -> str:
 
 
 def check_js_syntax() -> None:
-    targets = sorted(WEB_DIR.glob("*.js")) + [ROOT / "desktop" / "main.cjs"]
+    targets = sorted(WEB_DIR.glob("*.js")) + [
+        ROOT / "desktop" / "main.cjs",
+        ROOT / "desktop" / "preload.cjs",
+        ROOT / "desktop" / "local-ai.cjs",
+        ROOT / "harmonyos" / "scripts" / "sync-web-assets.mjs",
+    ]
     for path in targets:
         res = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
         if res.returncode != 0:

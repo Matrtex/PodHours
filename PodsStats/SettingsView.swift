@@ -151,7 +151,7 @@ struct SettingsView: View {
                 navigationRow("意见反馈", symbol: "bubble.left", tint: ListeningTheme.mint) { FeedbackView() }
                 ListeningSettingsDivider()
                 navigationRow("更新日志", symbol: "clock.arrow.circlepath", tint: ListeningTheme.amber,
-                              detail: "v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.1.0")") {
+                              detail: "v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.2.0")") {
                     AppReleaseHistoryView()
                 }
                 ListeningSettingsDivider()

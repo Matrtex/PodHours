@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "PodHours offline headphone listening workbench for HarmonyOS NEXT"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "PodHours main ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "PodHours"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "Used only when you opt in to the public leaderboard or open external links."
+    },
+    {
+      "name": "perm_health_reason",
+      "value": "Used strictly on-device to read your authorized steps, sleep, and heart rate summary via Health Service Kit."
+    }
+  ]
+}

@@ -21,6 +21,14 @@ In the iPhone **Health** app, tap your profile avatar → **Export All Health Da
 - **Mac, Vision Pro**: Use the toolbar **Import** button (`⌘O` on Mac); Vision Pro can also read Apple Health directly.
 - **Wear OS**: Import on the paired Android phone, select your date and headphone filter, and tap **Sync to Watch** on the report view (shown whenever filtered records exist).
 
+### Android, HarmonyOS NEXT & Multi-Vendor Health Data
+The Workbench now includes a unified local multi-vendor parser supporting ZIP, XML, JSON, and CSV archives with zero server uploads:
+- **Apple Health**: Full native headphone audio exposure (`export.zip` / `export.xml`).
+- **Huawei Health & HarmonyOS NEXT**: Parses Huawei privacy export ZIP/JSON archives. The native HarmonyOS NEXT app additionally tracks connected headphones & volume-estimated listening sessions locally via `@kit.AudioKit` and reads 30-day steps/heart-rate summaries via `@kit.HealthServiceKit`.
+- **Samsung Health**: Supports Samsung’s dual-header `com.samsung.health.*` CSV/ZIP exports plus Android Health Connect summaries.
+- **Xiaomi Mi Fitness / Zepp, OPPO OHealth, vivo Health, Honor Health & Google Takeout**: Parses OEM privacy archives (ZIP / CSV / JSON) as well as portable `PodHours-Local-Sessions.json` files.
+- **Honest Platform Note**: Neither Android Health Connect nor HarmonyOS Health Service Kit currently exposes a third-party headphone decibel exposure data type. If an OEM archive only contains steps/sleep/heart rate without headphone audio rows, PodHours clearly reports the recognized summary and lets you build full local reports using on-device headphone tracking in the Android or HarmonyOS app.
+
 Quick ranges such as **Last 7 Days** align to the active data source: live HealthKit anchors to *today*, while imported archives anchor to the export date (Web also includes valid entries dated after export).
 
 ---
@@ -47,6 +55,7 @@ Open **Tools** from the top bar or **Devices** tab:
 - **Cleaning & Care**: Log cleaning dates and play a low-volume sweep (with earbuds removed) to spot driver rattle.
 - **1-Minute Quiet Rest, Safety Budget & Listening Lab**: Start a 1-minute quiet timer, estimate daily WHO safe sound exposure budgets, and experiment with **High-Frequency Hearing Sweep**, **360° Spatial Soundstage Blind Test**, and a browser-synthesized **Focus White Noise & Winter Soundscape Mixer** on Web/Desktop/Android.
 - **Sample Report & Fun Widgets**: Click **Try Sample Report** on the Workbench to load 180 days of mock listening history featuring glowing trend waves, 24h radar clock, **Listening Time Machine**, **12 Achievement Badges**, **Head-to-Head VS Arena**, and **7 Share Poster Themes**.
+- **Cross-Platform On-Device AI Insights (NPU / GPU / CPU Auto-Fallback)**: On the Overview tab of any report, open **On-Device AI Listening Insights** to compute Hearing Health, Rhythm Stability, and Immersion scores plus personalized feedback strictly on-device. The engine prioritizes `NPU → GPU → CPU`: browsers leverage **WebNN (NPU/GPU/CPU)**, **WebGPU Compute Shaders**, **Chrome/Edge Built-in AI**, and vectorized CPU fallback; Desktop adds **Windows NPU detection (Intel AI Boost / AMD Ryzen AI / Qualcomm Hexagon)**, **Microsoft Foundry Local**, **Ollama**, **LM Studio**, and local `.gguf`/`.onnx` model import; Android and HarmonyOS NEXT report SoC NPU/NNAPI/Kirin NPU capabilities. Raw health records never leave your device.
 
 ### 4. App Lock
 - Open via the **lock icon** in the Web/Desktop/Android top bar or **Profile → App Lock** on iPhone (disabled by default).

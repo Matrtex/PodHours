@@ -1,8 +1,14 @@
 export const inAndroidApp = location.origin === 'https://appassets.androidplatform.net';
+export const inHarmonyApp = Boolean(window.PodHoursHarmony)
+  || location.origin === 'https://appassets.harmonyos.podhours'
+  || (/HarmonyOS|OpenHarmony/i.test(navigator.userAgent) && Boolean(window.PodHoursAudio || window.PodHoursPlayback || window.PodHoursHealth));
+export const inNativeApp = inAndroidApp || inHarmonyApp;
 
 export function platformName() {
+  if (inHarmonyApp) return 'HarmonyOS';
   if (inAndroidApp) return 'Android';
   const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+  if (/HarmonyOS|OpenHarmony/i.test(navigator.userAgent)) return 'HarmonyOS';
   if (/Android/i.test(platform) || /Android/i.test(navigator.userAgent)) return 'Android';
   if (/iPhone|iPad|iPod/i.test(platform) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)) return 'iOS / iPadOS';
   if (/Win/i.test(platform)) return 'Windows';
@@ -14,6 +20,7 @@ export function platformName() {
 // 浏览器可隐藏具体型号。iPadOS 的桌面 UA 与 Mac 共享平台名，不按屏幕尺寸推断代际。
 export async function hostName() {
   const platform = platformName();
+  if (platform === 'HarmonyOS') return window.PodHoursHarmony?.deviceName || 'HarmonyOS';
   if (platform === 'iOS / iPadOS') {
     return navigator.userAgent.match(/iPhone|iPad|iPod/i)?.[0] || 'iPad';
   }
@@ -27,8 +34,9 @@ export async function hostName() {
   return platform;
 }
 
-export const audioBridge = inAndroidApp && window.PodHoursAudio?.postMessage ? window.PodHoursAudio : null;
-export const canChooseOutput = !inAndroidApp && isSecureContext
+export const audioBridge = inNativeApp && window.PodHoursAudio?.postMessage ? window.PodHoursAudio : null;
+export const healthBridge = inNativeApp && window.PodHoursHealth?.postMessage ? window.PodHoursHealth : null;
+export const canChooseOutput = !inNativeApp && isSecureContext
   && typeof navigator.mediaDevices?.selectAudioOutput === 'function';
 
 // 浏览器只枚举已公开的输出，不申请录音权限，也不推断实际播放路由。

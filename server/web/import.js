@@ -1,6 +1,7 @@
 import { SaxesParser } from "./vendor/saxes.js";
 import { BlobReader, ZipReader } from "./vendor/zip.js";
 import { buildLibrary, createReport, daySessions, rankingResults } from "./statistics.js";
+import { describeVendorEmptyResult, parseVendorText, parseVendorZip } from "./vendor-health-parsers.js";
 
 const EXPOSURE = "HKQuantityTypeIdentifierHeadphoneAudioExposure";
 const DEVICE_FIELDS = /(?:^|,\s*|<)(name|manufacturer|model|hardware|software|localIdentifier|FDA UDI|UDI Device Identifier|creation date):\s*/g;
@@ -87,23 +88,46 @@ function xmlWriter(collector, total, onProgress) {
 }
 
 async function importHealth(file, onProgress) {
-  if (!(file instanceof Blob) || !file.size) throw new ImportError("请选择有效的 Apple 健康导出文件。");
-  const collector = exposureCollector();
-  // 只解压目标 ZIP 成员，并直接把解压流交给 XML 解析器。
-  if (/\.zip$/i.test(file.name)) {
+  if (!(file instanceof Blob) || !file.size) throw new ImportError("请选择有效的健康数据导出文件。");
+  const name = (file.name || "").toLowerCase();
+
+  // JSON / CSV 单文件直接走多厂商统一解析器（华为/鸿蒙、三星、小米、OPPO、vivo、荣耀、Google、PodHours）
+  if (/\.(?:json|csv|tsv)$/i.test(name)) {
+    const text = await file.text();
+    onProgress(0.5);
+    const { rows, summary } = parseVendorText(text, file.name || "export.json");
+    if (!rows.length) throw new ImportError(describeVendorEmptyResult(summary));
+    onProgress(0.94);
+    return buildLibrary(rows, file.lastModified || Date.now());
+  }
+
+  // ZIP 归档优先探测 Apple Health export.xml（流式解析），若无则自动交由全厂商 ZIP 解析器扫描
+  if (/\.zip$/i.test(name)) {
     const zip = new ZipReader(new BlobReader(file), { useWebWorkers: false });
     try {
+      let appleEntry = null;
       for await (const entry of zip.getEntriesGenerator()) {
         const path = entry.filename.split("/");
-        if (entry.directory || path.includes("__MACOSX") || path.at(-1).toLowerCase() !== "export.xml") continue;
-        await entry.getData(xmlWriter(collector, entry.uncompressedSize, onProgress), { checkSignature: true });
+        if (!entry.directory && !path.includes("__MACOSX") && path.at(-1).toLowerCase() === "export.xml") {
+          appleEntry = entry;
+          break;
+        }
+      }
+      if (appleEntry) {
+        const collector = exposureCollector();
+        await appleEntry.getData(xmlWriter(collector, appleEntry.uncompressedSize, onProgress), { checkSignature: true });
         return collector.complete();
       }
-      throw new ImportError("ZIP 中找不到 export.xml。");
+      const { rows, summary } = await parseVendorZip(zip, file.name || "health.zip", onProgress);
+      if (!rows.length) throw new ImportError(describeVendorEmptyResult(summary));
+      return buildLibrary(rows, file.lastModified || Date.now());
     } finally {
       await zip.close();
     }
   }
+
+  // XML 文件走原有流式 Apple Health 解析器
+  const collector = exposureCollector();
   await file.stream().pipeTo(xmlWriter(collector, file.size, onProgress));
   return collector.complete();
 }
@@ -132,11 +156,11 @@ self.addEventListener("message", async ({ data }) => {
       }
       return;
     }
-    if (type === "sample") {
+    if (type === "sample" || type === "nativeSessions") {
       if (importing) throw new ImportError("文件导入仍在进行中。");
-      const rows = Array.isArray(data.rows) ? data.rows : [];
-      if (!rows.length) throw new ImportError("示例数据为空。");
-      const imported = buildLibrary(rows, data.exportDate);
+      const rawRows = Array.isArray(data.rows) ? data.rows : [];
+      if (!rawRows.length) throw new ImportError(type === "sample" ? "示例数据为空。" : "暂无已记录的本机耳机聆听片段。");
+      const imported = buildLibrary(rawRows, data.exportDate);
       const report = createReport(imported, data);
       library = imported;
       self.postMessage({ type: "result", requestId, report });

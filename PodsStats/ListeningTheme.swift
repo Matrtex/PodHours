@@ -131,6 +131,8 @@ struct ListeningColumns<Leading: View, Trailing: View>: View {
 
 struct ListeningBackdrop: View {
     let page: WallpaperPage?
+    @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
@@ -146,6 +148,7 @@ struct ListeningBackdrop: View {
     }
 
     var body: some View {
+        let _ = (themeRaw, autoHolidayTheme)
         let imageData = selectedPhoto
         let isAurora = ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue
         let isClassic = uiStyleRaw == UIStyleMode.classic.rawValue

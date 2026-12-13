@@ -63,6 +63,8 @@ public final class MainActivity extends Activity {
     private ReportFileSaver reportSaver;
     private AudioOutputBridge audioBridge;
     private PlaybackMeter playbackMeter;
+    private HealthConnectBridge healthBridge;
+    private LocalAiBridge localAiBridge;
     private WearReportSync wearSync;
     private WorkspaceLock workspaceLock;
     private AlertDialog publicOutputs;
@@ -104,7 +106,9 @@ public final class MainActivity extends Activity {
         reportView = new WebView(this);
         reportSaver = new ReportFileSaver(this);
         audioBridge = new AudioOutputBridge(this);
-        playbackMeter = new PlaybackMeter(audio);
+        playbackMeter = new PlaybackMeter(this, audio);
+        healthBridge = new HealthConnectBridge(this);
+        localAiBridge = new LocalAiBridge(this);
         wearSync = new WearReportSync(this);
 
         reportPane = new FrameLayout(this);
@@ -142,6 +146,8 @@ public final class MainActivity extends Activity {
         reportSaver.install(reportView, origin);
         audioBridge.install(reportView, origin, () -> refreshOutputs(false));
         playbackMeter.install(reportView, origin, workspaceLock);
+        healthBridge.install(reportView, origin, workspaceLock);
+        localAiBridge.install(reportView, origin, workspaceLock);
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(reportView, "PodHoursWear", Collections.singleton(origin),
                     (web, message, source, mainFrame, reply) -> {
@@ -208,7 +214,9 @@ public final class MainActivity extends Activity {
                         .addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("*/*")
                         .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                                "application/zip", "application/x-zip-compressed", "application/xml", "text/xml"
+                                "application/zip", "application/x-zip-compressed",
+                                "application/xml", "text/xml",
+                                "application/json", "text/csv", "text/comma-separated-values", "text/plain"
                         });
                 try {
                     startActivityForResult(picker, OPEN_HEALTH_FILE);
@@ -391,7 +399,7 @@ public final class MainActivity extends Activity {
         } catch (Exception ignored) {
             // 读取包版本异常时回退默认主版本号。
         }
-        return "3.1.0";
+        return "3.2.0";
     }
 
     // 弹出原生液态玻璃卡片样式的更新日志对话框，离线亦可查阅。
