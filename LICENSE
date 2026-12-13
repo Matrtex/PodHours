@@ -1,28 +1,59 @@
-License scope
+License Scope
 
-The MIT License below applies only to original contributions that Matrtex
-has the right to license. This notice does not grant rights to material
-inherited from erdong97/podhours-local or to third-party components.
-Bundled web dependency notices are in server/web/vendor/NOTICE.
+The Non-Commercial License below applies only to original contributions, source code,
+UI designs, device metadata curation, scripts, and assets created or contributed by
+Matrtex ("Original Contributions"). This notice does not grant rights to material
+inherited from erdong97/podhours-local or to third-party open-source components.
+Bundled web dependency notices are in server/web/vendor/NOTICE, and full third-party
+attribution & disclaimers are documented in THIRD_PARTY_LICENSES.md.
 
-MIT License
+================================================================================
+PodHours / PodsStats Non-Commercial License (No Commercial Use Allowed)
+Copyright (c) 2026 Matrtex. All rights reserved.
+================================================================================
 
-Copyright (c) 2026 Matrtex
+1. Personal & Non-Commercial Grant
+Subject to strict compliance with all terms of this License, permission is hereby
+granted, free of charge, to any individual to view, copy, download, compile, modify,
+and privately use the Software and its Original Contributions solely for personal
+learning, academic research, or non-commercial personal use.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. STRICT PROHIBITION OF ANY COMMERCIAL USE (严禁任何形式的商用)
+Any form of commercial use is STRICTLY PROHIBITED without a separate prior written
+commercial license signed by the copyright holder (Matrtex). Prohibited uses include,
+without limitation, any direct or indirect commercial or profit-oriented activity:
+  (a) Selling, licensing, renting, leasing, sublicensing, or distributing the
+      Software, source code, compiled binaries, packages, or derivative works for
+      a fee or monetary/commercial consideration;
+  (b) Publishing or distributing the Software on any app store or marketplace as
+      a paid app, paid upgrade, freemium app, or app with in-app purchases (IAP),
+      subscriptions, paywalls, or advertisements of any kind;
+  (c) Deploying, hosting, or operating the Software or its web/server components
+      as a public or private commercial SaaS service, enterprise internal production
+      tool, client deliverable, or traffic/marketing funnel for any business entity;
+  (d) Bundling, embedding, or pre-installing the Software or derived assets into
+      commercial hardware products, closed-source software, or OEM/ODM offerings.
 
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
+3. Conditions on Non-Commercial Sharing & Modifications
+If you fork, adapt, or share non-commercial modifications solely for non-commercial
+community/research purposes:
+  (a) You must retain this LICENSE file, the original copyright notice above, and
+      the strict non-commercial restriction prominently in all copies and works;
+  (b) You may not relicense any Original Contributions or derivative works under
+      MIT, Apache, GPL, or any license that permits commercial use.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+4. Disclaimer & Non-Medical Notice
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Listening exposure charts and audio checks are for reference only and do not
+constitute medical or audiological advice.
+
+--------------------------------------------------------------------------------
+中文简要说明（若英文正文与中文说明存在歧义，以英文正文及严禁商用原则为准）：
+本仓库由 Matrtex 原创重构与新增的代码、设计、脚本及资源仅授权个人免费用于学习、
+研究与非商业性自用，【严禁任何形式的直接或间接商用】（包括但不限于：收费售卖、
+付费上架或含内购/广告分发、商业网站/SaaS 部署、企业生产使用、软硬件捆绑或闭源商用）。
+如需任何商业授权，必须事先联系版权人获取单独书面商业许可。

@@ -9,7 +9,7 @@
     <a href="../BUILD.md"><img alt="Multiplataforma" src="https://img.shields.io/badge/Plataformas-Apple_·_Android_·_Escritorio_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="../../LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/Licencia-MIT-525E6A?style=flat-square"></a>
+    <a href="../../LICENSE"><img alt="Licencia No Comercial" src="https://img.shields.io/badge/Licencia-Uso_no_comercial-B45309?style=flat-square"></a>
   </p>
 
   <p>
@@ -144,7 +144,7 @@ Documentación: [Guía de uso](../USAGE.md) · [Compilación y firma](../BUILD.m
 | `ZIPFoundation` / `llama.cpp` | Extracción ZIP e inferencia local en Apple | Ver [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | Entorno multiplataforma e iconos de interfaz | Ver [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 
-El código original y las modificaciones de este repositorio se distribuyen bajo la [licencia MIT](../../LICENSE). Las marcas comerciales e imágenes de referencia pertenecen a sus respectivos fabricantes. Los datos son meramente informativos y no constituyen consejo médico.
+El código original y las modificaciones de este repositorio se rigen por la [Licencia No Comercial](../../LICENSE) (**queda estrictamente prohibido cualquier uso comercial**; solo uso personal y de investigación). Las marcas comerciales e imágenes de referencia pertenecen a sus respectivos fabricantes. Los datos son meramente informativos y no constituyen consejo médico.
 
 ---
 

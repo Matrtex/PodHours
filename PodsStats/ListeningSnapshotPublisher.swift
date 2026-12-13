@@ -29,8 +29,9 @@ struct ListeningSnapshotPublisher {
                                                  language: preferences.language)
                 snapshot.updatedAt = observedAt
                 snapshot.dailyGoalMinutes = source == .health && preferences.dailyLimit > 0 ? preferences.dailyLimit : nil
-                snapshot.themeRaw = preferences.theme.rawValue
-                ListeningSnapshot.saveAppTheme(preferences.theme.rawValue)
+                let effectiveThemeRaw = preferences.theme.resolvedEffective.rawValue
+                snapshot.themeRaw = effectiveThemeRaw
+                ListeningSnapshot.saveAppTheme(effectiveThemeRaw)
                 snapshot.headphones = library.devices.prefix(ListeningSnapshot.watchHeadphoneLimit).map {
                     ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
                                                 todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],

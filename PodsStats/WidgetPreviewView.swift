@@ -4,6 +4,7 @@ import WidgetKit
 struct WidgetPreviewView: View {
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
 
     var body: some View {
         ListeningPage(wallpaper: .profile) {
@@ -35,8 +36,10 @@ struct WidgetPreviewView: View {
 
     @ViewBuilder
     private func previewTile(metric: WidgetMetric, snapshot: ListeningSnapshot?, date: Date) -> some View {
+        let _ = autoHolidayTheme
+        let effective = preferences.theme.resolvedEffective
         let isChristmas = preferences.widgetStyle == .christmas
-            || (preferences.widgetStyle == .followApp && preferences.theme == .christmas)
+            || (preferences.widgetStyle == .followApp && effective == .christmas)
         let base = ListeningWidgetPresentation(summary: snapshot, date: date, metric: metric,
                                                family: .systemSmall, language: preferences.language,
                                                isChristmas: isChristmas)
@@ -49,11 +52,11 @@ struct WidgetPreviewView: View {
                 .background {
                     ZStack {
                         LinearGradient(
-                            colors: [Color(red: 0.06, green: 0.14, blue: 0.10), Color(red: 0.14, green: 0.05, blue: 0.07)],
+                            colors: [Color(red: 0.03, green: 0.13, blue: 0.08), Color(red: 0.17, green: 0.04, blue: 0.07)],
                             startPoint: .topLeading, endPoint: .bottomTrailing
                         )
                         RadialGradient(
-                            colors: [Color(red: 0.97, green: 0.79, blue: 0.43).opacity(0.24), .clear],
+                            colors: [Color(red: 0.97, green: 0.79, blue: 0.43).opacity(0.28), .clear],
                             center: .topTrailing, startRadius: 4, endRadius: 120
                         )
                     }

@@ -78,7 +78,7 @@ private struct ListeningLiveActivitySummary {
     var tint: Color {
         if stale { return .orange }
         return ListeningSnapshot.loadAppTheme() == "christmas"
-            ? Color(red: 0.94, green: 0.30, blue: 0.34)
+            ? Color(red: 0.94, green: 0.25, blue: 0.30)
             : .teal
     }
     private var progress: Double? {

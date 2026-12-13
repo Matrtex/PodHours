@@ -243,42 +243,7 @@
   --calendar-3: rgba(255, 142, 192, 0.72);
 }
 
-/* 圣诞夜：深冷杉松绿夜空 + 冬青浆果红与香槟金折射高光 */
-:root[data-theme="christmas"] {
-  --background: #0a130f;
-  --ambient-1: rgba(239, 75, 87, 0.21);
-  --ambient-2: rgba(46, 178, 114, 0.22);
-  --ambient-3: rgba(247, 201, 110, 0.14);
-  --glass-bg: rgba(17, 30, 23, 0.64);
-  --glass-bg-elevated: rgba(24, 42, 33, 0.78);
-  --menu-glass-bg: rgba(15, 28, 22, 0.97);
-  --glass-border: rgba(247, 214, 152, 0.18);
-  --glass-highlight: rgba(255, 234, 186, 0.26);
-  --panel: #12211a;
-  --panel-raised: rgba(247, 201, 110, 0.09);
-  --line: rgba(236, 218, 178, 0.16);
-  --line-soft: rgba(236, 218, 178, 0.085);
-  --text: #faf9f5;
-  --muted: rgba(232, 240, 234, 0.78);
-  --faint: rgba(232, 240, 234, 0.56);
-  --accent: #ff7380;
-  --accent-hover: #ff949e;
-  --accent-soft: rgba(255, 115, 128, 0.18);
-  --ink: #2a0409;
-  --christmas-gold: #f7c96e;
-  --christmas-pine: #3cd08a;
-  --calendar-1: rgba(60, 208, 138, 0.28);
-  --calendar-2: rgba(247, 201, 110, 0.56);
-  --calendar-3: rgba(239, 75, 87, 0.80);
-}
-
-:root[data-theme="christmas"] .button-primary {
-  background: #b82534;
-  color: #ffffff;
-}
-:root[data-theme="christmas"] .button-primary:hover {
-  background: #cc2b3b;
-}
+/* 节日配色系统（15 大全球节日及自动切换）统一封装于 /assets/holidays.css */
 
 .sr-only {
   position: absolute;
@@ -953,14 +918,6 @@ html[dir="rtl"] .winter-toggle[aria-pressed="true"] .winter-switch-dot::after {
 .appearance-options [data-theme-choice="forest"] i { background: linear-gradient(135deg, #0d2118 40%, #74e6aa); }
 .appearance-options [data-theme-choice="amber"] i { background: linear-gradient(135deg, #271a0e 40%, #ffbe5c); }
 .appearance-options [data-theme-choice="rose"] i { background: linear-gradient(135deg, #2d1221 40%, #ff8ec0); }
-.appearance-options [data-theme-choice="christmas"] i {
-  border-color: rgba(247, 201, 110, 0.72);
-  background: conic-gradient(from 35deg, #ef4b57 0deg 145deg, #f7c96e 145deg 225deg, #21965d 225deg 360deg);
-  box-shadow: 0 0 8px rgba(247, 201, 110, 0.32);
-}
-.appearance-options [data-theme-choice="christmas"] {
-  grid-column: 1 / -1;
-}
 
 /* （冬季霜裂、积雪、省电模式已拆分封装至 /assets/winter-theme.css） */
 

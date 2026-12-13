@@ -206,11 +206,11 @@ function paintPosterDecoration(context, style, width, height, square) {
     context.arc(cx, cy, 42, 0, Math.PI * 2);
     context.fill();
   } else if (style.kind === 'christmas') {
-    // 圣诞夜：右上节日树冠散景暖灯 + 香槟金八角星芒 + 轻柔冬雪光斑
+    // 圣诞夜：深松绿丝绒底 + 霓虹暖红/金/翡翠光斑 + 多层松针圣诞树图腾与礼盒
     const spots = [
-      [width * 0.84, square ? 190 : 250, 290, 'rgba(239, 75, 87, 0.22)'],
-      [width * 0.68, square ? 130 : 170, 220, 'rgba(247, 201, 110, 0.22)'],
-      [width * 0.16, height * 0.84, 260, 'rgba(60, 208, 138, 0.18)'],
+      [width * 0.84, square ? 190 : 250, 310, 'rgba(209, 32, 48, 0.28)'],
+      [width * 0.68, square ? 130 : 170, 230, 'rgba(247, 201, 110, 0.24)'],
+      [width * 0.16, height * 0.84, 270, 'rgba(24, 168, 92, 0.22)'],
     ];
     for (const [sx, sy, sr, color] of spots) {
       const g = context.createRadialGradient(sx, sy, 10, sx, sy, sr);
@@ -219,9 +219,50 @@ function paintPosterDecoration(context, style, width, height, square) {
       context.fillStyle = g;
       context.fillRect(0, 0, width, height);
     }
+
+    // 立体多层冷杉圣诞树轮廓（右上装饰区，通透不挡字）
+    const tx = width - 165;
+    const ty = square ? 112 : 148;
+    const tiers = [
+      [0, 38, 42, '#1e8050'],
+      [30, 86, 66, '#186a42'],
+      [72, 140, 92, '#125634'],
+      [120, 198, 118, '#0c4227'],
+    ];
+    context.fillStyle = 'rgba(107, 62, 38, 0.65)';
+    context.fillRect(tx - 14, ty + 196, 28, 30);
+    for (const [topY, botY, halfW, fill] of tiers) {
+      context.fillStyle = fill;
+      context.beginPath();
+      context.moveTo(tx, ty + topY);
+      context.lineTo(tx + halfW, ty + botY);
+      context.quadraticCurveTo(tx, ty + botY + 12, tx - halfW, ty + botY);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = 'rgba(247, 201, 110, 0.35)';
+      context.lineWidth = 2;
+      context.stroke();
+    }
+    const ornaments = [
+      [tx - 18, ty + 78, '#e63946'],
+      [tx + 24, ty + 82, '#ffd166'],
+      [tx - 38, ty + 132, '#ffd166'],
+      [tx + 6, ty + 126, '#e63946'],
+      [tx + 44, ty + 134, '#7ce8d3'],
+      [tx - 58, ty + 186, '#e63946'],
+      [tx - 10, ty + 190, '#ffd166'],
+      [tx + 48, ty + 186, '#e63946'],
+    ];
+    for (const [ox, oy, ocol] of ornaments) {
+      context.fillStyle = ocol;
+      context.beginPath();
+      context.arc(ox, oy, 6, 0, Math.PI * 2);
+      context.fill();
+    }
+
     const stars = [
-      [width - 118, square ? 164 : 210, 22, 0.78],
-      [width - 190, square ? 236 : 310, 13, 0.56],
+      [tx, ty - 6, 24, 0.92],
+      [width - 285, square ? 186 : 240, 13, 0.56],
       [118, height - (square ? 150 : 210), 15, 0.45],
     ];
     for (const [cx, cy, rad, alpha] of stars) {
@@ -238,7 +279,7 @@ function paintPosterDecoration(context, style, width, height, square) {
       context.closePath();
       context.fill();
     }
-    context.strokeStyle = 'rgba(247, 201, 110, 0.28)';
+    context.strokeStyle = 'rgba(247, 201, 110, 0.34)';
     context.lineWidth = 2;
     context.beginPath();
     context.roundRect(44, 48, width - 88, height - 96, 40);

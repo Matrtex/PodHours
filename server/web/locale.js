@@ -347,6 +347,25 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 关闭|Close|關閉|إغلاق
 未找到匹配项|No matches found|找不到相符項目|لا توجد نتائج مطابقة
 圣诞夜|Christmas Eve|聖誕夜|ليلة الميلاد
+元旦跨年|New Year's Eve|元旦跨年|ليلة رأس السنة
+冬日星夜|Orthodox Winter|冬日星夜|شتاء النجوم
+农历春节|Lunar New Year|農曆春節|السنة القمرية الجديدة
+情人节 / 七夕|Valentine & Qixi|情人節 / 七夕|عيد الحب
+元宵灯会|Lantern Festival|元宵燈會|مهرجان الفوانيس
+圣帕特里克节|St. Patrick's Day|聖派翠克節|عيد القديس باتريك
+樱花花见季|Sakura Hanami|櫻花花見季|موسم أزهار الكرز
+复活节 / 地球日|Easter & Earth Day|復活節 / 地球日|الفصح ويوم الأرض
+国际音乐日|World Music Day|國際音樂日|اليوم العالمي للموسيقى
+端午节|Dragon Boat Festival|端午節|مهرجان قوارب التنين
+中秋节|Mid-Autumn Festival|中秋節|مهرجان منتصف الخريف
+万圣夜|Halloween Night|萬聖夜|ليلة الهالوين
+感恩节|Thanksgiving|感恩節|عيد الشكر
+开斋 · 星月夜|Eid Starry Night|開齋 · 星月夜|ليلة العيد والهلال
+全球节日主题|Global Festivals|全球節日主題|المناسبات العالمية
+按节日日期自动切换|Auto-switch on holiday dates|依節日日期自動切換|تبديل تلقائي في الأعياد
+已开启|Enabled|已開啟|مفعّل
+已关闭|Disabled|已關閉|معطّل
+节日灯效|Festival lights|節日燈效|أضواء الاحتفال
 极光白|Aurora White|極光白|أبيض الشفق
 冰川蓝|Glacier Frost|冰川藍|أزرق جليدي
 樱花雾|Sakura Mist|櫻花霧|ضباب الساكورا

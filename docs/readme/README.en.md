@@ -9,7 +9,7 @@
     <a href="../BUILD.md"><img alt="All Platforms" src="https://img.shields.io/badge/Platforms-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="../../LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-525E6A?style=flat-square"></a>
+    <a href="../../LICENSE"><img alt="Non-Commercial License" src="https://img.shields.io/badge/License-Non--Commercial_Only-B45309?style=flat-square"></a>
   </p>
 
   <p>
@@ -144,7 +144,7 @@ More docs: [Usage Guide](../USAGE.md) · [Build & Signing](../BUILD.md) · [Serv
 | `ZIPFoundation` / `llama.cpp` | Apple ZIP extraction & local model inference | See [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | Cross-platform shell & UI icons | See [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 
-Original work and modifications in this repository are released under the [MIT License](../../LICENSE). Brand trademarks and product reference imagery remain property of their respective owners. Metrics are informational only and do not constitute medical advice.
+Original work and modifications in this repository are released under the [Non-Commercial License](../../LICENSE) (**strictly no commercial use of any kind**; personal, academic, and non-commercial use only). Brand trademarks and product reference imagery remain property of their respective owners. Metrics are informational only and do not constitute medical advice.
 
 ---
 

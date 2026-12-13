@@ -95,7 +95,14 @@ final class Preferences: ObservableObject {
     @Published var theme = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.theme") ?? "") ?? .system {
         didSet {
             UserDefaults.standard.set(theme.rawValue, forKey: "preferences.theme")
-            ListeningSnapshot.saveAppTheme(theme.rawValue)
+            ListeningSnapshot.saveAppTheme(theme.resolvedEffective.rawValue)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+    @Published var autoHolidayTheme: Bool = (UserDefaults.standard.object(forKey: ThemeChoice.autoHolidayKey) as? Bool) ?? true {
+        didSet {
+            UserDefaults.standard.set(autoHolidayTheme, forKey: ThemeChoice.autoHolidayKey)
+            ListeningSnapshot.saveAppTheme(theme.resolvedEffective.rawValue)
             WidgetCenter.shared.reloadAllTimelines()
         }
     }

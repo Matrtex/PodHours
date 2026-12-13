@@ -18,6 +18,157 @@ struct PodsStatsWatchApp: App {
     }
 }
 
+private struct WatchHolidayStyle {
+    let id: String
+    let titleKey: String
+    let symbol: String
+    let bgTop: Color
+    let bgBottom: Color
+    let accent: Color
+    let highlight: Color
+
+    static let all: [String: WatchHolidayStyle] = [
+        "christmas": WatchHolidayStyle(id: "christmas", titleKey: "圣诞夜", symbol: "sparkles",
+                                       bgTop: Color(red: 0.03, green: 0.13, blue: 0.08), bgBottom: Color(red: 0.17, green: 0.04, blue: 0.07),
+                                       accent: Color(red: 0.94, green: 0.25, blue: 0.30), highlight: Color(red: 0.97, green: 0.79, blue: 0.43)),
+        "newyear": WatchHolidayStyle(id: "newyear", titleKey: "元旦跨年", symbol: "fireworks",
+                                     bgTop: Color(red: 0.04, green: 0.06, blue: 0.14), bgBottom: Color(red: 0.12, green: 0.07, blue: 0.22),
+                                     accent: Color(red: 0.96, green: 0.78, blue: 0.36), highlight: Color(red: 0.96, green: 0.78, blue: 0.36)),
+        "orthodox": WatchHolidayStyle(id: "orthodox", titleKey: "冬日星夜", symbol: "sparkle",
+                                      bgTop: Color(red: 0.04, green: 0.11, blue: 0.20), bgBottom: Color(red: 0.06, green: 0.07, blue: 0.16),
+                                      accent: Color(red: 0.49, green: 0.80, blue: 0.99), highlight: Color(red: 0.95, green: 0.79, blue: 0.44)),
+        "spring": WatchHolidayStyle(id: "spring", titleKey: "农历春节", symbol: "flame.fill",
+                                    bgTop: Color(red: 0.14, green: 0.02, blue: 0.04), bgBottom: Color(red: 0.20, green: 0.05, blue: 0.03),
+                                    accent: Color(red: 0.96, green: 0.30, blue: 0.28), highlight: Color(red: 0.98, green: 0.78, blue: 0.31)),
+        "valentine": WatchHolidayStyle(id: "valentine", titleKey: "情人节 / 七夕", symbol: "heart.fill",
+                                       bgTop: Color(red: 0.16, green: 0.05, blue: 0.10), bgBottom: Color(red: 0.12, green: 0.04, blue: 0.09),
+                                       accent: Color(red: 0.98, green: 0.44, blue: 0.62), highlight: Color(red: 1.0, green: 0.70, blue: 0.78)),
+        "lantern": WatchHolidayStyle(id: "lantern", titleKey: "元宵灯会", symbol: "sun.max.fill",
+                                     bgTop: Color(red: 0.15, green: 0.06, blue: 0.04), bgBottom: Color(red: 0.12, green: 0.03, blue: 0.06),
+                                     accent: Color(red: 0.98, green: 0.62, blue: 0.28), highlight: Color(red: 1.0, green: 0.85, blue: 0.44)),
+        "stpatrick": WatchHolidayStyle(id: "stpatrick", titleKey: "圣帕特里克节", symbol: "leaf.fill",
+                                       bgTop: Color(red: 0.02, green: 0.12, blue: 0.07), bgBottom: Color(red: 0.04, green: 0.16, blue: 0.09),
+                                       accent: Color(red: 0.24, green: 0.85, blue: 0.52), highlight: Color(red: 0.95, green: 0.81, blue: 0.38)),
+        "sakurafest": WatchHolidayStyle(id: "sakurafest", titleKey: "樱花花见季", symbol: "camera.macro",
+                                        bgTop: Color(red: 0.14, green: 0.08, blue: 0.13), bgBottom: Color(red: 0.18, green: 0.10, blue: 0.15),
+                                        accent: Color(red: 0.98, green: 0.62, blue: 0.76), highlight: Color(red: 1.0, green: 0.84, blue: 0.90)),
+        "easter": WatchHolidayStyle(id: "easter", titleKey: "复活节 / 地球日", symbol: "globe.americas.fill",
+                                    bgTop: Color(red: 0.10, green: 0.09, blue: 0.18), bgBottom: Color(red: 0.07, green: 0.14, blue: 0.16),
+                                    accent: Color(red: 0.68, green: 0.56, blue: 0.98), highlight: Color(red: 0.42, green: 0.86, blue: 0.78)),
+        "musicday": WatchHolidayStyle(id: "musicday", titleKey: "国际音乐日", symbol: "music.note.list",
+                                      bgTop: Color(red: 0.05, green: 0.07, blue: 0.19), bgBottom: Color(red: 0.14, green: 0.05, blue: 0.18),
+                                      accent: Color(red: 0.38, green: 0.74, blue: 1.0), highlight: Color(red: 0.94, green: 0.45, blue: 0.96)),
+        "duanwu": WatchHolidayStyle(id: "duanwu", titleKey: "端午节", symbol: "water.waves",
+                                    bgTop: Color(red: 0.02, green: 0.11, blue: 0.11), bgBottom: Color(red: 0.04, green: 0.15, blue: 0.13),
+                                    accent: Color(red: 0.22, green: 0.82, blue: 0.68), highlight: Color(red: 0.62, green: 0.90, blue: 0.54)),
+        "midautumn": WatchHolidayStyle(id: "midautumn", titleKey: "中秋节", symbol: "moon.stars.fill",
+                                       bgTop: Color(red: 0.04, green: 0.08, blue: 0.17), bgBottom: Color(red: 0.09, green: 0.09, blue: 0.19),
+                                       accent: Color(red: 0.97, green: 0.80, blue: 0.38), highlight: Color(red: 0.78, green: 0.86, blue: 1.0)),
+        "halloween": WatchHolidayStyle(id: "halloween", titleKey: "万圣夜", symbol: "moonphase.waning.gibbous",
+                                       bgTop: Color(red: 0.10, green: 0.05, blue: 0.13), bgBottom: Color(red: 0.16, green: 0.06, blue: 0.03),
+                                       accent: Color(red: 0.98, green: 0.52, blue: 0.18), highlight: Color(red: 0.74, green: 0.44, blue: 0.96)),
+        "thanksgiving": WatchHolidayStyle(id: "thanksgiving", titleKey: "感恩节", symbol: "leaf.arrow.triangle.circlepath",
+                                          bgTop: Color(red: 0.14, green: 0.07, blue: 0.04), bgBottom: Color(red: 0.17, green: 0.10, blue: 0.04),
+                                          accent: Color(red: 0.92, green: 0.54, blue: 0.22), highlight: Color(red: 0.96, green: 0.77, blue: 0.36)),
+        "eid": WatchHolidayStyle(id: "eid", titleKey: "开斋 · 星月夜", symbol: "moon.and.stars.fill",
+                                 bgTop: Color(red: 0.02, green: 0.12, blue: 0.09), bgBottom: Color(red: 0.05, green: 0.14, blue: 0.12),
+                                 accent: Color(red: 0.95, green: 0.78, blue: 0.36), highlight: Color(red: 0.22, green: 0.78, blue: 0.58)),
+    ]
+
+    /// 离线公历/农历/伊斯兰历节日推算（无需与 iPhone 实时联动亦可自动识别当天节日）。
+    static func detect(on date: Date = Date()) -> String? {
+        let cal = Calendar(identifier: .gregorian)
+        let month = cal.component(.month, from: date)
+        let day = cal.component(.day, from: date)
+        let year = cal.component(.year, from: date)
+
+        if month == 12 && (24...26).contains(day) { return "christmas" }
+        if (month == 12 && day == 31) || (month == 1 && (1...2).contains(day)) { return "newyear" }
+        if month == 1 && (6...7).contains(day) { return "orthodox" }
+        if month == 2 && day == 14 { return "valentine" }
+        if month == 3 && day == 17 { return "stpatrick" }
+        if (month == 3 && day >= 25) || (month == 4 && day <= 8) { return "sakurafest" }
+        if month == 6 && day == 21 { return "musicday" }
+        if month == 10 && day == 31 { return "halloween" }
+        if month == 11 {
+            let weekday = cal.component(.weekday, from: date)
+            let ordinal = cal.component(.weekdayOrdinal, from: date)
+            if weekday == 5 && ordinal == 4 { return "thanksgiving" }
+        }
+        // Easter
+        let a = year % 19, b = year / 100, c = year % 100
+        let d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3
+        let h = (19 * a + b - d - g + 15) % 30
+        let i = c / 4, k = c % 4
+        let l = (32 + 2 * e + 2 * i - h - k) % 7
+        let m = (a + 11 * h + 22 * l) / 451
+        let eMonth = (h + l - 7 * m + 114) / 31
+        let eDay = ((h + l - 7 * m + 114) % 31) + 1
+        if month == eMonth && abs(day - eDay) <= 1 { return "easter" }
+
+        // 农历节日
+        let cnCal = Calendar(identifier: .chinese)
+        let cnMonth = cnCal.component(.month, from: date)
+        let cnDay = cnCal.component(.day, from: date)
+        let isLeap = cnCal.dateComponents([.isLeapMonth], from: date).isLeapMonth ?? false
+        if let tomorrow = cal.date(byAdding: .day, value: 1, to: date),
+           cnCal.component(.month, from: tomorrow) == 1,
+           cnCal.component(.day, from: tomorrow) == 1,
+           !(cnCal.dateComponents([.isLeapMonth], from: tomorrow).isLeapMonth ?? false) {
+            return "spring"
+        }
+        if !isLeap {
+            if cnMonth == 1 && (1...7).contains(cnDay) { return "spring" }
+            if cnMonth == 1 && cnDay == 15 { return "lantern" }
+            if cnMonth == 5 && cnDay == 5 { return "duanwu" }
+            if cnMonth == 8 && cnDay == 15 { return "midautumn" }
+        }
+
+        // 伊斯兰乌姆库拉历开斋节 / 古尔邦节
+        let islCal = Calendar(identifier: .islamicUmmAlQura)
+        let iMonth = islCal.component(.month, from: date)
+        let iDay = islCal.component(.day, from: date)
+        if (iMonth == 10 && (1...3).contains(iDay)) || (iMonth == 12 && (10...12).contains(iDay)) {
+            return "eid"
+        }
+        return nil
+    }
+}
+
+private struct WatchChristmasTreeIcon: View {
+    var body: some View {
+        Canvas { graphics, size in
+            let w = size.width
+            let h = size.height
+            let cx = w * 0.5
+            graphics.fill(
+                Path(roundedRect: CGRect(x: cx - w * 0.09, y: h * 0.78, width: w * 0.18, height: h * 0.18), cornerRadius: 1),
+                with: .color(Color(red: 0.45, green: 0.25, blue: 0.15))
+            )
+            for (top, bot, hw) in [(0.16, 0.42, 0.24), (0.34, 0.62, 0.35), (0.52, 0.80, 0.45)] as [(CGFloat, CGFloat, CGFloat)] {
+                var p = Path()
+                p.move(to: CGPoint(x: cx, y: h * top))
+                p.addLine(to: CGPoint(x: cx + w * hw, y: h * bot))
+                p.addLine(to: CGPoint(x: cx - w * hw, y: h * bot))
+                p.closeSubpath()
+                graphics.fill(p, with: .color(Color(red: 0.13, green: 0.56, blue: 0.34)))
+            }
+            graphics.fill(
+                Path(ellipseIn: CGRect(x: cx - w * 0.12, y: h * 0.04, width: w * 0.24, height: h * 0.24)),
+                with: .color(Color(red: 0.99, green: 0.84, blue: 0.38))
+            )
+            for (dx, dy, c) in [(-0.14, 0.48, Color(red: 0.94, green: 0.28, blue: 0.33)),
+                                (0.14, 0.68, Color(red: 0.98, green: 0.82, blue: 0.40))] as [(CGFloat, CGFloat, Color)] {
+                graphics.fill(
+                    Path(ellipseIn: CGRect(x: cx + w * dx - 1.5, y: h * dy - 1.5, width: 3.0, height: 3.0)),
+                    with: .color(c)
+                )
+            }
+        }
+        .frame(width: 18, height: 22)
+    }
+}
+
 private struct WatchListeningView: View {
     let snapshot: ListeningSnapshot?
     let now: Date
@@ -28,14 +179,23 @@ private struct WatchListeningView: View {
 
     private var language: String { snapshot?.language ?? L10n.language }
     private var locale: Locale { Locale(identifier: language) }
-    private var isChristmas: Bool {
-        watchThemeMode == "christmas" || (watchThemeMode == "follow" && snapshot?.themeRaw == "christmas")
+    private var activeHoliday: WatchHolidayStyle? {
+        if watchThemeMode == "christmas" { return WatchHolidayStyle.all["christmas"] }
+        if watchThemeMode == "default" { return nil }
+        if let raw = snapshot?.themeRaw, let fest = WatchHolidayStyle.all[raw] {
+            return fest
+        }
+        if snapshot?.themeRaw == nil || snapshot?.themeRaw == "system",
+           let detected = WatchHolidayStyle.detect(on: now) {
+            return WatchHolidayStyle.all[detected]
+        }
+        return nil
     }
     private var primaryTint: Color {
-        isChristmas ? Color(red: 0.94, green: 0.30, blue: 0.34) : .teal
+        activeHoliday?.accent ?? .teal
     }
     private var highlightTint: Color {
-        isChristmas ? Color(red: 0.97, green: 0.79, blue: 0.43) : .teal
+        activeHoliday?.highlight ?? .teal
     }
 
     private var text: ListeningWidgetCopy {
@@ -45,10 +205,20 @@ private struct WatchListeningView: View {
     var body: some View {
         NavigationStack {
             List {
-                if isChristmas {
-                    Label(localized("圣诞夜"), systemImage: "sparkles")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(highlightTint)
+                if let holiday = activeHoliday {
+                    HStack(spacing: 8) {
+                        if holiday.id == "christmas" {
+                            WatchChristmasTreeIcon()
+                        } else {
+                            Image(systemName: holiday.symbol)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(holiday.highlight)
+                        }
+                        Text(localized(holiday.titleKey))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(holiday.highlight)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
                 if let snapshot {
                     dashboard(snapshot)
@@ -66,17 +236,30 @@ private struct WatchListeningView: View {
                 }
                 Section {
                     Button {
-                        watchThemeMode = isChristmas ? "default" : "christmas"
+                        switch watchThemeMode {
+                        case "follow": watchThemeMode = "christmas"
+                        case "christmas": watchThemeMode = "default"
+                        default: watchThemeMode = "follow"
+                        }
                     } label: {
-                        Label(
-                            localized(isChristmas ? "圣诞夜" : "主题"),
-                            systemImage: isChristmas ? "snowflake" : "paintpalette"
-                        )
-                        .foregroundStyle(isChristmas ? highlightTint : .primary)
+                        let valueText = watchThemeMode == "follow"
+                            ? (activeHoliday.map { localized($0.titleKey) } ?? localized("跟随系统"))
+                            : localized(watchThemeMode == "christmas" ? "圣诞夜" : "默认")
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(localized("主题"))
+                                Text(valueText)
+                                    .font(.caption2)
+                                    .foregroundStyle(activeHoliday != nil ? highlightTint : .secondary)
+                            }
+                        } icon: {
+                            Image(systemName: activeHoliday?.symbol ?? "paintpalette")
+                                .foregroundStyle(activeHoliday != nil ? highlightTint : .primary)
+                        }
                     }
                     .accessibilityLabel(localized("主题"))
-                    .accessibilityValue(localized(isChristmas ? "圣诞夜" : "跟随系统"))
-                    .accessibilityAddTraits(isChristmas ? .isSelected : [])
+                    .accessibilityValue(activeHoliday.map { localized($0.titleKey) } ?? localized("跟随系统"))
+                    .accessibilityAddTraits(activeHoliday != nil ? .isSelected : [])
                     NavigationLink {
                         HeadphoneChecksView()
                     } label: {
@@ -96,11 +279,11 @@ private struct WatchListeningView: View {
             }
             .lineLimit(nil)
             .navigationTitle("PodsStats")
-            .scrollContentBackground(isChristmas ? .hidden : .visible)
+            .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)
             .background {
-                if isChristmas {
+                if let holiday = activeHoliday {
                     LinearGradient(
-                        colors: [Color(red: 0.05, green: 0.13, blue: 0.09), Color(red: 0.13, green: 0.05, blue: 0.07)],
+                        colors: [holiday.bgTop, holiday.bgBottom],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )

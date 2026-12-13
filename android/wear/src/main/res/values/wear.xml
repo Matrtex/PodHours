@@ -55,9 +55,25 @@
     <string name="sweep_hint">Both channels play for 2 seconds to help check the sound. Dust removal is not guaranteed.</string>
     <string name="sweep_consent">I removed the earbuds and lowered media volume.</string>
     <string name="watch_changelog_btn">Changelog</string>
-    <string name="watch_changelog_body">Current · v%1$s\n\n• 3.1.0: Christmas Eve watch theme toggle, refined cards &amp; 48dp Accessibility.\n• 3.0.0: Liquid Glass refresh, thermal throttling, Feedback &amp; Version History.\n• 2.12.0: Refactored summaries &amp; background processing.\n• 2.10.0: Added optional PIN &amp; watch App Lock.\n• 2.9.0: On-watch Headphone Tools (ANC, fit &amp; care).</string>
+    <string name="watch_changelog_body">Current · v%1$s\n\n• 3.1.0: Global 15-festival auto-calendar themes, festive vector ornaments (incl. Christmas tree), refined cards, Non-Commercial License &amp; 48dp Accessibility.\n• 3.0.0: Liquid Glass refresh, thermal throttling, Feedback &amp; Version History.\n• 2.12.0: Refactored summaries &amp; background processing.\n• 2.10.0: Added optional PIN &amp; watch App Lock.\n• 2.9.0: On-watch Headphone Tools (ANC, fit &amp; care).</string>
     <string name="watch_feedback_btn">About &amp; feedback</string>
     <string name="watch_feedback_body">PodHours v%1$s (Wear OS)\n\nPlease open PodHours on your paired phone and tap Feedback at the bottom, or visit github.com/Matrtex/PodHours/issues.</string>
+    <string name="watch_theme_auto">Theme · Auto Festivals</string>
     <string name="watch_theme_default">Theme · Aurora</string>
     <string name="watch_theme_christmas">Theme · Christmas Eve</string>
+    <string name="watch_holiday_christmas">Christmas Eve</string>
+    <string name="watch_holiday_newyear">New Year\'s Eve</string>
+    <string name="watch_holiday_orthodox">Orthodox Winter</string>
+    <string name="watch_holiday_spring">Lunar New Year</string>
+    <string name="watch_holiday_valentine">Valentine &amp; Qixi</string>
+    <string name="watch_holiday_lantern">Lantern Festival</string>
+    <string name="watch_holiday_stpatrick">St. Patrick\'s Day</string>
+    <string name="watch_holiday_sakurafest">Sakura Hanami</string>
+    <string name="watch_holiday_easter">Easter &amp; Earth Day</string>
+    <string name="watch_holiday_musicday">World Music Day</string>
+    <string name="watch_holiday_duanwu">Dragon Boat Festival</string>
+    <string name="watch_holiday_midautumn">Mid-Autumn Festival</string>
+    <string name="watch_holiday_halloween">Halloween Night</string>
+    <string name="watch_holiday_thanksgiving">Thanksgiving</string>
+    <string name="watch_holiday_eid">Eid Starry Night</string>
 </resources>

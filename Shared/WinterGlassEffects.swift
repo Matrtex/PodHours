@@ -227,6 +227,7 @@ struct WinterSnowCapOverlay: View {
     var variant: WinterSnowCapVariant = .plushMound
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("preferences.theme") private var themeRaw = "system"
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
 
     private struct PatchSpan {
         let startFrac: CGFloat
@@ -272,8 +273,11 @@ struct WinterSnowCapOverlay: View {
     }
 
     var body: some View {
+        let _ = autoHoliday
+        let effective = (ThemeChoice(rawValue: themeRaw) ?? .system).resolvedEffective
         let isDark = colorScheme == .dark
-        let isChristmas = themeRaw == "christmas"
+        let isChristmas = effective == .christmas
+        if effective.isWintry {
         GeometryReader { geo in
             let w = geo.size.width
             if w > 24 {
@@ -342,10 +346,222 @@ struct WinterSnowCapOverlay: View {
         .frame(height: height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        }
     }
 }
 
-/// 跨平台三层景深飘雪、圣诞夜暖金星芒散景与羽化雪地画布。
+/// 立体多层雪覆冷杉圣诞树（含挂饰彩灯、树顶伯利恒金星与圣诞礼盒，可点击交互切换闪烁状态）。
+struct ChristmasTreeOrnamentView: View {
+    var height: CGFloat = 92
+    var showGifts: Bool = true
+    var animated: Bool = true
+    var interactive: Bool = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @State private var lightsTwinkle = true
+    @State private var bounceScale: CGFloat = 1.0
+
+    var body: some View {
+        let canAnimate = animated && lightsTwinkle && !minimalEffects && !reduceMotion
+        let canvas = Group {
+            if canAnimate {
+                TimelineView(.animation(minimumInterval: 0.45, paused: false)) { context in
+                    treeCanvas(phase: context.date.timeIntervalSinceReferenceDate)
+                }
+            } else {
+                treeCanvas(phase: 0)
+            }
+        }
+        let content = canvas
+            .frame(width: height * 0.84, height: height)
+            .scaleEffect(bounceScale)
+
+        if interactive {
+            Button {
+                lightsTwinkle.toggle()
+                #if os(iOS)
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                #endif
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.52)) { bounceScale = 1.12 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.68)) { bounceScale = 1.0 }
+                }
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("圣诞夜"))
+            .accessibilityHint(L10n.text("点击切换圣诞树彩灯"))
+        } else {
+            content.accessibilityHidden(true)
+        }
+    }
+
+    private func treeCanvas(phase: TimeInterval) -> some View {
+        Canvas { graphics, size in
+            let w = size.width
+            let h = size.height
+            let cx = w * 0.5
+
+            // 底层暖金与松绿柔和微光
+            let aura = Path(ellipseIn: CGRect(x: cx - w * 0.44, y: h * 0.18, width: w * 0.88, height: h * 0.72))
+            graphics.fill(aura, with: .radialGradient(
+                Gradient(colors: [Color(red: 0.96, green: 0.78, blue: 0.36).opacity(0.22),
+                                  Color(red: 0.85, green: 0.15, blue: 0.22).opacity(0.10), .clear]),
+                center: CGPoint(x: cx, y: h * 0.56),
+                startRadius: 2,
+                endRadius: w * 0.48
+            ))
+
+            // 树干
+            let trunkW = w * 0.13
+            let trunkH = h * (showGifts ? 0.14 : 0.16)
+            let trunkY = h * (showGifts ? 0.82 : 0.83)
+            graphics.fill(
+                Path(roundedRect: CGRect(x: cx - trunkW * 0.5, y: trunkY, width: trunkW, height: trunkH), cornerRadius: 2),
+                with: .color(Color(red: 0.42, green: 0.24, blue: 0.15))
+            )
+
+            // 四层渐变松针树冠与雪霜描边
+            let tiers: [(top: CGFloat, bot: CGFloat, hw: CGFloat, topColor: Color, botColor: Color)] = [
+                (0.16, 0.34, 0.19, Color(red: 0.14, green: 0.56, blue: 0.35), Color(red: 0.06, green: 0.29, blue: 0.18)),
+                (0.28, 0.51, 0.29, Color(red: 0.12, green: 0.50, blue: 0.31), Color(red: 0.05, green: 0.25, blue: 0.15)),
+                (0.42, 0.68, 0.38, Color(red: 0.10, green: 0.45, blue: 0.28), Color(red: 0.04, green: 0.21, blue: 0.13)),
+                (0.56, 0.84, 0.46, Color(red: 0.08, green: 0.40, blue: 0.25), Color(red: 0.03, green: 0.17, blue: 0.10)),
+            ]
+            for tier in tiers {
+                var p = Path()
+                p.move(to: CGPoint(x: cx, y: h * tier.top))
+                p.addLine(to: CGPoint(x: cx + w * tier.hw, y: h * tier.bot))
+                p.addQuadCurve(
+                    to: CGPoint(x: cx - w * tier.hw, y: h * tier.bot),
+                    control: CGPoint(x: cx, y: h * (tier.bot + 0.04))
+                )
+                p.closeSubpath()
+                graphics.fill(p, with: .linearGradient(
+                    Gradient(colors: [tier.topColor, tier.botColor]),
+                    startPoint: CGPoint(x: cx, y: h * tier.top),
+                    endPoint: CGPoint(x: cx, y: h * tier.bot)
+                ))
+                // 枝头微雪高光边
+                var snow = Path()
+                snow.move(to: CGPoint(x: cx - w * tier.hw * 0.92, y: h * (tier.bot - 0.005)))
+                snow.addQuadCurve(
+                    to: CGPoint(x: cx + w * tier.hw * 0.92, y: h * (tier.bot - 0.005)),
+                    control: CGPoint(x: cx, y: h * (tier.bot + 0.04))
+                )
+                graphics.stroke(snow, with: .color(Color.white.opacity(0.65)), lineWidth: max(1.0, height * 0.015))
+            }
+
+            // 缠绕金色灯带与彩灯球
+            let bulbs: [(CGFloat, CGFloat, Color, Double)] = [
+                (0.50, 0.27, Color(red: 0.90, green: 0.20, blue: 0.26), 0.0),
+                (0.42, 0.43, Color(red: 0.98, green: 0.82, blue: 0.40), 0.8),
+                (0.59, 0.44, Color(red: 0.48, green: 0.91, blue: 0.82), 1.6),
+                (0.35, 0.60, Color(red: 0.90, green: 0.20, blue: 0.26), 1.2),
+                (0.51, 0.59, Color(red: 0.98, green: 0.82, blue: 0.40), 2.1),
+                (0.66, 0.61, Color(red: 0.96, green: 0.55, blue: 0.62), 0.4),
+                (0.28, 0.77, Color(red: 0.98, green: 0.82, blue: 0.40), 1.7),
+                (0.45, 0.78, Color(red: 0.48, green: 0.91, blue: 0.82), 0.6),
+                (0.60, 0.76, Color(red: 0.90, green: 0.20, blue: 0.26), 2.4),
+                (0.73, 0.78, Color(red: 0.98, green: 0.82, blue: 0.40), 1.0),
+            ]
+            let rBulb = max(2.2, height * 0.030)
+            for b in bulbs {
+                let glow = 0.55 + 0.45 * sin(phase * 2.4 + b.3)
+                let pt = CGPoint(x: w * b.0, y: h * b.1)
+                graphics.fill(
+                    Path(ellipseIn: CGRect(x: pt.x - rBulb, y: pt.y - rBulb, width: rBulb * 2, height: rBulb * 2)),
+                    with: .color(b.2.opacity(lightsTwinkle ? glow : 0.95))
+                )
+            }
+
+            if showGifts {
+                let g1 = CGRect(x: cx - w * 0.34, y: h * 0.86, width: w * 0.17, height: h * 0.12)
+                graphics.fill(Path(roundedRect: g1, cornerRadius: 2), with: .color(Color(red: 0.76, green: 0.13, blue: 0.19)))
+                graphics.fill(Path(CGRect(x: g1.midX - 1.2, y: g1.minY, width: 2.4, height: g1.height)), with: .color(Color(red: 0.97, green: 0.80, blue: 0.42)))
+                let g2 = CGRect(x: cx + w * 0.14, y: h * 0.85, width: w * 0.19, height: h * 0.13)
+                graphics.fill(Path(roundedRect: g2, cornerRadius: 2), with: .color(Color(red: 0.10, green: 0.44, blue: 0.29)))
+                graphics.fill(Path(CGRect(x: g2.midX - 1.2, y: g2.minY, width: 2.4, height: g2.height)), with: .color(Color(red: 0.90, green: 0.22, blue: 0.28)))
+            }
+
+            // 树顶八角伯利恒金星
+            let sy = h * 0.10
+            let sr = max(5.5, height * 0.075)
+            var star = Path()
+            for i in 0..<8 {
+                let ang = Double(i) * .pi / 4.0 - .pi / 2.0
+                let rad = i % 2 == 0 ? sr : sr * 0.32
+                let pt = CGPoint(x: cx + CGFloat(cos(ang)) * rad, y: sy + CGFloat(sin(ang)) * rad)
+                if i == 0 { star.move(to: pt) } else { star.addLine(to: pt) }
+            }
+            star.closeSubpath()
+            graphics.fill(star, with: .color(Color(red: 1.0, green: 0.88, blue: 0.46)))
+        }
+    }
+}
+
+/// 全端通用节日特色装饰角标：圣诞夜呈现立体圣诞树，其余节日各自匹配独有象征徽标。
+struct FestivalOrnamentView: View {
+    let theme: ThemeChoice
+    var height: CGFloat = 68
+    @State private var pulseCount = 0
+
+    private var festivalSymbol: String {
+        switch theme {
+        case .spring: return "flame.fill"
+        case .lantern: return "sun.max.fill"
+        case .newyear: return "fireworks"
+        case .orthodox: return "sparkle"
+        case .valentine: return "heart.fill"
+        case .stpatrick: return "leaf.fill"
+        case .sakurafest: return "camera.macro"
+        case .easter: return "globe.americas.fill"
+        case .musicday: return "music.note.list"
+        case .duanwu: return "water.waves"
+        case .midautumn: return "moon.stars.fill"
+        case .halloween: return "moonphase.waning.gibbous"
+        case .thanksgiving: return "leaf.arrow.triangle.circlepath"
+        case .eid: return "moon.and.stars.fill"
+        default: return "sparkles"
+        }
+    }
+
+    var body: some View {
+        if theme == .christmas {
+            ChristmasTreeOrnamentView(height: height, showGifts: height >= 64)
+        } else if theme.isFestival {
+            let accent = Color(hex: theme.palette.darkAccent)
+            let glow = theme.festivalSecondaryGlow
+            Button {
+                pulseCount += 1
+                #if os(iOS)
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                #endif
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(colors: [glow.opacity(0.32), accent.opacity(0.14), .clear],
+                                             center: .center, startRadius: 2, endRadius: height * 0.48))
+                    Circle()
+                        .fill(Color(hex: theme.palette.darkSurface).opacity(0.75))
+                        .overlay { Circle().strokeBorder(accent.opacity(0.48), lineWidth: 1) }
+                        .frame(width: height * 0.72, height: height * 0.72)
+                    Image(systemName: festivalSymbol)
+                        .font(.system(size: height * 0.34, weight: .semibold))
+                        .foregroundStyle(LinearGradient(colors: [accent, glow], startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+                .frame(width: height * 0.82, height: height * 0.82)
+                .scaleEffect(pulseCount.isMultiple(of: 2) ? 1.0 : 1.08)
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: pulseCount)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(theme.title)
+        }
+    }
+}
+
+/// 跨平台三层景深飘雪、多节日差异化动态粒子（天灯、烟花、花瓣、音符等）与羽化雪地画布。
 struct WinterSnowfallCanvas: View {
     var readTilt: () -> CGPoint = { .zero }
     var paused = false
@@ -354,22 +570,26 @@ struct WinterSnowfallCanvas: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("preferences.theme") private var themeRaw = "system"
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
 
     var body: some View {
         let isDark = colorScheme == .dark
-        let isChristmas = themeRaw == "christmas"
-        let frostHighlight = isChristmas
-            ? Color(red: 0.97, green: 0.79, blue: 0.43)
+        let effective = (ThemeChoice(rawValue: themeRaw) ?? .system).resolvedEffective
+        let _ = autoHoliday // 显式订阅自动节日开关变化
+        let isChristmas = effective == .christmas
+        let nonWintryFest = effective.isFestival && !effective.isWintry
+        let frostHighlight = effective.isFestival
+            ? Color(hex: effective.palette.darkAccent)
             : (isDark ? Color(red: 0.72, green: 0.90, blue: 1.0) : Color(red: 0.44, green: 0.72, blue: 0.96))
         let crystalCore = isDark ? Color.white : Color(red: 0.96, green: 0.99, blue: 1.0)
-        let crystalTint = isChristmas
-            ? Color(red: 0.97, green: 0.80, blue: 0.44)
+        let crystalTint = effective.isFestival
+            ? Color(hex: effective.palette.darkAccent)
             : (isDark ? Color(red: 0.78, green: 0.94, blue: 1.0) : Color(red: 0.36, green: 0.64, blue: 0.90))
         let suspended = paused || reduceMotion || scenePhase != .active
         ZStack {
             LinearGradient(
                 colors: [
-                    frostHighlight.opacity(isDark ? (isChristmas ? 0.10 : 0.14) : 0.10),
+                    frostHighlight.opacity(isDark ? (effective.isFestival ? 0.11 : 0.14) : 0.10),
                     frostHighlight.opacity(isDark ? 0.03 : 0.02),
                     .clear
                 ],
@@ -385,13 +605,20 @@ struct WinterSnowfallCanvas: View {
                 Canvas { graphics, size in
                     guard size.width > 0, size.height > 0 else { return }
 
-                    if isChristmas {
-                        let bokehSpots: [(CGFloat, CGFloat, CGFloat, Color)] = [
-                            (0.14, 0.15, 58, Color(red: 0.97, green: 0.79, blue: 0.43)),
-                            (0.84, 0.18, 66, Color(red: 0.94, green: 0.30, blue: 0.34)),
-                            (0.22, 0.82, 68, Color(red: 0.24, green: 0.82, blue: 0.54)),
-                            (0.82, 0.84, 56, Color(red: 0.97, green: 0.79, blue: 0.43)),
-                        ]
+                    if effective.isFestival {
+                        let secondaryGlow = effective.festivalSecondaryGlow
+                        let bokehSpots: [(CGFloat, CGFloat, CGFloat, Color)] = isChristmas
+                            ? [
+                                (0.14, 0.15, 62, Color(hex: 0xf4c85b)),
+                                (0.84, 0.18, 68, Color(hex: 0xd82030)),
+                                (0.22, 0.82, 68, Color(hex: 0x1aa85c)),
+                                (0.82, 0.84, 58, Color(hex: 0xf4c85b)),
+                              ]
+                            : [
+                                (0.16, 0.16, 62, secondaryGlow),
+                                (0.84, 0.18, 66, crystalTint),
+                                (0.80, 0.84, 58, secondaryGlow),
+                            ]
                         for (idx, spot) in bokehSpots.enumerated() {
                             let pulse = 0.72 + 0.28 * sin(phase * 0.9 + Double(idx) * 1.4)
                             let cx = size.width * spot.0 + CGFloat(horizontalTilt * 14)
@@ -400,7 +627,7 @@ struct WinterSnowfallCanvas: View {
                             graphics.fill(
                                 Path(ellipseIn: rect),
                                 with: .radialGradient(
-                                    Gradient(colors: [spot.3.opacity(0.11 * pulse), .clear]),
+                                    Gradient(colors: [spot.3.opacity(0.12 * pulse), .clear]),
                                     center: CGPoint(x: cx, y: cy),
                                     startRadius: 1,
                                     endRadius: spot.2
@@ -409,6 +636,8 @@ struct WinterSnowfallCanvas: View {
                         }
                     }
 
+                    // 节日差异化粒子方向：天灯/情人节/音乐日/跨年上升，冬雪与落叶/花瓣自然飘落
+                    let rises = effective == .spring || effective == .lantern || effective == .valentine || effective == .musicday
                     var coreFlakes = Path()
                     var tintFlakes = Path()
                     for index in 0..<26 {
@@ -421,71 +650,77 @@ struct WinterSnowfallCanvas: View {
                         let x = (baseX + sway + wind + size.width * 2).truncatingRemainder(dividingBy: size.width + 24) - 12
 
                         let speed = (10.0 + Double((index * 7) % 10)) * depthFactor
-                        let y = (Double(index * 173) + phase * speed).truncatingRemainder(dividingBy: size.height + 36) - 18
+                        let rawY = (Double(index * 173) + phase * speed).truncatingRemainder(dividingBy: size.height + 36)
+                        let y = rises ? (size.height + 18 - rawY) : (rawY - 18)
 
-                        let radius: CGFloat = layer == 0 ? 1.8 : (layer == 1 ? 3.0 : 4.6)
+                        let radius: CGFloat = layer == 0 ? 1.8 : (layer == 1 ? 3.2 : 4.8)
                         let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-                        if isChristmas && index % 4 == 0 {
+                        if effective.isFestival && index % 3 == 0 {
                             tintFlakes.addEllipse(in: rect)
+                        } else if nonWintryFest {
+                            if index % 2 == 0 { tintFlakes.addEllipse(in: rect) }
+                            else { coreFlakes.addEllipse(in: rect) }
                         } else if index % 2 == 0 {
                             coreFlakes.addEllipse(in: rect)
                         } else {
                             tintFlakes.addEllipse(in: rect)
                         }
                     }
-                    graphics.fill(coreFlakes, with: .color(crystalCore.opacity(0.46)))
-                    graphics.fill(tintFlakes, with: .color(crystalTint.opacity(isChristmas ? 0.56 : 0.38)))
+                    graphics.fill(coreFlakes, with: .color((nonWintryFest ? effective.festivalSecondaryGlow : crystalCore).opacity(nonWintryFest ? 0.52 : 0.46)))
+                    graphics.fill(tintFlakes, with: .color(crystalTint.opacity(effective.isFestival ? 0.62 : 0.38)))
 
-                    // 羽化低伏通透雪坡：两侧略高、中央自然低伏，底部完全融隐于背景
-                    let horizonY = max(44, size.height - horizonBottomOffset)
-                    var drift = Path()
-                    drift.move(to: CGPoint(x: 0, y: size.height))
-                    drift.addLine(to: CGPoint(x: 0, y: horizonY - 4))
-                    drift.addCurve(
-                        to: CGPoint(x: size.width, y: horizonY - 2),
-                        control1: CGPoint(x: size.width * 0.32 + horizontalTilt * 20, y: horizonY + 24),
-                        control2: CGPoint(x: size.width * 0.68 + horizontalTilt * 20, y: horizonY + 18)
-                    )
-                    drift.addLine(to: CGPoint(x: size.width, y: size.height))
-                    drift.closeSubpath()
-
-                    graphics.fill(
-                        drift,
-                        with: .linearGradient(
-                            Gradient(colors: [
-                                crystalCore.opacity(isDark ? 0.18 : 0.42),
-                                crystalCore.opacity(isDark ? 0.06 : 0.16),
-                                .clear
-                            ]),
-                            startPoint: CGPoint(x: size.width * 0.5, y: horizonY - 4),
-                            endPoint: CGPoint(x: size.width * 0.5, y: size.height)
+                    // 仅常规定式和冰雪节日底部铺设羽化贴地微雪，非冰雪节日保持干净通透底色
+                    if !nonWintryFest {
+                        let horizonY = max(44, size.height - horizonBottomOffset)
+                        var drift = Path()
+                        drift.move(to: CGPoint(x: 0, y: size.height))
+                        drift.addLine(to: CGPoint(x: 0, y: horizonY - 4))
+                        drift.addCurve(
+                            to: CGPoint(x: size.width, y: horizonY - 2),
+                            control1: CGPoint(x: size.width * 0.32 + horizontalTilt * 20, y: horizonY + 24),
+                            control2: CGPoint(x: size.width * 0.68 + horizontalTilt * 20, y: horizonY + 18)
                         )
-                    )
+                        drift.addLine(to: CGPoint(x: size.width, y: size.height))
+                        drift.closeSubpath()
 
-                    let orbSpecs: [(base: Double, radius: CGFloat, lift: CGFloat)] = [
-                        (0.16, 7.0, 10), (0.39, 5.5, 22), (0.64, 5.0, 24), (0.85, 7.5, 11)
-                    ]
-                    for (idx, orb) in orbSpecs.enumerated() {
-                        let driftOffset = horizontalTilt * Double(14 + idx * 6)
-                        let floatY = CGFloat(sin(phase * 1.1 + Double(idx) * 1.7) * 2.2)
-                        let cx = size.width * orb.base + CGFloat(driftOffset)
-                        let cy = horizonY + orb.lift + floatY + CGFloat(verticalTilt * 5)
-                        let orbRect = CGRect(x: cx - orb.radius, y: cy - orb.radius,
-                                             width: orb.radius * 2, height: orb.radius * 2)
-                        let orbTint = isChristmas && idx % 2 == 1 ? crystalTint : crystalCore
                         graphics.fill(
-                            Path(ellipseIn: orbRect),
-                            with: .radialGradient(
+                            drift,
+                            with: .linearGradient(
                                 Gradient(colors: [
-                                    orbTint.opacity(isDark ? 0.34 : 0.54),
-                                    orbTint.opacity(0.08),
+                                    crystalCore.opacity(isDark ? 0.18 : 0.42),
+                                    crystalCore.opacity(isDark ? 0.06 : 0.16),
                                     .clear
                                 ]),
-                                center: CGPoint(x: cx, y: cy),
-                                startRadius: 0.5,
-                                endRadius: orb.radius
+                                startPoint: CGPoint(x: size.width * 0.5, y: horizonY - 4),
+                                endPoint: CGPoint(x: size.width * 0.5, y: size.height)
                             )
                         )
+
+                        let orbSpecs: [(base: Double, radius: CGFloat, lift: CGFloat)] = [
+                            (0.16, 7.0, 10), (0.39, 5.5, 22), (0.64, 5.0, 24), (0.85, 7.5, 11)
+                        ]
+                        for (idx, orb) in orbSpecs.enumerated() {
+                            let driftOffset = horizontalTilt * Double(14 + idx * 6)
+                            let floatY = CGFloat(sin(phase * 1.1 + Double(idx) * 1.7) * 2.2)
+                            let cx = size.width * orb.base + CGFloat(driftOffset)
+                            let cy = horizonY + orb.lift + floatY + CGFloat(verticalTilt * 5)
+                            let orbRect = CGRect(x: cx - orb.radius, y: cy - orb.radius,
+                                                 width: orb.radius * 2, height: orb.radius * 2)
+                            let orbTint = isChristmas && idx % 2 == 1 ? crystalTint : crystalCore
+                            graphics.fill(
+                                Path(ellipseIn: orbRect),
+                                with: .radialGradient(
+                                    Gradient(colors: [
+                                        orbTint.opacity(isDark ? 0.34 : 0.54),
+                                        orbTint.opacity(0.08),
+                                        .clear
+                                    ]),
+                                    center: CGPoint(x: cx, y: cy),
+                                    startRadius: 0.5,
+                                    endRadius: orb.radius
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -503,16 +738,20 @@ private struct WinterCardDecorationModifier: ViewModifier {
     var enabled: Bool = true
     @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
+    @AppStorage("preferences.theme") private var themeRaw = "system"
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
 
     func body(content: Content) -> some View {
+        let _ = (themeRaw, autoHoliday)
+        let wintry = ThemeChoice.current.isWintry
         content
             .overlay {
-                if enabled && winterFrost {
+                if enabled && wintry && winterFrost {
                     WinterFrostOverlay(cornerRadius: cornerRadius)
                 }
             }
             .overlay(alignment: .top) {
-                if enabled && winterSnowCap {
+                if enabled && wintry && winterSnowCap {
                     WinterSnowCapOverlay(cornerRadius: cornerRadius, height: capHeight, variant: variant)
                         .offset(y: capOffset)
                 }
@@ -524,9 +763,13 @@ private struct ListeningFrostInputModifier: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
+    @AppStorage("preferences.theme") private var themeRaw = "system"
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
 
     func body(content: Content) -> some View {
+        let _ = (themeRaw, autoHoliday)
         let isDark = colorScheme == .dark
+        let frostActive = winterFrost && ThemeChoice.current.isWintry
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content
             .padding(.horizontal, 12)
@@ -536,13 +779,13 @@ private struct ListeningFrostInputModifier: ViewModifier {
             }
             .overlay {
                 shape.strokeBorder(
-                    Color.white.opacity(winterFrost ? (isDark ? 0.38 : 0.90) : (isDark ? 0.16 : 0.6)),
+                    Color.white.opacity(frostActive ? (isDark ? 0.38 : 0.90) : (isDark ? 0.16 : 0.6)),
                     lineWidth: 1
                 )
                 .allowsHitTesting(false)
             }
             .overlay {
-                if winterFrost {
+                if frostActive {
                     WinterFrostOverlay(cornerRadius: cornerRadius)
                 }
             }

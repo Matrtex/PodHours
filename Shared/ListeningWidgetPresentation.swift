@@ -87,9 +87,7 @@ struct ListeningWidgetPresentation: View {
                         .minimumScaleFactor(0.75)
                     if isChristmas {
                         Spacer(minLength: 2)
-                        Image(systemName: "sparkles")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Color(red: 0.97, green: 0.79, blue: 0.43))
+                        WidgetChristmasTreeBadge()
                             .accessibilityHidden(true)
                     }
                 }
@@ -213,5 +211,42 @@ struct ListeningWidgetPresentation: View {
         guard let duration else { return "—" }
         let minutes = Int(duration / 60)
         return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+    }
+}
+
+/// 独立紧凑矢量圣诞树徽标（供共享 WidgetKit Extension 渲染，不依赖主包动态画布模块）。
+private struct WidgetChristmasTreeBadge: View {
+    var body: some View {
+        ZStack {
+            Canvas { graphics, size in
+                let w = size.width
+                let h = size.height
+                let cx = w * 0.5
+                graphics.fill(
+                    Path(roundedRect: CGRect(x: cx - w * 0.08, y: h * 0.78, width: w * 0.16, height: h * 0.18), cornerRadius: 1),
+                    with: .color(Color(red: 0.45, green: 0.25, blue: 0.15))
+                )
+                for (top, bot, hw) in [(0.16, 0.42, 0.23), (0.32, 0.62, 0.34), (0.50, 0.80, 0.44)] as [(CGFloat, CGFloat, CGFloat)] {
+                    var path = Path()
+                    path.move(to: CGPoint(x: cx, y: h * top))
+                    path.addLine(to: CGPoint(x: cx + w * hw, y: h * bot))
+                    path.addLine(to: CGPoint(x: cx - w * hw, y: h * bot))
+                    path.closeSubpath()
+                    graphics.fill(path, with: .color(Color(red: 0.13, green: 0.56, blue: 0.34)))
+                }
+                graphics.fill(
+                    Path(ellipseIn: CGRect(x: cx - w * 0.11, y: h * 0.04, width: w * 0.22, height: h * 0.22)),
+                    with: .color(Color(red: 0.99, green: 0.84, blue: 0.38))
+                )
+                for (dx, dy, c) in [(-0.14, 0.48, Color(red: 0.94, green: 0.28, blue: 0.33)),
+                                    (0.14, 0.68, Color(red: 0.98, green: 0.82, blue: 0.40))] as [(CGFloat, CGFloat, Color)] {
+                    graphics.fill(
+                        Path(ellipseIn: CGRect(x: cx + w * dx - 1.3, y: h * dy - 1.3, width: 2.6, height: 2.6)),
+                        with: .color(c)
+                    )
+                }
+            }
+        }
+        .frame(width: 15, height: 18)
     }
 }

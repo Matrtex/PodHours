@@ -9,7 +9,7 @@
     <a href="../BUILD.md"><img alt="Все платформы" src="https://img.shields.io/badge/Платформы-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="../../LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/Лицензия-MIT-525E6A?style=flat-square"></a>
+    <a href="../../LICENSE"><img alt="Некоммерческая лицензия" src="https://img.shields.io/badge/Лицензия-Только_некоммерческое_использование-B45309?style=flat-square"></a>
   </p>
 
   <p>
@@ -144,7 +144,7 @@ open PodsStats.xcodeproj
 | `ZIPFoundation` / `llama.cpp` | Распаковка архивов и локальный инференс на устройствах Apple | См. [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | Кроссплатформенная оболочка и иконки интерфейса | См. [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 
-Оригинальный код и доработки этого репозитория распространяются по [лицензии MIT](../../LICENSE). Товарные знаки и справочные изображения устройств принадлежат их правообладателям; статистика носит информационный характер и не заменяет медицинскую консультацию.
+Оригинальный код и доработки этого репозитория распространяются по [Некоммерческой лицензии](../../LICENSE) (**любое коммерческое использование строго запрещено**; только для личного изучения и некоммерческого применения). Товарные знаки и справочные изображения устройств принадлежат их правообладателям; статистика носит информационный характер и не заменяет медицинскую консультацию.
 
 ---
 

@@ -11,7 +11,7 @@
     <a href="../BUILD.md"><img alt="جميع المنصات" src="https://img.shields.io/badge/المنصات-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="../../LICENSE"><img alt="رخصة MIT" src="https://img.shields.io/badge/الترخيص-MIT-525E6A?style=flat-square"></a>
+    <a href="../../LICENSE"><img alt="رخصة غير تجارية" src="https://img.shields.io/badge/الترخيص-غير_تجاري_فقط-B45309?style=flat-square"></a>
   </p>
 
   <p dir="ltr">
@@ -150,7 +150,7 @@ open PodsStats.xcodeproj
 | `ZIPFoundation` / `llama.cpp` | فك ضغط الملفات والاستدلال المحلي على أجهزة Apple | انظر [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | بيئة سطح المكتب والأندرويد وأيقونات الواجهة | انظر [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 
-الشفرة الأصلية والتعديلات في هذا المستودع منشورة تحت [رخصة MIT](../../LICENSE). جميع العلامات التجارية وصور الأجهزة المرجعية مملوكة لأصحابها؛ والإحصاءات استرشادية فقط ولا تُعد استشارة طبية.
+الشفرة الأصلية والتعديلات في هذا المستودع خاضعة [للرخصة غير التجارية](../../LICENSE) (**يُحظر تمامًا أي استخدام تجاري بأي شكل كان**؛ للاستخدام الشخصي والبحثي فقط). جميع العلامات التجارية وصور الأجهزة المرجعية مملوكة لأصحابها؛ والإحصاءات استرشادية فقط ولا تُعد استشارة طبية.
 
 ---
 

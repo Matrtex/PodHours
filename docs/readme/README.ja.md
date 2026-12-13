@@ -9,7 +9,7 @@
     <a href="../BUILD.md"><img alt="対応プラットフォーム" src="https://img.shields.io/badge/対応環境-Apple_·_Android_·_デスクトップ_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="../../LICENSE"><img alt="MIT ライセンス" src="https://img.shields.io/badge/ライセンス-MIT-525E6A?style=flat-square"></a>
+    <a href="../../LICENSE"><img alt="非商用ライセンス" src="https://img.shields.io/badge/ライセンス-商用利用一切禁止-B45309?style=flat-square"></a>
   </p>
 
   <p>
@@ -144,7 +144,7 @@ open PodsStats.xcodeproj
 | `ZIPFoundation` / `llama.cpp` | Apple 端での解凍処理とローカル推論 | [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) を参照 |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | デスクトップ・Android 基盤とアイコン | [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) を参照 |
 
-オリジナルコードおよび改変部分は [MIT ライセンス](../../LICENSE) のもとで公開されています。各社の商標および製品外観参考画像の権利は各メーカーに帰属します。集計データは参考情報であり、医療上の診断を目的とするものではありません。
+オリジナルコードおよび改変部分は [非商用ライセンス（Non-Commercial License）](../../LICENSE) のもとで公開されており、**いかなる形態の商用利用も一切禁止**されています（個人の学習・研究・非営利利用のみ許可）。各社の商標および製品外観参考画像の権利は各メーカーに帰属します。集計データは参考情報であり、医療上の診断を目的とするものではありません。
 
 ---
 

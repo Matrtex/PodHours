@@ -9,7 +9,7 @@
     <a href="docs/BUILD.md"><img alt="全平台" src="https://img.shields.io/badge/全平台-Apple_·_Android_·_桌面_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/MIT-开源协议-525E6A?style=flat-square"></a>
+    <a href="LICENSE"><img alt="非商业使用协议 · 禁止商用" src="https://img.shields.io/badge/许可协议-严禁任何形式商用-B45309?style=flat-square"></a>
   </p>
 
   <p>
@@ -144,7 +144,7 @@ open PodsStats.xcodeproj
 | `ZIPFoundation` / `llama.cpp` | Apple 端压缩包解压与本地模型推理 | 详见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | 跨平台封装与界面图标 | 详见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) |
 
-本项目原创与修改部分以 [MIT 许可证](LICENSE) 开源；各品牌商标与公开产品图归原厂商所有，统计数据仅供参考且不构成医疗建议。
+本项目原创与修改部分遵循 [非商业使用协议](LICENSE) 发布（**严禁任何形式的商用**，仅限个人学习、研究与非营利自用）；各品牌商标与公开产品图归原厂商所有，统计数据仅供参考且不构成医疗建议。
 
 ---
 

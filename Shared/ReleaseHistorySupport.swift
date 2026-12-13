@@ -259,44 +259,44 @@ private enum BuiltInReleaseCatalog {
     }
 
     private static let title310: [String: String] = [
-        "zh-Hans": "全端圣诞夜主题、非重复冬日积雪视觉与无障碍全面完善",
-        "zh-Hant": "全端聖誕夜主題、非重複冬日積雪視覺與無障礙全面完善",
-        "en": "Cross-platform Christmas Eve theme, non-repetitive snowcaps & full Accessibility",
-        "ja": "全端末クリスマスナイトテーマ、非反復の積雪演出とアクセシビリティ強化",
-        "ko": "전 플랫폼 크리스마스 이브 테마, 비반복 적설 디테일 및 접근성 전면 강화",
-        "fr": "Thème Nuit de Noël multiplateforme, calottes de neige uniques et accessibilité renforcée",
-        "de": "Weihnachtsnacht-Theme für alle Plattformen, abwechslungsreiche Schneehauben & Barrierefreiheit",
-        "es": "Tema Nochebuena multiplataforma, nieve única y accesibilidad integral",
-        "pt-BR": "Tema Noite de Natal multiplataforma, neve variada e acessibilidade completa",
-        "ru": "Рождественская тема на всех платформах, уникальные сугробы и полная доступность",
-        "ar": "سمة ليلة عيد الميلاد عبر المنصات وتيجان ثلجية غير مكررة ودعم إمكانية الوصول",
+        "zh-Hans": "全球 15 大节日自动切换、圣诞树重制与非商用协议升级",
+        "zh-Hant": "全球 15 大節日自動切換、聖誕樹重製與非商用協議升級",
+        "en": "15 Global Festivals auto-switching, Christmas tree, Non-Commercial License & Accessibility",
+        "ja": "世界15大祝日自動切替・クリスマスツリー刷新・非商用ライセンス改定＆A11y強化",
+        "ko": "세계 15대 명절 자동 전환, 크리스마스 트리, 비상업 라이선스 개편 및 접근성",
+        "fr": "15 fêtes mondiales automatiques, sapin interactif, licence non commerciale & accessibilité",
+        "de": "15 Festtage automatisch, interaktiver Weihnachtsbaum, nicht-kommerzielle Lizenz & A11y",
+        "es": "15 festivales globales automáticos, árbol interactivo, licencia no comercial y accesibilidad",
+        "pt-BR": "15 festivais globais automáticos, árvore interativa, licença não comercial e acessibilidade",
+        "ru": "Автосмена 15 праздников, интерактивная ёлка, некоммерческая лицензия и доступность",
+        "ar": "تبديل تلقائي لـ15 مناسبة عالمية، شجرة الميلاد، ترخيص غير تجاري وإمكانية الوصول",
     ]
 
     private static let bullets310: [String: [String]] = [
         "zh-Hans": [
-            "全端「圣诞夜」节日配色：支持 iOS、iPadOS、macOS、visionOS、watchOS、桌面小组件、实时活动及 Web/Android，呈现松林暗夜质感、绯红对比主按钮（WCAG AA 6.26:1）与香槟金高光。",
-            "冬日积雪与底雪重塑：移除内嵌控件上的积雪，仅在外层卡片与弹窗上点缀差异化非重复雪帽，并将页面底雪重构为单层边角微融渐隐效果。",
-            "全端无障碍完善：Apple 全端强化 VoiceOver 标签/特征/心情日历语义化朗读及高对比度适配；Web 与 Android/Wear OS 补全键盘导览、焦点回落、48dp 触控区与实时播报。",
+            "全球 15 大特殊节日与按日期自动切换：包含圣诞夜、元旦、冬日星夜、春节、情人/七夕、元宵、圣帕特里克、樱花季、复活节、音乐日、端午、中秋、万圣、感恩与开斋·星月夜；支持二级折叠菜单、公历/农历/伊斯兰历离线识别与非冰雪节日专属动效。",
+            "圣诞夜浓厚重制与立体圣诞树：强化松林夜色、绯红（WCAG AA 6.26:1）与香槟金质感，并在今日首页、Mac/Vision、Apple Watch、桌面小组件与海报模板引入可互动亮灯的四层覆雪冷杉圣诞树。",
+            "许可修订、积雪精修与全端无障碍：项目协议变更为严禁任何形式商用的非商业协议；延续外层卡片非重复雪帽、单层底雪及完整 VoiceOver / 键盘 / 高对比无障碍支持。",
         ],
         "zh-Hant": [
-            "全端「聖誕夜」節日主題：支援 iPhone、iPad、Mac、Vision Pro、Apple Watch 與小工具、即時動態及網頁端，提供高對比配色與香檳金點綴。",
-            "積雪視覺重塑：僅於外層卡片與視窗呈現非重複雪帽，大幅簡化底部積雪為自然單層。",
-            "無障礙強化：最佳化 VoiceOver 語意讀屏、心情日曆描述及系統高對比模式支援。",
+            "全球 15 大節日與自動切換：涵蓋聖誕、春節、中秋、櫻花與萬聖等 15 套獨立風格；支援離線歷法自動亮燈、二級摺疊選單與差異化節日粒子。",
+            "聖誕夜重製與互動聖誕樹：深化松林暗夜紅金配色，並於首頁、Mac/Vision、Apple Watch、小工具與海報模板實作立體聖誕樹。",
+            "協議修訂與無障礙強化：正式改採禁止任何形式商用的非商業使用協議；維持非重複雪帽、單層底雪與 VoiceOver 語意及高對比支援。",
         ],
         "en": [
-            "Cross-platform Christmas Eve theme across iPhone, iPad, Mac, Vision Pro, Apple Watch, Widgets, Live Activities, Android, Wear OS & Web with pine-night surfaces, WCAG AA crimson accents and champagne gold highlights.",
-            "Refined snow overlays: removed inner field snowcaps in favor of non-repetitive outer-card caps and a calm single-layer ground snow transition.",
-            "Accessibility overhaul: enhanced VoiceOver labels, mood calendar descriptions & high-contrast card borders on Apple devices alongside full keyboard navigation & 48dp touch targets on Web/Android.",
+            "15 Global Festivals & Auto-Calendar Switching: unique palettes, ornaments & particle canvases across 15 cultural holidays with a collapsible picker submenu and offline Gregorian, Chinese Lunar, Islamic Umm al-Qura & Easter detection.",
+            "Revamped Christmas Eve & Interactive Tree: deeper pine-night, WCAG AA crimson & champagne gold colors paired with multi-tier snow-covered Christmas trees on Today, Mac/Vision, Apple Watch, Widgets & share posters.",
+            "Non-Commercial License & A11y overhaul: updated project license to prohibit commercial use of any kind while keeping distinct outer-card snowcaps, calm ground snow, VoiceOver labels & high-contrast borders.",
         ],
         "ja": [
-            "全端末「クリスマスナイト」テーマ：iPhone、iPad、Mac、Vision Pro、Apple Watch、ウィジェットや Web に対応。",
-            "冬エフェクト調整：外枠カードのみに非反復の雪キャップを配置し、画面下部の積雪を落ち着いた単層デザインへ刷新。",
-            "アクセシビリティ強化：VoiceOver の読み上げ精度向上と高コントラスト表示への最適化を実施。",
+            "世界15大祝日の自動切替：太陽暦・旧暦・ヒジュラ暦から自動認識し、折り畳みメニューと祝日別の固有演出を搭載。",
+            "クリスマス仕様強化＆立体ツリー：松林グリーン×クリムゾン×ゴールドへ刷新し、ホーム・Mac・Watch・ウィジェット・ポスターにクリスマスツリーを実装。",
+            "非商用ライセンス改定＆A11y強化：一切の商用利用を禁止するライセンスへ改定し、非反復積雪と VoiceOver / 高コントラスト最適化を収録。",
         ],
         "ko": [
-            "전 플랫폼 「크리스마스 이브」 테마: Apple 전 제품군과 위젯, 실시간 현황, 웹 및 Android에 축제 색상 팔레트 적용.",
-            "눈꽃/적설 개선: 외부 카드와 팝업에만 서로 다른 눈 모자를 배치하고 하단 눈을 단층으로 정돈했습니다.",
-            "접근성 강화: VoiceOver 라벨·기분 캘린더 설명 및 고대비 모드 대응을 대폭 개선했습니다.",
+            "세계 15대 명절 자동 전환: 음력·이슬람력까지 오프라인 인식하며 접이식 메뉴와 명절별 고유 그래픽을 제공합니다.",
+            "크리스마스 이브 개편 & 트리: 짙은 소나무·크림슨·골드 팔레트와 인터랙티브 크리스마스 트리를 iOS·Mac·워치·위젯·포스터에 적용했습니다.",
+            "비상업 라이선스 전환 및 접근성 완비: 모든 상업적 이용을 금지하고 비반복 적설과 VoiceOver·고대비 지원을 한층 강화했습니다.",
         ],
     ]
 

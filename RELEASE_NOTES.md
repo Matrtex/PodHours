@@ -1,10 +1,11 @@
 ## PodsStats 3.1.0
 
-- **全端「圣诞夜」主题上线**：Web、Windows/Linux 桌面端、iPhone、iPad、Mac、Vision Pro、Apple Watch、桌面小组件、灵动岛与 Android / Wear OS 同步支持「圣诞夜」专属配色；配备松林暗夜底色、通过 WCAG AA（6.26:1）校验的绯红主按钮、香槟金高光、星芒彩灯雪花动效及专属分享海报模板。
+- **全球 15 大特殊节日系统、可折叠二级菜单与按日期自动切换**：新增圣诞夜、元旦跨年、冬日星夜、农历春节、情人节 / 七夕、元宵灯会、圣帕特里克节、樱花花见季、复活节 / 地球日、国际音乐日、端午节、中秋节、万圣夜、感恩节与开斋·星月夜共 15 套差异化节日主题；内建公历、农历（含除夕/闰月排除）、伊斯兰乌姆库拉历及复活节离线算法，支持「按节日日期自动切换」开关与可折叠二级菜单收纳，非冰雪节日自动卸除飘雪并切换为各自独立动态特效（天灯、烟花、花瓣、音符、落枫、孔明灯、蝙蝠星月等）。
+- **圣诞夜浓厚氛围重构与全端圣诞树上线**：将圣诞夜深化为深邃松林夜色、高对比绯红（WCAG AA 6.26:1）与香槟暖金配色；新增四层覆雪冷杉圣诞树（含树顶星、礼盒与点击切灯互动）、彩灯挂串、徽标圣诞帽及互动水晶球角标，覆盖网页、Windows/Linux 桌面端、iPhone、iPad、Mac、Vision Pro、Apple Watch、桌面小组件、灵动岛、海报模板及 Android / Wear OS。
+- **许可协议变更为非商业用途（严禁任何形式商用）**：将项目本体重构与原创代码由 MIT 变更为自定义 **PodHours Non-Commercial License**，明令禁止任何直接或间接商用、收费分发、广告变现、商业 SaaS 部署或闭源商业捆绑，同步更新 11 语 README、桌面端元数据、网页与 Apple 33 语声明页（内置第三方库仍遵守各自原始许可证）。
 - **冬日积雪与底雪精细调优**：去除内嵌输入框、下拉框等子控件的顶沿积雪，仅保留外层卡片与弹窗上的 10 款差异化不重复雪帽样式；页面底部积雪精简为低存在感单层边角微融渐隐层，消除海浪式多层堆叠视觉疲劳。
-- **跨平台无障碍（Accessibility）全面完善**：Web 端新增 `aria-activedescendant` 组合框键盘全览（支持 Home/End/上下键）、弹窗关闭焦点回落、折叠区 `aria-expanded` 同步、`#a11y-announcer` 实时状态播报以及 `prefers-reduced-transparency`、`prefers-contrast: more`、`forced-colors: active` 媒体查询适配；Apple 全端增强 VoiceOver 标签/特征、心情日历文字化描述及高对比度边界；Android 与 Wear OS 补充标题语义、48dp 最小触控热区及实时播报。
-- **Clean URL 规范路由与静态内容哈希防撕裂**：网页端启用 `/catalog`、`/tools`、`/leaderboard`、`/report` 规范路径，静态资源自动注入内容哈希前缀并保持条件请求缓存。
-- **全端基础能力汇总**：延续 3.0.0 架构，完整集成 120Hz 高刷新率可调开关、发热与性能降频、Apple 隐私清单（`PrivacyInfo.xcprivacy`）、全端开源许可声明、1,777 款设备与 53 张高清透明实物图（含 110 款官方详尽参数）、离线多语言更新日志、GitHub Issue 一键反馈及诊断日志中心。
+- **跨平台无障碍（Accessibility）与 Clean URL 完善**：Web 端新增 `aria-activedescendant` 键盘全览、弹窗焦点回落、折叠区 `aria-expanded` 同步与实时播报及高对比/低透明适配；Apple、Android 与 Wear OS 增强 VoiceOver/TalkBack、标题语义与 48dp 触控热区；启用 `/catalog`、`/tools`、`/leaderboard`、`/report` 规范路径与静态内容哈希。
+- **全端基础能力汇总**：延续 3.0.0 架构，完整集成 120Hz 高刷新率可调开关、发热与性能降频、Apple 隐私清单（`PrivacyInfo.xcprivacy`）、全端开源组件与非商用许可声明、1,777 款设备与 53 张高清透明实物图（含 110 款官方详尽参数）、离线多语言更新日志、GitHub Issue 一键反馈及诊断日志中心。
 
 ## PodsStats 3.0.0
 

@@ -64,6 +64,7 @@ struct SettingsBackup: Codable {
     let winterSnowfall: Bool?
     let winterFrost: Bool?
     let winterSnowCap: Bool?
+    let autoHolidayTheme: Bool?
     let devices: DeviceSettings
 
     @MainActor
@@ -88,6 +89,7 @@ struct SettingsBackup: Codable {
         winterSnowfall = winterScene
         winterFrost = defaults.object(forKey: WinterPreferences.frostKey) as? Bool ?? legacyScene
         winterSnowCap = defaults.object(forKey: WinterPreferences.snowCapKey) as? Bool ?? legacyScene
+        autoHolidayTheme = defaults.object(forKey: ThemeChoice.autoHolidayKey) as? Bool ?? true
         devices = preferences.exportDeviceSettings()
     }
 
@@ -127,6 +129,7 @@ struct SettingsBackup: Codable {
         defaults.set(winterFrost ?? winterScene, forKey: WinterPreferences.frostKey)
         defaults.set(winterSnowCap ?? winterScene, forKey: WinterPreferences.snowCapKey)
         if let winterTilt { defaults.set(winterTilt, forKey: WinterPreferences.tiltKey) }
+        if let autoHolidayTheme { preferences.autoHolidayTheme = autoHolidayTheme }
         defaults.set(countedGap, forKey: "preferences.countedGap")
         defaults.set(healthHistoryDays, forKey: "preferences.healthHistoryDays")
         preferences.restoreDeviceSettings(devices)

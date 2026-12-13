@@ -166,13 +166,14 @@ struct ListeningThemePicker: View {
                         .foregroundStyle(ListeningTheme.text)
                     Spacer(minLength: 12)
                     HStack(spacing: 6) {
-                        let colors = selection.previewColors
+                        let effective = selection.resolvedEffective
+                        let colors = effective.previewColors
                         Circle()
                             .fill(LinearGradient(colors: [colors.0, colors.1],
                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
                             .frame(width: 14, height: 14)
                             .overlay { Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 0.7) }
-                        Text(selection.title)
+                        Text(effective.title)
                             .lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.caption2.weight(.semibold))

@@ -43,14 +43,14 @@ private struct ListeningWidgetView: View {
                     .foregroundStyle(Color(red: 0.98, green: 0.97, blue: 0.95))
                     .containerBackground(for: .widget) {
                         ZStack {
-                            LinearGradient(
-                                colors: [Color(red: 0.06, green: 0.14, blue: 0.10), Color(red: 0.14, green: 0.05, blue: 0.07)],
-                                startPoint: .topLeading, endPoint: .bottomTrailing
-                            )
-                            RadialGradient(
-                                colors: [Color(red: 0.97, green: 0.79, blue: 0.43).opacity(0.24), .clear],
-                                center: .topTrailing, startRadius: 4, endRadius: 120
-                            )
+                        LinearGradient(
+                            colors: [Color(red: 0.03, green: 0.13, blue: 0.08), Color(red: 0.17, green: 0.04, blue: 0.07)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        )
+                        RadialGradient(
+                            colors: [Color(red: 0.97, green: 0.79, blue: 0.43).opacity(0.28), .clear],
+                            center: .topTrailing, startRadius: 4, endRadius: 120
+                        )
                         }
                     }
             } else {

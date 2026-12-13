@@ -10,10 +10,10 @@ struct LicensesView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 sectionHeader("PodsStats / PodHours 许可范围", symbol: "checkmark.seal", tint: ListeningTheme.mint)
-                Text(L10n.text("本项目原创重构与新增代码基于 MIT License 开源（Copyright © 2026 Matrtex），并基于 erdong97/podhours-local 持续重构扩展；内置或打包的第三方开源组件沿用其各自授权协议。"))
+                Text(L10n.text("本项目原创重构与新增代码基于非商业使用协议（Non-Commercial License）发布（Copyright © 2026 Matrtex），严禁任何形式的商业用途，仅限个人学习、研究与非营利自用。基于 erdong97/podhours-local 持续重构扩展；内置第三方开源组件沿用各自原始许可协议。"))
                     .font(.subheadline)
                     .foregroundStyle(ListeningTheme.secondary)
-                if let url = URL(string: "https://github.com/Matrtex/PodHours/blob/main/THIRD_PARTY_LICENSES.md") {
+                if let url = URL(string: "https://github.com/Matrtex/PodHours/blob/main/LICENSE") {
                     Button {
                         openURL(url)
                     } label: {

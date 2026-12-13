@@ -9,7 +9,7 @@
     <a href="../BUILD.md"><img alt="전체 플랫폼 지원" src="https://img.shields.io/badge/플랫폼-Apple_·_Android_·_데스크톱_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-    <a href="../../LICENSE"><img alt="MIT 라이선스" src="https://img.shields.io/badge/라이선스-MIT-525E6A?style=flat-square"></a>
+    <a href="../../LICENSE"><img alt="비상업적 라이선스" src="https://img.shields.io/badge/라이선스-모든_상업적_이용_금지-B45309?style=flat-square"></a>
   </p>
 
   <p>
@@ -144,7 +144,7 @@ open PodsStats.xcodeproj
 | `ZIPFoundation` / `llama.cpp` | Apple 기기 내 압축 해제 및 로컬 모델 추론 | [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) 참고 |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | 크로스 플랫폼 셸 및 UI 아이콘 | [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) 참고 |
 
-본 저장소의 오리지널 코드 및 수정 사항은 [MIT 라이선스](../../LICENSE)로 배포됩니다. 각 브랜드 상표와 제품 참고 이미지의 권리는 원 제조사에 있으며, 통계 수치는 참고용으로 의료적 조언을 대체하지 않습니다.
+본 저장소의 오리지널 코드 및 수정 사항은 [비상업적 라이선스(Non-Commercial License)](../../LICENSE)로 배포되며 **어떠한 형태의 상업적 이용도 엄격히 금지**됩니다(개인 학습·연구·비영리 목적에 한함). 각 브랜드 상표와 제품 참고 이미지의 권리는 원 제조사에 있으며, 통계 수치는 참고용으로 의료적 조언을 대체하지 않습니다.
 
 ---
 

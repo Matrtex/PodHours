@@ -15,6 +15,7 @@ struct PlatformReportView: View {
     @State private var customEnd: Date
     @State private var filteredReport: FilteredReport?
     @AppStorage("preferences.theme") private var selectedThemeRaw = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
@@ -75,13 +76,21 @@ struct PlatformReportView: View {
         let report = filtered?.device
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(device.id.isEmpty ? L10n.text("全部耳机") : device.displayName)
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .accessibilityAddTraits(.isHeader)
-                    if let first = report?.first, let last = report?.last {
-                        Text("\(displayDate(first)) – \(displayDate(last))")
-                            .foregroundStyle(.secondary)
+                HStack(alignment: .center, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(device.id.isEmpty ? L10n.text("全部耳机") : device.displayName)
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                            .accessibilityAddTraits(.isHeader)
+                        if let first = report?.first, let last = report?.last {
+                            Text("\(displayDate(first)) – \(displayDate(last))")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    let _ = autoHolidayTheme
+                    let effectiveHeaderTheme = (ThemeChoice(rawValue: selectedThemeRaw) ?? .system).resolvedEffective
+                    if effectiveHeaderTheme.isFestival {
+                        FestivalOrnamentView(theme: effectiveHeaderTheme, height: 68)
                     }
                 }
 
@@ -140,29 +149,33 @@ struct PlatformReportView: View {
             .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.84), value: period)
         }
         .background {
-            let activeTheme = ThemeChoice(rawValue: selectedThemeRaw) ?? .system
+            let _ = autoHolidayTheme
+            let activeTheme = (ThemeChoice(rawValue: selectedThemeRaw) ?? .system).resolvedEffective
             let palette = activeTheme.palette
             let accent = Color.adaptive(light: palette.lightAccent, dark: palette.darkAccent)
             let bg = Color.adaptive(light: palette.lightBg, dark: palette.darkBg)
-            let isChristmas = activeTheme == .christmas
+            let isFest = activeTheme.isFestival
+            let secondaryGlow = isFest ? activeTheme.festivalSecondaryGlow : Color.blue
             ZStack {
                 bg
-                RadialGradient(colors: [accent.opacity(colorScheme == .dark ? (isChristmas ? 0.22 : 0.18) : 0.12), .clear],
-                               center: .topTrailing, startRadius: 10, endRadius: 500)
-                RadialGradient(colors: [(isChristmas ? Color(hex: 0x2eb872) : Color.blue).opacity(colorScheme == .dark ? (isChristmas ? 0.20 : 0.12) : 0.08), .clear],
-                               center: .bottomLeading, startRadius: 10, endRadius: 460)
-                if isChristmas {
-                    RadialGradient(colors: [Color(hex: 0xf7c96e).opacity(0.14), .clear],
-                                   center: UnitPoint(x: 0.45, y: 0.18), startRadius: 10, endRadius: 380)
+                RadialGradient(colors: [accent.opacity(colorScheme == .dark ? (isFest ? 0.24 : 0.18) : 0.14), .clear],
+                               center: .topTrailing, startRadius: 10, endRadius: 520)
+                RadialGradient(colors: [secondaryGlow.opacity(colorScheme == .dark ? (isFest ? 0.22 : 0.12) : 0.10), .clear],
+                               center: .bottomLeading, startRadius: 10, endRadius: 480)
+                if isFest {
+                    let midGlow = activeTheme.previewColors.1
+                    RadialGradient(colors: [midGlow.opacity(0.16), .clear],
+                                   center: UnitPoint(x: 0.45, y: 0.18), startRadius: 10, endRadius: 400)
                 }
-                if winterSnowfall {
+                if winterSnowfall || isFest {
                     WinterSnowfallCanvas(horizonBottomOffset: 54)
                 }
             }
             .ignoresSafeArea()
         }
         .tint({
-            let palette = (ThemeChoice(rawValue: selectedThemeRaw) ?? .system).palette
+            let _ = autoHolidayTheme
+            let palette = (ThemeChoice(rawValue: selectedThemeRaw) ?? .system).resolvedEffective.palette
             return Color.adaptive(light: palette.lightAccent, dark: palette.darkAccent)
         }())
         .toolbar {

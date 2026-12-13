@@ -41,6 +41,7 @@ struct TodayView: View {
     @State private var lastMemoryKey: String?
     @AppStorage("preferences.dailyOrder") private var order = ""
     @AppStorage("preferences.dailyHidden") private var hidden = ""
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var preferences: Preferences
 
@@ -86,8 +87,15 @@ struct TodayView: View {
             ListeningPage(onRefresh: onRefresh, wallpaper: .today,
                           loadingMessage: hasLoaded ? nil : L10n.text("正在读取健康数据…")) {
                 ListeningHeading(title: isAnchorDay ? anchorTitle : L10n.text("当日概览")) {
-                    if #available(iOS 16.2, *), isToday {
-                        ListeningLiveActivityButton()
+                    let _ = autoHolidayTheme
+                    let effectiveTheme = preferences.theme.resolvedEffective
+                    HStack(spacing: 10) {
+                        if effectiveTheme.isFestival && !preferences.minimalEffects {
+                            FestivalOrnamentView(theme: effectiveTheme, height: 54)
+                        }
+                        if #available(iOS 16.2, *), isToday {
+                            ListeningLiveActivityButton()
+                        }
                     }
                 }
                 if let combined, let library {

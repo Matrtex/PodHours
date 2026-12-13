@@ -99,7 +99,7 @@ struct ContentView: View {
         let devices = data?.devices ?? []
         let anchor = source == .imported ? (data?.observedAt ?? currentDay) : max(currentDay, Date())
         listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
-            .id("\(preferences.theme.rawValue)|\(preferences.language)|\(preferences.uiStyle.rawValue)")
+            .id("\(preferences.theme.rawValue)|\(preferences.autoHolidayTheme)|\(preferences.theme.resolvedEffective.rawValue)|\(preferences.language)|\(preferences.uiStyle.rawValue)")
             .focusedSceneValue(\.listeningTab, $tab)
             .tint(ListeningTheme.accent)
             .background { ListeningBackdrop(page: currentWallpaperPage).ignoresSafeArea() }

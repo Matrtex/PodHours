@@ -26,6 +26,7 @@
   <title>PodHours · 耳机聆听报告</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/holidays.css">
   <link rel="stylesheet" href="/assets/winter-theme.css">
   <link rel="stylesheet" href="/assets/modals-diagnostics.css">
   <link rel="stylesheet" href="/assets/headphone-tools.css">
@@ -41,7 +42,14 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="PodHours 首页">
-        <span class="brand-mark"><img src="/assets/favicon.svg" width="28" height="28" alt=""></span>
+        <span class="brand-mark">
+          <svg class="brand-santa-hat" aria-hidden="true" viewBox="0 0 28 24" fill="none">
+            <path d="M5 17 C6 8 13 3 21 6 C23 7 24 10 22 12 C18 11 16 14 17 17 Z" fill="#c92030"/>
+            <rect x="3" y="16" width="17" height="4.5" rx="2.2" fill="#fcfaf4"/>
+            <circle cx="23.5" cy="12" r="2.8" fill="#fcfaf4"/>
+          </svg>
+          <img src="/assets/favicon.svg" width="28" height="28" alt="">
+        </span>
         <span class="brand-name">PodHours</span>
       </a>
       <nav class="site-nav" aria-label="主要导航">
@@ -86,7 +94,6 @@
             </div>
             <div class="menu-list theme-grid" id="theme-list">
               <button type="button" data-theme-choice="system" data-search-tags="system auto follow device 跟随设备 自动 默认" aria-pressed="true"><i aria-hidden="true"></i><span>跟随设备</span></button>
-              <button type="button" data-theme-choice="christmas" data-search-tags="christmas holiday xmas red gold green festive 圣诞 圣诞夜 圣诞节 节日" aria-pressed="false"><i aria-hidden="true"></i><span>圣诞夜</span></button>
               <button type="button" data-theme-choice="white" data-search-tags="white light aurora 极光白 浅色 白色 亮" aria-pressed="false"><i aria-hidden="true"></i><span>极光白</span></button>
               <button type="button" data-theme-choice="frost" data-search-tags="frost ice blue light glacier 冰川蓝 浅色 雪 蓝" aria-pressed="false"><i aria-hidden="true"></i><span>冰川蓝</span></button>
               <button type="button" data-theme-choice="sakura" data-search-tags="sakura pink rose light 樱花雾 浅色 粉色" aria-pressed="false"><i aria-hidden="true"></i><span>樱花雾</span></button>
@@ -100,6 +107,41 @@
               <button type="button" data-theme-choice="amber" data-search-tags="amber gold warm dark 琥珀金 深色 金色 橙" aria-pressed="false"><i aria-hidden="true"></i><span>琥珀金</span></button>
               <button type="button" data-theme-choice="rose" data-search-tags="rose burgundy pink dark 玫瑰夜 深色 玫红 粉色 粉" aria-pressed="false"><i aria-hidden="true"></i><span>玫瑰夜</span></button>
             </div>
+            <details class="winter-collapse holiday-collapse" id="holiday-collapse">
+              <summary class="winter-section-head" aria-expanded="false" aria-controls="holiday-panel">
+                <span class="winter-section-title">
+                  <svg class="winter-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  <span>全球节日主题</span>
+                </span>
+                <span id="holiday-auto-chip" class="holiday-badge-chip" hidden></span>
+              </summary>
+              <div class="holiday-panel" id="holiday-panel">
+                <div class="winter-toggles">
+                  <button type="button" id="auto-holiday-toggle" class="winter-toggle" aria-pressed="true">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+                    <span>按节日日期自动切换</span>
+                    <em class="winter-switch-dot" aria-hidden="true"></em>
+                  </button>
+                </div>
+                <div class="menu-list theme-grid holiday-grid" id="holiday-list">
+                  <button type="button" data-theme-choice="christmas" data-search-tags="christmas holiday xmas tree 圣诞 圣诞夜 圣诞节 圣诞树" aria-pressed="false"><i aria-hidden="true"></i><span>圣诞夜</span></button>
+                  <button type="button" data-theme-choice="newyear" data-search-tags="new year eve fireworks countdown 元旦 跨年 新年" aria-pressed="false"><i aria-hidden="true"></i><span>元旦跨年</span></button>
+                  <button type="button" data-theme-choice="orthodox" data-search-tags="orthodox christmas winter star 东正圣诞 冬日星夜 东欧" aria-pressed="false"><i aria-hidden="true"></i><span>冬日星夜</span></button>
+                  <button type="button" data-theme-choice="spring" data-search-tags="spring festival lunar new year 春节 农历新年 除夕 新年 红灯笼" aria-pressed="false"><i aria-hidden="true"></i><span>农历春节</span></button>
+                  <button type="button" data-theme-choice="valentine" data-search-tags="valentine qixi romance love heart rose 情人节 七夕 浪漫" aria-pressed="false"><i aria-hidden="true"></i><span>情人节 / 七夕</span></button>
+                  <button type="button" data-theme-choice="lantern" data-search-tags="lantern festival yuanxiao 元宵灯会 元宵节 汤圆 花灯" aria-pressed="false"><i aria-hidden="true"></i><span>元宵灯会</span></button>
+                  <button type="button" data-theme-choice="stpatrick" data-search-tags="st patrick ireland clover shamrock 圣帕特里克节 绿叶 爱尔兰" aria-pressed="false"><i aria-hidden="true"></i><span>圣帕特里克节</span></button>
+                  <button type="button" data-theme-choice="sakurafest" data-search-tags="sakura hanami cherry blossom spring 樱花花见季 樱花节 日本" aria-pressed="false"><i aria-hidden="true"></i><span>樱花花见季</span></button>
+                  <button type="button" data-theme-choice="easter" data-search-tags="easter earth day egg spring 复活节 世界地球日 彩蛋" aria-pressed="false"><i aria-hidden="true"></i><span>复活节 / 地球日</span></button>
+                  <button type="button" data-theme-choice="musicday" data-search-tags="world music day fete musique 国际音乐日 音乐节" aria-pressed="false"><i aria-hidden="true"></i><span>国际音乐日</span></button>
+                  <button type="button" data-theme-choice="duanwu" data-search-tags="dragon boat duanwu zongzi 端午节 龙舟 粽子" aria-pressed="false"><i aria-hidden="true"></i><span>端午节</span></button>
+                  <button type="button" data-theme-choice="midautumn" data-search-tags="mid autumn mooncake chuseok 中秋节 赏月 玉兔 秋夕" aria-pressed="false"><i aria-hidden="true"></i><span>中秋节</span></button>
+                  <button type="button" data-theme-choice="halloween" data-search-tags="halloween pumpkin spooky october 万圣夜 万圣节 南瓜灯" aria-pressed="false"><i aria-hidden="true"></i><span>万圣夜</span></button>
+                  <button type="button" data-theme-choice="thanksgiving" data-search-tags="thanksgiving autumn maple harvest 感恩节 枫叶 金秋" aria-pressed="false"><i aria-hidden="true"></i><span>感恩节</span></button>
+                  <button type="button" data-theme-choice="eid" data-search-tags="eid mubarak fitr adha crescent star 开斋节 古尔邦节 星月夜" aria-pressed="false"><i aria-hidden="true"></i><span>开斋 · 星月夜</span></button>
+                </div>
+              </div>
+            </details>
             <p class="menu-empty" id="theme-empty" hidden>未找到匹配项</p>
             <div class="appearance-divider" role="separator"></div>
             <details class="winter-collapse" id="winter-collapse">
@@ -139,6 +181,27 @@
         </details>
       </div>
     </div>
+    <div class="christmas-garland" aria-hidden="true">
+      <svg aria-hidden="true" viewBox="0 0 1200 20" preserveAspectRatio="none" fill="none">
+        <path d="M0 3 Q75 11 150 3 T300 3 T450 3 T600 3 T750 3 T900 3 T1050 3 T1200 3" stroke="rgba(46,196,124,0.42)" stroke-width="1.6"/>
+        <circle class="xmas-bulb-a" cx="75" cy="9" r="3.4" fill="#e63946"/>
+        <circle class="xmas-bulb-b" cx="150" cy="5" r="3.2" fill="#ffd166"/>
+        <circle class="xmas-bulb-c" cx="225" cy="9" r="3.4" fill="#2ec47c"/>
+        <circle class="xmas-bulb-a" cx="300" cy="5" r="3.2" fill="#ffd166"/>
+        <circle class="xmas-bulb-b" cx="375" cy="9" r="3.4" fill="#e63946"/>
+        <circle class="xmas-bulb-c" cx="450" cy="5" r="3.2" fill="#7ce8d3"/>
+        <circle class="xmas-bulb-a" cx="525" cy="9" r="3.4" fill="#ffd166"/>
+        <circle class="xmas-bulb-b" cx="600" cy="5" r="3.2" fill="#e63946"/>
+        <circle class="xmas-bulb-c" cx="675" cy="9" r="3.4" fill="#ffd166"/>
+        <circle class="xmas-bulb-a" cx="750" cy="5" r="3.2" fill="#2ec47c"/>
+        <circle class="xmas-bulb-b" cx="825" cy="9" r="3.4" fill="#e63946"/>
+        <circle class="xmas-bulb-c" cx="900" cy="5" r="3.2" fill="#ffd166"/>
+        <circle class="xmas-bulb-a" cx="975" cy="9" r="3.4" fill="#7ce8d3"/>
+        <circle class="xmas-bulb-b" cx="1050" cy="5" r="3.2" fill="#ffd166"/>
+        <circle class="xmas-bulb-c" cx="1125" cy="9" r="3.4" fill="#e63946"/>
+      </svg>
+    </div>
+    <div id="festival-header-decor" class="festival-header-decor" aria-hidden="true"></div>
   </header>
 
   <main id="main" tabindex="-1">
@@ -166,7 +229,9 @@
               <span>原始健康数据仅在当前浏览器内处理</span>
             </p>
           </div>
-          <div class="import-hero-stage" aria-hidden="true"></div>
+          <div class="import-hero-stage" aria-hidden="true">
+            <div id="festival-hero-ornament" class="festival-hero-ornament"></div>
+          </div>
         </div>
 
         <div id="drop-zone" class="drop-zone glass-panel import-upload-card">
@@ -945,8 +1010,8 @@
     </header>
     <div class="diag-body licenses-body">
       <section class="license-card">
-        <h3>项目许可协议（MIT License）</h3>
-        <p class="muted">PodHours / PodsStats 原创重构及扩展部分依据 MIT License 开源（Copyright © 2026 Matrtex），并基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。</p>
+        <h3>项目许可协议（Non-Commercial · 禁止商用）</h3>
+        <p class="muted">PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。</p>
       </section>
       <section class="license-card">
         <h3>第三方开源组件许可</h3>
@@ -969,7 +1034,7 @@
       </section>
       <div class="diag-actions">
         <a class="button button-secondary button-small" href="https://github.com/Matrtex/PodHours/blob/main/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener noreferrer">查看完整许可证全文</a>
-        <a class="button button-primary button-small" href="https://github.com/Matrtex/PodHours/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 协议原文</a>
+        <a class="button button-primary button-small" href="https://github.com/Matrtex/PodHours/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">非商业协议全文</a>
       </div>
     </div>
   </dialog>
@@ -1004,6 +1069,7 @@
     </div>
   </dialog>
 
+  <button id="festival-fab" type="button" class="festival-fab" hidden aria-label="节日灯效"></button>
   <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <footer class="container site-footer">
     <div class="glass-panel footer-shell">
@@ -1048,7 +1114,7 @@
           <button id="open-feedback" type="button" class="button button-secondary button-small footer-diag-btn">意见反馈</button>
           <button id="open-diagnostics" type="button" class="button button-secondary button-small footer-diag-btn">诊断日志</button>
           <button id="open-licenses" type="button" class="button button-secondary button-small footer-diag-btn">许可与声明</button>
-          <span class="footer-license-tag">PodHours · Open Source (MIT)</span>
+          <span class="footer-license-tag">PodHours · Non-Commercial Only</span>
         </div>
       </div>
     </div>

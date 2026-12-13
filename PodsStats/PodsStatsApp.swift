@@ -22,7 +22,7 @@ struct PodsStatsApp: App {
                 .environmentObject(automaticBackup)
                 .environment(\.locale, Locale(identifier: preferences.language))
                 .environment(\.layoutDirection, L10n.isRightToLeft(preferences.language) ? .rightToLeft : .leftToRight)
-                .preferredColorScheme(preferences.theme.scheme ?? preferences.appearanceMode.resolvedScheme)
+                .preferredColorScheme(preferences.theme.resolvedEffective.scheme ?? preferences.appearanceMode.resolvedScheme)
                 .task(id: scenePhase) {
                     if scenePhase == .active {
                         DisplayFrameRateController.shared.apply(

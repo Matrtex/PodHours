@@ -1,6 +1,16 @@
 import { translate, localeEvent } from './locale.js';
+import {
+  detectHolidayTheme,
+  drawFestivalCanvas,
+  FESTIVAL_LABELS,
+  getFestivalParticleStyle,
+  isFestivalTheme,
+  isWintryFestival,
+  syncFestivalChrome,
+} from './holidays.js';
 
 const themeKey = 'podhours.web.theme';
+const autoHolidayKey = 'podhours.web.autoHoliday';
 const minimalKey = 'podhours.web.minimalEffects';
 const legacyWinterKey = 'podhours.web.winter';
 const winterKeys = {
@@ -11,6 +21,10 @@ const winterKeys = {
 const lightThemes = new Set(['white', 'frost', 'sakura', 'lavender', 'mint']);
 const appearanceMenu = document.getElementById('appearance-menu');
 const choices = [...appearanceMenu.querySelectorAll('button[data-theme-choice]')];
+const holidayCollapse = document.getElementById('holiday-collapse');
+const holidayCollapseSummary = holidayCollapse?.querySelector('summary');
+const holidayAutoChip = document.getElementById('holiday-auto-chip');
+const autoHolidayButton = document.getElementById('auto-holiday-toggle');
 const themeSearch = document.getElementById('theme-search');
 const themeEmpty = document.getElementById('theme-empty');
 const winterButtons = {
@@ -60,6 +74,8 @@ const rememberedTheme = readStorage(themeKey);
 let selectedTheme = choices.some((choice) => choice.dataset.themeChoice === rememberedTheme)
   ? rememberedTheme
   : 'system';
+const rememberedAutoHoliday = readStorage(autoHolidayKey);
+let autoHoliday = rememberedAutoHoliday === null ? true : rememberedAutoHoliday === 'true';
 const winterState = {
   snowfall: readWinterFlag(winterKeys.snowfall),
   frost: readWinterFlag(winterKeys.frost),
@@ -67,26 +83,80 @@ const winterState = {
 };
 let minimalEffects = readStorage(minimalKey) === 'true';
 
+const sparkBursts = [];
+
+function spawnFestivalBurst() {
+  if (minimalEffects || reducedMotion.matches) return;
+  const now = performance.now();
+  const originX = Math.max(40, window.innerWidth - 50);
+  const originY = Math.max(40, window.innerHeight - 60);
+  for (let i = 0; i < 16; i += 1) {
+    const angle = -Math.PI + (Math.PI * i) / 15 + (Math.random() - 0.5) * 0.25;
+    const speed = 75 + Math.random() * 115;
+    sparkBursts.push({
+      x: originX,
+      y: originY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 30,
+      born: now,
+      life: 900 + Math.random() * 450,
+      size: 2.2 + Math.random() * 2.4,
+      hue: i % 3 === 0 ? '255, 224, 130' : (i % 3 === 1 ? '255, 118, 128' : '255, 255, 255'),
+    });
+  }
+}
+
 function activeThemeName() {
-  return selectedTheme === 'system'
-    ? (deviceScheme.matches ? 'graphite' : 'white')
-    : selectedTheme;
+  if (selectedTheme !== 'system') return selectedTheme;
+  if (autoHoliday) {
+    const todayFest = detectHolidayTheme(new Date());
+    if (todayFest) return todayFest;
+  }
+  return deviceScheme.matches ? 'graphite' : 'white';
+}
+
+function syncHolidayChip(todayFest) {
+  autoHolidayButton?.setAttribute('aria-pressed', String(autoHoliday));
+  if (!holidayAutoChip) return;
+  if (todayFest) {
+    const name = translate(FESTIVAL_LABELS[todayFest] || todayFest);
+    holidayAutoChip.textContent = name;
+    holidayAutoChip.hidden = false;
+  } else {
+    holidayAutoChip.hidden = true;
+    holidayAutoChip.textContent = '';
+  }
 }
 
 function applyTheme() {
+  const todayFest = detectHolidayTheme(new Date());
   const themeName = activeThemeName();
+  const isFest = isFestivalTheme(themeName);
+  const nonWintryFest = isFest && !isWintryFestival(themeName);
   root.dataset.theme = themeName;
+  root.dataset.festival = String(isFest);
+  root.dataset.festivalNonwintry = String(nonWintryFest);
   root.dataset.scheme = lightThemes.has(themeName) ? 'light' : 'dark';
+  syncHolidayChip(todayFest);
+  syncFestivalChrome(themeName, (mode) => {
+    spawnFestivalBurst();
+    syncWinterState();
+    const modeLabel = mode === 'steady' ? '常亮' : (mode === 'quiet' ? '静谧微光' : '呼吸闪烁');
+    announceA11y(`${translate(FESTIVAL_LABELS[themeName] || '节日灯效')} · ${modeLabel}`);
+  });
   const color = getComputedStyle(root).getPropertyValue('--background').trim();
   for (const tag of themeColors) {
     tag.content = color;
   }
   for (const choice of choices) {
-    choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === selectedTheme));
+    const isDirect = choice.dataset.themeChoice === selectedTheme;
+    const isAutoActive = selectedTheme === 'system' && autoHoliday && choice.dataset.themeChoice === themeName && todayFest === themeName;
+    choice.setAttribute('aria-pressed', String(isDirect || isAutoActive));
   }
   if (/^#[0-9a-f]{6}$/iu.test(color)) {
     window.PodHoursAppearance?.postMessage?.(JSON.stringify({ background: color, scheme: root.dataset.scheme, theme: themeName }));
   }
+  syncWinterState();
 }
 
 // 苹果液态玻璃风格冬日雪景 Canvas 渲染器（多层真实分形积雪 + 景深飘雪）
@@ -359,7 +429,13 @@ function stopWinterLoop() {
 }
 
 function drawWinterFrame(timestamp) {
-  if (!winterState.snowfall || minimalEffects || !winterCanvas || document.hidden) return;
+  if (minimalEffects || !winterCanvas || document.hidden) return;
+  const themeName = root.dataset.theme || activeThemeName();
+  const fest = isFestivalTheme(themeName);
+  const drawSnow = winterState.snowfall && (!fest || isWintryFestival(themeName));
+  const drawFest = fest || sparkBursts.length > 0;
+  if (!drawSnow && !drawFest) return;
+
   if (!reducedMotion.matches && lastFrame && timestamp - lastFrame < 1000 / 30 - 1) {
     winterRaf = requestAnimationFrame(drawWinterFrame);
     return;
@@ -381,87 +457,81 @@ function drawWinterFrame(timestamp) {
   ctx.clearRect(0, 0, width, height);
 
   const isLight = root.dataset.scheme === 'light';
-  const isChristmas = root.dataset.theme === 'christmas';
+  const isChristmas = themeName === 'christmas';
+  const festStyle = getFestivalParticleStyle(themeName);
   const phase = reducedMotion.matches ? 0 : timestamp * 0.001;
   smoothedTilt = smoothedTilt * 0.92 + pointerTilt * 0.08;
 
-  const tintRgb = isLight ? '68, 136, 198' : (isChristmas ? '247, 201, 110' : '178, 228, 255');
+  if (drawSnow) {
+    const tintRgb = isLight ? '68, 136, 198' : (festStyle?.topMist || '178, 228, 255');
+    const topMist = ctx.createLinearGradient(0, 0, 0, height * 0.42);
+    topMist.addColorStop(0, `rgba(${tintRgb}, ${isLight ? 0.09 : (isChristmas ? 0.09 : 0.11)})`);
+    topMist.addColorStop(1, `rgba(${tintRgb}, 0)`);
+    ctx.fillStyle = topMist;
+    ctx.fillRect(0, 0, width, height * 0.42);
 
-  // 顶部极地冷霜晕彩 / 圣诞夜暖金烛晕
-  const topMist = ctx.createLinearGradient(0, 0, 0, height * 0.42);
-  topMist.addColorStop(0, `rgba(${tintRgb}, ${isLight ? 0.09 : (isChristmas ? 0.08 : 0.11)})`);
-  topMist.addColorStop(1, `rgba(${tintRgb}, 0)`);
-  ctx.fillStyle = topMist;
-  ctx.fillRect(0, 0, width, height * 0.42);
-
-  // 圣诞夜主题专属背景柔和灯海散景 Bokeh（红/金/冷杉绿呼吸微光）
-  if (isChristmas) {
-    const bokeh = [
-      [0.10, 0.12, 68, '247, 201, 110', 0.15],
-      [0.24, 0.08, 52, '239, 75, 87', 0.14],
-      [0.44, 0.14, 58, '60, 208, 138', 0.11],
-      [0.68, 0.10, 62, '247, 201, 110', 0.14],
-      [0.88, 0.15, 72, '239, 75, 87', 0.15],
-      [0.16, 0.84, 76, '60, 208, 138', 0.12],
-      [0.82, 0.82, 68, '247, 201, 110', 0.12],
-    ];
-    for (let b = 0; b < bokeh.length; b += 1) {
-      const [bx, by, br, rgb, baseAlpha] = bokeh[b];
-      const pulse = 0.72 + 0.28 * Math.sin(phase * 0.85 + b * 1.4);
-      const px = width * bx + smoothedTilt * 16 * (b % 2 === 0 ? 1 : -1);
-      const py = height * by;
-      const g = ctx.createRadialGradient(px, py, 0, px, py, br);
-      g.addColorStop(0, `rgba(${rgb}, ${baseAlpha * pulse})`);
-      g.addColorStop(0.55, `rgba(${rgb}, ${baseAlpha * 0.36 * pulse})`);
-      g.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(px, py, br, 0, Math.PI * 2);
-      ctx.fill();
+    if (festStyle?.bokeh) {
+      for (let b = 0; b < festStyle.bokeh.length; b += 1) {
+        const [bx, by, br, rgb, baseAlpha] = festStyle.bokeh[b];
+        const pulse = 0.72 + 0.28 * Math.sin(phase * 0.85 + b * 1.4);
+        const px = width * bx + smoothedTilt * 16 * (b % 2 === 0 ? 1 : -1);
+        const py = height * by;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, br);
+        g.addColorStop(0, `rgba(${rgb}, ${baseAlpha * pulse})`);
+        g.addColorStop(0.55, `rgba(${rgb}, ${baseAlpha * 0.36 * pulse})`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    // 三层景深真实飘雪（远景柔焦绒雪片、中景晶莹冰晶、近景旋转雪花/节日金星）
+    const isStarryWinter = isChristmas || themeName === 'newyear' || themeName === 'orthodox';
+    const sprites = getFlakeSprites(isLight, isStarryWinter);
+    const count = Math.min(118, Math.max(58, Math.round(width / 13)));
+    for (let i = 0; i < count; i += 1) {
+      const layer = i % 3;
+      const depth = layer === 0 ? 0.45 : (layer === 1 ? 0.88 : 1.38);
+      const seed = i * 1.37;
+      const baseX = width * (((i * 139 + 29) % 499) / 499);
+      const sway = 11 * depth * Math.sin(phase * (0.42 + (i % 4) * 0.12) + seed);
+      const wind = smoothedTilt * 52 * depth;
+      const x = ((baseX + sway + wind) % (width + 44) + (width + 44)) % (width + 44) - 22;
+      const speed = (12 + ((i * 7) % 12)) * depth;
+      const y = (i * 173 + phase * speed) % (height + 44) - 22;
+      const twinkle = 0.72 + 0.28 * Math.sin(phase * 1.3 + seed * 2.1);
+      const alpha = (layer === 0 ? 0.46 : (layer === 1 ? 0.74 : 0.86)) * twinkle;
+
+      const isGold = isStarryWinter && i % 4 === 0;
+      const isCrystal = !isGold && (layer === 2 || (layer === 1 && i % 2 === 1));
+      const sprite = isGold ? sprites[3] : (isCrystal ? sprites[1 + (i % 2)] : sprites[0]);
+      const drawSize = isGold
+        ? 9 + (i % 3) * 3.0
+        : (layer === 0 ? 7 + (i % 3) * 1.5 : (isCrystal ? 11 + (i % 4) * 3.5 : 10 + (i % 3) * 2.5));
+      const spin = isCrystal || isGold
+        ? (seed * 1.7 + phase * (0.35 + (i % 5) * 0.14) * (i % 2 === 0 ? 1 : -1))
+        : seed;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.translate(x, y);
+      ctx.rotate(spin);
+      ctx.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+      ctx.restore();
+    }
+
+    drawSnowGround(ctx, width, height, isLight, isChristmas, phase);
   }
 
-  // 三层景深真实飘雪（远景柔焦绒雪片、中景晶莹冰晶、近景慢速旋转六角大雪花/圣诞金星）
-  const sprites = getFlakeSprites(isLight, isChristmas);
-  const count = Math.min(118, Math.max(58, Math.round(width / 13)));
-  for (let i = 0; i < count; i += 1) {
-    const layer = i % 3;
-    const depth = layer === 0 ? 0.45 : (layer === 1 ? 0.88 : 1.38);
-    const seed = i * 1.37;
-    const baseX = width * (((i * 139 + 29) % 499) / 499);
-    const sway = 11 * depth * Math.sin(phase * (0.42 + (i % 4) * 0.12) + seed);
-    const wind = smoothedTilt * 52 * depth;
-    const x = ((baseX + sway + wind) % (width + 44) + (width + 44)) % (width + 44) - 22;
-    const speed = (12 + ((i * 7) % 12)) * depth;
-    const y = (i * 173 + phase * speed) % (height + 44) - 22;
-    const twinkle = 0.72 + 0.28 * Math.sin(phase * 1.3 + seed * 2.1);
-    const alpha = (layer === 0 ? 0.46 : (layer === 1 ? 0.74 : 0.86)) * twinkle;
-
-    // 远景和部分中景用柔焦雪绒，其余用旋转真实雪晶；圣诞夜约五分之一混入暖金星尘雪芒
-    const isGold = isChristmas && i % 5 === 0;
-    const isCrystal = !isGold && (layer === 2 || (layer === 1 && i % 2 === 1));
-    const sprite = isGold ? sprites[3] : (isCrystal ? sprites[1 + (i % 2)] : sprites[0]);
-    const drawSize = isGold
-      ? 9 + (i % 3) * 3.0
-      : (layer === 0 ? 7 + (i % 3) * 1.5 : (isCrystal ? 11 + (i % 4) * 3.5 : 10 + (i % 3) * 2.5));
-    const spin = isCrystal || isGold
-      ? (seed * 1.7 + phase * (0.35 + (i % 5) * 0.14) * (i % 2 === 0 ? 1 : -1))
-      : seed;
-
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, alpha);
-    ctx.translate(x, y);
-    ctx.rotate(spin);
-    ctx.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
-    ctx.restore();
+  if (drawFest) {
+    drawFestivalCanvas(ctx, width, height, phase, smoothedTilt, themeName, sparkBursts);
   }
-
-  // 底部羽化通透雪景 + 柔光微晶散景
-  drawSnowGround(ctx, width, height, isLight, isChristmas, phase);
 
   ctx.restore();
 
-  if (!reducedMotion.matches && !document.hidden) {
+  if (!reducedMotion.matches && !document.hidden && (drawSnow || fest || sparkBursts.length > 0)) {
     winterRaf = requestAnimationFrame(drawWinterFrame);
   }
 }
@@ -487,10 +557,14 @@ function syncWinterAllLabel() {
 }
 
 function syncWinterState() {
+  const themeName = root.dataset.theme || activeThemeName();
+  const fest = isFestivalTheme(themeName);
+  const drawSnow = !minimalEffects && winterState.snowfall && (!fest || isWintryFestival(themeName));
+  const drawFest = !minimalEffects && (fest || sparkBursts.length > 0);
   root.dataset.minimalEffects = String(minimalEffects);
-  root.dataset.winterSnowfall = String(!minimalEffects && winterState.snowfall);
-  root.dataset.winterFrost = String(!minimalEffects && winterState.frost);
-  root.dataset.winterSnowcap = String(!minimalEffects && winterState.snowcap);
+  root.dataset.winterSnowfall = String(drawSnow);
+  root.dataset.winterFrost = String(!minimalEffects && winterState.frost && (!fest || isWintryFestival(themeName)));
+  root.dataset.winterSnowcap = String(!minimalEffects && winterState.snowcap && (!fest || isWintryFestival(themeName)));
   minimalToggleButton?.setAttribute('aria-pressed', String(minimalEffects));
   for (const [part, button] of Object.entries(winterButtons)) {
     button?.setAttribute('aria-pressed', String(!minimalEffects && winterState[part]));
@@ -498,10 +572,10 @@ function syncWinterState() {
   }
   syncWinterAllLabel();
   if (!winterCanvas) return;
-  const runSnow = !minimalEffects && winterState.snowfall;
-  winterCanvas.hidden = !runSnow;
+  const runCanvas = drawSnow || drawFest;
+  winterCanvas.hidden = !runCanvas;
   stopWinterLoop();
-  if (runSnow && !document.hidden) {
+  if (runCanvas && !document.hidden) {
     winterRaf = requestAnimationFrame(drawWinterFrame);
   }
 }
@@ -535,7 +609,7 @@ window.addEventListener('pointermove', (event) => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopWinterLoop();
-  else syncWinterState();
+  else applyTheme();
 });
 
 window.addEventListener('resize', () => {
@@ -543,9 +617,11 @@ window.addEventListener('resize', () => {
 });
 
 applyTheme();
-syncWinterState();
 reducedMotion.addEventListener('change', syncWinterState);
-window.addEventListener(localeEvent, syncWinterAllLabel);
+window.addEventListener(localeEvent, () => {
+  syncWinterAllLabel();
+  applyTheme();
+});
 
 deviceScheme.addEventListener('change', () => {
   if (selectedTheme === 'system') applyTheme();
@@ -555,16 +631,39 @@ deviceScheme.addEventListener('change', () => {
 function filterThemes(rawQuery) {
   const q = (rawQuery ?? '').trim().toLowerCase();
   let visibleCount = 0;
+  let holidayMatches = 0;
   for (const choice of choices) {
     const hay = `${choice.textContent} ${choice.dataset.searchTags ?? ''}`.toLowerCase();
     const matched = !q || hay.includes(q);
     choice.hidden = !matched;
-    if (matched) visibleCount += 1;
+    if (matched) {
+      visibleCount += 1;
+      if (holidayCollapse?.contains(choice)) holidayMatches += 1;
+    }
+  }
+  if (holidayCollapse) {
+    if (q && holidayMatches > 0) {
+      if (!holidayCollapse.open) holidayCollapse.dataset.searchAutoOpen = '1';
+      holidayCollapse.open = true;
+    } else if (!q && holidayCollapse.dataset.searchAutoOpen === '1') {
+      holidayCollapse.open = false;
+      delete holidayCollapse.dataset.searchAutoOpen;
+    }
+    holidayCollapseSummary?.setAttribute('aria-expanded', String(holidayCollapse.open));
   }
   if (themeEmpty) themeEmpty.hidden = visibleCount > 0;
 }
 
 themeSearch?.addEventListener('input', () => filterThemes(themeSearch.value));
+holidayCollapse?.addEventListener('toggle', () => {
+  holidayCollapseSummary?.setAttribute('aria-expanded', String(holidayCollapse.open));
+});
+autoHolidayButton?.addEventListener('click', () => {
+  autoHoliday = !autoHoliday;
+  writeStorage(autoHolidayKey, String(autoHoliday));
+  applyTheme();
+  announceA11y(`${translate('按节日日期自动切换')} · ${translate(autoHoliday ? '已开启' : '已关闭')}`);
+});
 winterCollapse?.addEventListener('toggle', () => {
   winterCollapseSummary?.setAttribute('aria-expanded', String(winterCollapse.open));
 });

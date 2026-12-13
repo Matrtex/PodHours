@@ -230,7 +230,7 @@ struct ShareReportView: View {
         var colors: [Color] {
             switch self {
             case .aurora: return [Color(red: 0.08, green: 0.22, blue: 0.38), Color(red: 0.06, green: 0.08, blue: 0.16)]
-            case .christmas: return [Color(red: 0.06, green: 0.16, blue: 0.11), Color(red: 0.13, green: 0.05, blue: 0.07)]
+            case .christmas: return [Color(red: 0.03, green: 0.13, blue: 0.08), Color(red: 0.17, green: 0.04, blue: 0.07)]
             case .matrix: return [Color(red: 0.11, green: 0.13, blue: 0.24), Color(red: 0.04, green: 0.05, blue: 0.09)]
             case .deviceCard: return [ListeningTheme.accent.opacity(0.38), Color(red: 0.07, green: 0.09, blue: 0.14)]
             case .winterFrost: return [Color(red: 0.85, green: 0.92, blue: 0.98), Color(red: 0.65, green: 0.81, blue: 0.94)]
@@ -414,14 +414,20 @@ struct ShareReportView: View {
                     .opacity(0.55)
                     .offset(x: 90, y: -80)
             } else if request.style == .christmas {
-                RadialGradient(colors: [Color(red: 0.94, green: 0.30, blue: 0.34).opacity(0.28), .clear],
-                               center: UnitPoint(x: 0.86, y: 0.16), startRadius: 8, endRadius: 210)
-                RadialGradient(colors: [Color(red: 0.24, green: 0.82, blue: 0.54).opacity(0.22), .clear],
-                               center: UnitPoint(x: 0.15, y: 0.85), startRadius: 8, endRadius: 220)
-                Image(systemName: "sparkles")
-                    .font(.system(size: 56, weight: .light))
-                    .foregroundStyle(accent.opacity(0.32))
-                    .offset(x: 108, y: -120)
+                RadialGradient(colors: [Color(red: 0.90, green: 0.18, blue: 0.24).opacity(0.32), .clear],
+                               center: UnitPoint(x: 0.86, y: 0.16), startRadius: 8, endRadius: 230)
+                RadialGradient(colors: [Color(red: 0.14, green: 0.62, blue: 0.36).opacity(0.28), .clear],
+                               center: UnitPoint(x: 0.15, y: 0.85), startRadius: 8, endRadius: 240)
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        ChristmasTreeOrnamentView(height: 112, showGifts: true, animated: false, interactive: false)
+                            .opacity(0.92)
+                            .padding(.trailing, 20)
+                            .padding(.bottom, 18)
+                    }
+                }
             }
 
             RoundedRectangle(cornerRadius: 28, style: .continuous)

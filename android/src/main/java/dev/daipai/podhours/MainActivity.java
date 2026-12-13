@@ -46,6 +46,7 @@ import androidx.window.layout.WindowInfoTracker;
 import androidx.window.layout.WindowLayoutInfo;
 import java.io.ByteArrayInputStream;
 import java.util.Collections;
+import java.util.Map;
 import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
@@ -67,6 +68,7 @@ public final class MainActivity extends Activity {
     private AlertDialog publicOutputs;
     private AlertDialog changelogDialog;
     private volatile String activeWebTheme = "system";
+    private volatile String activeWebScheme = "dark";
     private AudioManager audio;
     private ValueCallback<Uri[]> fileChooser;
     private FoldingFeature fold;
@@ -347,18 +349,18 @@ public final class MainActivity extends Activity {
     }
 
     private TextView outputText() {
-        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-        boolean christmas = "christmas".equals(activeWebTheme);
+        boolean dark = "dark".equals(activeWebScheme)
+                || ("system".equals(activeWebTheme) && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+        FestivalChrome chrome = FestivalChrome.resolve(activeWebTheme, dark);
         GradientDrawable card = new GradientDrawable();
         card.setCornerRadius(dp(20));
-        card.setColor(christmas ? 0xCC12211A : (dark ? 0xB8182028 : 0xD4FFFFFF));
-        card.setStroke(dp(1), christmas ? 0x66F7C96E : (dark ? 0x26FFFFFF : 0x220E282A));
+        card.setColor(chrome.surfaceFill);
+        card.setStroke(dp(1), chrome.stroke);
 
         TextView label = new TextView(this);
         label.setTextSize(15);
         label.setLineSpacing(dp(4), 1f);
-        label.setTextColor(christmas ? 0xFFFAF9F5 : (dark ? 0xFFF3F6FA : 0xFF101F22));
+        label.setTextColor(chrome.textColor);
         label.setPadding(dp(20), dp(20), dp(20), dp(20));
         label.setBackground(card);
         return label;
@@ -394,8 +396,9 @@ public final class MainActivity extends Activity {
 
     // 弹出原生液态玻璃卡片样式的更新日志对话框，离线亦可查阅。
     private void showChangelog() {
-        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
+        boolean dark = "dark".equals(activeWebScheme)
+                || ("system".equals(activeWebTheme) && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+        FestivalChrome chrome = FestivalChrome.resolve(activeWebTheme, dark);
         ScrollView scroll = new ScrollView(this);
         scroll.setPadding(dp(16), dp(8), dp(16), dp(8));
         LinearLayout container = new LinearLayout(this);
@@ -412,16 +415,11 @@ public final class MainActivity extends Activity {
             String title = parts[2];
             String bullets = parts[3].replace("\\n", "\n");
             boolean isCurrent = ver.equals(installed);
-            boolean christmas = "christmas".equals(activeWebTheme);
 
             GradientDrawable cardBg = new GradientDrawable();
             cardBg.setCornerRadius(dp(18));
-            cardBg.setColor(christmas
-                    ? (isCurrent ? 0xDF162920 : 0xBF12211A)
-                    : (dark ? (isCurrent ? 0xD81A2A32 : 0xB8182028) : (isCurrent ? 0xEEFFFFFF : 0xCCFFFFFF)));
-            cardBg.setStroke(dp(1), christmas
-                    ? (isCurrent ? 0xAAEF4B57 : 0x55F7C96E)
-                    : (isCurrent ? (dark ? 0x8042E5C6 : 0x880B8F7C) : (dark ? 0x26FFFFFF : 0x220E282A)));
+            cardBg.setColor(isCurrent ? chrome.currentCardFill : chrome.surfaceFill);
+            cardBg.setStroke(dp(1), isCurrent ? chrome.currentStroke : chrome.stroke);
 
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -436,16 +434,14 @@ public final class MainActivity extends Activity {
             headerView.setTextSize(15);
             headerView.getPaint().setFakeBoldText(true);
             if (Build.VERSION.SDK_INT >= 28) headerView.setAccessibilityHeading(true);
-            headerView.setTextColor(christmas
-                    ? (isCurrent ? 0xFFF7C96E : 0xFFEF4B57)
-                    : (isCurrent ? (dark ? 0xFF5EEAD4 : 0xFF0A7C6A) : (dark ? 0xFFF3F6FA : 0xFF101F22)));
+            headerView.setTextColor(isCurrent ? chrome.accentPrimary : chrome.accentSecondary);
             card.addView(headerView);
 
             TextView titleView = new TextView(this);
             titleView.setText(title);
             titleView.setTextSize(14);
             titleView.getPaint().setFakeBoldText(true);
-            titleView.setTextColor(dark ? 0xFFE2E8F0 : 0xFF1E293B);
+            titleView.setTextColor(chrome.titleColor);
             titleView.setPadding(0, dp(4), 0, dp(6));
             card.addView(titleView);
 
@@ -453,7 +449,7 @@ public final class MainActivity extends Activity {
             bodyView.setText(bullets);
             bodyView.setTextSize(13);
             bodyView.setLineSpacing(dp(3), 1f);
-            bodyView.setTextColor(dark ? 0xFFCBD5E1 : 0xFF475569);
+            bodyView.setTextColor(chrome.bodyColor);
             card.addView(bodyView);
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
@@ -495,8 +491,9 @@ public final class MainActivity extends Activity {
             String bg = json.optString("background", "");
             if (!bg.matches("^#[0-9a-fA-F]{6}$")) return;
             activeWebTheme = json.optString("theme", "system");
-            int color = Color.parseColor(bg);
             boolean light = "light".equals(json.optString("scheme", "dark"));
+            activeWebScheme = light ? "light" : "dark";
+            int color = Color.parseColor(bg);
             runOnUiThread(() -> {
                 shell.setBackgroundColor(color);
                 Window window = getWindow();
@@ -544,5 +541,71 @@ public final class MainActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    /** 将 Web 下发的 15 大全球节日样式统一映射到原生弹窗的表面底色、边框和高亮文本。 */
+    private static final class FestivalChrome {
+        final int surfaceFill;
+        final int currentCardFill;
+        final int stroke;
+        final int currentStroke;
+        final int textColor;
+        final int titleColor;
+        final int bodyColor;
+        final int accentPrimary;
+        final int accentSecondary;
+
+        FestivalChrome(int surfaceFill, int currentCardFill, int stroke, int currentStroke,
+                       int textColor, int titleColor, int bodyColor, int accentPrimary, int accentSecondary) {
+            this.surfaceFill = surfaceFill;
+            this.currentCardFill = currentCardFill;
+            this.stroke = stroke;
+            this.currentStroke = currentStroke;
+            this.textColor = textColor;
+            this.titleColor = titleColor;
+            this.bodyColor = bodyColor;
+            this.accentPrimary = accentPrimary;
+            this.accentSecondary = accentSecondary;
+        }
+
+        private static final Map<String, FestivalChrome> FESTIVALS = Map.ofEntries(
+                Map.entry("christmas", darkFest(0xDF0B1C14, 0xEC102B1D, 0x66F7C96E, 0xCCEF4B57, 0xFFF7C96E, 0xFFEF4B57)),
+                Map.entry("newyear", darkFest(0xDF101324, 0xEC1B1D36, 0x55F7C96E, 0xCCF7C96E, 0xFFF7C96E, 0xFFA5B4FC)),
+                Map.entry("orthodox", darkFest(0xDF0D1B2A, 0xEC12263C, 0x55F4C86C, 0xCC7DD3FC, 0xFF7DD3FC, 0xFFF4C86C)),
+                Map.entry("spring", darkFest(0xDF23090C, 0xEC320C10, 0x66F7C96E, 0xCCEF4444, 0xFFF7C96E, 0xFFF87171)),
+                Map.entry("valentine", darkFest(0xDF220E19, 0xEC311223, 0x55F9A8D4, 0xCCF472B6, 0xFFF9A8D4, 0xFFF472B6)),
+                Map.entry("lantern", darkFest(0xDF22100C, 0xEC331810, 0x66FDBA74, 0xCCFB923C, 0xFFFDBA74, 0xFFFB7185)),
+                Map.entry("stpatrick", darkFest(0xDF0A1E14, 0xEC0E2E1D, 0x55FACC15, 0xCC34D399, 0xFF34D399, 0xFFFDE047)),
+                Map.entry("sakurafest", darkFest(0xDF22131F, 0xEC311A2C, 0x55FBCFE8, 0xCCF472B6, 0xFFFBCFE8, 0xFFF472B6)),
+                Map.entry("easter", darkFest(0xDF161428, 0xEC1D1E36, 0x556EE7B7, 0xCCA78BFA, 0xFFA78BFA, 0xFF6EE7B7)),
+                Map.entry("musicday", darkFest(0xDF0D132B, 0xEC18183D, 0x55E879F9, 0xCC60A5FA, 0xFF60A5FA, 0xFFE879F9)),
+                Map.entry("duanwu", darkFest(0xDF0A1E1C, 0xEC0D2B27, 0x5586EFAC, 0xCC2DD4BF, 0xFF2DD4BF, 0xFFA7F3D0)),
+                Map.entry("midautumn", darkFest(0xDF0B1426, 0xEC131F3A, 0x66FDE047, 0xCC93C5FD, 0xFFFCD34D, 0xFFBAE6FD)),
+                Map.entry("halloween", darkFest(0xDF1A0E20, 0xEC261312, 0x55A855F7, 0xCCF97316, 0xFFFB923C, 0xFFC084FC)),
+                Map.entry("thanksgiving", darkFest(0xDF22130B, 0xEC301B0D, 0x55FBBF24, 0xCCEA580C, 0xFFFBBF24, 0xFFFB923C)),
+                Map.entry("eid", darkFest(0xDF081E17, 0xEC0D2B21, 0x66FACC15, 0xCC34D399, 0xFFFDE047, 0xFF6EE7B7))
+        );
+
+        private static FestivalChrome darkFest(int fill, int currFill, int stroke, int currStroke, int accent1, int accent2) {
+            return new FestivalChrome(fill, currFill, stroke, currStroke, 0xFFFAF9F5, 0xFFF8FAFC, 0xFFD1D5DB, accent1, accent2);
+        }
+
+        static FestivalChrome resolve(String theme, boolean dark) {
+            if (theme != null) {
+                FestivalChrome fest = FESTIVALS.get(theme);
+                if (fest != null) return fest;
+            }
+            return new FestivalChrome(
+                    dark ? 0xB8182028 : 0xD4FFFFFF,
+                    dark ? 0xD81A2A32 : 0xEEFFFFFF,
+                    dark ? 0x26FFFFFF : 0x220E282A,
+                    dark ? 0x8042E5C6 : 0x880B8F7C,
+                    dark ? 0xFFF3F6FA : 0xFF101F22,
+                    dark ? 0xFFE2E8F0 : 0xFF1E293B,
+                    dark ? 0xFFCBD5E1 : 0xFF475569,
+                    dark ? 0xFF5EEAD4 : 0xFF0A7C6A,
+                    dark ? 0xFFF3F6FA : 0xFF101F22
+            );
+        }
     }
 }

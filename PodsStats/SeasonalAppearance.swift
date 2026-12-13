@@ -6,20 +6,27 @@ struct AmbientGlassBackdrop: View {
     var aurora = false
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
 
     var body: some View {
+        let _ = autoHoliday
+        let effective = (ThemeChoice(rawValue: themeRaw) ?? .system).resolvedEffective
         let isDark = colorScheme == .dark
-        let isChristmas = themeRaw == ThemeChoice.christmas.rawValue
+        let isFest = effective.isFestival
+        let isChristmas = effective == .christmas
         let accent = ListeningTheme.accent
         let highlight = ListeningTheme.highlight
-        let topColors = isChristmas
-            ? [accent.opacity(0.24), highlight.opacity(0.16), .clear]
+        let festGlow = effective.festivalSecondaryGlow
+        let topColors = isFest
+            ? [festGlow.opacity(0.28), accent.opacity(0.18), .clear]
             : (aurora
                 ? [accent.opacity(isDark ? 0.36 : 0.24), highlight.opacity(isDark ? 0.22 : 0.14), .clear]
                 : [accent.opacity(isDark ? 0.18 : 0.12), .clear])
         let bottomGlow = isChristmas
-            ? Color(hex: 0x2eb872).opacity(0.22)
-            : (aurora ? highlight.opacity(isDark ? 0.22 : 0.14) : highlight.opacity(isDark ? 0.12 : 0.08))
+            ? Color(hex: 0x1aa85c).opacity(0.24)
+            : (isFest
+                ? festGlow.opacity(0.22)
+                : (aurora ? highlight.opacity(isDark ? 0.22 : 0.14) : highlight.opacity(isDark ? 0.12 : 0.08)))
 
         ZStack {
             RadialGradient(
@@ -34,9 +41,9 @@ struct AmbientGlassBackdrop: View {
                 startRadius: 12,
                 endRadius: 410
             )
-            if isChristmas {
+            if isFest {
                 RadialGradient(
-                    colors: [highlight.opacity(0.14), .clear],
+                    colors: [accent.opacity(0.18), .clear],
                     center: UnitPoint(x: 0.50, y: 0.18),
                     startRadius: 10,
                     endRadius: 340

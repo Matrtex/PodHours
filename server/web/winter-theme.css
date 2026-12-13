@@ -213,32 +213,32 @@ html[data-winter-snowcap="true"] :is(.workspace-lock-command, .header-actions .g
   background-image: url("./winter-snowcap-round-d.svg");
 }
 
-/* 圣诞夜专属液态玻璃红金松枝暖意细节 */
-html[data-theme="christmas"] .import-hero,
-html[data-theme="christmas"] .summary-metrics,
-html[data-theme="christmas"] .tool-panels,
-html[data-theme="christmas"] .leaderboard-table {
-  border-color: color-mix(in srgb, #f7c96e 28%, rgba(60, 208, 138, 0.24));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 232, 180, 0.28),
-    0 14px 34px rgba(4, 12, 8, 0.42),
-    0 0 28px rgba(239, 75, 87, 0.10);
-}
-
-html[data-theme="christmas"] .site-nav .is-active,
-html[data-theme="christmas"] .nav-link[aria-current="page"] {
-  background: linear-gradient(135deg, rgba(239, 75, 87, 0.92), rgba(209, 46, 62, 0.94));
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(239, 75, 87, 0.34), inset 0 1px 0 rgba(255, 224, 178, 0.35);
-}
-
-html[data-theme="christmas"][data-winter-snowcap="true"] :where(.import-hero, .filter-bar, .catalog-filters, .tool-panels, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .site-nav, .brand-mark, .download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command, .poster-dialog, .device-dialog, .diag-dialog)::after {
-  filter: drop-shadow(0 -1px 4px rgba(247, 201, 110, 0.28));
+/* 节日夜景主题的顶部积雪叠加柔光投影，细节配色由 /assets/holidays.css 控制 */
+html[data-festival="true"][data-winter-snowcap="true"] :where(.import-hero, .filter-bar, .catalog-filters, .tool-panels, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .site-nav, .brand-mark, .download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command, .poster-dialog, .device-dialog, .diag-dialog)::after {
+  filter: drop-shadow(0 -1px 4px color-mix(in srgb, var(--accent) 32%, transparent));
 }
 
 /* 浅色模式下为纯白雪帽叠加微弱冷冰蓝底影，保证立体边缘清晰可辨 */
 html[data-scheme="light"][data-winter-snowcap="true"] :where(.import-hero, .filter-bar, .catalog-filters, .tool-panels, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .site-nav, .brand-mark, .download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command, .poster-dialog, .device-dialog, .diag-dialog)::after {
   filter: drop-shadow(0 -1px 2.5px rgba(72, 132, 200, 0.36)) drop-shadow(0 1px 1.5px rgba(96, 148, 204, 0.28));
+}
+
+/* 非冰雪气候节日（春节、中秋、端午、万圣、情人节、音乐日等）让位于各自节日肌理，不硬叠白雪或冰裂 */
+html[data-festival-nonwintry="true"] :is(.import-hero, .filter-bar, .catalog-filters, .tool-panels, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .poster-dialog, .device-dialog, .diag-dialog) {
+  --frost: none;
+  background-image: none;
+}
+
+html[data-festival-nonwintry="true"] .import-hero {
+  background:
+    linear-gradient(var(--hero-angle), var(--hero-shade) 14%, var(--hero-middle) 46%, var(--hero-edge) 88%),
+    linear-gradient(var(--accent-soft), var(--accent-soft)),
+    url("./listening-hero.webp") right 52% / cover no-repeat;
+}
+
+html[data-festival-nonwintry="true"] :where(.import-hero, .filter-bar, .catalog-filters, .tool-panels, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .site-nav, .brand-mark, .download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command, .poster-dialog, .device-dialog, .diag-dialog)::after {
+  display: none !important;
+  content: none !important;
 }
 
 /* 极简省电模式：停用全屏背景光晕、模糊滤镜、雪景和过渡动画 */

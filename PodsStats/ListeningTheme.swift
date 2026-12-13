@@ -18,8 +18,11 @@ enum ListeningTheme {
     static var accent: Color { themeColor(\.lightAccent, \.darkAccent) }
     /// 随用户所选主色调整第二色，供首页进度环、柱状图和背景共用。
     static var highlight: Color {
-        switch ThemeChoice.current {
-        case .christmas: return Color.adaptive(light: 0xb8740e, dark: 0xf7c96e)
+        let current = ThemeChoice.current
+        if current.isFestival {
+            return current.festivalSecondaryGlow
+        }
+        switch current {
         case .frost, .ocean, .indigo, .lavender: return mint
         case .plum, .rose, .sakura: return Color.adaptive(light: 0x6d50b4, dark: 0xb5acff)
         case .amber: return rose
@@ -157,7 +160,7 @@ struct ListeningBackdrop: View {
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped().opacity(colorScheme == .dark ? 0.28 : 0.22)
                 }
-                if winterSnowfall && !minimalEffects { WinterBackdrop() }
+                if (winterSnowfall || ThemeChoice.current.isFestival) && !minimalEffects { WinterBackdrop() }
             }
         }
         .task(id: imageData) {
@@ -304,17 +307,20 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
 
     func body(content: Content) -> some View {
+        let _ = autoHoliday
+        let effective = (ThemeChoice(rawValue: themeRaw) ?? .system).resolvedEffective
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
-        let isChristmas = themeRaw == ThemeChoice.christmas.rawValue
+        let isFest = effective.isFestival
         let highContrast = contrast == .increased
         let lowGpu = reduceTransparency || highContrast || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
         let isAurora = !minimalEffects && (ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue)
         let specularTop = highContrast
             ? ListeningTheme.text.opacity(0.68)
-            : (isChristmas ? Color(hex: 0xf7c96e).opacity(0.45) : Color.white.opacity(isDark ? 0.34 : 0.92))
+            : (isFest ? Color(hex: effective.palette.darkAccent).opacity(0.48) : Color.white.opacity(isDark ? 0.34 : 0.92))
 
         content
             .frame(maxWidth: .infinity, alignment: .leading)

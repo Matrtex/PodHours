@@ -8,6 +8,7 @@ struct PodsStatsPlatformApp: App {
     @StateObject private var appLock = AppLock()
     @AppStorage(L10n.languageKey) private var language = L10n.language
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
 
     init() {
         WinterPreferences.migrateIfNeeded()
@@ -15,7 +16,8 @@ struct PodsStatsPlatformApp: App {
 
     var body: some Scene {
         WindowGroup("PodsStats") {
-            let activeTheme = ThemeChoice(rawValue: themeRaw) ?? .system
+            let _ = autoHolidayTheme
+            let activeTheme = (ThemeChoice(rawValue: themeRaw) ?? .system).resolvedEffective
             AppLockGate(lock: appLock) {
                 PlatformWorkspace(library: library, language: $language)
                     .environmentObject(releaseHistory)
@@ -244,6 +246,7 @@ private struct PlatformWorkspace: View {
 
 private struct PlatformAppearanceControl: View {
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
+    @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
@@ -251,17 +254,22 @@ private struct PlatformAppearanceControl: View {
     @State private var winterExpanded = false
 
     private var activeTheme: ThemeChoice { ThemeChoice(rawValue: themeRaw) ?? .system }
+    private var effectiveTheme: ThemeChoice {
+        let _ = autoHolidayTheme
+        return activeTheme.resolvedEffective
+    }
     private var allWinterEnabled: Bool { winterSnowfall && winterFrost && winterSnowCap }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Button { showsThemePicker = true } label: {
                 HStack(spacing: 10) {
-                    let colors = activeTheme.previewColors
+                    let displayTheme = effectiveTheme
+                    let colors = displayTheme.previewColors
                     Group {
-                        if activeTheme == .christmas {
+                        if displayTheme.isFestival {
                             Circle().fill(AngularGradient(
-                                colors: [Color(hex: 0xef4b57), Color(hex: 0xf7c96e), Color(hex: 0x21965d), Color(hex: 0xef4b57)],
+                                colors: [colors.0, colors.1, displayTheme.festivalSecondaryGlow, colors.0],
                                 center: .center
                             ))
                         } else {
@@ -271,7 +279,7 @@ private struct PlatformAppearanceControl: View {
                     }
                     .frame(width: 20, height: 20)
                     .accessibilityHidden(true)
-                    Text(activeTheme.title)
+                    Text(displayTheme.title)
                     Spacer()
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
@@ -283,7 +291,7 @@ private struct PlatformAppearanceControl: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.text("主题"))
-            .accessibilityValue(activeTheme.title)
+            .accessibilityValue(effectiveTheme.title)
 
             Divider()
 

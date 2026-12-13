@@ -14,7 +14,7 @@ import android.widget.TextView;
 /** 摘要和耳机工具共用圆屏边距，提供统一圆角玻璃视觉容器。 */
 final class WatchPage extends ScrollView {
     final LinearLayout content;
-    private boolean christmasTheme = false;
+    private WatchHolidayHelper.HolidaySpec activeHoliday;
 
     WatchPage(Context context) {
         super(context);
@@ -41,20 +41,37 @@ final class WatchPage extends ScrollView {
         }
     }
 
-    void setChristmasTheme(boolean enabled) {
-        christmasTheme = enabled;
+    void setHoliday(WatchHolidayHelper.HolidaySpec holiday) {
+        activeHoliday = holiday;
         applyBackground();
     }
 
     private void applyBackground() {
-        if (christmasTheme) {
+        if (activeHoliday != null) {
             GradientDrawable bg = new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
-                    new int[]{0xFF0A1610, 0xFF0B1410, 0xFF1C0A0E});
+                    activeHoliday.bgGradient);
             content.setBackground(bg);
         } else {
             content.setBackgroundColor(0xFF0B0F14);
         }
+    }
+
+    void ornamentBanner(WatchHolidayHelper.HolidaySpec holiday) {
+        if (holiday == null) return;
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setGravity(Gravity.CENTER_HORIZONTAL);
+        row.setPadding(0, dp(2), 0, dp(6));
+        row.addView(WatchHolidayHelper.createOrnamentView(getContext(), holiday, 44));
+        TextView title = new TextView(getContext());
+        title.setText(holiday.titleRes);
+        title.setTextSize(12);
+        title.setTextColor(holiday.primaryColor);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, dp(3), 0, 0);
+        row.addView(title);
+        content.addView(row);
     }
 
     LinearLayout card() {
@@ -63,8 +80,8 @@ final class WatchPage extends ScrollView {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(dp(12), dp(12), dp(12), dp(12));
         box.setFocusable(true);
-        box.setBackground(christmasTheme
-                ? glassSurface(0xCC13261C, 0x55F7C96E, 18)
+        box.setBackground(activeHoliday != null
+                ? glassSurface(activeHoliday.cardFill, activeHoliday.cardStroke, 18)
                 : glassSurface(0xCC18222C, 0x2EFFFFFF, 18));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = dp(8);
@@ -111,8 +128,8 @@ final class WatchPage extends ScrollView {
         button.setTextColor(Color.WHITE);
         button.setPadding(dp(14), dp(10), dp(14), dp(10));
         button.setMinimumHeight(dp(48));
-        button.setBackground(christmasTheme
-                ? glassSurface(0xD8162920, 0x4DF7C96E, 22)
+        button.setBackground(activeHoliday != null
+                ? glassSurface(activeHoliday.btnFill, activeHoliday.btnStroke, 22)
                 : glassSurface(0xD8202C38, 0x38FFFFFF, 22));
         button.setOnClickListener(view -> action.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
