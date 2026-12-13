@@ -15,6 +15,7 @@ function wrapSnowInput(input) {
 
 // 统一全站下拉选择器样式并提供可搜索液态玻璃悬浮面板（兼容弹窗 Top Layer 与动态插入的 <select>）。
 let activeSelectController = null;
+let selectSeq = 0;
 const selectControllers = new WeakMap();
 
 export function closeActiveSelect({ restoreFocus = false } = {}) {
@@ -43,6 +44,7 @@ function createSearchIcon() {
 
 function enhanceSelect(select) {
   if (selectControllers.has(select)) return;
+  const instanceId = ++selectSeq;
 
   const field = document.createElement('span');
   field.className = 'select-field';
@@ -51,6 +53,7 @@ function enhanceSelect(select) {
   trigger.className = 'select-trigger';
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-controls', `podhours-listbox-${instanceId}`);
 
   const valueSpan = document.createElement('span');
   valueSpan.className = 'select-value';
@@ -74,13 +77,16 @@ function enhanceSelect(select) {
   searchWrap.className = 'menu-search-wrap';
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
+  searchInput.size = 1;
   searchInput.className = 'menu-search';
   searchInput.autocomplete = 'off';
   searchInput.spellcheck = false;
+  searchInput.setAttribute('aria-controls', `podhours-listbox-${instanceId}`);
   searchWrap.append(createSearchIcon(), searchInput);
 
   const list = document.createElement('div');
   list.className = 'menu-list';
+  list.id = `podhours-listbox-${instanceId}`;
   list.setAttribute('role', 'listbox');
 
   const emptyHint = document.createElement('p');
@@ -113,12 +119,14 @@ function enhanceSelect(select) {
     for (const btn of optionButtons) btn.classList.remove('is-active');
     if (!visible.length) {
       activeIndex = -1;
+      searchInput.removeAttribute('aria-activedescendant');
       return;
     }
     const clamped = ((nextIndex % visible.length) + visible.length) % visible.length;
     activeIndex = clamped;
     const target = visible[clamped];
     target.classList.add('is-active');
+    searchInput.setAttribute('aria-activedescendant', target.id);
     target.scrollIntoView({ block: 'nearest' });
   };
 
@@ -150,9 +158,11 @@ function enhanceSelect(select) {
     optionButtons = [];
     let groupSeq = 0;
 
+    let optSeq = 0;
     const appendOption = (option, groupId = '') => {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.id = `podhours-listbox-${instanceId}-opt-${++optSeq}`;
       btn.setAttribute('role', 'option');
       const label = option.textContent.trim();
       btn.textContent = label;
@@ -261,6 +271,7 @@ function enhanceSelect(select) {
       field.classList.remove('is-open');
       trigger.setAttribute('aria-expanded', 'false');
       searchInput.value = '';
+      searchInput.removeAttribute('aria-activedescendant');
       if (restoreFocus) trigger.focus({ preventScroll: true });
     },
     reposition() {
@@ -302,6 +313,12 @@ function enhanceSelect(select) {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setActiveIndex(activeIndex <= 0 ? visible.length - 1 : activeIndex - 1);
+    } else if (event.key === 'Home' && visible.length) {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === 'End' && visible.length) {
+      event.preventDefault();
+      setActiveIndex(visible.length - 1);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const target = (activeIndex >= 0 ? visible[activeIndex] : visible[0]);

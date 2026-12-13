@@ -400,7 +400,9 @@ function installSoundscapeMixer(sharedStop) {
   function updateSlidersUI() {
     for (const slider of tracks) {
       const key = slider.dataset.soundTrack;
-      slider.value = String(Math.round((levels[key] || 0) * 100));
+      const pct = Math.round((levels[key] || 0) * 100);
+      slider.value = String(pct);
+      slider.setAttribute('aria-valuetext', `${pct}%`);
     }
   }
 
@@ -514,6 +516,7 @@ function installSoundscapeMixer(sharedStop) {
   for (const slider of tracks) {
     slider.addEventListener('input', () => {
       levels[slider.dataset.soundTrack] = Number(slider.value) / 100;
+      slider.setAttribute('aria-valuetext', `${slider.value}%`);
       applyTrackGains();
     });
   }
@@ -556,7 +559,9 @@ function installWhoBudget() {
 
   function render() {
     const db = Number(slider.value);
-    dbLabel.textContent = `${formatNumber(db)} dB`;
+    const dbText = `${formatNumber(db)} dB`;
+    dbLabel.textContent = dbText;
+    slider.setAttribute('aria-valuetext', dbText);
     // WHO/ITU 基准：80 dB 每周安全上限约 40 小时（即每天约 5.71 小时），每升高 3 dB 时长减半
     const weeklyHours = 40 * (2 ** ((80 - db) / 3));
     const dailyHours = Math.min(24, weeklyHours / 7);

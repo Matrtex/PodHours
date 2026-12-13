@@ -91,6 +91,14 @@ struct DiagnosticsView: View {
                     }
                     .listeningActionStyle(prominent: true)
                 }
+
+                NavigationLink {
+                    FeedbackView(includeDiagnosticsByDefault: true)
+                } label: {
+                    Label(L10n.text("带着这份日志去提反馈"), systemImage: "exclamationmark.bubble")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle()
             }
             .listeningPanel()
 

@@ -1,12 +1,21 @@
+## PodsStats 3.1.0
+
+- **全端「圣诞夜」主题上线**：Web、Windows/Linux 桌面端、iPhone、iPad、Mac、Vision Pro、Apple Watch、桌面小组件、灵动岛与 Android / Wear OS 同步支持「圣诞夜」专属配色；配备松林暗夜底色、通过 WCAG AA（6.26:1）校验的绯红主按钮、香槟金高光、星芒彩灯雪花动效及专属分享海报模板。
+- **冬日积雪与底雪精细调优**：去除内嵌输入框、下拉框等子控件的顶沿积雪，仅保留外层卡片与弹窗上的 10 款差异化不重复雪帽样式；页面底部积雪精简为低存在感单层边角微融渐隐层，消除海浪式多层堆叠视觉疲劳。
+- **跨平台无障碍（Accessibility）全面完善**：Web 端新增 `aria-activedescendant` 组合框键盘全览（支持 Home/End/上下键）、弹窗关闭焦点回落、折叠区 `aria-expanded` 同步、`#a11y-announcer` 实时状态播报以及 `prefers-reduced-transparency`、`prefers-contrast: more`、`forced-colors: active` 媒体查询适配；Apple 全端增强 VoiceOver 标签/特征、心情日历文字化描述及高对比度边界；Android 与 Wear OS 补充标题语义、48dp 最小触控热区及实时播报。
+- **Clean URL 规范路由与静态内容哈希防撕裂**：网页端启用 `/catalog`、`/tools`、`/leaderboard`、`/report` 规范路径，静态资源自动注入内容哈希前缀并保持条件请求缓存。
+- **全端基础能力汇总**：延续 3.0.0 架构，完整集成 120Hz 高刷新率可调开关、发热与性能降频、Apple 隐私清单（`PrivacyInfo.xcprivacy`）、全端开源许可声明、1,777 款设备与 53 张高清透明实物图（含 110 款官方详尽参数）、离线多语言更新日志、GitHub Issue 一键反馈及诊断日志中心。
+
 ## PodsStats 3.0.0
 
-- **iOS 性能与发热架构级优化**：重构主界面共享渲染层（单一 `ListeningBackdrop` 透出各子页，避免多层全屏高斯模糊叠加渲染），冬季降雪与倾斜监听降频至低功耗区间并随设备热状态（`thermalState`）自动降载，结冰/积雪与波形画布启用离屏光栅缓存，回到前台读取 HealthKit 增加 180 秒冷却防抖。新增「关闭所有的花里胡哨 / 极简省电模式」总开关，全端一键停用背景动效与高斯模糊。
+- **iOS 高刷支持、性能与发热架构级优化**：开启 iPhone `CADisableMinimumFrameDurationOnPhone` 并提供「开启高刷新率 + 目标帧率（自动 / 120 Hz / 90 Hz / 80 Hz / 60 Hz）」可配置开关；重构滚动卡片移除多层嵌套 `.ultraThinMaterial` 实时模糊及外层离屏阴影，为霜花/雪帽与点阵时钟启用纹理光栅缓存，趋势图表与 1,777 款设备缩略图全面改为零主线程解码异步加载，消除滑动掉帧与 15 Pro Max 发烫。
+- **安装包体积大幅缩减**：App 内 133 款图标预览改为 SwiftUI 实时渐变矢量绘制（剔除冗余 PNG），129 款备用图标改用 8-bit 索引调色板高压缩编码，本地推理库切至 `MinSizeRel`（`-Os`）按节裁剪，Xcode Release 开启 `-Osize`、`DEAD_CODE_STRIPPING`、符号表全面剥离与资产空间压缩。
 - **全新视觉大屏与交互玩法**：iPhone、iPad 与网页端上线 LED 点阵时钟、音频频谱律动条、外发光平滑渐变波浪趋势曲线、24 小时极坐标点阵雷达时钟与黄金时段徽章、星尘粒子环设备舞台轮播（`AUTO-DETECTED`）以及自定义外观展示设备。
 - **本机智能抠图、小组件联动与真实蓝牙电量**：iOS 设备详情页内置图片编辑与裁剪器，支持 iOS 17+ `Vision` 前景主体本机智能抠图与浅/深色背景预览；桌面小组件新增 4 套可选风格并支持实时预览联动；依托系统音频路由及标准 BLE GATT Battery Service（`0x180F`）真实展示外设连接状态与电量。
 - **网页端趣味体验与海报导出全面进化**：新增零数据门槛「示例报告」、聆听时光机生活刻度、12 枚成就勋章、双耳机 PK 对决台、听音实验室（高频极限扫频、360° 空间声场盲测、冬日音景混音台、WHO 声暴露安全预算）及我的耳机柜；全端分享海报重构为多主题视觉大片（支持点阵霓虹、冬日霜雪、液态玻璃与黑胶唱片机样式）。
 - **设备图标、官方描述与声学参数大升级**：全面重查并替换 9 张透明去背瑕疵及形态欠佳设备图（Apple TV 4K、MacBook Pro、AirPods Pro 3、EarPods USB-C、Nothing Ear (3)/Ear (a)、Sony WF-1000XM5、Harman Kardon Aura Studio 4 及车载 Hi-Fi 音响），新增 Sony WH-1000XM6、HUAWEI FreeBuds Pro 4、Marshall Major V 专属高清透明图（图库增至 53 张）；基于最新官方公开规格将 `device-specs.json` 详尽型号参数扩充至 110 款、系列前缀规则扩充至 39 组（照片精准关联 148 项，主库增补 `Sonos Ace` 共覆盖 1,777 款设备）。
 - **合规隐私清单与全端开源许可声明**：Apple 全端工程新增强制 `PrivacyInfo.xcprivacy` 隐私清单与出口加密豁免声明；新增 `THIRD_PARTY_LICENSES.md` 并于 iOS 设置页及网页页脚提供「开源许可与免责声明」详情直达，全面覆盖第三方协议、品牌商标归属与非医疗诊断免责；网页工作台将「选择健康文件」独立为 Hero 下方的第二张卡片，完整展示首屏发光耳机主视觉。
-- **全端诊断日志中心与按钮规范统一**：iOS 与网页端内置运行时诊断弹窗，实时追踪热控状态、内存占用与健康数据分析耗时，支持一键复制或导出 `.log` 文件协助排障；全端（iOS、共享面板与 Web）按钮统一为 Apple 液态玻璃胶囊及圆形图标规范。
+- **全端更新日志、意见反馈与诊断日志中心**：iPhone、iPad、Mac、visionOS、Apple Watch、Android、Wear OS、Windows、Linux 及网页端全面上线离线可读、支持多语言与关键词检索的「更新日志 / Version History」（Apple 端同步融合 GitHub Releases 在线版本检测）及「意见反馈」直达入口；iOS 与网页端内置运行时诊断弹窗，实时追踪热控状态、内存占用与耗时并支持复制/导出 `.log`；全端按钮统一为 Apple 液态玻璃胶囊及圆形图标规范。
 - **安全与工程收口**：升级并锁定桌面端传递依赖（`tar`、`minimatch`、`rimraf` 等），清零 Dependabot 安全告警与依赖漏洞。
 
 ## PodsStats 2.12.0

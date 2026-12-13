@@ -49,8 +49,8 @@ targets:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
-        CFBundleShortVersionString: "3.0.0"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "3.1.0"
+        CFBundleVersion: "17"
         CFBundleURLTypes:
           - CFBundleURLName: com.erdong97.podsstats.today
             CFBundleURLSchemes: [podsstats]
@@ -63,6 +63,7 @@ targets:
         NSMotionUsageDescription: "用于随设备倾斜移动雪景中的雪球，以及在你启动检测时读取兼容耳机的头部动作。"
         NSBluetoothAlwaysUsageDescription: "用于在您打开设备页或检测耳机时读取支持标准蓝牙电池协议的耳机实时电量，不会在后台扫描或上传位置。"
         ITSAppUsesNonExemptEncryption: NO
+        CADisableMinimumFrameDurationOnPhone: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -89,11 +90,23 @@ targets:
           - '"$(SRCROOT)/build/local-ai/source/ggml/include"'
         SWIFT_INCLUDE_PATHS: &offlineModelSwiftPath '"$(SRCROOT)/OfflineModel/include"'
         LIBRARY_SEARCH_PATHS: &offlineModelLibraryPath '"$(TARGET_TEMP_DIR)"'
-        OTHER_LDFLAGS: &offlineModelLDFlags ["$(inherited)", "-lPodsStatsLlama", "-lc++"]
+        OTHER_LDFLAGS: &offlineModelLDFlags ["$(inherited)", "-lPodsStatsLlama", "-lc++", "-Wl,-dead_strip"]
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        ASSETCATALOG_COMPILER_OPTIMIZATION: space
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
+      configs: &releaseAppSizeConfigs
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
+          SWIFT_OPTIMIZATION_LEVEL: -Osize
+          GCC_OPTIMIZATION_LEVEL: s
+          DEAD_CODE_STRIPPING: YES
+          DEPLOYMENT_POSTPROCESSING: YES
+          STRIP_INSTALLED_PRODUCT: YES
+          STRIP_STYLE: all
+          STRIP_SWIFT_SYMBOLS: YES
+          COPY_PHASE_STRIP: YES
     preBuildScripts: &offlineModelBuild
       - name: Build bundled inference runtime
         script: bash "$SRCROOT/tools/build_local_model.sh"
@@ -121,8 +134,8 @@ targets:
     info:
       path: PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "3.0.0"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "3.1.0"
+        CFBundleVersion: "17"
         ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -136,6 +149,17 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
+      configs: &releaseExtSizeConfigs
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
+          SWIFT_OPTIMIZATION_LEVEL: -Osize
+          GCC_OPTIMIZATION_LEVEL: s
+          DEAD_CODE_STRIPPING: YES
+          DEPLOYMENT_POSTPROCESSING: YES
+          STRIP_INSTALLED_PRODUCT: YES
+          STRIP_STYLE: non-global
+          STRIP_SWIFT_SYMBOLS: YES
+          COPY_PHASE_STRIP: YES
   PodsStatsWatch:
     type: application
     platform: watchOS
@@ -144,7 +168,7 @@ targets:
       - path: PodsStats/L10n.swift
       - *localizedUI
       - path: Shared
-        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift, ThemePalettes.swift]
+        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, FeedbackSupport.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift, ThemePalettes.swift]
       - path: PodsStats/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
@@ -154,8 +178,8 @@ targets:
       path: PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "3.0.0"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "3.1.0"
+        CFBundleVersion: "17"
         ITSAppUsesNonExemptEncryption: NO
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
@@ -167,7 +191,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.watch
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_OPTIMIZATION: space
         SWIFT_VERSION: "5.0"
+      configs: *releaseAppSizeConfigs
   PodsStatsWatchWidgets:
     type: app-extension
     platform: watchOS
@@ -182,8 +208,8 @@ targets:
     info:
       path: PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "3.0.0"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "3.1.0"
+        CFBundleVersion: "17"
         ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -196,6 +222,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.watch.widgets
         APPLICATION_EXTENSION_API_ONLY: YES
         SWIFT_VERSION: "5.0"
+      configs: *releaseExtSizeConfigs
   PodsStatsMac:
     type: application
     platform: macOS
@@ -203,6 +230,8 @@ targets:
       - path: PodsStatsPlatform
       - path: Shared/AppLock.swift
       - path: Shared/AppLockView.swift
+      - path: Shared/FeedbackSupport.swift
+      - path: Shared/ReleaseHistorySupport.swift
       - path: build/icons/PodsStats.icns
         buildPhase: resources
       - path: PodsStats/Stats.swift
@@ -251,11 +280,13 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        MARKETING_VERSION: "3.0.0"
-        CURRENT_PROJECT_VERSION: "16"
+        MARKETING_VERSION: "3.1.0"
+        CURRENT_PROJECT_VERSION: "17"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsMac.entitlements
+        ASSETCATALOG_COMPILER_OPTIMIZATION: space
         SWIFT_VERSION: "5.0"
+      configs: *releaseAppSizeConfigs
     preBuildScripts: *offlineModelBuild
     scheme:
       build:
@@ -268,6 +299,8 @@ targets:
       - path: PodsStatsPlatform
       - path: Shared/AppLock.swift
       - path: Shared/AppLockView.swift
+      - path: Shared/FeedbackSupport.swift
+      - path: Shared/ReleaseHistorySupport.swift
       - path: PodsStats/Stats.swift
       - path: PodsStats/HealthExport.swift
       - path: PodsStats/HealthKitReader.swift
@@ -311,12 +344,14 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        MARKETING_VERSION: "3.0.0"
-        CURRENT_PROJECT_VERSION: "16"
+        MARKETING_VERSION: "3.1.0"
+        CURRENT_PROJECT_VERSION: "17"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
         CODE_SIGN_ENTITLEMENTS: Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"
+        ASSETCATALOG_COMPILER_OPTIMIZATION: space
         SWIFT_VERSION: "5.0"
+      configs: *releaseAppSizeConfigs
     preBuildScripts: *offlineModelBuild
     scheme:
       build:

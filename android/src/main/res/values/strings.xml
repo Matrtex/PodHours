@@ -2,6 +2,19 @@
 <resources>
     <string name="app_name" translatable="false">PodHours</string>
     <string name="audio_outputs">Audio outputs</string>
+    <string name="feedback_action">Feedback</string>
+    <string name="changelog_action">Changelog</string>
+    <string name="changelog_title">Version history</string>
+    <string name="changelog_current_badge">Current</string>
+    <string name="changelog_github">GitHub Releases</string>
+    <string-array name="changelog_entries">
+        <item>3.1.0|2026-12|Christmas Eve theme, non-repetitive snowcaps &amp; Accessibility|• Added cross-platform Christmas Eve theme across Web, Android, Wear OS, Desktop &amp; Apple devices.\n• Refined winter snowcaps onto outer cards/dialogs only with distinct shapes and calm single-layer ground snow.\n• Added full accessibility headings, 48dp touch targets, WCAG AA primary contrast &amp; ARIA keyboard navigation.</item>
+        <item>3.0.0|2026-12|Liquid Glass evolution, Insights &amp; device catalog overhaul|• Full Liquid Glass UI, dynamic system bars sync on Android 15/16, thermal throttling &amp; minimal battery mode.\n• Added web Insights (Time Machine, 12 badges, lazy comparison), Listening Lab &amp; 360° spatial blind radar.\n• Expanded catalog to 1,777 audio devices &amp; 53 transparent photos; updated sample rigs to AirPods Pro 3 &amp; WH-1000XM6.\n• Added offline-first Version History, one-click GitHub Issue templates, and runtime diagnostic logs.</item>
+        <item>2.12.0|2026-12|Cross-platform IA overhaul &amp; background processing|• Switched imported workspaces directly to the report view with trends, calendar &amp; recent sessions prioritized.\n• Added conditional caching for static assets and background parsing for large exports.</item>
+        <item>2.11.1|2026-12|Refined winter effects &amp; 3-column glass footer|• Improved frost crack joints, button-shaped snowcaps &amp; richer falling snowflakes.</item>
+        <item>2.11.0|2026-12|Full Liquid Glass redesign &amp; searchable dropdowns|• Added 14 searchable themes, compact globe language picker &amp; unified searchable dropdowns.</item>
+        <item>2.10.0|2026-11|Optional App Lock (Biometrics + 4-digit PIN)|• Added device authentication and standalone 4-digit PIN across Android, Wear OS, Apple &amp; Desktop.</item>
+    </string-array>
     <string name="device_action_error">This device cannot open the selected settings or link.</string>
     <string name="available_outputs">Available outputs</string>
     <string name="selected_media_outputs">Media outputs reported by Android</string>

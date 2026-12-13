@@ -25,8 +25,15 @@ struct PodsStatsApp: App {
                 .preferredColorScheme(preferences.theme.scheme ?? preferences.appearanceMode.resolvedScheme)
                 .task(id: scenePhase) {
                     if scenePhase == .active {
+                        DisplayFrameRateController.shared.apply(
+                            enabled: preferences.highRefreshRateEnabled,
+                            selection: preferences.preferredRefreshRate,
+                            recordLog: false
+                        )
                         automaticBackup.update(preferences: preferences, retry: true)
                         await releaseHistory.refresh()
+                    } else if scenePhase == .background {
+                        DisplayFrameRateController.shared.suspendForBackground()
                     }
                 }
                 .onReceive(UserDefaults.standardChangePublisher) { _ in

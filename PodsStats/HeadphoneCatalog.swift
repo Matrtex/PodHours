@@ -7,6 +7,12 @@ import UIKit
 enum HeadphonePhotoStore {
     static let revisionKey = "preferences.headphonePhotosRevision"
 
+    private static let imageCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.totalCostLimit = 24 * 1024 * 1024
+        return cache
+    }()
+
     // 照片按耳机键存放，旧版本已导入的图片继续沿用原路径。
     static func url(for deviceID: String, createDirectory: Bool = false) throws -> URL {
         let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
@@ -26,6 +32,27 @@ enum HeadphonePhotoStore {
         await Task.detached(priority: .utility) { () -> Data? in
             guard let url = try? Self.url(for: deviceID) else { return nil }
             return try? Data(contentsOf: url)
+        }.value
+    }
+
+    static func cachedImage(for deviceID: String, revision: String) -> UIImage? {
+        imageCache.object(forKey: "\(deviceID)|\(revision)" as NSString)
+    }
+
+    /// 后台解码并预解压自定义耳机图片，彻底消除列表滚动主线程图片解码卡顿。
+    static func loadImage(_ deviceID: String, revision: String) async -> UIImage? {
+        let cacheKey = "\(deviceID)|\(revision)" as NSString
+        if let cached = imageCache.object(forKey: cacheKey) {
+            return cached
+        }
+        return await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            guard let url = try? Self.url(for: deviceID),
+                  let data = try? Data(contentsOf: url),
+                  let image = UIImage(data: data) else { return nil }
+            let prepared = image.preparingForDisplay() ?? image
+            let cost = Int(prepared.size.width * prepared.scale * prepared.size.height * prepared.scale * 4)
+            Self.imageCache.setObject(prepared, forKey: cacheKey, cost: max(1024, cost))
+            return prepared
         }.value
     }
 }

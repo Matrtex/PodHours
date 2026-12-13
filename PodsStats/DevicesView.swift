@@ -187,7 +187,7 @@ struct DevicesView: View {
 
             LiveAudioBatteryPill()
         }
-        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
+        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue, snowVariant: .rightDrift)
     }
 
     @ViewBuilder
@@ -510,39 +510,52 @@ struct DeviceDetailView: View {
     }
 
     private var deviceControls: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             Button { showingProduct = true } label: {
-                HStack {
+                HStack(spacing: 12) {
                     HeadphoneIcon(device: device, model: preferences.model(for: device), size: 36, appearance: preferences.appearance(device))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(preferences.name(for: device)).font(.headline)
-                        if !device.subtitle.isEmpty { Text(device.subtitle).font(.caption).foregroundStyle(ListeningTheme.secondary) }
+                        Text(preferences.name(for: device))
+                            .font(.headline)
+                            .foregroundStyle(ListeningTheme.text)
+                        if !device.subtitle.isEmpty {
+                            Text(device.subtitle)
+                                .font(.caption)
+                                .foregroundStyle(ListeningTheme.secondary)
+                        }
                     }
                     Spacer()
                     Image(systemName: "info.circle").foregroundStyle(ListeningTheme.accent)
                 }
+                .padding(.bottom, 12)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(L10n.text("产品资料"))
-            Button {
+            ListeningSettingsDivider()
+            deviceActionRow("修改设备名称", symbol: "pencil") {
                 customName = preferences.name(for: device)
                 editingName = true
-            } label: { Label(L10n.text("修改设备名称"), systemImage: "pencil") }
-            Button { showingCatalog = true } label: {
-                HStack {
-                    Label(L10n.text("选择耳机型号"), systemImage: "slider.horizontal.3")
-                    if preferences.modelOverride(for: device) == HeadphoneCatalog.unknownModel {
-                        Spacer(minLength: 8)
-                        Text(L10n.text("未知型号")).foregroundStyle(ListeningTheme.secondary)
-                    }
-                }
             }
-            Button {
-                collection = preferences.collection(device)
+            ListeningSettingsDivider()
+            deviceActionRow(
+                "选择耳机型号",
+                symbol: "slider.horizontal.3",
+                detail: preferences.modelOverride(for: device) == HeadphoneCatalog.unknownModel ? L10n.text("未知型号") : nil
+            ) {
+                showingCatalog = true
+            }
+            ListeningSettingsDivider()
+            let currentCollection = preferences.collection(device)
+            deviceActionRow(
+                "设备分组",
+                symbol: "folder",
+                detail: currentCollection.isEmpty ? nil : currentCollection
+            ) {
+                collection = currentCollection
                 editingCollection = true
-            } label: {
-                Label(L10n.text("设备分组"), systemImage: "folder")
             }
+            ListeningSettingsDivider()
             ListeningGlassMenuPicker(
                 title: L10n.text("设备配色"),
                 selection: Binding(
@@ -551,29 +564,57 @@ struct DeviceDetailView: View {
                 ),
                 options: DeviceColor.allCases
             ) { $0.title }
-            Divider()
-            Button { showingProduct = true } label: {
-                Label(L10n.text("编辑设备图片与参数"), systemImage: "photo.badge.plus")
-                    .frame(maxWidth: .infinity)
-            }
-            .listeningActionStyle()
+            ListeningSettingsDivider()
+            VStack(spacing: 10) {
+                Button { showingProduct = true } label: {
+                    Label(L10n.text("编辑设备图片与参数"), systemImage: "photo.badge.plus")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle()
 
-            Button {
-                showReport(device)
-            } label: {
-                Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
-                    .frame(maxWidth: .infinity)
+                Button {
+                    showReport(device)
+                } label: {
+                    Label(L10n.text("查看设备报告"), systemImage: "chart.line.uptrend.xyaxis")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle(prominent: true)
+                .tint(ListeningTheme.mint)
+
+                Button { sharing = true } label: {
+                    Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle()
+                .tint(ListeningTheme.rose)
             }
-            .listeningActionStyle(prominent: true)
-            .tint(ListeningTheme.mint)
-            Button { sharing = true } label: {
-                Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .listeningActionStyle()
-            .tint(ListeningTheme.rose)
+            .padding(.top, 12)
         }
         .listeningPanel()
+    }
+
+    private func deviceActionRow(_ title: String, symbol: String, detail: String? = nil, action: @escaping () -> Void) -> some View {
+        ListeningSettingsRow {
+            Button(action: action) {
+                HStack(spacing: 10) {
+                    Label(L10n.text(title), systemImage: symbol)
+                        .foregroundStyle(ListeningTheme.text)
+                    Spacer(minLength: 8)
+                    if let detail {
+                        Text(detail)
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.secondary)
+                            .lineLimit(1)
+                    }
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(ListeningPressStyle())
+        }
     }
 
     private var statisticsCard: some View {

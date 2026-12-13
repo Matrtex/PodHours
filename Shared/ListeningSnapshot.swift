@@ -11,10 +11,12 @@ struct ListeningSnapshot: Codable {
     var headphones: [Headphone]? = nil
     var updatedAt: Date? = nil
     var dailyGoalMinutes: Int? = nil
+    var themeRaw: String? = nil
 
     static let group = "group.com.erdong97.podsstats"
     static let watchHeadphoneLimit = 12
     static let widgetStyleKey = "preferences.widgetStyle"
+    static let appThemeKey = "preferences.appTheme"
 
     static func saveWidgetStyle(_ style: String) {
         UserDefaults(suiteName: group)?.set(style, forKey: widgetStyleKey)
@@ -22,6 +24,14 @@ struct ListeningSnapshot: Codable {
 
     static func loadWidgetStyle() -> String {
         UserDefaults(suiteName: group)?.string(forKey: widgetStyleKey) ?? "followApp"
+    }
+
+    static func saveAppTheme(_ theme: String) {
+        UserDefaults(suiteName: group)?.set(theme, forKey: appThemeKey)
+    }
+
+    static func loadAppTheme() -> String {
+        UserDefaults(suiteName: group)?.string(forKey: appThemeKey) ?? "system"
     }
 
     func includesToday(_ date: Date) -> Bool {

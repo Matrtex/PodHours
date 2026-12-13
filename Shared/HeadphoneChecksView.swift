@@ -242,6 +242,7 @@ private struct HeadphoneCheckView: View {
                   systemImage: playing ? "stop.circle" : "speaker.wave.2")
         }
         .disabled(audio.channel != nil && audio.channel != channel)
+        .accessibilityAddTraits(audio.channel == channel ? .isSelected : [])
     }
 
     private func playbackTitle(_ channel: HeadphoneSamplePlayer.Channel) -> String {

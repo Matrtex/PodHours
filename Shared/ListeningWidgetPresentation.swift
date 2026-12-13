@@ -21,6 +21,7 @@ struct ListeningWidgetPresentation: View {
     let metric: WidgetMetric
     let family: WidgetFamily
     var language: String? = nil
+    var isChristmas: Bool = false
 
     private var dayOffset: Int {
         guard let day = summary?.day else { return 0 }
@@ -81,8 +82,17 @@ struct ListeningWidgetPresentation: View {
             rectangularAccessory
         } else {
             VStack(alignment: .leading, spacing: 5) {
-                Label(title, systemImage: "headphones").font(.caption.weight(.semibold)).lineLimit(2)
-                    .minimumScaleFactor(0.75)
+                HStack(spacing: 4) {
+                    Label(title, systemImage: "headphones").font(.caption.weight(.semibold)).lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                    if isChristmas {
+                        Spacer(minLength: 2)
+                        Image(systemName: "sparkles")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color(red: 0.97, green: 0.79, blue: 0.43))
+                            .accessibilityHidden(true)
+                    }
+                }
                 Text(durationText).font(.title2.weight(.bold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.55)
                 trend(height: 15)
                 #if os(iOS)
@@ -99,8 +109,11 @@ struct ListeningWidgetPresentation: View {
         if !series.isEmpty {
             let maximum = max(1, series.max() ?? 1)
             HStack(alignment: .bottom, spacing: 2) {
-                ForEach(Array(series.enumerated()), id: \.offset) { _, seconds in
-                    Capsule().fill(.teal.opacity(seconds > 0 ? 1 : 0.25))
+                ForEach(Array(series.enumerated()), id: \.offset) { idx, seconds in
+                    let barColor: Color = isChristmas
+                        ? (idx % 2 == 0 ? Color(red: 0.94, green: 0.30, blue: 0.34) : Color(red: 0.97, green: 0.79, blue: 0.43))
+                        : .teal
+                    Capsule().fill(barColor.opacity(seconds > 0 ? 1 : 0.25))
                         .frame(height: 2 + height * CGFloat(seconds / maximum))
                         .frame(maxWidth: .infinity)
                 }

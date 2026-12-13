@@ -5,15 +5,21 @@ import SwiftUI
 struct AmbientGlassBackdrop: View {
     var aurora = false
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
 
     var body: some View {
         let isDark = colorScheme == .dark
+        let isChristmas = themeRaw == ThemeChoice.christmas.rawValue
         let accent = ListeningTheme.accent
         let highlight = ListeningTheme.highlight
-        let topColors = aurora
-            ? [accent.opacity(isDark ? 0.36 : 0.24), highlight.opacity(isDark ? 0.22 : 0.14), .clear]
-            : [accent.opacity(isDark ? 0.18 : 0.12), .clear]
-        let bottomGlow = aurora ? highlight.opacity(isDark ? 0.22 : 0.14) : highlight.opacity(isDark ? 0.12 : 0.08)
+        let topColors = isChristmas
+            ? [accent.opacity(0.24), highlight.opacity(0.16), .clear]
+            : (aurora
+                ? [accent.opacity(isDark ? 0.36 : 0.24), highlight.opacity(isDark ? 0.22 : 0.14), .clear]
+                : [accent.opacity(isDark ? 0.18 : 0.12), .clear])
+        let bottomGlow = isChristmas
+            ? Color(hex: 0x2eb872).opacity(0.22)
+            : (aurora ? highlight.opacity(isDark ? 0.22 : 0.14) : highlight.opacity(isDark ? 0.12 : 0.08))
 
         ZStack {
             RadialGradient(
@@ -28,6 +34,14 @@ struct AmbientGlassBackdrop: View {
                 startRadius: 12,
                 endRadius: 410
             )
+            if isChristmas {
+                RadialGradient(
+                    colors: [highlight.opacity(0.14), .clear],
+                    center: UnitPoint(x: 0.50, y: 0.18),
+                    startRadius: 10,
+                    endRadius: 340
+                )
+            }
         }
         .drawingGroup()
         .allowsHitTesting(false)

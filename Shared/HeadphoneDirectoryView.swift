@@ -11,6 +11,7 @@ struct HeadphoneDirectoryView: View {
     @State private var form: HeadphoneCatalog.Form?
     @State private var favoritesOnly = false
     @State private var selectedProduct: HeadphoneCatalog.Product?
+    @State private var sections: [(brand: String, products: [HeadphoneCatalog.Product])] = HeadphoneCatalog.allGroupedSections
     @AppStorage("preferences.headphoneDirectoryFavorites") private var savedFavorites = ""
 
     init(modelOverride: String? = nil, onSelect: ((String) -> Void)? = nil) {
@@ -22,23 +23,24 @@ struct HeadphoneDirectoryView: View {
         _customModel = State(initialValue: savedCustom ?? "")
     }
 
+    private struct FilterState: Equatable {
+        let query: String
+        let brand: String?
+        let form: HeadphoneCatalog.Form?
+        let favoritesOnly: Bool
+        let favoritesToken: String
+    }
+
     private var isFiltered: Bool { brand != nil || form != nil || favoritesOnly }
     private var favorites: Set<String> { Set(savedFavorites.split(separator: "\n").map(String.init)) }
 
     var body: some View {
-        let favoriteNames = favorites
-        let results = HeadphoneCatalog.search(query).filter { product in
-            (brand == nil || product.brand == brand) && (form == nil || product.form == form)
-                && (!favoritesOnly || favoriteNames.contains(product.name))
-        }
-        let grouped = Dictionary(grouping: results, by: \.brand)
-
         NavigationStack {
             List {
                 if let onSelect {
                     modelActions(onSelect)
                 }
-                if results.isEmpty {
+                if sections.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Label(L10n.text("暂无匹配型号"), systemImage: "magnifyingglass")
                             .foregroundStyle(.secondary)
@@ -50,9 +52,9 @@ struct HeadphoneDirectoryView: View {
                         }
                     }
                 }
-                ForEach(grouped.keys.sorted(by: alphabeticalOrder), id: \.self) { name in
-                    Section(name) {
-                        ForEach(grouped[name, default: []]) { product in
+                ForEach(sections, id: \.brand) { section in
+                    Section(section.brand) {
+                        ForEach(section.products) { product in
                             if let onSelect {
                                 Button { onSelect(product.name) } label: {
                                     HStack {
@@ -80,6 +82,27 @@ struct HeadphoneDirectoryView: View {
                 }
             }
             .searchable(text: $query, prompt: L10n.text("搜索品牌或型号"))
+            .task(id: FilterState(
+                query: query,
+                brand: brand,
+                form: form,
+                favoritesOnly: favoritesOnly,
+                favoritesToken: favoritesOnly ? savedFavorites : ""
+            )) {
+                let q = query
+                let b = brand
+                let f = form
+                let favOnly = favoritesOnly
+                let favs = favOnly ? favorites : Set<String>()
+                let computed = await Task.detached(priority: .userInitiated) {
+                    HeadphoneCatalog.groupedSections(
+                        query: q, brand: b, form: f, favoritesOnly: favOnly, favorites: favs
+                    )
+                }.value
+                if !Task.isCancelled {
+                    sections = computed
+                }
+            }
             .navigationTitle(L10n.text(onSelect == nil ? "音频设备目录" : "选择音频设备型号"))
             #if os(iOS)
             .scrollContentBackground(.hidden)
@@ -177,24 +200,9 @@ struct HeadphoneDirectoryView: View {
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
         } icon: {
-            Group {
-                if let image = product.photo?.image(maxPixelSize: 128) {
-                    Image(decorative: image, scale: 1)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(3)
-                        .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(.primary.opacity(0.10), lineWidth: 0.5)
-                        }
-                } else {
-                    Image(systemName: product.symbol)
-                }
-            }
-            .frame(width: 44, height: 38)
-            .accessibilityHidden(true)
+            DirectoryRowThumbnail(photo: product.photo, symbol: product.symbol)
+                .frame(width: 44, height: 38)
+                .accessibilityHidden(true)
         }
     }
 
@@ -225,6 +233,46 @@ struct HeadphoneDirectoryView: View {
 
     private func alphabeticalOrder(_ first: String, _ second: String) -> Bool {
         first.localizedStandardCompare(second) == .orderedAscending
+    }
+}
+
+/// 异步按需解码并缓存列表缩略图，避免 1,777 行目录高速滚动时阻塞主线程与触发材质重算。
+private struct DirectoryRowThumbnail: View {
+    let photo: HeadphoneCatalog.Photo?
+    let symbol: String
+    @State private var image: CGImage?
+
+    var body: some View {
+        let resolved = image ?? photo?.cachedImage(maxPixelSize: 96)
+        Group {
+            if let resolved {
+                Image(decorative: resolved, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(3)
+                    .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(.primary.opacity(0.10), lineWidth: 0.5)
+                    }
+            } else {
+                Image(systemName: symbol)
+            }
+        }
+        .task(id: photo?.file ?? "") {
+            guard let photo else {
+                image = nil
+                return
+            }
+            if let cached = photo.cachedImage(maxPixelSize: 96) {
+                image = cached
+                return
+            }
+            let decoded = await photo.loadImageAsync(maxPixelSize: 96)
+            if !Task.isCancelled {
+                image = decoded
+            }
+        }
     }
 }
 

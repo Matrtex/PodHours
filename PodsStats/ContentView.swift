@@ -68,6 +68,7 @@ struct ContentView: View {
     @State private var showReadRecovery = false
     @State private var errorText: String? = nil
     @State private var lastLoadedAt: Date? = nil
+    @State private var currentDay = Calendar.current.startOfDay(for: Date())
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var preferences: Preferences
 
@@ -96,7 +97,7 @@ struct ContentView: View {
         let combined = data?.combined
         let rawDevices = data?.stats.devices ?? []
         let devices = data?.devices ?? []
-        let anchor = source == .imported ? (data?.observedAt ?? Date()) : Date()
+        let anchor = source == .imported ? (data?.observedAt ?? currentDay) : max(currentDay, Date())
         listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
             .id("\(preferences.theme.rawValue)|\(preferences.language)|\(preferences.uiStyle.rawValue)")
             .focusedSceneValue(\.listeningTab, $tab)
@@ -171,10 +172,11 @@ struct ContentView: View {
                 if source == .health { Task { await load() } }
             }
             .onChange(of: scenePhase) { phase in
-                // 连续授权弹窗或切回前台时加入 180 秒冷却防抖，防止反复全量扫描 HealthKit 引发设备发热。
+                // 连续授权弹窗或切回前台时加入 180 秒冷却防抖；若跨过午夜自然日则立即刷新数据避免页面仍停在昨天。
                 if phase == .active && !requestingPermissions {
+                    let crossedDay = handleDayBoundaryIfNeeded()
                     Task { await ListeningReminder.shared.refresh() }
-                    if source == .health && hasLoaded {
+                    if source == .health && hasLoaded && !crossedDay {
                         let elapsed = lastLoadedAt.map { Date().timeIntervalSince($0) } ?? .infinity
                         if elapsed >= 180 {
                             Task { await load() }
@@ -186,6 +188,34 @@ struct ContentView: View {
                     ListeningReminder.shared.pauseAnalysis()
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                if scenePhase == .active { _ = handleDayBoundaryIfNeeded() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                if scenePhase == .active { _ = handleDayBoundaryIfNeeded() }
+            }
+    }
+
+    @discardableResult
+    private func handleDayBoundaryIfNeeded() -> Bool {
+        let now = Date()
+        let today = Calendar.current.startOfDay(for: now)
+        let loadedPreviousDay = lastLoadedAt.map { !Calendar.current.isDate($0, inSameDayAs: now) } ?? false
+        guard today != currentDay || loadedPreviousDay else { return false }
+
+        let previousDay = currentDay
+        currentDay = today
+        if overviewDay == previousDay {
+            overviewDay = nil
+        }
+        DiagnosticsLogger.shared.record(.info, category: "Clock", "检测到自然日切换，自动刷新今日聆听数据")
+        Task {
+            await ListeningReminder.shared.refresh()
+            if source == .health && !requestingPermissions {
+                await load()
+            }
+        }
+        return true
     }
 
     @ViewBuilder

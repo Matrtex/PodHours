@@ -90,6 +90,9 @@ struct DotMatrixNumberView: View {
 
         Canvas { graphics, _ in
             var xCursor: CGFloat = 0
+            var glowDots = Path()
+            var mainDots = Path()
+            let haloPad = dotSize * 0.28
             for ch in chars {
                 let grid = DotMatrixFont.glyphs[ch] ?? []
                 for (rowIdx, row) in grid.enumerated() {
@@ -97,14 +100,18 @@ struct DotMatrixNumberView: View {
                         let cx = xCursor + CGFloat(colIdx) * step
                         let cy = CGFloat(rowIdx) * step
                         let rect = CGRect(x: cx, y: cy, width: dotSize, height: dotSize)
-                        graphics.fill(Path(ellipseIn: rect), with: .color(tint))
+                        glowDots.addEllipse(in: rect.insetBy(dx: -haloPad, dy: -haloPad))
+                        mainDots.addEllipse(in: rect)
                     }
                 }
                 xCursor += charWidth + charGap
             }
+            // 同画布批处理柔和外晕与亮芯点阵，消除外层离屏阴影视效卡顿。
+            graphics.fill(glowDots, with: .color(glow.opacity(0.24)))
+            graphics.fill(mainDots, with: .color(tint))
         }
         .frame(width: max(10, totalWidth), height: totalHeight)
-        .shadow(color: glow.opacity(0.42), radius: 6, y: 1)
+        .drawingGroup()
     }
 }
 
@@ -118,12 +125,13 @@ struct AudioSpectrumBars: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @ObservedObject private var diagnostics = DiagnosticsLogger.shared
 
     private let baseProfile: [Double] = [0.25, 0.52, 0.85, 0.62, 0.96, 0.42, 0.78, 0.92, 0.48, 0.66, 0.30]
 
     var body: some View {
-        let paused = !active || reduceMotion || minimalEffects || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: paused)) { context in
+        let paused = !active || reduceMotion || minimalEffects || scenePhase != .active || diagnostics.shouldPauseDecorativeMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 6.0, paused: paused)) { context in
             let phase = paused ? 0.0 : context.date.timeIntervalSinceReferenceDate * 3.2
             Canvas { graphics, size in
                 let barWidth: CGFloat = 3
@@ -162,10 +170,11 @@ struct StarHaloRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @ObservedObject private var diagnostics = DiagnosticsLogger.shared
 
     var body: some View {
-        let paused = !animated || reduceMotion || minimalEffects || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: paused)) { context in
+        let paused = !animated || reduceMotion || minimalEffects || scenePhase != .active || diagnostics.shouldPauseDecorativeMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 6.0, paused: paused)) { context in
             let phase = paused ? 0.0 : context.date.timeIntervalSinceReferenceDate
             Canvas { graphics, canvasSize in
                 let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
@@ -234,51 +243,57 @@ struct GlowTrendChart: View {
     var body: some View {
         let peak = max(1.0, points.map(\.value).max() ?? 1.0)
         VStack(spacing: 6) {
-            GeometryReader { geo in
-                let w = geo.size.width
-                let h = geo.size.height
-                let step = points.count > 1 ? w / CGFloat(points.count - 1) : w
+            Canvas { graphics, size in
+                let w = size.width
+                let h = size.height
+                guard w > 8, h > 8, points.count >= 2 else { return }
+                let step = w / CGFloat(points.count - 1)
                 let coords: [CGPoint] = points.enumerated().map { idx, pt in
-                    let x = points.count > 1 ? CGFloat(idx) * step : w / 2
+                    let x = CGFloat(idx) * step
                     let y = h - max(4, CGFloat(pt.value / peak) * (h - 14)) - 4
                     return CGPoint(x: x, y: y)
                 }
 
-                ZStack {
-                    if coords.count >= 2 {
-                        let linePath = smoothPath(coords)
-                        let fillPath = smoothFillPath(coords, height: h)
+                let linePath = smoothPath(coords)
+                let fillPath = smoothFillPath(coords, height: h)
+                graphics.fill(
+                    fillPath,
+                    with: .linearGradient(
+                        Gradient(colors: [tint.opacity(0.32), highlight.opacity(0.08), .clear]),
+                        startPoint: .zero,
+                        endPoint: CGPoint(x: 0, y: h)
+                    )
+                )
 
-                        fillPath
-                            .fill(
-                                LinearGradient(
-                                    colors: [tint.opacity(0.32), highlight.opacity(0.08), .clear],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
+                if !minimalEffects {
+                    graphics.stroke(
+                        linePath,
+                        with: .color(tint.opacity(0.16)),
+                        style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round)
+                    )
+                    graphics.stroke(
+                        linePath,
+                        with: .color(tint.opacity(0.28)),
+                        style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)
+                    )
+                }
 
-                        if !minimalEffects {
-                            linePath
-                                .stroke(tint.opacity(0.38), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-                                .blur(radius: 4)
-                        }
+                graphics.stroke(
+                    linePath,
+                    with: .linearGradient(
+                        Gradient(colors: [highlight, tint]),
+                        startPoint: .zero,
+                        endPoint: CGPoint(x: w, y: 0)
+                    ),
+                    style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round)
+                )
 
-                        linePath
-                            .stroke(
-                                LinearGradient(colors: [highlight, tint], startPoint: .leading, endPoint: .trailing),
-                                style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round)
-                            )
-
-                        if let maxPt = coords.min(by: { $0.y < $1.y }) {
-                            Circle()
-                                .fill(Color.white)
-                                .frame(width: 7, height: 7)
-                                .overlay { Circle().stroke(tint, lineWidth: 2) }
-                                .shadow(color: tint.opacity(0.75), radius: 5)
-                                .position(maxPt)
-                        }
-                    }
+                if let maxPt = coords.min(by: { $0.y < $1.y }) {
+                    let halo = CGRect(x: maxPt.x - 6, y: maxPt.y - 6, width: 12, height: 12)
+                    let dot = CGRect(x: maxPt.x - 3.5, y: maxPt.y - 3.5, width: 7, height: 7)
+                    graphics.fill(Path(ellipseIn: halo), with: .color(tint.opacity(0.26)))
+                    graphics.fill(Path(ellipseIn: dot), with: .color(.white))
+                    graphics.stroke(Path(ellipseIn: dot), with: .color(tint), lineWidth: 2)
                 }
             }
             .frame(height: height)

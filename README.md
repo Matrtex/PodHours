@@ -1,101 +1,131 @@
 <div align="center">
-  <img src="docs/images/podsstats-icon.png" width="80" height="80" alt="PodsStats 应用图标">
+  <img src="docs/images/logo-squircle.png" width="108" height="108" alt="PodHours / PodsStats 应用图标">
 
   <h1>PodHours / PodsStats</h1>
-  <p><strong>查看每天的聆听时长、音量变化和常用耳机。</strong></p>
-  <p>健康记录在本机分析。可选择分享报告或使用昵称参与公开榜单。</p>
+  <h3>戴过多少小时耳机，一眼看清。</h3>
+  <p>解析 Apple 健康导出记录与本机耳机数据，呈现聆听趋势、每日习惯、设备参数与安全音量。</p>
 
-  <a href="docs/BUILD.md"><img alt="支持 iOS / watchOS / macOS / visionOS / Android / Windows / Linux / Web" src="https://img.shields.io/badge/全平台-Apple_·_Android_·_桌面_·_Web-34424F?style=flat-square"></a>
-  <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-  <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
-  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/MIT-%E5%8E%9F%E5%88%9B%E8%B4%A1%E7%8C%AE-525E6A?style=flat-square"></a>
+  <p>
+    <a href="docs/BUILD.md"><img alt="全平台" src="https://img.shields.io/badge/全平台-Apple_·_Android_·_桌面_·_Web-34424F?style=flat-square"></a>
+    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/MIT-开源协议-525E6A?style=flat-square"></a>
+  </p>
+
+  <p>
+    <strong>简体中文</strong> ·
+    <a href="docs/readme/README.zh-TW.md">繁體中文</a> ·
+    <a href="docs/readme/README.en.md">English</a> ·
+    <a href="docs/readme/README.ja.md">日本語</a> ·
+    <a href="docs/readme/README.ko.md">한국어</a> ·
+    <a href="docs/readme/README.fr.md">Français</a> ·
+    <a href="docs/readme/README.de.md">Deutsch</a> ·
+    <a href="docs/readme/README.es.md">Español</a> ·
+    <a href="docs/readme/README.pt-BR.md">Português (Brasil)</a> ·
+    <a href="docs/readme/README.ru.md">Русский</a> ·
+    <a href="docs/readme/README.ar.md">العربية</a>
+  </p>
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>打开网页版</strong></a> ·
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下载客户端</strong></a> ·
-    <a href="#怎么开始用">怎么开始用</a> ·
-    <a href="#界面长什么样">界面长什么样</a> ·
-    <a href="#主要能做什么">主要能做什么</a> ·
-    <a href="#本地开发与文档">本地开发与文档</a>
+    <a href="#界面预览">界面预览</a> ·
+    <a href="#选一个趁手的版本开始">使用与下载</a> ·
+    <a href="#本地运行与仓库结构">本地开发</a>
   </p>
+
+  <br>
+
+  <a href="docs/images/screenshots/web/workbench-hero.png">
+    <img src="docs/images/screenshots/web/workbench-hero.png" width="90%" alt="PodHours 网页端与桌面端工作台界面">
+  </a>
+  <p><sub>网页版与桌面端（Windows / Linux 客户端界面相同）实机截图 · 原始健康数据仅在当前设备解析，不上传服务器</sub></p>
 </div>
 
-## 界面长什么样
+---
 
-<a href="docs/images/web-desktop.png"><img src="docs/images/web-desktop.png" width="100%" alt="PodHours 网页版桌面界面：Apple 液态玻璃风格与冬日积雪、冰裂纹特效"></a>
+<h2 id="界面预览">导入健康压缩包，几秒看清每天听了多久</h2>
+
+从 iPhone 系统「健康」导出 `export.zip` 或 `export.xml`，拖进窗口就能直接算出总时长、日均曲线、聆听热力日历与近期每次佩戴记录；手边没有健康包，也可以一键加载 **180 天示例报告**直接体验。
+
+<div align="center">
+  <a href="docs/images/screenshots/web/report-overview.png"><img src="docs/images/screenshots/web/report-overview.png" width="48%" alt="PodHours 总览报告、趋势曲线与聆听热力日历"></a>
+  &nbsp;
+  <a href="docs/images/screenshots/web/report-fun.png"><img src="docs/images/screenshots/web/report-fun.png" width="48%" alt="聆听时光机、12 枚成就勋章与双耳机对决台"></a>
+  <p><sub>左：总览指标、波浪趋势与热力日历（极光白主题） · 右：聆听时光机、成就勋章与双耳机对比（午夜星海主题）</sub></p>
+</div>
+
+## 十三套外观与分享海报，怎么顺眼怎么来
+
+内置随系统切换及 12 套浅色/深色 Apple 液态玻璃主题，搭配可选开启的雪花飘落、窗框积雪与冰裂纹点缀；你可以把统计生成多比例海报保存分享，也可以按昵称参与自愿公开的周、月、年聆听时长榜单。
+
+<div align="center">
+  <a href="docs/images/screenshots/web/poster-share.png"><img src="docs/images/screenshots/web/poster-share.png" width="48%" alt="PodHours 聆听人格多比例分享海报弹窗"></a>
+  &nbsp;
+  <a href="docs/images/screenshots/web/leaderboard.png"><img src="docs/images/screenshots/web/leaderboard.png" width="48%" alt="PodHours 周月年公开排行榜单"></a>
+  <p><sub>左：聆听人格多比例分享海报（暮色靛蓝主题） · 右：周 / 月 / 年公开榜单与隐私提示（森苔青主题）</sub></p>
+</div>
+
+## 音频设备库与随身听音实验室
+
+收录 **19 类、1,777 款**有线/无线耳机及各类音频输出设备，其中内置 **53 张**透明背景实物图、**110 款**详尽产品档案与 **39 条**系列参数规格，支持「我的耳机柜」收藏管理；同时在内置工具里准备了 360° 空间声场盲测、高频听觉上限测试、耳塞贴合检测，以及纯浏览器 Web Audio 实时合成的冬日白噪音混音台。
+
+<div align="center">
+  <a href="docs/images/screenshots/web/catalog-grid.png"><img src="docs/images/screenshots/web/catalog-grid.png" width="48%" alt="PodHours 1,777 款音频设备目录与筛选视图"></a>
+  &nbsp;
+  <a href="docs/images/screenshots/web/catalog-detail.png"><img src="docs/images/screenshots/web/catalog-detail.png" width="48%" alt="Sony WH-1000XM6 设备详情介绍与声学参数弹窗"></a>
+  <br><br>
+  <a href="docs/images/screenshots/web/tools-lab.png"><img src="docs/images/screenshots/web/tools-lab.png" width="48%" alt="Web Audio 专注白噪音与冬日音景混音台"></a>
+  &nbsp;
+  <a href="docs/images/screenshots/web/tools-spatial.png"><img src="docs/images/screenshots/web/tools-spatial.png" width="48%" alt="360° 空间声场盲测雷达工具"></a>
+  <p><sub>上：音频设备目录筛选（冰川雪青）与型号参数卡片 · 下：专注冬日音景混音台（冰川蓝）与 360° 空间声场盲测（琥珀落日）</sub></p>
+</div>
+
+> **关于端侧截图说明**：本页所有界面图均直接截取自实际运行的网页端 / 桌面客户端，并统一配以最新 MacBook Pro（深空黑）硬件外框呈现完整桌面视效；对于尚未补充真机录屏的 Apple 原生端与 Wear OS 端，严格遵循「对应端只展示对应端」原则，不以网页截图替代。
+
+---
+
+## 选一个趁手的版本开始
+
+- **打开网页直接用**：访问 [https://podhours.daipai.dev/](https://podhours.daipai.dev/)，在 iPhone「健康」App 右上角点个人头像 →「导出所有健康数据」，将得到的 `export.zip` 或 `export.xml` 拖入页面即可。
+- **安装对应客户端**：前往 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 按系统选择安装包（全部构建规则与自签说明见 [构建与发版](docs/BUILD.md)）：
+
+| 设备平台 | 安装包 / 入口 | 数据来源与平台特点 |
+| --- | --- | --- |
+| **iPhone / iPad** | Release `.ipa` 或源码编译 | 直读 Apple 健康「耳机音频暴露」、桌面小组件；Release 默认 ad-hoc 签名，需自签保留 HealthKit 权限 |
+| **Apple Watch** | 随 iOS 包附带 | 自动同步 iPhone 今日与近 7 天摘要，支持表盘复杂功能 |
+| **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | 原生 SwiftUI 窗口（ad-hoc 签名）；拖入 Apple 健康导出包生成报告，支持导入本地模型解读 |
+| **visionOS** | 源码编译 | 原生空间窗口体验 |
+| **Windows** | `-installer.exe` / `-portable.exe` | Electron 桌面端，支持导出包解析、系统公开音频检测及浏览器实验室全功能 |
+| **Linux** | `-linux-x86_64-portable.AppImage` | Electron 免安装便携镜像，即点即用 |
+| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | 手机支持导入健康包与播放计时粗算；手表由配对手机推送报告摘要 |
 
 <details>
-  <summary>点此展开手机浏览器截图</summary>
-  <p align="center"><a href="docs/images/web-mobile.png"><img src="docs/images/web-mobile.png" width="360" alt="PodHours 网页版手机界面"></a></p>
+  <summary>查看 Apple 原生端（PodsStats）独有能力与各端功能对照</summary>
+
+- **原生长时体验**：iPhone / iPad / Mac 原生 SwiftUI 客户端提供「今天」「统计」「设备」「个人」四个标签页，内置 LED 点阵时钟、24 小时点阵雷达、星尘粒子设备舞台、步数/睡眠/运动/心率交叉分析、个人纪录、年度报告，以及基于 Apple Vision 的**本机智能设备抠图编辑器**。
+- **极简模式、隐私备份与跨端反馈日志**：提供大幅降能耗的「极简省电模式」、内置诊断日志中心、全端离线可读的「更新日志」、GitHub Issue 一键环境回传「意见反馈」、iCloud 云盘设置自动备份，以及支持独立锁定的应用锁保护。
+- **各端按钮对应**：不确定某个按钮在哪里，或想弄清某一项指标如何计算，可直接翻看通俗版 [使用指南](docs/USAGE.md)。
+
 </details>
 
-> 在线网页版：[https://podhours.daipai.dev/](https://podhours.daipai.dev/)（打开即用，拖入健康导出包就能出报告）
+## 本地运行与仓库结构
 
-## 怎么开始用
-
-### 1. 不想装 App：直接用网页版
-打开 [PodHours 网页版](https://podhours.daipai.dev/)：
-1. 在 iPhone 上打开系统「健康」App → 右上角头像 →「导出所有健康数据」，把得到的 `export.zip`（或解压出来的 `export.xml`）传到电脑或留在手机「文件」里。
-2. 直接把文件拖进网页，几秒钟就能算出你的聆听时长、每日趋势、时段习惯、音量分布，还能生成分享海报或导出 CSV 表格。
-3. 文件全程只在当前浏览器本地解析，不经过服务器。
-
-### 2. iPhone、iPad 与 Apple Watch
-- 在 iPhone 上用时，安装后允许读取 Apple 健康的「耳机音频暴露」，不用导包就能直接在「今天」和「统计」里看全部记录。
-- 如果从 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 直接下载 `.ipa`：由于包体默认采用 ad-hoc 签名，安装前需要用你自己的 Apple Developer 证书/签名工具重签；直读 HealthKit 和桌面小组件需要保留对应的签名能力，详细操作见 [构建与签名](docs/BUILD.md)。
-- Apple Watch 伴侣随主包一起提供，iPhone 刷新后表上和表盘组件会自动同步今日与近 7 天摘要。
-
-### 3. Mac、Windows、Linux 与 Android
-去 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 选自己系统的包就行：
-
-| 你的设备 | 该下哪个文件 | 数据怎么进来 |
-| --- | --- | --- |
-| **Mac (Apple 芯片)** | `PodHours-<版本>-macos-arm64-installer.dmg` | 导入 Apple 健康 ZIP/XML（打开苹果菜单 →「关于本机」确认芯片） |
-| **Mac (Intel 芯片)** | `PodHours-<版本>-macos-x86_64-installer.dmg` | 导入 Apple 健康 ZIP/XML |
-| **Windows 电脑** | `-installer.exe`（安装版）或 `-portable.exe`（绿色版） | 导入 Apple 健康 ZIP/XML，可检测系统公开的音频输出 |
-| **Linux 桌面** | `PodHours-<版本>-linux-x86_64-portable.AppImage` | 导入 Apple 健康 ZIP/XML |
-| **Android 手机** | `PodHours-<版本>-android-universal-release.apk` | 导入 Apple 健康 ZIP/XML，还可在工作台粗算当前播放计时 |
-| **Wear OS 手表** | `PodHours-<版本>-wearos-universal-release.apk` | 装在手表上后，由配对 Android 手机把报告摘要发过去看 |
-
-## 主要能做什么
-
-| 想做什么 | iPhone / iPad 入口 | 网页、Windows、Linux 和 Android 入口 |
-| --- | --- | --- |
-| 查看某一天 | **今天** → 前后切换日期、选日历或回到当天 | 工作台导入文件 → 报告 → 聆听日历 |
-| 比较长短期趋势 | **统计** → 选择耳机、周期或自定义日期 | 报告 → 日期快捷选择、耳机筛选与趋势 |
-| 分享与导出 | **统计** → 当前摘要旁的分享按钮 | 报告 → 分享聆听人格或导出 CSV |
-| 查找设备与做听感自评 | **设备** → 音频设备目录、耳机工具、当前音频输出 | 顶栏的设备目录和耳机工具，可直接打开 |
-| 保护隐私 | **个人** → 权限管理、应用锁、设置备份 | 顶栏锁图标，可选保护范围与解锁期限 |
-
-- **报告与健康关联**。在 iPhone 或 iPad 的「今天」「统计」「设备」提供 LED 点阵时钟、24 小时点阵雷达、外发光趋势曲线、星尘粒子设备舞台与多风格海报导出；支持年度报告、个人纪录与健康关联（对照步数、睡眠、运动和心率），还可通过本地系统智能或导入 Qwen 权重生成本机解读，并集成「极简省电模式」与运行时诊断日志中心。
-- **网页工作台与互动实验室**。网页端免导入即可体验 180 天「示例报告」，提供聆听时光机、12 枚成就勋章、双耳机 PK 对决台、WHO 声暴露预算，以及听音实验室（高频极限扫频、360° 空间声场盲测与 Web Audio 冬日音景混音台）。
-- **设备目录与本机智能抠图**。覆盖 19 类、1,777 款音频设备，内置 53 张高清透明实物图、110 款精选官方详尽描述与声学参数（含 39 条品牌系列规格），支持浏览器「我的耳机柜」与 iOS 端基于 Vision 的本机智能抠图裁剪编辑器。
-- **提醒与备份**。在「个人」设定每日总结时间，或选取 iCloud 云盘文件夹，自动备份外观、目标和设备整理设置。
-- **公开榜单**。网页、Windows、Linux 和 iPhone / iPad 可查看周榜、月榜和年榜。参榜需单独确认，仅公开昵称和各期实测分钟数。
-- **Mac 与 Vision Pro**。从工具栏进入设备、设置与导入。visionOS 由源码构建，Release 提供两种架构的 Mac 安装包。
-
-更多功能按钮在哪、统计口径怎么算，可以翻看通俗版 [使用指南](docs/USAGE.md)。
-
-## 本地开发与文档
-
-### 目录结构
-
-| 目录 / 文件 | 负责什么 |
+| 目录 / 文件 | 负责内容 |
 | --- | --- |
 | `PodsStats/`、`PodsStatsWidgets/`、`PodsStatsWatch/` | iPhone / iPad 主程序、桌面小组件与 Apple Watch 伴侣（SwiftUI） |
-| `PodsStatsPlatform/` | macOS 与 visionOS 原生客户端窗口 |
-| `Shared/` | 全 Apple 端共用的液态玻璃、冬季特效、设备目录、应用锁与统计工具 |
-| `server/web/` | 网页工作台、互动实验室、诊断中心与设备库资源（所有健康文件解析都在浏览器 Web Worker 里跑） |
-| `server/leaderboard.py` | 极简 Python WSGI 服务，托管网页静态文件与 SQLite 公开排行榜 |
-| `desktop/`、`android/` | Windows 和 Linux 使用 Electron，Android 手机用 WebView 与原生桥接，Wear OS 提供独立的原生伴侣界面 |
-| `tools/`、`.github/workflows/` | 项目生成、全端版本号统一检查、自动编译打包与清理脚本 |
-
-### 常用命令
+| `PodsStatsPlatform/` | macOS 与 visionOS 原生窗口适配 |
+| `Shared/` | 全 Apple 端共用的液态玻璃样式、冬季特效、设备目录、应用锁与统计引擎 |
+| `server/web/` | 网页工作台、设备目录资源与听音实验室（健康文件解析全程在 Web Worker 内运行） |
+| `server/leaderboard.py` | 轻量 Python WSGI 服务，托管网页静态资源与 SQLite 公开排行榜 |
+| `desktop/`、`android/` | Windows / Linux 使用 Electron 封装，Android / Wear OS 为原生工程 |
+| `tools/`、`.github/workflows/` | 项目生成、版本号同步检查与自动化发版/清理工作流 |
 
 ```bash
-# 1. 本地 10 秒跑起网页版 preview（http://127.0.0.1:8765）
+# 1. 本地快速预览网页端（打开 http://127.0.0.1:8765）
 python -c "from pathlib import Path; from tempfile import TemporaryDirectory; from wsgiref.simple_server import make_server; from server import leaderboard; tmp = TemporaryDirectory(prefix='podhours-'); leaderboard.DATABASE = Path(tmp.name) / 'leaderboard.sqlite3'; leaderboard.initialize(); make_server('127.0.0.1', 8765, leaderboard.application).serve_forever()"
 
-# 2. 检查全端版本号、JS/Python 语法与设备目录图库
+# 2. 检查全端版本号、JS/Python 语法与设备资源库
 python tools/check_repo.py
 
 # 3. 在 macOS 上生成 Xcode 工程并打开
@@ -103,18 +133,20 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-### 相关文档
+更多说明：[使用指南](docs/USAGE.md) · [构建与发版](docs/BUILD.md) · [服务器部署说明](docs/DEPLOYMENT.md) · [更新日志](RELEASE_NOTES.md) · [后续规划](TODO.md) · [安全说明](SECURITY.md)
 
-- [使用指南](docs/USAGE.md) — 怎么导数据、各个功能在哪点、时长怎么算、常见报错怎么救
-- [构建与发版](docs/BUILD.md) — 本地怎么编译全端包、怎么用版本号 Tag 自动触发 GitHub Release
-- [部署说明](docs/DEPLOYMENT.md) — 怎么把网页和排行榜放到自己的 Linux 服务器上
-- [更新日志](RELEASE_NOTES.md) · [后续规划](TODO.md) · [安全说明](SECURITY.md)
+## 致谢与许可
 
-## 致谢与协议
+| 项目 / 组件 | 作用 | 说明与协议 |
+| --- | --- | --- |
+| [erdong97/podhours-local](https://github.com/erdong97/podhours-local) | 原始基础项目 | 本仓库在此基础上持续重构与全端扩展 |
+| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | 浏览器端 ZIP 与 XML 流式解析 | 详见 [NOTICE](server/web/vendor/NOTICE) |
+| `ZIPFoundation` / `llama.cpp` | Apple 端压缩包解压与本地模型推理 | 详见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) |
+| `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | 跨平台封装与界面图标 | 详见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) |
 
-本项目基于 [erdong97/podhours-local](https://github.com/erdong97/podhours-local) 持续重构扩展。项目内原创修改部分按 [MIT 许可证](LICENSE) 开源；全端第三方开源组件协议（含 `ZIPFoundation`、`llama.cpp`、`@zip.js/zip.js`、`saxes`、`xmlchars`、`Lucide icons`、`Electron`、`AndroidX`）、设备商标与参考图归属及非医疗免责声明见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) 与 [NOTICE](server/web/vendor/NOTICE)。
+本项目原创与修改部分以 [MIT 许可证](LICENSE) 开源；各品牌商标与公开产品图归原厂商所有，统计数据仅供参考且不构成医疗建议。
 
-## Star 趋势
+---
 
 <p align="center">
   <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
@@ -125,10 +157,8 @@ open PodsStats.xcodeproj
   </a>
 </p>
 
-## 贡献者
-
 <p align="center">
   <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="PodHours 贡献者，点击查看贡献统计">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="PodHours 贡献者">
   </a>
 </p>

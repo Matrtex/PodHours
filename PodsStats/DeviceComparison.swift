@@ -38,7 +38,7 @@ struct DeviceComparisonView: View {
         let second = devices.first { $0.id == secondID }
         let request = Request(first: firstID, second: secondID, range: range, revision: revision)
         ListeningPage {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 let firstOptions = devices.filter { $0.id != secondID }
                 let secondOptions = devices.filter { $0.id != firstID }
                 if !firstOptions.isEmpty {
@@ -49,6 +49,7 @@ struct DeviceComparisonView: View {
                     ) { id in
                         firstOptions.first { $0.id == id }.map { preferences.name(for: $0) } ?? id
                     }
+                    ListeningSettingsDivider()
                 }
                 if !secondOptions.isEmpty {
                     ListeningGlassMenuPicker(
@@ -58,8 +59,8 @@ struct DeviceComparisonView: View {
                     ) { id in
                         secondOptions.first { $0.id == id }.map { preferences.name(for: $0) } ?? id
                     }
+                    ListeningSettingsDivider()
                 }
-                Divider()
                 ListeningGlassMenuPicker(
                     title: L10n.text("日期范围"),
                     selection: $period,
@@ -69,6 +70,7 @@ struct DeviceComparisonView: View {
                     Text("\(Fmt.date(range.lowerBound)) – \(Fmt.date(range.upperBound.addingTimeInterval(-1)))")
                         .font(.caption)
                         .foregroundStyle(ListeningTheme.secondary)
+                        .padding(.top, 2)
                 }
             }
             .listeningPanel()

@@ -2,10 +2,88 @@ import { element, find } from './elements.js';
 import { formatDuration as duration, formatNumber, locale, localeEvent, t } from './locale.js';
 
 const badgesFilterState = { mode: 'all', selectedId: null };
+let activeReportTab = 'overview';
+let compareDirty = false;
 let latestReport = null;
 let latestAliases = new Map();
 let requestCompareFn = null;
 let pkTimer = null;
+
+function isCompareEligible(report = latestReport) {
+  return Boolean(report && (report.devices || []).filter((d) => d.totalSeconds > 0).length >= 2);
+}
+
+function dispatchCompareIfNeeded() {
+  const pkFirst = find('pk-first');
+  const pkSecond = find('pk-second');
+  const pkResults = find('pk-results');
+  const pkVerdict = find('pk-verdict');
+  if (activeReportTab !== 'compare' || !requestCompareFn || !isCompareEligible()) return;
+  if (!pkFirst?.value || !pkSecond?.value || pkFirst.value === pkSecond.value) return;
+  if (!compareDirty && pkResults?.children.length) return;
+  compareDirty = false;
+  if (pkVerdict) pkVerdict.hidden = true;
+  pkResults?.replaceChildren(element('p', t('正在对比分析两副耳机数据…'), 'muted'));
+  requestCompareFn(pkFirst.value, pkSecond.value);
+}
+
+export function setReportTab(tabId) {
+  const validTabs = new Set(['overview', 'habits', 'fun', 'compare']);
+  const next = validTabs.has(tabId) ? tabId : 'overview';
+  activeReportTab = next;
+  for (const btn of document.querySelectorAll('#report-tabs [data-report-tab]')) {
+    btn.setAttribute('aria-selected', String(btn.dataset.reportTab === next));
+  }
+  for (const panel of document.querySelectorAll('.report-tab-panel[data-report-panel]')) {
+    panel.hidden = panel.dataset.reportPanel !== next;
+  }
+  if (next === 'habits' && latestReport) {
+    renderHourlyRadar(latestReport);
+  } else if (next === 'compare') {
+    dispatchCompareIfNeeded();
+  }
+}
+
+export function clearReportFun() {
+  clearTimeout(pkTimer);
+  pkTimer = null;
+  latestReport = null;
+  latestAliases = new Map();
+  compareDirty = false;
+  badgesFilterState.mode = 'all';
+  badgesFilterState.selectedId = null;
+
+  const badgeButtons = [...document.querySelectorAll('[data-badge-filter]')];
+  for (const btn of badgeButtons) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.badgeFilter === 'all'));
+  }
+
+  for (const id of ['timemachine-grid', 'badges-grid', 'pk-results', 'pk-first', 'pk-second']) {
+    find(id)?.replaceChildren();
+  }
+  for (const id of ['timemachine-quote', 'badges-summary', 'report-who-hint']) {
+    const node = find(id);
+    if (node) node.textContent = '';
+  }
+  const whoPct = find('report-who-pct');
+  if (whoPct) whoPct.textContent = '–';
+  const whoFill = find('report-who-fill');
+  if (whoFill) {
+    whoFill.style.width = '0%';
+    whoFill.className = 'who-safety-fill is-safe';
+  }
+  const badgeDetail = find('badge-selected-detail');
+  if (badgeDetail) {
+    badgeDetail.textContent = '';
+    badgeDetail.hidden = true;
+  }
+  const pkVerdict = find('pk-verdict');
+  if (pkVerdict) {
+    pkVerdict.textContent = '';
+    pkVerdict.hidden = true;
+  }
+  setReportTab('overview');
+}
 
 function sumHours(hourlyTotals, hours) {
   return hours.reduce((acc, h) => acc + (hourlyTotals?.[h] || 0), 0);
@@ -471,6 +549,23 @@ function renderCompareResults(firstReport, secondReport, firstLabel, secondLabel
 
 export function installReportFun(requestCompare) {
   requestCompareFn = requestCompare;
+  const tabButtons = [...document.querySelectorAll('#report-tabs [data-report-tab]')];
+  for (const btn of tabButtons) {
+    btn.addEventListener('click', () => setReportTab(btn.dataset.reportTab));
+    btn.addEventListener('keydown', (event) => {
+      const idx = tabButtons.indexOf(btn);
+      if (idx < 0) return;
+      let nextIdx = -1;
+      if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabButtons.length;
+      else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+      if (nextIdx >= 0) {
+        event.preventDefault();
+        tabButtons[nextIdx].focus();
+        setReportTab(tabButtons[nextIdx].dataset.reportTab);
+      }
+    });
+  }
+
   const filterButtons = [...document.querySelectorAll('[data-badge-filter]')];
   for (const btn of filterButtons) {
     btn.addEventListener('click', () => {
@@ -483,9 +578,8 @@ export function installReportFun(requestCompare) {
   const pkFirst = find('pk-first');
   const pkSecond = find('pk-second');
   const triggerCompare = () => {
-    if (!pkFirst || !pkSecond || !requestCompareFn) return;
-    if (!pkFirst.value || !pkSecond.value || pkFirst.value === pkSecond.value) return;
-    requestCompareFn(pkFirst.value, pkSecond.value);
+    compareDirty = true;
+    if (activeReportTab === 'compare') dispatchCompareIfNeeded();
   };
   pkFirst?.addEventListener('change', triggerCompare);
   pkSecond?.addEventListener('change', triggerCompare);
@@ -506,10 +600,12 @@ export function installReportFun(requestCompare) {
 }
 
 export function receiveDeviceCompare(firstReport, secondReport) {
+  if (!latestReport) return;
   const pkFirst = find('pk-first');
   const pkSecond = find('pk-second');
   const firstLabel = pkFirst?.selectedOptions[0]?.textContent || '';
   const secondLabel = pkSecond?.selectedOptions[0]?.textContent || '';
+  compareDirty = false;
   renderCompareResults(firstReport, secondReport, firstLabel, secondLabel);
 }
 
@@ -519,7 +615,8 @@ export function renderReportFun(report, aliases) {
   if (!report || !report.totalSeconds) return;
 
   renderTimeMachine(report);
-  renderHourlyRadar(report);
+  if (activeReportTab === 'habits') renderHourlyRadar(report);
+  else renderHourlyRadar(report);
   renderBadges(report);
 
   const pkPanel = find('pk-panel');
@@ -531,6 +628,7 @@ export function renderReportFun(report, aliases) {
 
   const activeDevices = (report.devices || []).filter((d) => d.totalSeconds > 0);
   if (activeDevices.length < 2) {
+    compareDirty = false;
     pkPanel.dataset.singleDevice = 'true';
     pkFirst.replaceChildren(new Option(t('至少需要 2 副耳机才有对比数据'), ''));
     pkSecond.replaceChildren(new Option(t('—'), ''));
@@ -556,10 +654,12 @@ export function renderReportFun(report, aliases) {
     ? prevSecond
     : fallbackSecond;
 
+  compareDirty = true;
   clearTimeout(pkTimer);
-  pkTimer = setTimeout(() => {
-    if (requestCompareFn && pkFirst.value && pkSecond.value && pkFirst.value !== pkSecond.value) {
-      requestCompareFn(pkFirst.value, pkSecond.value);
-    }
-  }, 40);
+  if (activeReportTab === 'compare') {
+    pkTimer = setTimeout(() => dispatchCompareIfNeeded(), 40);
+  } else {
+    pkResults?.replaceChildren();
+    if (pkVerdict) pkVerdict.hidden = true;
+  }
 }

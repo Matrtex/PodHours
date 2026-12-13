@@ -121,11 +121,11 @@ struct PlatformReportView: View {
                             .tint(.teal)
                             .id(request)
                         trend(filtered.trend)
-                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true))
+                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true, snowVariant: .leftDrift))
                         ListeningRhythmHeatmap(library: report.library)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         milestones(filtered.milestones)
-                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
+                            .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true, snowVariant: .splitPatches))
                         breakdown(L10n.text("来源设备"), values: report.library.sourceTotals)
                     } else {
                         ContentUnavailableView(L10n.text("暂无统计"), systemImage: "chart.bar.xaxis")
@@ -144,12 +144,17 @@ struct PlatformReportView: View {
             let palette = activeTheme.palette
             let accent = Color.adaptive(light: palette.lightAccent, dark: palette.darkAccent)
             let bg = Color.adaptive(light: palette.lightBg, dark: palette.darkBg)
+            let isChristmas = activeTheme == .christmas
             ZStack {
                 bg
-                RadialGradient(colors: [accent.opacity(colorScheme == .dark ? 0.18 : 0.12), .clear],
+                RadialGradient(colors: [accent.opacity(colorScheme == .dark ? (isChristmas ? 0.22 : 0.18) : 0.12), .clear],
                                center: .topTrailing, startRadius: 10, endRadius: 500)
-                RadialGradient(colors: [Color.blue.opacity(colorScheme == .dark ? 0.12 : 0.08), .clear],
+                RadialGradient(colors: [(isChristmas ? Color(hex: 0x2eb872) : Color.blue).opacity(colorScheme == .dark ? (isChristmas ? 0.20 : 0.12) : 0.08), .clear],
                                center: .bottomLeading, startRadius: 10, endRadius: 460)
+                if isChristmas {
+                    RadialGradient(colors: [Color(hex: 0xf7c96e).opacity(0.14), .clear],
+                                   center: UnitPoint(x: 0.45, y: 0.18), startRadius: 10, endRadius: 380)
+                }
                 if winterSnowfall {
                     WinterSnowfallCanvas(horizonBottomOffset: 54)
                 }
@@ -401,6 +406,7 @@ private struct PlatformGlassCard: ViewModifier {
     let reduceTransparency: Bool
     let colorScheme: ColorScheme
     var frosted = false
+    var snowVariant: WinterSnowCapVariant = .plushMound
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -423,7 +429,7 @@ private struct PlatformGlassCard: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .winterCardDecoration(cornerRadius: 22, enabled: frosted)
+            .winterCardDecoration(cornerRadius: 22, variant: snowVariant, enabled: frosted)
             .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.16 : 0.05), radius: 14, y: 5)
     }
 }

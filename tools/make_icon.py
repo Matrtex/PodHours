@@ -58,11 +58,49 @@ def shape_rows(size):
     return rows
 
 
-def render(out_path, colors, size=SIZE):
-    raw = bytearray()
+def render(out_path, colors, size=SIZE, quantized=False):
     is_tinted = colors == PALETTES["tinted"]
+    def chunk(tag, data):
+        c = struct.pack(">I", len(data)) + tag + data
+        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    png = bytearray(b"\x89PNG\r\n\x1a\n")
+    rows = shape_rows(size)
+
+    if quantized and not is_tinted:
+        # 使用 8-bit 索引调色板（每层 64 阶渐变）压缩 129 款备用图标，大幅削减 Assets.car 体积。
+        steps = 64
+        palette_bytes = bytearray()
+        for shade_idx in range(3):
+            for s in range(steps):
+                height = s / (steps - 1)
+                background = lerp(*colors, height ** 0.72)
+                gloss = max(0, 1 - abs(height - 0.12) / 0.23)
+                background = lerp(background, (216, 249, 255), gloss ** 2 * 0.19)
+                mark_height = (height - 0.23) / 0.53
+                reflection = lerp((250, 255, 255), colors[0], max(0, min(0.32, mark_height * 0.32)))
+                waveform = lerp(reflection, colors[0], 0.19)
+                rgb = (background, reflection, waveform)[shade_idx]
+                palette_bytes.extend(rgb)
+
+        raw = bytearray()
+        for y, spans in enumerate(rows):
+            raw.append(0)
+            step_idx = min(steps - 1, (y * steps) // size)
+            for left, right, shade in spans:
+                color_idx = shade * steps + step_idx
+                raw.extend(bytes([color_idx]) * (right - left))
+
+        png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 3, 0, 0, 0))
+        png += chunk(b"PLTE", bytes(palette_bytes))
+        png += chunk(b"IDAT", zlib.compress(raw, 9))
+        png += chunk(b"IEND", b"")
+        Path(out_path).write_bytes(png)
+        return
+
+    raw = bytearray()
     # 共享主图案。高光沿耳罩与背景上缘过渡，单色图标保留纯灰阶以便系统着色。
-    for y, spans in enumerate(shape_rows(size)):
+    for y, spans in enumerate(rows):
         raw.append(0)
         height = y / size
         background = lerp(*colors, height ** 0.72)
@@ -77,26 +115,19 @@ def render(out_path, colors, size=SIZE):
         shades = (bytes(background), bytes(reflection), bytes(waveform))
         for left, right, shade in spans:
             raw.extend(shades[shade] * (right - left))
-    def chunk(tag, data):
-        c = struct.pack(">I", len(data)) + tag + data
-        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-    png = b"\x89PNG\r\n\x1a\n"
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(raw, 6))
+    png += chunk(b"IDAT", zlib.compress(raw, 9))
     png += chunk(b"IEND", b"")
     Path(out_path).write_bytes(png)
 
 
 def preview(root, name, palette):
-    # 应用图标与预览共用图案和配色，预览作为普通图片资源加载。
+    # App 内图标选择器改由 SwiftUI 实时渐变矢量渲染，不再在安装包中打包冗余预览 PNG。
     image_set = root / f"IconPreview-{name}.imageset"
-    image_set.mkdir(exist_ok=True)
-    contents = {
-        "images": [{"filename": "preview.png", "idiom": "universal"}],
-        "info": {"author": "xcode", "version": 1},
-    }
-    (image_set / "Contents.json").write_text(json.dumps(contents) + "\n", encoding="utf-8")
-    render(image_set / "preview.png", palette, PREVIEW_SIZE)
+    if image_set.exists():
+        for f in image_set.iterdir():
+            f.unlink()
+        image_set.rmdir()
 
 
 def variants(root):
@@ -123,9 +154,9 @@ def variants(root):
         icon = root / f"{name}.appiconset"
         icon.mkdir(exist_ok=True)
         (icon / "Contents.json").write_text(json.dumps(contents) + "\n", encoding="utf-8")
-        render(icon / "icon-1024.png", palette)
+        render(icon / "icon-1024.png", palette, quantized=True)
         preview(root, name, palette)
-    print("Generated 129 alternate app icons and 133 previews.")
+    print("Generated 129 quantized alternate app icons (vector previews rendered in SwiftUI).")
 
 
 def main():

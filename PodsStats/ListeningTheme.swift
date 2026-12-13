@@ -19,6 +19,7 @@ enum ListeningTheme {
     /// 随用户所选主色调整第二色，供首页进度环、柱状图和背景共用。
     static var highlight: Color {
         switch ThemeChoice.current {
+        case .christmas: return Color.adaptive(light: 0xb8740e, dark: 0xf7c96e)
         case .frost, .ocean, .indigo, .lavender: return mint
         case .plum, .rose, .sakura: return Color.adaptive(light: 0x6d50b4, dark: 0xb5acff)
         case .amber: return rose
@@ -58,7 +59,7 @@ struct ListeningPage<Content: View>: View {
         GeometryReader { viewport in
             let horizontalPadding: CGFloat = horizontalSize == .regular ? 32 : 18
             let pageWidth = min(viewport.size.width, horizontalSize == .regular ? maximumWidth : 640)
-            ScrollView {
+            let baseScroll = ScrollView {
                 if let loadingMessage {
                     ProgressView(loadingMessage)
                         .tint(ListeningTheme.accent)
@@ -76,6 +77,15 @@ struct ListeningPage<Content: View>: View {
                     .frame(maxWidth: pageWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
+            }
+            if #available(iOS 18, *) {
+                baseScroll.onScrollPhaseChange { _, phase in
+                    if phase.isScrolling {
+                        DisplayFrameRateController.shared.boostInteraction(duration: 1.4)
+                    }
+                }
+            } else {
+                baseScroll
             }
         }
     }
@@ -207,8 +217,9 @@ extension View {
         modifier(ListeningPanelModifier(padding: padding, cornerRadius: cornerRadius))
     }
 
-    func listeningSummaryPanel(_ tint: Color, highlight: Color, cornerRadius: CGFloat = 24) -> some View {
-        modifier(ListeningSummaryPanelModifier(tint: tint, highlight: highlight, cornerRadius: cornerRadius))
+    func listeningSummaryPanel(_ tint: Color, highlight: Color, cornerRadius: CGFloat = 24,
+                               snowVariant: WinterSnowCapVariant = .plushMound) -> some View {
+        modifier(ListeningSummaryPanelModifier(tint: tint, highlight: highlight, cornerRadius: cornerRadius, snowVariant: snowVariant))
     }
 
     func listeningGlassControl(tint: Color = ListeningTheme.accent, selected: Bool = false,
@@ -238,38 +249,46 @@ private struct ListeningPanelModifier: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
-        let lowGpu = reduceTransparency || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
-        let specularTop = Color.white.opacity(isDark ? 0.22 : 0.85)
-        let specularBottom = ListeningTheme.border.opacity(isDark ? 0.35 : 0.45)
+        let highContrast = contrast == .increased
+        let lowGpu = reduceTransparency || highContrast || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
+        let specularTop = highContrast ? ListeningTheme.text.opacity(0.65) : Color.white.opacity(isDark ? 0.22 : 0.85)
+        let specularBottom = highContrast ? ListeningTheme.text.opacity(0.45) : ListeningTheme.border.opacity(isDark ? 0.35 : 0.45)
 
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background {
-                if lowGpu {
-                    shape.fill(ListeningTheme.surface.opacity(isDark ? 0.94 : 0.97))
-                } else {
-                    shape.fill(.ultraThinMaterial)
-                        .overlay {
-                            shape.fill(ListeningTheme.surface.opacity(isDark ? 0.36 : 0.44))
+                // 滚动卡片改用预合成半透高光材质并把阴影绑定在纯几何底层，彻底避免实时穿透模糊和离屏光栅化掉帧。
+                shape
+                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.98 : 0.99) : (isDark ? 0.80 : 0.88)))
+                    .shadow(color: Color.black.opacity(lowGpu ? 0.05 : (isDark ? 0.20 : 0.05)), radius: lowGpu ? 4 : 9, y: 3)
+                    .overlay {
+                        if !lowGpu {
+                            shape.fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(isDark ? 0.09 : 0.45), .clear],
+                                    startPoint: .topLeading,
+                                    endPoint: .center
+                                )
+                            )
                         }
-                }
+                    }
             }
             .overlay {
                 shape.strokeBorder(
                     LinearGradient(colors: [specularTop, specularBottom],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
-                    lineWidth: 1
+                    lineWidth: highContrast ? 1.6 : 1
                 )
                 .allowsHitTesting(false)
             }
-            .shadow(color: Color.black.opacity(lowGpu ? 0.08 : (isDark ? 0.22 : 0.05)), radius: lowGpu ? 6 : 14, y: 5)
     }
 }
 
@@ -278,38 +297,38 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
     let tint: Color
     let highlight: Color
     let cornerRadius: CGFloat
+    var snowVariant: WinterSnowCapVariant = .plushMound
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
+    @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
-        let lowGpu = reduceTransparency || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
+        let isChristmas = themeRaw == ThemeChoice.christmas.rawValue
+        let highContrast = contrast == .increased
+        let lowGpu = reduceTransparency || highContrast || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
         let isAurora = !minimalEffects && (ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue)
-        let specularTop = Color.white.opacity(isDark ? 0.34 : 0.92)
+        let specularTop = highContrast
+            ? ListeningTheme.text.opacity(0.68)
+            : (isChristmas ? Color(hex: 0xf7c96e).opacity(0.45) : Color.white.opacity(isDark ? 0.34 : 0.92))
 
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background {
-                Group {
-                    if lowGpu {
-                        shape.fill(ListeningTheme.surface.opacity(isDark ? 0.94 : 0.97))
-                    } else {
-                        shape.fill(.thinMaterial)
-                            .overlay {
-                                shape.fill(ListeningTheme.surface.opacity(isDark ? 0.28 : 0.38))
-                            }
+                shape
+                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.96 : 0.98) : (isDark ? 0.74 : 0.84)))
+                    .shadow(color: tint.opacity(lowGpu ? 0.04 : (isDark ? 0.14 : 0.08)), radius: lowGpu ? 4 : 11, y: 4)
+                    .overlay {
+                        shape.fill(LinearGradient(colors: [tint.opacity(isAurora ? 0.22 : (isDark ? 0.13 : 0.08)), .clear],
+                                                  startPoint: .topLeading, endPoint: .bottom))
+                        shape.fill(RadialGradient(colors: [highlight.opacity(isAurora ? 0.28 : (isDark ? 0.19 : 0.12)), .clear],
+                                                  center: .topTrailing, startRadius: 8, endRadius: 240))
                     }
-                }
-                .overlay {
-                    shape.fill(LinearGradient(colors: [tint.opacity(isAurora ? 0.22 : (isDark ? 0.13 : 0.08)), .clear],
-                                              startPoint: .topLeading, endPoint: .bottom))
-                    shape.fill(RadialGradient(colors: [highlight.opacity(isAurora ? 0.28 : (isDark ? 0.19 : 0.12)), .clear],
-                                              center: .topTrailing, startRadius: 8, endRadius: 240))
-                }
             }
             .overlay {
                 shape.strokeBorder(
@@ -319,8 +338,7 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
                 )
                 .allowsHitTesting(false)
             }
-            .winterCardDecoration(cornerRadius: cornerRadius, enabled: !minimalEffects)
-            .shadow(color: tint.opacity(lowGpu ? 0.05 : (isDark ? 0.14 : 0.09)), radius: lowGpu ? 6 : 18, y: 7)
+            .winterCardDecoration(cornerRadius: cornerRadius, variant: snowVariant, enabled: !minimalEffects)
     }
 }
 
@@ -370,35 +388,26 @@ private struct ListeningTintedTileModifier: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background {
-                Group {
-                    if lowGpu {
-                        shape.fill(ListeningTheme.surface.opacity(isDark ? 0.94 : 0.97))
-                    } else {
-                        shape.fill(.ultraThinMaterial)
-                            .overlay {
-                                shape.fill(ListeningTheme.surface.opacity(isDark ? 0.34 : 0.42))
-                            }
-                    }
-                }
-                .overlay {
-                    shape.fill(
-                        LinearGradient(
-                            colors: [tint.opacity(isDark ? 0.16 : 0.12), .clear],
-                            startPoint: .topTrailing,
-                            endPoint: .bottomLeading
+                shape
+                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.94 : 0.97) : (isDark ? 0.62 : 0.74)))
+                    .overlay {
+                        shape.fill(
+                            LinearGradient(
+                                colors: [tint.opacity(isDark ? 0.16 : 0.12), .clear],
+                                startPoint: .topTrailing,
+                                endPoint: .bottomLeading
+                            )
                         )
-                    )
-                }
+                    }
             }
             .overlay {
                 shape.strokeBorder(
                     LinearGradient(colors: [specularTop, tint.opacity(0.28)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
-                    lineWidth: 1
+                    lineWidth: 0.9
                 )
                 .allowsHitTesting(false)
             }
-            .shadow(color: tint.opacity(lowGpu ? 0.04 : (isDark ? 0.10 : 0.06)), radius: lowGpu ? 5 : 12, y: 4)
     }
 }
 

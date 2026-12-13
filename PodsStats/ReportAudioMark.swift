@@ -4,10 +4,11 @@ struct ReportAudioMark: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
+    @ObservedObject private var diagnostics = DiagnosticsLogger.shared
 
     var body: some View {
-        let paused = reduceMotion || minimalEffects || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 0.16, paused: paused)) { context in
+        let paused = reduceMotion || minimalEffects || scenePhase != .active || diagnostics.shouldPauseDecorativeMotion
+        TimelineView(.animation(minimumInterval: 0.2, paused: paused)) { context in
             let phase = paused ? 0 : context.date.timeIntervalSinceReferenceDate * 2.0
             ZStack {
                 Image(systemName: "music.note")

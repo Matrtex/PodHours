@@ -28,49 +28,128 @@ private struct ListeningSegmentedPicker: ViewModifier {
     }
 }
 
-/// 统一苹果液态玻璃胶囊菜单选择器（代替生硬的系统默认蓝字 Menu，支持枚举及基础 Hashable 值）。
+/// 统一设置列表行容器：锁定标准最小行高（48pt）与均衡垂直内边距，使各类开关、菜单与跳转行对齐一致。
+struct ListeningSettingsRow<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .padding(.vertical, 4)
+    }
+}
+
+/// 统一设置行分隔线，与无间距 VStack 配合使用保证精确等距。
+struct ListeningSettingsDivider: View {
+    var body: some View {
+        Divider().opacity(0.55)
+    }
+}
+
+/// 统一设置开关行：统一行高与强调色，支持可选副标题说明。
+struct ListeningSettingsToggle: View {
+    let title: String
+    var subtitle: String? = nil
+    @Binding var isOn: Bool
+
+    var body: some View {
+        ListeningSettingsRow {
+            Toggle(isOn: $isOn) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .foregroundStyle(ListeningTheme.text)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.caption2)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                }
+            }
+            .tint(ListeningTheme.accent)
+        }
+    }
+}
+
+/// 统一右侧液态玻璃胶囊触发器外观（供菜单、主题、语言选择器共用）。
+private struct ListeningPickerChipModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(ListeningTheme.accent)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(minHeight: 34)
+            .listeningGlassControl(tint: ListeningTheme.accent, selected: false, interactive: true)
+    }
+}
+
+private extension View {
+    func listeningPickerChip() -> some View {
+        modifier(ListeningPickerChipModifier())
+    }
+}
+
+/// 统一苹果液态玻璃胶囊菜单选择器（代替系统默认样式及参差横条，支持可选说明弹窗）。
 struct ListeningGlassMenuPicker<Option: Hashable>: View {
     let title: String
     @Binding var selection: Option
     let options: [Option]
+    var infoTitle: String? = nil
+    var infoMessage: String? = nil
     var optionTitle: (Option) -> String
+    @State private var showsInfo = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            if !title.isEmpty {
-                Text(title)
-                    .foregroundStyle(ListeningTheme.text)
-                Spacer(minLength: 8)
-            }
-            Menu {
-                ForEach(options, id: \.self) { option in
-                    Button {
-                        selection = option
-                    } label: {
-                        HStack {
-                            Text(optionTitle(option))
-                            if selection == option {
-                                Image(systemName: "checkmark")
+        ListeningSettingsRow {
+            HStack(spacing: 10) {
+                if !title.isEmpty {
+                    HStack(spacing: 6) {
+                        Text(title)
+                            .foregroundStyle(ListeningTheme.text)
+                        if infoMessage != nil {
+                            Button { showsInfo = true } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.subheadline)
+                                    .foregroundStyle(ListeningTheme.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(infoTitle ?? title)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                }
+                Menu {
+                    ForEach(options, id: \.self) { option in
+                        Button {
+                            selection = option
+                        } label: {
+                            HStack {
+                                Text(optionTitle(option))
+                                if selection == option {
+                                    Image(systemName: "checkmark")
+                                }
                             }
                         }
                     }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(optionTitle(selection))
+                            .lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2.weight(.semibold))
+                    }
+                    .listeningPickerChip()
                 }
-            } label: {
-                HStack(spacing: 6) {
-                    Text(optionTitle(selection))
-                        .lineLimit(1)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2.weight(.semibold))
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(ListeningTheme.accent)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .listeningGlassControl(tint: ListeningTheme.accent, selected: false, interactive: true)
+                .buttonStyle(ListeningPressStyle())
             }
-            .buttonStyle(ListeningPressStyle())
         }
-        .frame(minHeight: 40)
+        .alert(infoTitle ?? title, isPresented: $showsInfo) {
+            Button(L10n.text("关闭"), role: .cancel) {}
+        } message: {
+            if let infoMessage {
+                Text(infoMessage)
+            }
+        }
     }
 }
 
@@ -80,28 +159,31 @@ struct ListeningThemePicker: View {
     @State private var showsPicker = false
 
     var body: some View {
-        Button { showsPicker = true } label: {
-            HStack(spacing: 10) {
-                Text(title)
-                Spacer(minLength: 12)
-                HStack(spacing: 6) {
-                    let colors = selection.previewColors
-                    Circle()
-                        .fill(LinearGradient(colors: [colors.0, colors.1],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .frame(width: 16, height: 16)
-                        .overlay { Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 0.7) }
-                    Text(selection.title)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
+        ListeningSettingsRow {
+            Button { showsPicker = true } label: {
+                HStack(spacing: 10) {
+                    Text(title)
+                        .foregroundStyle(ListeningTheme.text)
+                    Spacer(minLength: 12)
+                    HStack(spacing: 6) {
+                        let colors = selection.previewColors
+                        Circle()
+                            .fill(LinearGradient(colors: [colors.0, colors.1],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .frame(width: 14, height: 14)
+                            .overlay { Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 0.7) }
+                        Text(selection.title)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2.weight(.semibold))
+                    }
+                    .listeningPickerChip()
                 }
-                .foregroundStyle(ListeningTheme.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(ListeningTheme.text)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(ListeningPressStyle())
         }
-        .buttonStyle(.plain)
         .sheet(isPresented: $showsPicker) {
             SearchableThemePickerView(selection: $selection)
         }
@@ -120,23 +202,25 @@ struct ListeningLanguagePicker: View {
     }
 
     var body: some View {
-        Button { showsPicker = true } label: {
-            HStack {
-                Text(title)
-                Spacer(minLength: 12)
-                HStack(spacing: 6) {
-                    Image(systemName: "globe")
-                        .imageScale(.medium)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
+        ListeningSettingsRow {
+            Button { showsPicker = true } label: {
+                HStack(spacing: 10) {
+                    Text(title)
+                        .foregroundStyle(ListeningTheme.text)
+                    Spacer(minLength: 12)
+                    HStack(spacing: 6) {
+                        Image(systemName: "globe")
+                            .imageScale(.medium)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2.weight(.semibold))
+                    }
+                    .listeningPickerChip()
                 }
-                .foregroundStyle(ListeningTheme.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(ListeningTheme.text)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(ListeningPressStyle())
         }
-        .buttonStyle(.plain)
         .sheet(isPresented: $showsPicker) {
             SearchableLanguagePickerView(selection: $selection)
         }

@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 @main
 struct PodsStatsPlatformApp: App {
     @StateObject private var library = PlatformLibrary()
+    @StateObject private var releaseHistory = AppReleaseHistory()
     @StateObject private var appLock = AppLock()
     @AppStorage(L10n.languageKey) private var language = L10n.language
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
@@ -17,7 +18,11 @@ struct PodsStatsPlatformApp: App {
             let activeTheme = ThemeChoice(rawValue: themeRaw) ?? .system
             AppLockGate(lock: appLock) {
                 PlatformWorkspace(library: library, language: $language)
-                    .task { await library.restore() }
+                    .environmentObject(releaseHistory)
+                    .task {
+                        await library.restore()
+                        await releaseHistory.refresh()
+                    }
             }
             .environment(\.locale, Locale(identifier: language))
             .environment(\.layoutDirection, L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight)
@@ -35,7 +40,7 @@ private struct PlatformWorkspace: View {
     @State private var confirmRemoval = false
     @State private var sheet: WorkspaceSheet?
     private enum WorkspaceSheet: String, Identifiable {
-        case directory, output, tools, lock, appearance, language
+        case directory, output, tools, lock, appearance, language, feedback, changelog
         var id: Self { self }
     }
     @State private var editingDevice: DeviceStats?
@@ -127,6 +132,13 @@ private struct PlatformWorkspace: View {
                         Button { sheet = .lock } label: {
                             Label(L10n.text("应用锁"), systemImage: "lock.shield")
                         }
+                        Divider()
+                        Button { sheet = .changelog } label: {
+                            Label(L10n.text("更新日志"), systemImage: "clock.arrow.circlepath")
+                        }
+                        Button { sheet = .feedback } label: {
+                            Label(L10n.text("意见反馈"), systemImage: "bubble.left")
+                        }
                     } label: {
                         Label(L10n.text("设置"), systemImage: "gearshape")
                     }
@@ -168,12 +180,14 @@ private struct PlatformWorkspace: View {
                     #if os(macOS)
                     .frame(minWidth: 360, minHeight: 420)
                     #endif
-            case .lock, .tools, .appearance:
+            case .lock, .tools, .appearance, .feedback, .changelog:
                 NavigationStack {
                     Group {
                         switch destination {
                         case .tools: HeadphoneChecksView()
                         case .appearance: PlatformAppearanceControl().navigationTitle(L10n.text("主题"))
+                        case .feedback: PlatformFeedbackView().navigationTitle(L10n.text("意见反馈"))
+                        case .changelog: PlatformReleaseHistoryView(language: language).navigationTitle(L10n.text("更新日志"))
                         default: AppLockSettings()
                         }
                     }
@@ -184,7 +198,10 @@ private struct PlatformWorkspace: View {
                     }
                 }
                 #if os(macOS)
-                .frame(minWidth: 380, minHeight: 380)
+                .frame(
+                    minWidth: destination == .changelog ? 500 : 420,
+                    minHeight: destination == .changelog ? 540 : (destination == .feedback ? 460 : 380)
+                )
                 #endif
             }
         }
@@ -231,6 +248,7 @@ private struct PlatformAppearanceControl: View {
     @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
     @State private var showsThemePicker = false
+    @State private var winterExpanded = false
 
     private var activeTheme: ThemeChoice { ThemeChoice(rawValue: themeRaw) ?? .system }
     private var allWinterEnabled: Bool { winterSnowfall && winterFrost && winterSnowCap }
@@ -240,38 +258,56 @@ private struct PlatformAppearanceControl: View {
             Button { showsThemePicker = true } label: {
                 HStack(spacing: 10) {
                     let colors = activeTheme.previewColors
-                    Circle()
-                        .fill(LinearGradient(colors: [colors.0, colors.1],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .frame(width: 20, height: 20)
+                    Group {
+                        if activeTheme == .christmas {
+                            Circle().fill(AngularGradient(
+                                colors: [Color(hex: 0xef4b57), Color(hex: 0xf7c96e), Color(hex: 0x21965d), Color(hex: 0xef4b57)],
+                                center: .center
+                            ))
+                        } else {
+                            Circle().fill(LinearGradient(colors: [colors.0, colors.1],
+                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
+                    }
+                    .frame(width: 20, height: 20)
+                    .accessibilityHidden(true)
                     Text(activeTheme.title)
                     Spacer()
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("主题"))
+            .accessibilityValue(activeTheme.title)
 
             Divider()
 
-            HStack {
-                Text(L10n.text("冬季特效")).font(.subheadline.weight(.semibold))
-                Spacer()
-                Button(L10n.text(allWinterEnabled ? "全部关闭" : "全部开启")) {
-                    let enable = !allWinterEnabled
-                    winterSnowfall = enable
-                    winterFrost = enable
-                    winterSnowCap = enable
+            DisclosureGroup(isExpanded: $winterExpanded) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(L10n.text("雪花飘落"), isOn: $winterSnowfall)
+                    Toggle(L10n.text("边缘结冰"), isOn: $winterFrost)
+                    Toggle(L10n.text("顶部积雪"), isOn: $winterSnowCap)
                 }
-                .font(.caption)
+                .padding(.top, 6)
+            } label: {
+                HStack {
+                    Text(L10n.text("冬季特效")).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Button(L10n.text(allWinterEnabled ? "全部关闭" : "全部开启")) {
+                        let enable = !allWinterEnabled
+                        winterSnowfall = enable
+                        winterFrost = enable
+                        winterSnowCap = enable
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.caption)
+                }
             }
-
-            Toggle(L10n.text("雪花飘落"), isOn: $winterSnowfall)
-            Toggle(L10n.text("边缘结冰"), isOn: $winterFrost)
-            Toggle(L10n.text("顶部积雪"), isOn: $winterSnowCap)
         }
         .padding(16)
         .frame(width: 260)
@@ -284,5 +320,254 @@ private struct PlatformAppearanceControl: View {
             .frame(minWidth: 360, minHeight: 440)
             #endif
         }
+    }
+}
+
+private struct PlatformFeedbackView: View {
+    @Environment(\.openURL) private var openURL
+    @State private var category: FeedbackCategory = .bug
+    @State private var subject = ""
+    @State private var detail = ""
+    @State private var copiedFeedback = false
+
+    private var environmentText: String {
+        FeedbackHelper.environmentSummary()
+    }
+
+    private var issueURL: URL {
+        FeedbackHelper.buildIssueURL(
+            category: category,
+            subject: subject,
+            detail: detail,
+            environment: environmentText
+        )
+    }
+
+    var body: some View {
+        Form {
+            Section(L10n.text("当前运行环境")) {
+                Text(environmentText)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            Section(L10n.text("问题描述与建议")) {
+                Picker(L10n.text("反馈类型"), selection: $category) {
+                    ForEach(FeedbackCategory.allCases) { item in
+                        Text(item.localizedTitle).tag(item)
+                    }
+                }
+                TextField(L10n.text("一句话概括遇到的问题或建议"), text: $subject)
+                TextField(
+                    L10n.text("描述复现步骤、现象或想添加的耳机型号；请勿附带原始健康导出包或参榜凭据。"),
+                    text: $detail,
+                    axis: .vertical
+                )
+                .lineLimit(4...8)
+            }
+            Section {
+                HStack(spacing: 10) {
+                    Button {
+                        openURL(FeedbackHelper.issueBrowseURL)
+                    } label: {
+                        Label(L10n.text("浏览已有 Issue"), systemImage: "list.bullet")
+                    }
+                    Spacer()
+                    Button {
+                        let text = FeedbackHelper.buildMarkdownCopy(
+                            category: category,
+                            subject: subject,
+                            detail: detail,
+                            environment: environmentText
+                        )
+                        FeedbackHelper.copyToClipboard(text)
+                        copiedFeedback = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedFeedback = false }
+                    } label: {
+                        Label(
+                            L10n.text(copiedFeedback ? "已复制反馈内容" : "复制反馈模板"),
+                            systemImage: copiedFeedback ? "checkmark" : "doc.on.doc"
+                        )
+                    }
+                    Button {
+                        openURL(issueURL)
+                    } label: {
+                        Label(L10n.text("在 GitHub 提交反馈"), systemImage: "arrow.up.right")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct PlatformReleaseHistoryView: View {
+    @EnvironmentObject private var history: AppReleaseHistory
+    @Environment(\.openURL) private var openURL
+    let language: String
+
+    @State private var query = ""
+    @State private var majorOnly = false
+    @State private var copiedId: String?
+
+    private var entries: [ChangelogItem] {
+        history.mergedEntries(language: language, majorOnly: majorOnly, query: query)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.text("当前安装版本"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("PodsStats v\(history.installedVersion)")
+                        .font(.headline.monospacedDigit())
+                }
+                Spacer()
+                if let available = history.available {
+                    Link(destination: available.page) {
+                        Label(L10n.format("新版本 %@ 可用", available.version), systemImage: "arrow.down.circle")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Button {
+                    Task { await history.refresh(force: true) }
+                } label: {
+                    if history.loading {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Label(L10n.text("检查更新"), systemImage: "arrow.clockwise")
+                    }
+                }
+                .disabled(history.loading)
+            }
+            .padding(12)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+            HStack(spacing: 10) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField(L10n.text("搜索版本号或更新内容"), text: $query)
+                        .textFieldStyle(.plain)
+                        .autocorrectionDisabled()
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+
+                Picker(L10n.text("版本筛选"), selection: $majorOnly) {
+                    Text(L10n.text("全部版本")).tag(false)
+                    Text(L10n.text("大版本更新")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(maxWidth: 210)
+            }
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    if entries.isEmpty {
+                        Text(L10n.text("未找到匹配的更新记录。"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.vertical, 32)
+                    } else {
+                        ForEach(entries) { entry in
+                            releaseCard(entry)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            HStack {
+                if history.failed {
+                    Label(L10n.text("未能联网获取 GitHub 发行版，当前显示随包内置的更新日志。"), systemImage: "wifi.slash")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button {
+                    openURL(ReleaseHistoryDefaults.releaseNotesPage)
+                } label: {
+                    Label(L10n.text("查看完整发行说明"), systemImage: "doc.plaintext")
+                }
+                Button {
+                    openURL(ReleaseHistoryDefaults.releasesPage)
+                } label: {
+                    Label("GitHub Releases", systemImage: "arrow.up.right")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(16)
+        .task { await history.refresh() }
+    }
+
+    private func releaseCard(_ entry: ChangelogItem) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text("v\(entry.version)")
+                    .font(.headline.monospacedDigit())
+                Text(L10n.text(entry.isCurrent ? "当前版本" : (entry.isMajor ? "大版本" : "维护修复")))
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .foregroundStyle(entry.isCurrent ? Color.accentColor : Color.secondary)
+                    .background((entry.isCurrent ? Color.accentColor : Color.secondary).opacity(0.15), in: Capsule())
+                Spacer()
+                if let date = entry.published {
+                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(entry.stage)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Text(entry.title)
+                .font(.subheadline.weight(.semibold))
+            ForEach(Array(entry.bullets.enumerated()), id: \.offset) { _, line in
+                HStack(alignment: .top, spacing: 8) {
+                    Text("•").foregroundStyle(Color.accentColor)
+                    Text(line)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+            }
+            HStack {
+                Button {
+                    let text = "PodsStats v\(entry.version)\n\(entry.title)\n" + entry.bullets.map { "- \($0)" }.joined(separator: "\n")
+                    FeedbackHelper.copyToClipboard(text)
+                    copiedId = entry.id
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                        if copiedId == entry.id { copiedId = nil }
+                    }
+                } label: {
+                    Label(L10n.text(copiedId == entry.id ? "已复制更新摘要" : "复制更新摘要"),
+                          systemImage: copiedId == entry.id ? "checkmark" : "doc.on.doc")
+                        .font(.caption)
+                }
+                .buttonStyle(.borderless)
+                Spacer()
+                Link(destination: entry.page) {
+                    Label(L10n.text("在 GitHub 查看版本记录"), systemImage: "arrow.up.right")
+                        .font(.caption)
+                }
+            }
+        }
+        .padding(14)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(entry.isCurrent ? Color.accentColor.opacity(0.45) : Color.secondary.opacity(0.16), lineWidth: 1)
+        )
     }
 }

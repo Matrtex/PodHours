@@ -159,6 +159,7 @@ public final class WorkspaceLock {
         TextView title = new TextView(activity);
         title.setText(resource("lock_title"));
         title.setTextSize(20);
+        if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         actions.addView(title);
         if (hasDevice()) button(resource("lock_device"), () -> authenticate(false));
         if (hasPin()) button(resource("lock_unlock_pin"), () -> editPin(false));
@@ -168,6 +169,7 @@ public final class WorkspaceLock {
     private void button(int title, Runnable action) {
         Button button = new Button(activity);
         button.setText(title);
+        button.setMinimumHeight(Math.round(48 * activity.getResources().getDisplayMetrics().density));
         button.setOnClickListener(view -> action.run());
         actions.addView(button, new LinearLayout.LayoutParams(-1, -2));
     }

@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="audio_outputs">音频输出</string>
+    <string name="feedback_action">意见反馈</string>
+    <string name="changelog_action">更新日志</string>
+    <string name="changelog_title">更新日志</string>
+    <string name="changelog_current_badge">当前版本</string>
+    <string name="changelog_github">GitHub Releases</string>
+    <string-array name="changelog_entries">
+        <item>3.1.0|2026-12|全端圣诞夜主题、非重复冬日积雪视觉与无障碍全面完善|• 全端新增「圣诞夜」主题配色（Web / Android / Wear OS / 桌面端 / Apple 全设备同步），适配状态栏/导航栏动态着墨。\n• 冬日积雪仅点缀于外层卡片与弹窗，相邻雪帽互不重复，底部积雪改为轻柔单层渐隐。\n• 完善全端无障碍支持，包括 48dp 触控热区、标题语义、TalkBack/VoiceOver 读屏、键盘导览与 WCAG AA 高对比配色。</item>
+        <item>3.0.0|2026-12|Apple 液态玻璃进化、趣味报告与设备图库升级|• Android 状态栏/导航栏随 13 套主题配色动态沉浸适配，新增极简省电模式与性能温控。\n• 上线趣味报告（时光机、12 枚勋章、按需设备对比）、听音实验室与 360° 空间声场盲测。\n• 设备库扩充至 1,777 款产品与 53 张高清透明图，示例设备升级 AirPods Pro 3 与 Sony WH-1000XM6。\n• 新增全端离线更新日志、GitHub Issue 一键反馈与匿名诊断日志中心。</item>
+        <item>2.12.0|2026-12|全端信息架构重构与后台异步统计|• 导入健康记录后直接进入报告页，趋势图与近期会话前置；静止资源支持条件请求缓存。</item>
+        <item>2.11.1|2026-12|冬日积雪冰纹细节优化与三栏液态玻璃页脚|• 优化边缘冰裂无缝衔接、顶栏与按钮异形积雪点缀及三栏页脚布局。</item>
+        <item>2.11.0|2026-12|Apple 液态玻璃换装与全站搜索下拉框|• 推出 14 套带搜索的配色方案、纯地球图标多语言切换与统一下拉搜索。</item>
+        <item>2.10.0|2026-11|全端可选应用锁（生物认证 + 4 位 PIN）|• 支持在 Android 手机、Wear OS 手表、Apple 全端及桌面端设置应用锁与自动重锁。</item>
+    </string-array>
     <string name="device_action_error">此设备无法打开所选设置或链接。</string>
     <string name="available_outputs">可用音频输出</string>
     <string name="selected_media_outputs">Android 报告的媒体输出</string>

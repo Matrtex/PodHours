@@ -199,6 +199,85 @@ LocalStorage 占用|LocalStorage usage|LocalStorage 佔用|استخدام LocalS
 关闭许可声明|Close licenses|關閉許可聲明|إغلاق التراخيص
 查看完整许可证全文|View full license notices|檢視完整許可證全文|عرض نص التراخيص الكامل
 MIT 协议原文|MIT License|MIT 協議原文|نص رخصة MIT
+反馈此问题|Report this issue|回報此問題|الإبلاغ عن هذه المشكلة
+意见反馈|Feedback|意見反饋|إرسال ملاحظات
+关闭意见反馈|Close feedback|關閉意見反饋|إغلاق الملاحظات
+当前运行环境|Current environment|目前執行環境|البيئة الحالية
+反馈类型|Category|反饋類型|نوع الملاحظة
+问题报错 (Bug)|Bug report|問題回報 (Bug)|الإبلاغ عن خطأ (Bug)
+功能建议|Feature request|功能建議|اقتراح ميزة
+设备型号缺失 / 识别错误|Missing or misidentified device|裝置型號缺失／辨識錯誤|جهاز مفقود أو غير معرّف
+界面与体验优化|UI & UX polish|介面與體驗優化|تحسين الواجهة والتجربة
+问题标题|Title|問題標題|عنوان الملاحظة
+一句话概括遇到的问题或建议|Brief summary of the issue or idea|以一句話簡述遇到的問題或建議|ملخّص مختصر للمشكلة أو الاقتراح
+详细描述|Details|詳細描述|التفاصيل
+描述复现步骤、现象或想添加的耳机型号；请勿附带原始健康导出包或参榜凭据。|Describe steps to reproduce, symptoms, or the headphone model you want added. Do not include raw Apple Health archives or leaderboard tokens.|描述重現步驟、現象或想新增的耳機型號；請勿附上原始健康匯出檔或榜單憑據。|صف خطوات إعادة إنتاج المشكلة أو الطراز الذي تود إضافته. لا تُرفق أرشيف Apple Health الأصلي أو رموز لوحة الصدارة.
+附带匿名诊断摘要（不含健康记录或个人隐私）|Include anonymized diagnostic summary (no health or personal data)|附上匿名診斷摘要（不含健康紀錄或個人隱私）|إرفاق ملخّص تشخيصي مجهول الهوية (دون بيانات صحية أو شخصية)
+浏览已有 Issue|Browse existing issues|瀏覽現有 Issue|تصفّح البلاغات الحالية
+复制反馈模板|Copy template|複製反饋範本|نسخ النموذج
+前往 GitHub 提 Issue|Open GitHub Issue|前往 GitHub 提交 Issue|فتح Issue على GitHub
+已复制反馈内容|Feedback copied!|已複製反饋內容|تم نسخ الملاحظات!
+复制受限，可直接点击右侧按钮前往 GitHub 填写|Clipboard blocked — click the GitHub button to prefill instead|複製受限，可直接點擊右側按鈕前往 GitHub 填寫|الحافظة مقيدة — اضغط زر GitHub لفتح النموذج معبّأً مسبقًا
+在浏览器中本地分析 Apple 健康耳机聆听记录。|Analyze Apple Health headphone listening data locally in your browser.|在瀏覽器中本機分析 Apple 健康耳機聆聽紀錄。|حلّل سجلات الاستماع عبر سماعات الرأس من Apple Health محليًا في متصفحك.
+PodHours 耳机聆听报告|PodHours Headphone Listening Report|PodHours 耳機聆聽報告|تقرير الاستماع عبر السماعات من PodHours
+开始横评 (0/3)|Compare (0/3)|開始橫評 (0/3)|مقارنة (0/3)
+打开「健康」App，轻点右上角个人头像|Open the Health app and tap your profile avatar in the top right|打開「健康」App，輕點右上角個人頭像|افتح تطبيق «صحتي» واضغط على صورتك الشخصية أعلى اليسار
+在「健康数据」或底部菜单进入导出页面|Scroll down inside your profile to find the export option|在「健康資料」或底部選單進入匯出頁面|انتقل لأسفل داخل ملفك الشخصي للوصول إلى خيار التصدير
+轻点「导出所有健康数据」并确认|Tap “Export All Health Data” and confirm|輕點「輸出所有健康資料」並確認|اضغط على «تصدير كافة البيانات الصحية» وأكّد العملية
+iPhone 会在数十秒内把健康档案打包成压缩文件|Your iPhone packs the records into a ZIP archive within seconds|iPhone 會在數十秒內把健康檔案打包成壓縮檔|سيقوم iPhone بتجميع بياناتك في ملف ZIP خلال ثوانٍ
+存到「文件」，回到这里选取或拖入|Save to Files, then return here to select or drop the archive|存到「檔案」，回到這裡選取或拖入|احفظ الملف في «الملفات»، ثم ارجع هنا لاختياره أو سحبه
+建议优先保存到「我的 iPhone」本地目录，避免 iCloud 尚未下载完整|Saving locally to “On My iPhone” avoids waiting for iCloud sync|建議優先儲存到「我的 iPhone」本機目錄，避免 iCloud 尚未下載完整|يُفضّل الحفظ محليًا في «على الـ iPhone» لتجنّب انتظار مزامنة iCloud
+常见问题与隐私边界|FAQ & Privacy Boundaries|常見問題與隱私邊界|الأسئلة الشائعة وحدود الخصوصية
+为什么我的耳机没有出现？|Why don’t all my headphones appear?|為什麼我的耳機沒有出現？|لماذا لم تظهر جميع سماعاتي؟
+「健康」只记录 iPhone 估算的耳机播放音量，AirPods、Beats 以及部分兼容苹果音频暴露测量的蓝牙/有线设备才会有记录。可在 iPhone 的「健康 → 浏览 → 听觉 → 耳机音频音量」确认是否有数据。|Apple Health only logs headphone audio levels estimated by iPhone—typically AirPods, Beats, and supported Bluetooth/wired audio devices. Check Health → Browse → Hearing → Headphone Audio Levels on your iPhone.|「健康」只會紀錄 iPhone 估算的耳機播放音量，僅支援 AirPods、Beats 與部分相容藍牙／有線裝置。可在 iPhone「健康 → 瀏覽 → 聽覺 → 耳機音量」確認是否有紀錄。|يسجّل تطبيق «صحتي» مستويات صوت السماعات المقدّرة عبر iPhone مثل AirPods وBeats وبعض السماعات المتوافقة. تحقّق من صحة → تصفّح → السمع → مستويات صوت سماعات الرأس.
+导出文件很大，浏览器会卡吗？|Will a huge health export freeze my browser?|匯出檔很大，瀏覽器會卡頓嗎？|هل يسبّب ملف التصدير الكبير بطءًا في المتصفح؟
+不会一次性读进内存，而是通过 Web Worker 在后台流式边解压边扫描，几百 MB 到数 GB 的导出包都能稳健解析；手机上处理特大文件约需 1～2 分钟，请保持页面留在前台即可。|Files are streamed inside a background Web Worker instead of loading fully into memory, smoothly handling archives from hundreds of MB up to several GB. Large exports on mobile take ~1–2 minutes—just keep the tab open.|不會一次全部讀進記憶體，而是透過 Web Worker 在背景串流解壓與掃描，數百 MB 至數 GB 的檔案都能穩定解析；手機處理超大檔案約需 1～2 分鐘，保持頁面於前景即可。|يُعالج الملف بالبث التدريجي عبر Web Worker في الخلفية دون تحميله كاملًا في الذاكرة، ويمكنه معالجة ملفات تصل إلى عدة غيغابايت بسلاسة.
+同时使用多副耳机或切换设备怎么计时？|How are overlapping sessions across multiple headphones counted?|同時使用多副耳機或切換裝置如何計時？|كيف تُحتسب الجلسات المتداخلة بين عدة سماعات؟
+全部耳机总报告会自动合并重叠的聆听区间，同一段时间只计一次；按具体设备型号筛选时，仅汇总该设备关联的会话和平均声级。|The overall report automatically merges overlapping time intervals so minutes aren’t double-counted. Filtering by a specific headphone totals only sessions and levels recorded for that device.|全部耳機總報告會自動合併重疊的聆聽區間，同一時段僅計算一次；篩選特定裝置時則僅統計該型號關聯的紀錄與平均音量。|يدمج التقرير العام الفترات المتداخلة تلقائيًا لعدم تكرار الدقائق، وعند التصفية بسماعة محددة تُحسب جلساتها ومستواها فقط.
+数据安全吗？参与公开排行榜会分享什么？|Is my data safe? What gets shared on the public leaderboard?|資料安全嗎？參與公開排行榜會分享什麼？|هل بياناتي آمنة؟ وما الذي يُشارك في لوحة الصدارة؟
+原始健康 ZIP / XML 仅在当前浏览器沙箱解析，文件本身绝不会发送给服务器。只有当你主动点击「加入排行榜」时，才提交自定义昵称及当前 UTC 周、月、年的实测总分钟数用于计算排名，其余健康记录与耳机名称均留在本地。|Your raw ZIP or XML archive never leaves your browser sandbox. Only when you explicitly join the leaderboard are your chosen nickname and UTC weekly/monthly/yearly totals uploaded—all health logs and headphone models stay local.|原始健康 ZIP / XML 僅於目前瀏覽器沙盒內解析，檔案絕不傳送至伺服器。僅在您主動點擊「加入排行榜」時，才會上傳自訂暱稱及當期 UTC 週、月、年總分鐘數，其餘健康紀錄與耳機名稱皆留在本機。|لا يغادر أرشيفك متصفحك أبدًا. عند تأكيد الانضمام إلى لوحة الصدارة فقط، يُرفع لقبك ومجموع الدقائق الأسبوعي والشهري والسنوي حسب توقيت UTC، بينما تبقى كل السجلات والأجهزة محليًا.
+设备目录的图片和硬件参数从哪来？|Where do the device photos and specs come from?|裝置目錄的圖片與硬體規格從何而來？|من أين تأتي صور الأجهزة ومواصفاتها؟
+收录 1,777 款耳机、音箱、车载及听音外设与 53 张透明参考图；产品介绍及规格优先采自原厂商公开技术页面并标注「官方资料」，其余条目结合公开行业规范「综合整理」。|The catalog covers 1,777 headphones, speakers, car audio, and listening devices with 53 transparent cutout images. Descriptions and specs prioritize official manufacturer pages (“Official specs”), with remaining entries summarized from public specs.|收錄 1,777 款耳機、喇叭、車載及音訊裝置與 53 張透明參考圖；介紹與規格優先採自原廠公開技術頁面並標註「官方資料」，其餘條目依公開規範「綜合整理」。|يغطي الدليل ١٬٧٧٧ جهازًا صوتيًا مع ٥٣ صورة شفافة؛ تعتمد المواصفات أولًا على الصفحات الرسمية («بيانات رسمية»)، ويُلخّص الباقي من المعايير العامة («ملخّص مُنسّق»).
+趋势图表样式|Trend chart style|趨勢圖表樣式|نمط مخطط الاتجاه
+24 小时聆听雷达分布|24-hour listening radar|24 小時聆聽雷達分佈|رادار الاستماع على مدار ٢٤ ساعة
+勋章筛选|Badge filter|勳章篩選|تصفية الشارات
+当前纯音频率|Current pure-tone frequency|目前純音頻率|التردد الحالي للنغمة
+纯音频率|Pure-tone frequency|純音頻率|تردد النغمة النقية
+360° 声场方位选择|360° soundstage azimuth selector|360° 音場方位選擇|اختيار اتجاه الصوت المكاني 360°
+专注倒计时|Focus countdown timer|專注倒數計時|مؤقت التركيز
+本地分析 Apple 健康耳机记录 · 覆盖 1,777 款音频设备 · 支持 11 种语言|Local Apple Health headphone analytics · 1,777 audio devices · 11 languages|本機分析 Apple 健康耳機記錄 · 涵蓋 1,777 款音訊裝置 · 支援 11 種語言|تحليل محلي لسجلات Apple Health · ١٬٧٧٧ جهازًا صوتيًا · ١١ لغة
+法律声明与隐私提醒|Legal notices & privacy summary|法律聲明與隱私提醒|الإشعارات القانونية وملخص الخصوصية
+PodHours 不隶属于 Apple。AirPods、Apple Watch 为 Apple Inc. 的商标，部分产品外观参考图源自原厂商公开资料。|PodHours is not affiliated with Apple. AirPods and Apple Watch are trademarks of Apple Inc.; select product reference visuals derive from public manufacturer materials.|PodHours 不隸屬於 Apple。AirPods、Apple Watch 為 Apple Inc. 的商標，部分產品外觀參考圖源自原廠公開資料。|PodHours غير تابع لشركة Apple. تعد AirPods وApple Watch علامتين تجاريتين لشركة Apple Inc.، وبعض الصور المرجعية مستمدة من مواد الشركات المصنّعة.
+健康数据在本机解析，原始文件不上传；只有主动参与公开排行时，才上传昵称与周期汇总时长用来计算名次。当前站点未接入第三方跟踪统计（如 Plausible / Google Analytics 4），亦不使用追踪 Cookie。|Health data is parsed locally and raw files are never uploaded. Only when opting into public rankings are your nickname and period minutes sent. This site uses no third-party analytics (e.g., Plausible or GA4) and sets no tracking cookies.|健康資料於本機解析，原始檔案不上傳；僅在主動參與公開排行時，才會上傳暱稱與週期彙總時長用於計算名次。本站未接入第三方追蹤統計，亦不使用追蹤 Cookie。|تُعالج البيانات محليًا ولا تُرفع الملفات أبدًا. يُرسل اللقب وإجمالي الدقائق فقط عند المشاركة الطوعية في الترتيب، دون أي تحليلات طرف ثالث أو ملفات تعريف تتبع.
+项目许可协议（MIT License）|Project License (MIT License)|專案授權協議（MIT License）|ترخيص المشروع (رخصة MIT)
+PodHours / PodsStats 原创重构及扩展部分依据 MIT License 开源（Copyright © 2026 Matrtex），并基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。|Original contributions and cross-platform extensions in PodHours / PodsStats are open-sourced under the MIT License (Copyright © 2026 Matrtex), built atop erdong97/podhours-local. Bundled third-party packages retain their original licenses.|PodHours / PodsStats 原創重構與擴展部分依 MIT License 開源（Copyright © 2026 Matrtex），並基於 erdong97/podhours-local 持續開發；內建第三方開源元件保留其原始授權條款。|المساهمات الأصلية والتطويرات في PodHours / PodsStats مفتوحة المصدر بموجب رخصة MIT (Copyright © 2026 Matrtex) ومبنية على erdong97/podhours-local مع حفظ تراخيص الحزم المدمجة.
+第三方开源组件许可|Third-Party Open-Source Licenses|第三方開源元件授權|تراخيص المكوّنات مفتوحة المصدر
+设备商标与实物图来源说明|Device Trademarks & Product Visuals|裝置商標與實物圖來源說明|العلامات التجارية وصور الأجهزة
+PodHours 不隶属于 Apple Inc.。AirPods、Apple Watch 等属于 Apple Inc. 的注册商标，部分设备外观图参照 Apple 等原厂商公开外观资料与工作室透底制作；目录收录 1,777 款产品与 53 张透明参考图，仅用于本地兼容识别，不代表官方合作或联名。具体参数请以原厂商官方页面为准。|PodHours is not affiliated with Apple Inc. Trademarks such as AirPods and Apple Watch belong to Apple Inc. Reference visuals are prepared from public manufacturer designs across 1,777 listed models and 53 cutouts solely for local device identification; consult official spec sheets for exact figures.|PodHours 不隸屬於 Apple Inc.。AirPods、Apple Watch 等屬於 Apple Inc. 註冊商標，部分外觀圖參照原廠公開資料與去背製作；目錄收錄 1,777 款產品與 53 張透明參考圖，僅供本機識別使用，確切規格請以原廠官網為準。|PodHours غير تابع لـ Apple Inc. تبقى العلامات التجارية لأصحابها وتُستخدم الصور المرجعية ضمن 1,777 طرازًا و53 صورة مقصوصة للتعرف المحلي فقط دون شراكة رسمية.
+隐私边界、排行榜与非医疗声明|Privacy, Rankings & Non-Medical Notice|隱私邊界、排行榜與非醫療聲明|الخصوصية والترتيب وإخلاء المسؤولية الطبية
+健康导出记录仅在本机浏览器内解析，文件绝不上传服务器；只有主动参与排行榜时，才提交昵称与聚合分钟数用于计算名次。当前站点未接入 Google Analytics 4、Plausible 等第三方访问统计，也不使用跟踪 Cookie。WHO 安全预算与声场/扫频测验仅供参考，不构成医疗诊断或临床建议。|Health exports are parsed purely inside your browser sandbox; rankings transmit only nickname and period totals upon confirmation. No analytics or tracking cookies are used. WHO budgets and hearing/spatial checks are informational only and not medical advice.|健康匯出紀錄僅於本機瀏覽器內解析，檔案絕不上傳；僅主動參榜時才送出暱稱與彙總分鐘數。本站不使用第三方統計或追蹤 Cookie。WHO 安全預算與聽力測試僅供參考，不構成醫療診斷。|تُحلل ملفات الصحة محليًا ولا تغادر المتصفح، ولا تُستخدم ملفات تتبع أو تحليلات خارجية. اختبارات الصوت وميزانية WHO إرشادية ولا تُعد استشارة طبية.
+报告内容分组|Report sections|報告內容分組|أقسام التقرير
+概览|Overview|概覽|نظرة عامة
+习惯|Habits|習慣|العادات
+趣味|Insights|趣味|إحصاءات ممتعة
+设备对比|Compare|設備對比|المقارنة
+正在对比分析两副耳机数据…|Comparing selected headphones…|正在對比分析兩副耳機資料…|جارٍ مقارنة السماعتين المحددتين…
+关闭更新日志|Close changelog|關閉更新日誌|إغلاق سجل التحديثات
+当前安装版本|Installed version|目前安裝版本|الإصدار المثبّت حاليًا
+搜索版本号或更新内容|Search versions or release notes|搜尋版本號或更新內容|ابحث في الإصدارات أو الملاحظات
+版本筛选|Version filter|版本篩選|تصفية الإصدارات
+全部版本|All versions|全部版本|كافة الإصدارات
+大版本更新|Major releases|大版本更新|الإصدارات الرئيسية
+未找到匹配的更新记录。|No matching release notes found.|找不到符合的更新紀錄。|لم يُعثر على ملاحظات مطابقة.
+当前版本|Current|目前版本|الإصدار الحالي
+大版本|Major|大版本|إصدار رئيسي
+维护修复|Patch|維護修復|تحديث صيانة
+在 GitHub 查看此版本|View release on GitHub|在 GitHub 檢視此版本|عرض الإصدار على GitHub
+复制更新摘要|Copy highlights|複製更新摘要|نسخ الملخّص
+已复制更新摘要|Release notes copied!|已複製更新摘要|تم نسخ ملخص التحديث!
+复制受限，可直接前往 GitHub 查看|Clipboard blocked — view details on GitHub|複製受限，可直接前往 GitHub 檢視|الحافظة مقيدة — اعرض التفاصيل على GitHub
+查看完整发行说明|Full RELEASE_NOTES.md|檢視完整發行說明|ملف RELEASE_NOTES الكامل
+前往 GitHub Releases|Open GitHub Releases|前往 GitHub Releases|فتح إصدارات GitHub
 `.trim().split('\n');
 
 export const funMessages = new Map(

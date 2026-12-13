@@ -14,6 +14,7 @@ import android.widget.TextView;
 /** 摘要和耳机工具共用圆屏边距，提供统一圆角玻璃视觉容器。 */
 final class WatchPage extends ScrollView {
     final LinearLayout content;
+    private boolean christmasTheme = false;
 
     WatchPage(Context context) {
         super(context);
@@ -21,7 +22,7 @@ final class WatchPage extends ScrollView {
         content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
-        content.setBackgroundColor(0xFF0B0F14);
+        applyBackground();
         // 圆屏四侧按内接正方形留白，确保首尾按钮滚到边缘时也能完整显示。
         int roundInset = getResources().getConfiguration().isScreenRound()
                 ? (int) Math.ceil(getResources().getDisplayMetrics().widthPixels * (1 - Math.sqrt(0.5)) / 2)
@@ -40,16 +41,41 @@ final class WatchPage extends ScrollView {
         }
     }
 
+    void setChristmasTheme(boolean enabled) {
+        christmasTheme = enabled;
+        applyBackground();
+    }
+
+    private void applyBackground() {
+        if (christmasTheme) {
+            GradientDrawable bg = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xFF0A1610, 0xFF0B1410, 0xFF1C0A0E});
+            content.setBackground(bg);
+        } else {
+            content.setBackgroundColor(0xFF0B0F14);
+        }
+    }
+
     LinearLayout card() {
         LinearLayout box = new LinearLayout(getContext());
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(dp(12), dp(12), dp(12), dp(12));
-        box.setBackground(glassSurface(0xCC18222C, 0x2EFFFFFF, 18));
+        box.setFocusable(true);
+        box.setBackground(christmasTheme
+                ? glassSurface(0xCC13261C, 0x55F7C96E, 18)
+                : glassSurface(0xCC18222C, 0x2EFFFFFF, 18));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = dp(8);
         content.addView(box, params);
         return box;
+    }
+
+    TextView heading(String value, int size, int color, int bottom) {
+        TextView view = line(content, value, size, color, bottom);
+        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        return view;
     }
 
     TextView line(String value, int size, int color, int bottom) {
@@ -84,8 +110,10 @@ final class WatchPage extends ScrollView {
         button.setTextSize(14);
         button.setTextColor(Color.WHITE);
         button.setPadding(dp(14), dp(10), dp(14), dp(10));
-        button.setMinimumHeight(dp(42));
-        button.setBackground(glassSurface(0xD8202C38, 0x38FFFFFF, 22));
+        button.setMinimumHeight(dp(48));
+        button.setBackground(christmasTheme
+                ? glassSurface(0xD8162920, 0x4DF7C96E, 22)
+                : glassSurface(0xD8202C38, 0x38FFFFFF, 22));
         button.setOnClickListener(view -> action.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(5);

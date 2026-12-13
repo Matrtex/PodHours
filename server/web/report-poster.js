@@ -9,6 +9,7 @@ const themes = {
   frost: { colors: ['#dce9f7', '#b6d2ee', '#8ab4dc'], accent: '#0b4f8c', text: '#0f2030', muted: '#33526e', kind: 'frost' },
   glass: { colors: ['#0e2b45', '#134c57', '#0b1929'], accent: '#7ce8d3', text: '#f3f7fa', muted: '#b9d4dd', kind: 'glass' },
   vinyl: { colors: ['#1f1c18', '#141210', '#090807'], accent: '#f0c57b', text: '#f8f2e7', muted: '#cbbba3', kind: 'vinyl' },
+  christmas: { colors: ['#0d2419', '#09150f', '#1c0c10'], accent: '#f7c96e', text: '#fbfaf6', muted: '#b9d1c3', kind: 'christmas' },
 };
 
 const copy = {
@@ -204,6 +205,44 @@ function paintPosterDecoration(context, style, width, height, square) {
     context.beginPath();
     context.arc(cx, cy, 42, 0, Math.PI * 2);
     context.fill();
+  } else if (style.kind === 'christmas') {
+    // 圣诞夜：右上节日树冠散景暖灯 + 香槟金八角星芒 + 轻柔冬雪光斑
+    const spots = [
+      [width * 0.84, square ? 190 : 250, 290, 'rgba(239, 75, 87, 0.22)'],
+      [width * 0.68, square ? 130 : 170, 220, 'rgba(247, 201, 110, 0.22)'],
+      [width * 0.16, height * 0.84, 260, 'rgba(60, 208, 138, 0.18)'],
+    ];
+    for (const [sx, sy, sr, color] of spots) {
+      const g = context.createRadialGradient(sx, sy, 10, sx, sy, sr);
+      g.addColorStop(0, color);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      context.fillStyle = g;
+      context.fillRect(0, 0, width, height);
+    }
+    const stars = [
+      [width - 118, square ? 164 : 210, 22, 0.78],
+      [width - 190, square ? 236 : 310, 13, 0.56],
+      [118, height - (square ? 150 : 210), 15, 0.45],
+    ];
+    for (const [cx, cy, rad, alpha] of stars) {
+      context.fillStyle = `rgba(247, 201, 110, ${alpha})`;
+      context.beginPath();
+      for (let i = 0; i < 8; i += 1) {
+        const ang = (i * Math.PI) / 4;
+        const r = i % 2 === 0 ? rad : rad * 0.28;
+        const px = cx + Math.cos(ang) * r;
+        const py = cy + Math.sin(ang) * r;
+        if (i === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      }
+      context.closePath();
+      context.fill();
+    }
+    context.strokeStyle = 'rgba(247, 201, 110, 0.28)';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(44, 48, width - 88, height - 96, 40);
+    context.stroke();
   }
   context.restore();
 }

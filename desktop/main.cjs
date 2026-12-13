@@ -1,4 +1,4 @@
-const { app, BrowserWindow, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, net, protocol, session, shell } = require('electron');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
@@ -91,6 +91,54 @@ function openExternal(url) {
   if (new URL(url).protocol === 'https:') void shell.openExternal(url).catch(console.error);
 }
 
+function installDesktopMenu(window) {
+  const openInAppDialog = (fnName) => () => {
+    if (!window.isDestroyed()) {
+      void window.webContents.executeJavaScript(`window.${fnName}?.()`).catch(() => {});
+    }
+  };
+  const helpItems = [
+    { label: '查看更新日志 (Changelog)', click: openInAppDialog('podHoursOpenChangelog') },
+    { label: 'GitHub Releases', click: () => openExternal('https://github.com/Matrtex/PodHours/releases') },
+    { label: '反馈问题 (GitHub Issues)', click: () => openExternal('https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml') },
+  ];
+  const template = process.platform === 'darwin'
+    ? [
+        {
+          label: app.name,
+          submenu: [
+            { role: 'about' },
+            { label: '更新日志…', accelerator: 'CmdOrCtrl+Shift+L', click: openInAppDialog('podHoursOpenChangelog') },
+            { type: 'separator' },
+            { role: 'services' },
+            { type: 'separator' },
+            { role: 'hide' },
+            { role: 'hideOthers' },
+            { role: 'unhide' },
+            { type: 'separator' },
+            { role: 'quit' },
+          ],
+        },
+        { role: 'editMenu' },
+        { role: 'viewMenu' },
+        { role: 'windowMenu' },
+        { role: 'help', submenu: helpItems },
+      ]
+    : [
+        { role: 'fileMenu' },
+        { role: 'editMenu' },
+        { role: 'viewMenu' },
+        { role: 'help', submenu: helpItems },
+      ];
+  const menu = Menu.buildFromTemplate(template);
+  if (process.platform === 'darwin') {
+    Menu.setApplicationMenu(menu);
+  } else {
+    window.setMenu(menu);
+    window.setAutoHideMenuBar(true);
+  }
+}
+
 function openWorkspace() {
   const isMac = process.platform === 'darwin';
   const window = new BrowserWindow({
@@ -103,6 +151,7 @@ function openWorkspace() {
     autoHideMenuBar: true,
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true },
   });
+  installDesktopMenu(window);
   window.webContents.setWindowOpenHandler(({ url }) => {
     openExternal(url);
     return { action: 'deny' };

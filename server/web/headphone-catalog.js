@@ -275,7 +275,7 @@ function modelCard(model, showModel, lab) {
   const tagText = cabEntry?.tag ? lab.getTagLabel(cabEntry.tag) : '';
   subtitle.textContent = tagText ? `${describeModel(model)} · ${tagText}` : describeModel(model);
   labels.append(title, subtitle);
-  button.append(symbol, labels, icon('m9 6 6 6-6 6'));
+  button.append(symbol, labels);
   button.addEventListener('click', () => showModel(model));
 
   const cmpBtn = document.createElement('button');

@@ -7,135 +7,154 @@ struct SettingsView: View {
     @Binding var showDataSource: Bool
     let source: ReportSource
     let importError: String?
-    @State private var showTransparentGuide = false
 
     var body: some View {
         ListeningPage(wallpaper: .profile) {
             ListeningHeading(title: L10n.text("个人"))
             ProfileEditor()
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 Button { showDataSource = true } label: {
                     rowLabel("数据来源", symbol: "heart.text.square", tint: ListeningTheme.mint,
                              detail: importError ?? source.title)
                 }
                 .buttonStyle(ListeningPressStyle())
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("权限管理", symbol: "hand.raised", tint: ListeningTheme.blue) {
                     PermissionSettingsView(requestingPermissions: $requestingPermissions)
                 }
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("应用锁", symbol: "lock.shield", tint: ListeningTheme.mint) { AppLockSettings() }
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
             }
             .listeningPanel()
 
-            VStack(alignment: .leading, spacing: 12) {
-                Toggle(isOn: Binding(
-                    get: { preferences.dailyLimit > 0 },
-                    set: { preferences.dailyLimit = $0 ? 60 : 0 }
-                )) {
-                    settingsHeading(L10n.text("每日时长目标"), symbol: "target", tint: ListeningTheme.amber)
+            VStack(alignment: .leading, spacing: 0) {
+                ListeningSettingsRow {
+                    Toggle(isOn: Binding(
+                        get: { preferences.dailyLimit > 0 },
+                        set: { preferences.dailyLimit = $0 ? 60 : 0 }
+                    )) {
+                        settingsHeading(L10n.text("每日时长目标"), symbol: "target", tint: ListeningTheme.amber)
+                    }
+                    .tint(ListeningTheme.accent)
                 }
                 if preferences.dailyLimit > 0 {
-                    Stepper(Fmt.hm(Double(preferences.dailyLimit) * 60), value: $preferences.dailyLimit, in: 15...1440, step: 15)
+                    ListeningSettingsDivider()
+                    ListeningSettingsRow {
+                        Stepper(Fmt.hm(Double(preferences.dailyLimit) * 60),
+                                value: $preferences.dailyLimit, in: 15...1440, step: 15)
+                    }
                 }
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("每日聆听总结", symbol: "bell", tint: ListeningTheme.rose) { ListeningReminderView() }
             }
             .listeningPanel()
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 settingsHeading(L10n.text("外观、动效与性能"), symbol: "paintpalette", tint: ListeningTheme.rose)
+                    .padding(.bottom, 10)
+                ListeningSettingsDivider()
                 ListeningThemePicker(title: L10n.text("主题配色"), selection: $preferences.theme)
-                Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.text("外观")).font(.subheadline)
-                    Picker(L10n.text("外观"), selection: $preferences.appearanceMode) {
-                        ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
-                    }
-                    .listeningSegmentedPicker()
-                }
-                Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.text("界面风格")).font(.subheadline)
-                    Picker(L10n.text("界面风格"), selection: $preferences.uiStyle) {
-                        ForEach(UIStyleMode.allCases) { Text($0.title).tag($0) }
-                    }
-                    .listeningSegmentedPicker()
-                }
-                Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.text("桌面小组件风格")).font(.subheadline)
-                    Picker(L10n.text("桌面小组件风格"), selection: $preferences.widgetStyle) {
-                        ForEach(WidgetStyleChoice.allCases) { Text($0.title).tag($0) }
-                    }
-                    .listeningSegmentedPicker()
-                    Button {
-                        showTransparentGuide.toggle()
-                    } label: {
-                        Label(L10n.text("为什么和系统「电池」小组件看起来不同？"), systemImage: "info.circle")
-                            .font(.caption)
-                            .foregroundStyle(ListeningTheme.accent)
-                    }
-                    .buttonStyle(.plain)
-                    if showTransparentGuide {
-                        Text(L10n.text("这里的磨砂样式由 App 绘制。「全透明」只移除 App 底色，能否透出壁纸取决于 iOS 主屏幕自定义「透明」外观。"))
-                            .font(.caption2)
-                            .foregroundStyle(ListeningTheme.secondary)
-                    }
-                }
-                Divider()
+                ListeningSettingsDivider()
+                ListeningGlassMenuPicker(
+                    title: L10n.text("外观"),
+                    selection: $preferences.appearanceMode,
+                    options: AppearanceMode.allCases
+                ) { $0.title }
+                ListeningSettingsDivider()
+                ListeningGlassMenuPicker(
+                    title: L10n.text("界面风格"),
+                    selection: $preferences.uiStyle,
+                    options: UIStyleMode.allCases
+                ) { $0.title }
+                ListeningSettingsDivider()
+                ListeningGlassMenuPicker(
+                    title: L10n.text("桌面小组件风格"),
+                    selection: $preferences.widgetStyle,
+                    options: WidgetStyleChoice.allCases,
+                    infoTitle: L10n.text("为什么和系统「电池」小组件看起来不同？"),
+                    infoMessage: L10n.text("这里的磨砂样式由 App 绘制。「全透明」只移除 App 底色，能否透出壁纸取决于 iOS 主屏幕自定义「透明」外观。")
+                ) { $0.title }
+                ListeningSettingsDivider()
                 ListeningGlassMenuPicker(
                     title: L10n.text("耳机电量样式"),
                     selection: $preferences.batteryStyle,
                     options: BatteryDisplayStyle.allCases
                 ) { $0.title }
-                Divider()
-                Toggle(isOn: $preferences.minimalEffects) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.text("关闭所有的花里胡哨"))
-                        Text(L10n.text("关闭动态声波、粒子星环、雪花与模糊以大幅降低发热耗电"))
-                            .font(.caption2)
-                            .foregroundStyle(ListeningTheme.secondary)
-                    }
-                }
+                ListeningSettingsDivider()
                 if !preferences.minimalEffects {
                     ListeningGlassMenuPicker(
                         title: L10n.text("首页动效"),
                         selection: $preferences.homeMotion,
                         options: HomeMotionStyle.allCases
                     ) { $0.title }
+                    ListeningSettingsDivider()
                 }
-                Toggle(L10n.text("LED 点阵主时钟数字"), isOn: $preferences.usesMatrixClock)
-                Divider()
                 ListeningLanguagePicker(title: L10n.text("语言"), selection: $preferences.language)
-                Divider()
+                ListeningSettingsDivider()
+                ListeningSettingsToggle(
+                    title: L10n.text("开启高刷新率"),
+                    subtitle: L10n.format("最高支持 %lld Hz，关闭将限制为 60 Hz 以节省电量", Int64(DisplayFrameRateController.deviceMaxHz)),
+                    isOn: $preferences.highRefreshRateEnabled
+                )
+                if preferences.highRefreshRateEnabled {
+                    ListeningSettingsDivider()
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("目标帧率"),
+                        selection: $preferences.preferredRefreshRate,
+                        options: DisplayFrameRate.availableOptions(maxHz: DisplayFrameRateController.deviceMaxHz)
+                    ) { $0.title }
+                }
+                ListeningSettingsDivider()
+                ListeningSettingsToggle(
+                    title: L10n.text("关闭所有的花里胡哨"),
+                    subtitle: L10n.text("关闭动态声波、粒子星环、雪花与模糊以大幅降低发热耗电"),
+                    isOn: $preferences.minimalEffects
+                )
+                ListeningSettingsDivider()
+                ListeningSettingsToggle(
+                    title: L10n.text("LED 点阵主时钟数字"),
+                    isOn: $preferences.usesMatrixClock
+                )
+            }
+            .listeningPanel()
+
+            VStack(alignment: .leading, spacing: 0) {
                 navigationRow("背景与图标（134 款）", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("整理今日概览", symbol: "rectangle.3.group", tint: ListeningTheme.amber) { DailyLayoutView() }
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("小组件预览", symbol: "rectangle.grid.1x2", tint: ListeningTheme.mint) { WidgetPreviewView() }
             }
             .listeningPanel()
 
-            VStack(alignment: .leading, spacing: 8) {
-                settingsHeading("PodsStats", symbol: "waveform", tint: ListeningTheme.blue)
-                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                    Text(L10n.format("版本 %@", version)).font(.caption).foregroundStyle(ListeningTheme.secondary)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 6) {
+                    settingsHeading("PodsStats", symbol: "waveform", tint: ListeningTheme.blue)
+                    HStack(spacing: 10) {
+                        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                            Text(L10n.format("版本 %@", version))
+                        }
+                        Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(ListeningTheme.secondary)
                 }
-                Label(L10n.text("统计在设备上完成"), systemImage: "lock.shield")
-                    .font(.subheadline)
-                Divider()
+                .padding(.bottom, 10)
+                ListeningSettingsDivider()
                 navigationRow("诊断与调试日志", symbol: "stethoscope", tint: ListeningTheme.mint,
                               detail: "\(DiagnosticsLogger.thermalLabel(logger.thermalState)) · \(logger.entries.count) 条") {
                     DiagnosticsView()
                 }
-                Divider()
+                ListeningSettingsDivider()
                 navigationRow("意见反馈", symbol: "bubble.left", tint: ListeningTheme.mint) { FeedbackView() }
-                Divider()
-                navigationRow("版本记录", symbol: "clock.arrow.circlepath", tint: ListeningTheme.amber) { AppReleaseHistoryView() }
-                Divider()
+                ListeningSettingsDivider()
+                navigationRow("更新日志", symbol: "clock.arrow.circlepath", tint: ListeningTheme.amber,
+                              detail: "v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.1.0")") {
+                    AppReleaseHistoryView()
+                }
+                ListeningSettingsDivider()
                 navigationRow("开源许可与声明", symbol: "doc.text.magnifyingglass", tint: ListeningTheme.blue) { LicensesView() }
             }
             .listeningPanel()
@@ -170,20 +189,26 @@ struct SettingsView: View {
     }
 
     private func rowLabel(_ title: String, symbol: String, tint: Color, detail: String? = nil) -> some View {
-        HStack(spacing: 12) {
-            settingsIcon(symbol, tint: tint)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(L10n.text(title))
-                if let detail { Text(detail).font(.caption).foregroundStyle(ListeningTheme.secondary) }
+        ListeningSettingsRow {
+            HStack(spacing: 12) {
+                settingsIcon(symbol, tint: tint)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L10n.text(title))
+                        .foregroundStyle(ListeningTheme.text)
+                    if let detail {
+                        Text(detail)
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ListeningTheme.secondary)
+                    .accessibilityHidden(true)
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.forward")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(ListeningTheme.secondary)
-                .accessibilityHidden(true)
+            .contentShape(Rectangle())
         }
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
     }
 }

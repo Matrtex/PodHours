@@ -35,7 +35,10 @@ export function installListeningBreak() {
     time.textContent = idle ? '' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
     reset.hidden = idle || !remaining;
     const label = running ? '暂停' : remaining === 0 ? '再休息一分钟' : idle ? '休息一分钟' : '继续';
-    action.textContent = t(label);
+    const localized = t(label);
+    action.textContent = localized;
+    toggle.setAttribute('aria-pressed', String(running));
+    toggle.setAttribute('aria-label', time.textContent ? `${localized} ${time.textContent}` : localized);
   }
 
   toggle.addEventListener('click', () => {

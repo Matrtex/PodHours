@@ -22,7 +22,7 @@ python tools/check_repo.py
 发布新版本时，可带上期望版本号：
 
 ```bash
-python tools/check_repo.py --expected-version 3.0.0
+python tools/check_repo.py --expected-version 3.1.0
 ```
 
 ---

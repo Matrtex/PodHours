@@ -115,7 +115,9 @@ struct AnnualReportView: View {
                 .listeningPanel()
         }
         VStack(alignment: .leading, spacing: 9) {
-            Text(L10n.text("每月时长")).font(.headline)
+            Text(L10n.text("每月时长"))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             let monthly = Dictionary(uniqueKeysWithValues: report.monthly.map { ($0.month, $0.seconds) })
             ListeningBars(data: (1...12).map { month in
                 (String(month), monthly[String(format: "%04d-%02d", year, month), default: 0])
@@ -124,10 +126,13 @@ struct AnnualReportView: View {
         .listeningPanel()
         if !top.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.text("年度常用耳机")).font(.headline)
+                Text(L10n.text("年度常用耳机"))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                 ForEach(top, id: \.0.id) { device, seconds in
                     LabeledContent(preferences.name(for: device), value: Fmt.hm(seconds))
                         .font(.subheadline)
+                        .accessibilityElement(children: .combine)
                 }
             }
             .listeningPanel()

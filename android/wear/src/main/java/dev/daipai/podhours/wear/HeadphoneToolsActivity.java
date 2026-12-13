@@ -64,13 +64,14 @@ public final class HeadphoneToolsActivity extends Activity {
         sweepConsent = null;
         page.content.removeAllViews();
         page.scrollTo(0, 0);
-        page.line(getString(title), 17, 0xFF79DDC5, 6);
+        page.heading(getString(title), 17, 0xFF79DDC5, 6);
     }
 
     private void menu() {
         startPage(R.string.tools);
         page.line(AudioOutputs.host(), 13, Color.WHITE, 4);
         deviceLabel = page.line("", 13, 0xFFC6D1CC, 6);
+        deviceLabel.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         refreshDevice();
         page.button(R.string.anc_check, () -> noiseScore(null));
         page.button(R.string.fit_check, () -> fit(null));
@@ -94,6 +95,7 @@ public final class HeadphoneToolsActivity extends Activity {
         startPage(R.string.anc_check);
         page.line(getString(before == null ? R.string.anc_off : R.string.anc_on), 14, Color.WHITE, 4);
         TextView score = page.line(getString(R.string.noise_score, 5), 15, 0xFF79DDC5, 0);
+        score.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         SeekBar slider = new SeekBar(this);
         slider.setMax(10);
         slider.setProgress(5);

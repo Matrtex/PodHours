@@ -28,30 +28,33 @@ struct AppearanceOptions: View {
     @StateObject private var icons = AppIconSelection.shared
     @State private var selection: PhotosPickerItem?
     @State private var error: String?
+    @State private var winterExpanded = false
 
     private var allWinterEnabled: Bool { winterSnowfall && winterFrost && winterSnowCap }
 
     var body: some View {
         Form {
             Section {
-                Toggle(L10n.text("雪花飘落"), isOn: $winterSnowfall)
-                if winterSnowfall {
-                    Toggle(L10n.text("倾斜手机移动雪球"), isOn: $winterTilt)
-                }
-                Toggle(L10n.text("边缘结冰"), isOn: $winterFrost)
-                Toggle(L10n.text("顶部积雪"), isOn: $winterSnowCap)
-            } header: {
-                HStack {
-                    Text(L10n.text("冬季特效"))
-                    Spacer()
-                    Button(L10n.text(allWinterEnabled ? "全部关闭" : "全部开启")) {
-                        let enable = !allWinterEnabled
-                        winterSnowfall = enable
-                        winterFrost = enable
-                        winterSnowCap = enable
+                DisclosureGroup(isExpanded: $winterExpanded) {
+                    Toggle(L10n.text("雪花飘落"), isOn: $winterSnowfall)
+                    if winterSnowfall {
+                        Toggle(L10n.text("倾斜手机移动雪球"), isOn: $winterTilt)
                     }
-                    .font(.caption.weight(.semibold))
-                    .textCase(nil)
+                    Toggle(L10n.text("边缘结冰"), isOn: $winterFrost)
+                    Toggle(L10n.text("顶部积雪"), isOn: $winterSnowCap)
+                } label: {
+                    HStack {
+                        Text(L10n.text("冬季特效"))
+                        Spacer()
+                        Button(L10n.text(allWinterEnabled ? "全部关闭" : "全部开启")) {
+                            let enable = !allWinterEnabled
+                            winterSnowfall = enable
+                            winterFrost = enable
+                            winterSnowCap = enable
+                        }
+                        .buttonStyle(.borderless)
+                        .font(.caption.weight(.semibold))
+                    }
                 }
             }
             Section(L10n.text("自选背景")) {
@@ -213,12 +216,62 @@ private struct AppIconPreview: View {
     let name: String?
     let size: CGFloat
 
+    private var colors: (Color, Color) {
+        switch name {
+        case "AppIconJade":
+            return (Color(red: 8 / 255, green: 74 / 255, blue: 60 / 255),
+                    Color(red: 30 / 255, green: 145 / 255, blue: 111 / 255))
+        case "AppIconInk":
+            return (Color(red: 16 / 255, green: 21 / 255, blue: 23 / 255),
+                    Color(red: 60 / 255, green: 74 / 255, blue: 79 / 255))
+        case "AppIconPlum":
+            return (Color(red: 73 / 255, green: 42 / 255, blue: 108 / 255),
+                    Color(red: 149 / 255, green: 92 / 255, blue: 171 / 255))
+        case let value? where value.hasPrefix("PodIcon"):
+            if let raw = Int(value.dropFirst("PodIcon".count)), (1...129).contains(raw) {
+                let index = raw - 1
+                let groups: [(Double, Double)] = [
+                    (0.00, 0.16), (0.08, 0.19), (0.24, 0.42), (0.43, 0.55), (0.54, 0.69), (0.70, 0.92)
+                ]
+                let family = index / 22
+                let tone = index % 22
+                let range = groups[min(family, groups.count - 1)]
+                let hue = range.0 + (range.1 - range.0) * Double(tone % 11) / 10.0
+                let saturation = tone < 11 ? 0.74 : 0.47
+                let low = Color(hue: hue, saturation: saturation, brightness: tone < 11 ? 0.36 : 0.30)
+                let highHue = (hue + 0.055).truncatingRemainder(dividingBy: 1.0)
+                let high = Color(hue: highHue, saturation: saturation * 0.82, brightness: tone < 11 ? 0.58 : 0.55)
+                return (low, high)
+            }
+            return (Color(red: 11 / 255, green: 134 / 255, blue: 134 / 255),
+                    Color(red: 17 / 255, green: 54 / 255, blue: 100 / 255))
+        default:
+            return (Color(red: 11 / 255, green: 134 / 255, blue: 134 / 255),
+                    Color(red: 17 / 255, green: 54 / 255, blue: 100 / 255))
+        }
+    }
+
     var body: some View {
-        Image("IconPreview-\(name ?? "AppIcon")")
-            .resizable()
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
-            .accessibilityHidden(true)
+        let pair = colors
+        ZStack {
+            LinearGradient(colors: [pair.0, pair.1], startPoint: .top, endPoint: .bottom)
+            RadialGradient(
+                colors: [Color(red: 216 / 255, green: 249 / 255, blue: 255 / 255).opacity(0.18), .clear],
+                center: UnitPoint(x: 0.5, y: 0.12),
+                startRadius: 1,
+                endRadius: size * 0.52
+            )
+            Image(systemName: "headphones")
+                .font(.system(size: size * 0.48, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.95))
+            Image(systemName: "waveform")
+                .font(.system(size: size * 0.22, weight: .bold))
+                .foregroundStyle(.white.opacity(0.76))
+                .offset(y: size * 0.08)
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 

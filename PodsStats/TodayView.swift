@@ -424,14 +424,20 @@ struct TodayView: View {
                                 .font(.caption.weight(.bold).monospacedDigit())
                                 .foregroundStyle(ListeningTheme.mint)
                         }
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(ListeningTheme.mint.opacity(0.14))
-                                Capsule()
-                                    .fill(LinearGradient(colors: [ListeningTheme.mint, ListeningTheme.accent],
-                                                         startPoint: .leading, endPoint: .trailing))
-                                    .frame(width: max(6, geo.size.width * CGFloat(pct)))
-                            }
+                        Canvas { graphics, size in
+                            let track = CGRect(origin: .zero, size: size)
+                            graphics.fill(Path(roundedRect: track, cornerRadius: size.height * 0.5),
+                                          with: .color(ListeningTheme.mint.opacity(0.14)))
+                            let fillW = min(size.width, max(6, size.width * CGFloat(pct)))
+                            let fillRect = CGRect(x: 0, y: 0, width: fillW, height: size.height)
+                            graphics.fill(
+                                Path(roundedRect: fillRect, cornerRadius: size.height * 0.5),
+                                with: .linearGradient(
+                                    Gradient(colors: [ListeningTheme.mint, ListeningTheme.accent]),
+                                    startPoint: .zero,
+                                    endPoint: CGPoint(x: size.width, y: 0)
+                                )
+                            )
                         }
                         .frame(height: 5)
                     }
@@ -638,13 +644,17 @@ private struct TodayMoodCard: View {
                 ForEach((0..<7).reversed(), id: \.self) { offset in
                     let date = calendar.date(byAdding: .day, value: -offset, to: day)!
                     let key = Fmt.dayKey(date)
+                    let entryIndex = mood.entries[key]
                     VStack(spacing: 3) {
-                        Text(mood.entries[key].map { MoodStore.moods[$0].emoji } ?? "·")
+                        Text(entryIndex.map { MoodStore.moods[$0].emoji } ?? "·")
                             .font(.caption)
                         Text(offset == 0 && isToday ? L10n.text("今") : "\(calendar.component(.day, from: date))")
                             .font(.caption2).foregroundStyle(ListeningTheme.secondary)
                     }
                     .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Fmt.date(date))
+                    .accessibilityValue(entryIndex.map { L10n.text(MoodStore.moods[$0].label) } ?? L10n.text("暂无数据"))
                 }
             }
             .padding(.top, 2)

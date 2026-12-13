@@ -54,7 +54,7 @@ enum HomeMotionStyle: String, CaseIterable, Identifiable {
 }
 
 enum WidgetStyleChoice: String, CaseIterable, Identifiable {
-    case followApp, frostedLight, frostedDark, transparent
+    case followApp, frostedLight, frostedDark, transparent, christmas
     var id: Self { self }
 
     var title: String {
@@ -63,6 +63,7 @@ enum WidgetStyleChoice: String, CaseIterable, Identifiable {
         case .frostedLight: return L10n.text("系统磨砂白")
         case .frostedDark: return L10n.text("系统磨砂黑")
         case .transparent: return L10n.text("全透明")
+        case .christmas: return L10n.text("圣诞夜")
         }
     }
 }
@@ -92,7 +93,11 @@ final class Preferences: ObservableObject {
         didSet { UserDefaults.standard.set(language, forKey: L10n.languageKey) }
     }
     @Published var theme = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "preferences.theme") ?? "") ?? .system {
-        didSet { UserDefaults.standard.set(theme.rawValue, forKey: "preferences.theme") }
+        didSet {
+            UserDefaults.standard.set(theme.rawValue, forKey: "preferences.theme")
+            ListeningSnapshot.saveAppTheme(theme.rawValue)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
     @Published var appearanceMode = AppearanceMode(rawValue: UserDefaults.standard.string(forKey: "preferences.appearanceMode") ?? "") ?? .system {
         didSet { UserDefaults.standard.set(appearanceMode.rawValue, forKey: "preferences.appearanceMode") }
@@ -121,6 +126,20 @@ final class Preferences: ObservableObject {
     }
     @Published var usesMatrixClock: Bool = (UserDefaults.standard.object(forKey: "preferences.usesMatrixClock") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(usesMatrixClock, forKey: "preferences.usesMatrixClock") }
+    }
+    @Published var highRefreshRateEnabled: Bool = (UserDefaults.standard.object(forKey: "preferences.highRefreshRateEnabled") as? Bool) ?? true {
+        didSet {
+            UserDefaults.standard.set(highRefreshRateEnabled, forKey: "preferences.highRefreshRateEnabled")
+            DisplayFrameRateController.shared.apply(enabled: highRefreshRateEnabled, selection: preferredRefreshRate)
+        }
+    }
+    @Published var preferredRefreshRate: DisplayFrameRate = DisplayFrameRate(
+        rawValue: UserDefaults.standard.integer(forKey: "preferences.preferredRefreshRate")
+    ) ?? .auto {
+        didSet {
+            UserDefaults.standard.set(preferredRefreshRate.rawValue, forKey: "preferences.preferredRefreshRate")
+            DisplayFrameRateController.shared.apply(enabled: highRefreshRateEnabled, selection: preferredRefreshRate)
+        }
     }
     @Published var dailyLimit = UserDefaults.standard.integer(forKey: "preferences.dailyLimit") {
         didSet { UserDefaults.standard.set(dailyLimit, forKey: "preferences.dailyLimit") }
@@ -290,6 +309,7 @@ struct HeadphoneIcon: View {
     @AppStorage(HeadphonePhotoStore.revisionKey) private var photoRevision = ""
     @State private var localPhoto: UIImage?
     @State private var loadedDevice: String?
+    @State private var loadedCatalogImage: CGImage?
 
     init(device: DeviceStats, model: String?, size: CGFloat, appearance: DeviceColor = .automatic,
          showsLocalPhoto: Bool = true, fallbackToAudioMark: Bool = false) {
@@ -304,11 +324,14 @@ struct HeadphoneIcon: View {
     var body: some View {
         let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
         let icon = model.map(Fmt.symbol) ?? "headphones"
-        let photo = showsLocalPhoto && loadedDevice == device.id ? localPhoto : nil
-        let catalogImage = photo == nil
-            ? model.flatMap(HeadphoneCatalog.product(for:))?.photo?.image(maxPixelSize: 192)
+        let photo = showsLocalPhoto && loadedDevice == device.id
+            ? (localPhoto ?? HeadphonePhotoStore.cachedImage(for: device.id, revision: photoRevision))
             : nil
-        let usesAudioMark = photo == nil && catalogImage == nil && fallbackToAudioMark
+        let targetPixels = Int(max(96, (size + 22) * 3))
+        let catalogProduct = photo == nil ? model.flatMap(HeadphoneCatalog.product(for:)) : nil
+        let catalogPhoto = catalogProduct?.photo
+        let catalogImage = photo == nil ? (loadedCatalogImage ?? catalogPhoto?.cachedImage(maxPixelSize: targetPixels)) : nil
+        let usesAudioMark = photo == nil && catalogImage == nil && fallbackToAudioMark && catalogPhoto == nil
         let photoBackground = catalogImage != nil ? tint.opacity(0.08) : tint.opacity(0.12)
         Group {
             if let photo {
@@ -333,12 +356,20 @@ struct HeadphoneIcon: View {
         .background(usesAudioMark ? Color.clear : photoBackground, in: RoundedRectangle(cornerRadius: 12))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityHidden(true)
-        .task(id: "\(device.id)|\(photoRevision)") {
-            guard showsLocalPhoto, !device.id.isEmpty else { return }
-            let bytes = await HeadphonePhotoStore.load(device.id)
-            guard !Task.isCancelled else { return }
-            localPhoto = bytes.flatMap { UIImage(data: $0) }
-            loadedDevice = device.id
+        .task(id: "\(device.id)|\(photoRevision)|\(catalogPhoto?.file ?? "")") {
+            if showsLocalPhoto, !device.id.isEmpty {
+                let image = await HeadphonePhotoStore.loadImage(device.id, revision: photoRevision)
+                if Task.isCancelled { return }
+                localPhoto = image
+                loadedDevice = device.id
+                if image != nil { return }
+            }
+            if let catalogPhoto {
+                let decoded = await catalogPhoto.loadImageAsync(maxPixelSize: targetPixels)
+                if !Task.isCancelled { loadedCatalogImage = decoded }
+            } else {
+                loadedCatalogImage = nil
+            }
         }
     }
 }

@@ -7,34 +7,34 @@ export function generateSampleListeningData() {
 
   const devices = [
     {
-      name: 'AirPods Pro 2',
+      name: 'AirPods Pro 3',
       manufacturer: 'Apple Inc.',
-      model: 'A2968',
-      identifier: 'sample-airpods-pro-2',
+      model: 'A3264',
+      identifier: 'sample-airpods-pro-3',
       source: 'iPhone',
       baseDb: 68,
     },
     {
-      name: 'WH-1000XM5',
+      name: 'Sony WH-1000XM6',
       manufacturer: 'Sony',
-      model: 'WH-1000XM5',
-      identifier: 'sample-sony-xm5',
+      model: 'WH-1000XM6',
+      identifier: 'sample-sony-xm6',
       source: 'iPhone',
       baseDb: 74,
     },
     {
-      name: 'AirPods Max',
+      name: 'AirPods Max (USB-C)',
       manufacturer: 'Apple Inc.',
-      model: 'A2096',
-      identifier: 'sample-airpods-max',
+      model: 'A3184',
+      identifier: 'sample-airpods-max-usbc',
       source: 'MacBook Pro',
       baseDb: 71,
     },
     {
-      name: 'QC Ultra Headphones',
+      name: 'Bose QuietComfort Ultra Headphones (2nd Gen)',
       manufacturer: 'Bose',
-      model: 'Bose QC Ultra',
-      identifier: 'sample-bose-qc',
+      model: 'Bose QuietComfort Ultra Headphones (2nd Gen)',
+      identifier: 'sample-bose-qc-ultra-2',
       source: 'iPhone',
       baseDb: 66,
     },
@@ -78,11 +78,11 @@ export function generateSampleListeningData() {
 
     const baseDate = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
     if (!isWeekend) {
-      // 早间通勤（AirPods Pro 2）
+      // 早间通勤（AirPods Pro 3）
       const morningStart = baseDate + (8 * 60 + Math.floor(nextRand() * 25)) * 60_000;
       addSegment(morningStart, 36 + Math.floor(nextRand() * 24), devices[0], 3.5);
 
-      // 下午专注工作（Sony WH-1000XM5 或 AirPods Max）
+      // 下午专注工作（Sony WH-1000XM6 或 AirPods Max (USB-C)）
       const focusDevice = offset % 3 === 0 ? devices[2] : devices[1];
       const focusStart = baseDate + (14 * 60 + Math.floor(nextRand() * 45)) * 60_000;
       addSegment(focusStart, 55 + Math.floor(nextRand() * 55), focusDevice, nextRand() > 0.85 ? 8.2 : 1.0);

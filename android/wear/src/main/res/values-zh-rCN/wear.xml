@@ -50,4 +50,10 @@
     <string name="sweep">轻柔扫频</string>
     <string name="sweep_hint">双声道轻柔扫频 2 秒，用于辅助检查出声情况，无法保证除尘效果。</string>
     <string name="sweep_consent">已摘下耳机，并已调低媒体音量。</string>
+    <string name="watch_changelog_btn">更新日志</string>
+    <string name="watch_changelog_body">当前版本 · v%1$s\n\n• 3.1.0：新增手表圣诞夜主题切换、卡片防截断与 48dp 无障碍优化。\n• 3.0.0：全端液态玻璃进化、发热与功耗优化、意见反馈与更新日志。\n• 2.12.0：报告架构升级与后台加速统计。\n• 2.10.0：新增手表端可选 PIN 应用锁。\n• 2.9.0：上线手表耳机工具（降噪、贴合与护理）。</string>
+    <string name="watch_feedback_btn">版本与反馈</string>
+    <string name="watch_feedback_body">PodHours v%1$s (Wear OS)\n\n请在配对手机上打开 PodHours 底部「意见反馈」，或访问 github.com/Matrtex/PodHours/issues 提交问题。</string>
+    <string name="watch_theme_default">主题 · 极光默认</string>
+    <string name="watch_theme_christmas">主题 · 圣诞夜</string>
 </resources>

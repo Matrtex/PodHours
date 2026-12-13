@@ -49,13 +49,18 @@ final class DiagnosticsLogger: ObservableObject {
     @Published private(set) var lastStatsComputeMs: Int = 0
     @Published private(set) var lastSampleCount: Int = 0
     @Published private(set) var thermalState: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState
+    @Published private(set) var isLowPowerMode: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published private(set) var residentMemoryMB: Double = 0
 
+    var shouldPauseDecorativeMotion: Bool {
+        isLowPowerMode || thermalState == .serious || thermalState == .critical
+    }
+
     private let maxEntries = 400
-    private var observer: NSObjectProtocol?
+    private var observers: [NSObjectProtocol] = []
 
     private init() {
-        observer = NotificationCenter.default.addObserver(
+        let thermalObs = NotificationCenter.default.addObserver(
             forName: ProcessInfo.thermalStateDidChangeNotification,
             object: nil,
             queue: .main
@@ -67,12 +72,25 @@ final class DiagnosticsLogger: ObservableObject {
                 self.record(.perf, category: "Thermal", "设备温控状态变更：\(Self.thermalLabel(next))")
             }
         }
+        let powerObs = NotificationCenter.default.addObserver(
+            forName: .NSProcessInfoPowerStateDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let next = ProcessInfo.processInfo.isLowPowerModeEnabled
+                self.isLowPowerMode = next
+                self.record(.perf, category: "Power", "系统低电量模式：\(next ? "开启（已暂停装饰动效）" : "关闭")")
+            }
+        }
+        observers = [thermalObs, powerObs]
         refreshSystemMetrics()
         record(.info, category: "Boot", "App 启动，版本 \(Self.appVersion) · 温控：\(Self.thermalLabel(thermalState))")
     }
 
     deinit {
-        if let observer { NotificationCenter.default.removeObserver(observer) }
+        for obs in observers { NotificationCenter.default.removeObserver(obs) }
     }
 
     func record(_ level: DiagnosticLevel = .info, category: String, _ message: String) {
@@ -100,6 +118,7 @@ final class DiagnosticsLogger: ObservableObject {
 
     func refreshSystemMetrics() {
         thermalState = ProcessInfo.processInfo.thermalState
+        isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
         residentMemoryMB = Self.currentResidentMemoryMB()
     }
 
@@ -128,6 +147,28 @@ final class DiagnosticsLogger: ObservableObject {
             lines.append("[\(iso.string(from: item.timestamp))] [\(item.level.rawValue)] [\(item.category)] \(item.message)")
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// 导出适用于 GitHub Issue URL 预填的脱敏精简摘要（控制字符长度，不携带个人健康数据）。
+    func feedbackExcerpt(preferences: Preferences? = nil, maxLength: Int = 1100) -> String {
+        refreshSystemMetrics()
+        let timeFormatter = DateFormatter()
+        timeFormatter.dateFormat = "HH:mm:ss"
+        var lines = [
+            "```text",
+            "Thermal: \(thermalState.rawValue) | Mem: \(String(format: "%.1f", residentMemoryMB)) MB | LowPower: \(ProcessInfo.processInfo.isLowPowerModeEnabled)",
+            "Samples: \(lastSampleCount) | Read: \(lastHealthLoadMs)ms | Compute: \(lastStatsComputeMs)ms",
+        ]
+        if let preferences {
+            lines.append("Prefs: theme=\(preferences.theme.rawValue), ui=\(preferences.uiStyle.rawValue), minimal=\(preferences.minimalEffects)")
+        }
+        for item in entries.suffix(12) {
+            lines.append("[\(timeFormatter.string(from: item.timestamp))] [\(item.level.rawValue)] \(item.category): \(item.message)")
+        }
+        lines.append("```")
+        let joined = lines.joined(separator: "\n")
+        if joined.count <= maxLength { return joined }
+        return String(joined.prefix(max(0, maxLength - 8))) + "\n...\n```"
     }
 
     static func thermalLabel(_ state: ProcessInfo.ThermalState) -> String {

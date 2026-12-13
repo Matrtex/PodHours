@@ -11,8 +11,10 @@ import { formatDuration as duration, formatNumber, installLanguage, locale, loca
 import { installWorkspaceLock } from './workspace-lock.js';
 import { installListeningBreak } from './listening-break.js';
 import { generateSampleListeningData } from './sample-data.js';
-import { installReportFun, receiveDeviceCompare, renderReportFun } from './report-fun.js';
+import { clearReportFun, installReportFun, receiveDeviceCompare, renderReportFun, setReportTab } from './report-fun.js';
 import { installDiagnosticsUI, logDiag, setDiagMetric } from './diagnostics.js';
+import { installFeedbackUI } from './feedback.js';
+import { installChangelogUI } from './changelog.js';
 
 const dayMs = 86_400_000;
 const dateFormats = new Map();
@@ -490,7 +492,8 @@ function clearImport() {
   closeReportDialogs();
   deviceAliasInput.value = '';
   deviceFilter.replaceChildren(new Option(t('全部耳机'), ''));
-  for (const node of document.querySelectorAll('#report-content :is(.day-sessions, .metric-bars, .trend-chart, .calendar-chart), #report-details, #profile-detail, #timemachine-grid, #badges-grid, #pk-results')) {
+  clearReportFun();
+  for (const node of document.querySelectorAll('#report-content :is(.day-sessions, .metric-bars, .trend-chart, .calendar-chart), #report-details, #profile-detail')) {
     node.replaceChildren();
   }
   const sampleBanner = find('sample-report-note');
@@ -545,6 +548,7 @@ function attachWorkerHandlers(current, { sampleMode = false, startedAt = perform
         return;
       }
       renderReport(data.report);
+      if (firstReport) setReportTab('overview');
       if (firstReport && !find('import').hidden) navigateTo('report');
     } else if (data.type === 'day' && data.requestId === dayRequest) {
       find('day-sessions').replaceChildren(...data.sessions.map((session) => element('li', sessionText(session))));
@@ -695,6 +699,8 @@ installLanguage();
 enhanceControls(document);
 installWorkspaceLock();
 installDiagnosticsUI();
+installFeedbackUI();
+installChangelogUI();
 installLeaderboard();
 installCatalog();
 installHeadphoneTools();

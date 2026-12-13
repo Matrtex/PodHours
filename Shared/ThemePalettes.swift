@@ -8,7 +8,7 @@ import AppKit
 
 /// 液态玻璃多套配色方案（兼容全部历史存档键值）。
 enum ThemeChoice: String, CaseIterable, Identifiable {
-    case system
+    case system, christmas
     case light, frost, sakura, lavender, mint
     case dark, ocean, plum, indigo, aurora, forest, amber, rose
 
@@ -18,7 +18,7 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
         switch self {
         case .system: return nil
         case .light, .frost, .sakura, .lavender, .mint: return .light
-        case .dark, .ocean, .plum, .indigo, .aurora, .forest, .amber, .rose: return .dark
+        case .dark, .ocean, .plum, .indigo, .aurora, .forest, .amber, .rose, .christmas: return .dark
         }
     }
 
@@ -27,6 +27,7 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .system: return L10n.text("跟随系统")
+        case .christmas: return L10n.text("圣诞夜")
         case .light: return L10n.text("极光白")
         case .frost: return L10n.text("冰川蓝")
         case .sakura: return L10n.text("樱花雾")
@@ -46,6 +47,7 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
     var searchKeywords: String {
         switch self {
         case .system: return "system auto 跟随系统 默认 自动"
+        case .christmas: return "christmas holiday xmas festive red gold green 圣诞 圣诞夜 圣诞节 节日"
         case .light: return "white light aurora 极光白 浅色 白色 亮"
         case .frost: return "frost ice blue light 冰川蓝 浅色 雪 蓝"
         case .sakura: return "sakura pink rose light 樱花雾 浅色 粉色"
@@ -136,6 +138,9 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
         case .rose:
             return .fixedDark(bg: 0x190c14, surface: 0x2b1523, border: 0x542944,
                               text: 0xfdf2f8, secondary: 0xcda1ba, accent: 0xff8ec0)
+        case .christmas:
+            return .fixedDark(bg: 0x0a130f, surface: 0x12211a, border: 0x354d3e,
+                              text: 0xfaf9f5, secondary: 0x9fbab0, accent: 0xef4b57)
         }
     }
 
@@ -215,13 +220,27 @@ struct SearchableThemePickerView: View {
                     } label: {
                         HStack(spacing: 12) {
                             let colors = choice.previewColors
-                            Circle()
-                                .fill(LinearGradient(colors: [colors.0, colors.1],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                                .frame(width: 24, height: 24)
-                                .overlay {
-                                    Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 0.8)
+                            Group {
+                                if choice == .christmas {
+                                    Circle()
+                                        .fill(AngularGradient(
+                                            colors: [Color(hex: 0xef4b57), Color(hex: 0xf7c96e), Color(hex: 0x21965d), Color(hex: 0xef4b57)],
+                                            center: .center
+                                        ))
+                                } else {
+                                    Circle()
+                                        .fill(LinearGradient(colors: [colors.0, colors.1],
+                                                             startPoint: .topLeading, endPoint: .bottomTrailing))
                                 }
+                            }
+                            .frame(width: 24, height: 24)
+                            .overlay {
+                                Circle().strokeBorder(
+                                    choice == .christmas ? Color(hex: 0xf7c96e).opacity(0.65) : Color.secondary.opacity(0.35),
+                                    lineWidth: 0.8
+                                )
+                            }
+                            .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(choice.title)
                                     .foregroundStyle(.primary)
@@ -235,11 +254,15 @@ struct SearchableThemePickerView: View {
                             if selection == choice {
                                 Image(systemName: "checkmark")
                                     .foregroundStyle(Color.accentColor)
+                                    .accessibilityHidden(true)
                             }
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(choice.title)
+                    .accessibilityValue(L10n.text(choice.scheme.map { $0 == .light ? "浅色" : "深色" } ?? "跟随系统"))
+                    .accessibilityAddTraits(selection == choice ? .isSelected : [])
                 }
             }
             .searchable(text: $query, prompt: L10n.text("搜索配色"))
@@ -306,11 +329,15 @@ struct SearchableLanguagePickerView: View {
                             if selection == language.code {
                                 Image(systemName: "checkmark")
                                     .foregroundStyle(Color.accentColor)
+                                    .accessibilityHidden(true)
                             }
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(language.label)
+                    .accessibilityValue(language.code)
+                    .accessibilityAddTraits(selection == language.code ? .isSelected : [])
                 }
             }
             .searchable(text: $query, prompt: L10n.text("搜索语言"))

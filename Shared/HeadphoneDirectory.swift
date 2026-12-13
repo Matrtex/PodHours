@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 
 enum HeadphoneCatalog {
-    struct Product: Identifiable {
+    struct Product: Identifiable, Sendable {
         let brand: String
         let form: Form
         let name: String
@@ -310,6 +310,25 @@ enum HeadphoneCatalog {
         }()
 
         func image(maxPixelSize: Int) -> CGImage? {
+            if let cached = cachedImage(maxPixelSize: maxPixelSize) { return cached }
+            return decodeThumbnail(maxPixelSize: maxPixelSize)
+        }
+
+        /// 仅读取内存缓存，绝不在主线程滚动期触碰磁盘或 ImageIO 解码。
+        func cachedImage(maxPixelSize: Int) -> CGImage? {
+            let key = "\(file)@\(maxPixelSize)" as NSString
+            return Self.thumbnails.object(forKey: key)
+        }
+
+        /// 在后台线程解码并缩放缩略图，避免列表快速滑动时主线程掉帧。
+        func loadImageAsync(maxPixelSize: Int) async -> CGImage? {
+            if let cached = cachedImage(maxPixelSize: maxPixelSize) { return cached }
+            return await Task.detached(priority: .userInitiated) {
+                decodeThumbnail(maxPixelSize: maxPixelSize)
+            }.value
+        }
+
+        private func decodeThumbnail(maxPixelSize: Int) -> CGImage? {
             let key = "\(file)@\(maxPixelSize)" as NSString
             if let cached = Self.thumbnails.object(forKey: key) { return cached }
             guard let url = Bundle.main.url(forResource: file, withExtension: nil, subdirectory: "device-photos"),
@@ -381,6 +400,34 @@ enum HeadphoneCatalog {
     private static let searchable = products.map { product in
         let keys = [product.name, product.brand] + product.otherNames
         return (product: product, keys: keys.map(normalized) + tokens(product.form.searchKeywords))
+    }
+
+    static let allGroupedSections: [(brand: String, products: [Product])] = groupAndSort(products)
+
+    static func groupedSections(
+        query: String = "",
+        brand: String? = nil,
+        form: Form? = nil,
+        favoritesOnly: Bool = false,
+        favorites: Set<String> = []
+    ) -> [(brand: String, products: [Product])] {
+        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           brand == nil, form == nil, !favoritesOnly {
+            return allGroupedSections
+        }
+        let matches = search(query).filter { product in
+            (brand == nil || product.brand == brand)
+                && (form == nil || product.form == form)
+                && (!favoritesOnly || favorites.contains(product.name))
+        }
+        return groupAndSort(matches)
+    }
+
+    private static func groupAndSort(_ items: [Product]) -> [(brand: String, products: [Product])] {
+        let grouped = Dictionary(grouping: items, by: \.brand)
+        return grouped.keys
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            .map { (brand: $0, products: grouped[$0, default: []]) }
     }
 
     static func search(_ query: String) -> [Product] {

@@ -1,70 +1,5 @@
 import SwiftUI
 
-private let releasesPage = URL(string: "https://github.com/Matrtex/PodHours/releases")!
-
-struct AppRelease: Decodable, Identifiable {
-    let tag: String
-    let name: String?
-    let notes: String?
-    let published: Date?
-    let draft: Bool
-    let prerelease: Bool
-
-    var id: String { tag }
-    var version: String { tag.hasPrefix("v") ? String(tag.dropFirst()) : tag }
-    var page: URL { releasesPage.appendingPathComponent("tag").appendingPathComponent(tag) }
-
-    enum CodingKeys: String, CodingKey {
-        case tag = "tag_name"
-        case name
-        case notes = "body"
-        case published = "published_at"
-        case draft, prerelease
-    }
-}
-
-@MainActor
-final class AppReleaseHistory: ObservableObject {
-    @Published private(set) var releases: [AppRelease] = []
-    @Published private(set) var loading = false
-    @Published private(set) var failed = false
-    private var lastChecked: Date?
-
-    var available: AppRelease? {
-        guard let installed = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
-            return nil
-        }
-        return releases.first { candidate in
-            candidate.version.compare(installed, options: .numeric) == .orderedDescending
-        }
-    }
-
-    func refresh(force: Bool = false) async {
-        guard !loading else { return }
-        if !force, let lastChecked, Date().timeIntervalSince(lastChecked) < 3600 { return }
-        loading = true
-        failed = false
-        defer { loading = false }
-        do {
-            // 版本检查只读取公开发布记录，不附带 App 内的账号或健康数据。
-            let endpoint = URL(string: "https://api.github.com/repos/Matrtex/PodHours/releases?per_page=20")!
-            var request = URLRequest(url: endpoint)
-            request.timeoutInterval = 12
-            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            let records = try decoder.decode([AppRelease].self, from: data)
-            releases = records.filter { !$0.draft && !$0.prerelease }
-                .sorted { ($0.published ?? .distantPast) > ($1.published ?? .distantPast) }
-            lastChecked = Date()
-        } catch {
-            if !Task.isCancelled { failed = true }
-        }
-    }
-}
-
 struct AvailableReleaseBanner: View {
     @EnvironmentObject private var history: AppReleaseHistory
     @AppStorage("preferences.dismissedRelease") private var dismissed = ""
@@ -92,52 +27,208 @@ struct AvailableReleaseBanner: View {
 
 struct AppReleaseHistoryView: View {
     @EnvironmentObject private var history: AppReleaseHistory
+    @EnvironmentObject private var preferences: Preferences
+    @State private var query = ""
+    @State private var majorOnly = false
+    @State private var copiedId: String?
+
+    private var items: [ChangelogItem] {
+        history.mergedEntries(language: preferences.language, majorOnly: majorOnly, query: query)
+    }
 
     var body: some View {
-        ListeningPage(onRefresh: { await history.refresh(force: true) }) {
+        ListeningPage(onRefresh: { await history.refresh(force: true) }, wallpaper: .profile) {
             AvailableReleaseBanner()
+            summaryBanner
+            filterControls
+
             if history.loading && history.releases.isEmpty {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 96)
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text(L10n.text("正在检查 GitHub 最新发行版…"))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .listeningPanel(padding: 10)
             }
-            if history.failed {
-                ListeningEmptyState(title: L10n.text("无法读取版本记录"), symbol: "exclamationmark.circle")
-                Button(L10n.text("重试")) { Task { await history.refresh(force: true) } }
-                    .listeningActionStyle()
+
+            if items.isEmpty {
+                ListeningEmptyState(title: L10n.text("未找到匹配的更新记录。"), symbol: "doc.text.magnifyingglass")
+            } else {
+                ForEach(items) { entry in
+                    releaseCard(entry)
+                }
             }
-            ForEach(history.releases) { release in
-                releaseCard(release)
-            }
-            Link(destination: releasesPage) {
-                Label(L10n.text("在 GitHub 查看版本记录"), systemImage: "arrow.up.right")
-            }
+
+            footerActions
         }
-        .navigationTitle(L10n.text("版本记录"))
+        .navigationTitle(L10n.text("更新日志"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await history.refresh() }
     }
 
-    private func releaseCard(_ release: AppRelease) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(release.name ?? release.tag)
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 10)
-                if let date = release.published {
-                    Text(Fmt.date(date)).font(.caption).foregroundStyle(ListeningTheme.secondary)
+    private var summaryBanner: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.text("当前安装版本"))
+                    .font(.caption)
+                    .foregroundStyle(ListeningTheme.secondary)
+                Text("PodsStats v\(history.installedVersion)")
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(ListeningTheme.text)
+            }
+            Spacer(minLength: 10)
+            Button {
+                Task { await history.refresh(force: true) }
+            } label: {
+                if history.loading {
+                    ProgressView()
+                } else {
+                    Image(systemName: "arrow.clockwise")
                 }
             }
-            if let notes = release.notes {
-                let lines = notes.split(whereSeparator: \.isNewline)
-                    .filter { !$0.hasPrefix("## ") }
-                Text(lines.joined(separator: "\n"))
-                    .font(.subheadline)
+            .buttonStyle(ListeningCircleButtonStyle(size: 36))
+            .disabled(history.loading)
+            .accessibilityLabel(L10n.text("检查更新"))
+        }
+        .listeningPanel(padding: 14)
+    }
+
+    private var filterControls: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
                     .foregroundStyle(ListeningTheme.secondary)
-                    .textSelection(.enabled)
+                    .accessibilityHidden(true)
+                TextField(L10n.text("搜索版本号或更新内容"), text: $query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                    .accessibilityLabel(L10n.text("清除"))
+                }
             }
-            Link(destination: release.page) { Image(systemName: "arrow.up.right.square") }
-                .accessibilityLabel(L10n.text("在 GitHub 查看版本记录"))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+            Picker(L10n.text("版本筛选"), selection: $majorOnly) {
+                Text(L10n.text("全部版本")).tag(false)
+                Text(L10n.text("大版本更新")).tag(true)
+            }
+            .listeningSegmentedPicker()
+        }
+    }
+
+    private func releaseCard(_ entry: ChangelogItem) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 8) {
+                Text("v\(entry.version)")
+                    .font(.title3.weight(.bold).monospacedDigit())
+                    .foregroundStyle(ListeningTheme.text)
+                    .accessibilityAddTraits(.isHeader)
+
+                Text(L10n.text(entry.isCurrent ? "当前版本" : (entry.isMajor ? "大版本" : "维护修复")))
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .foregroundStyle(entry.isCurrent ? ListeningTheme.mint : ListeningTheme.secondary)
+                    .background(
+                        (entry.isCurrent ? ListeningTheme.mint : ListeningTheme.secondary).opacity(0.16),
+                        in: Capsule()
+                    )
+
+                Spacer(minLength: 8)
+
+                if let date = entry.published {
+                    Text(Fmt.date(date)).font(.caption).foregroundStyle(ListeningTheme.secondary)
+                } else {
+                    Text(entry.stage).font(.caption.monospacedDigit()).foregroundStyle(ListeningTheme.secondary)
+                }
+            }
+
+            Text(entry.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ListeningTheme.text)
+
+            if !entry.bullets.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(entry.bullets.enumerated()), id: \.offset) { _, line in
+                        HStack(alignment: .top, spacing: 8) {
+                            Circle()
+                                .fill(entry.isCurrent ? ListeningTheme.mint : ListeningTheme.accent)
+                                .frame(width: 5, height: 5)
+                                .padding(.top, 6)
+                                .accessibilityHidden(true)
+                            Text(line)
+                                .font(.footnote)
+                                .foregroundStyle(ListeningTheme.secondary)
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
+            }
+
+            HStack(spacing: 12) {
+                Button {
+                    let markdown = "PodsStats v\(entry.version)\n\(entry.title)\n" + entry.bullets.map { "- \($0)" }.joined(separator: "\n")
+                    FeedbackHelper.copyToClipboard(markdown)
+                    copiedId = entry.id
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                        if copiedId == entry.id { copiedId = nil }
+                    }
+                } label: {
+                    Label(
+                        L10n.text(copiedId == entry.id ? "已复制更新摘要" : "复制更新摘要"),
+                        systemImage: copiedId == entry.id ? "checkmark" : "doc.on.doc"
+                    )
+                    .font(.caption.weight(.medium))
+                }
+                .foregroundStyle(copiedId == entry.id ? ListeningTheme.mint : ListeningTheme.secondary)
+
+                Spacer(minLength: 8)
+
+                Link(destination: entry.page) {
+                    Label(L10n.text("在 GitHub 查看版本记录"), systemImage: "arrow.up.right")
+                        .font(.caption.weight(.medium))
+                }
+            }
+            .padding(.top, 2)
         }
         .listeningPanel()
+    }
+
+    private var footerActions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if history.failed {
+                HStack(spacing: 8) {
+                    Image(systemName: "wifi.slash")
+                        .foregroundStyle(ListeningTheme.secondary)
+                    Text(L10n.text("未能联网获取 GitHub 发行版，当前显示随包内置的更新日志。"))
+                        .font(.caption)
+                        .foregroundStyle(ListeningTheme.secondary)
+                }
+            }
+            HStack(spacing: 12) {
+                Link(destination: ReleaseHistoryDefaults.releaseNotesPage) {
+                    Label(L10n.text("查看完整发行说明"), systemImage: "doc.plaintext")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle()
+
+                Link(destination: ReleaseHistoryDefaults.releasesPage) {
+                    Label("GitHub Releases", systemImage: "arrow.up.right")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle(prominent: true)
+            }
+        }
+        .listeningPanel(padding: 14)
     }
 }

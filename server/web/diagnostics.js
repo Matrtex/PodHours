@@ -60,6 +60,18 @@ export function buildDiagnosticSnapshot() {
   return lines.join('\n');
 }
 
+export function buildDiagnosticExcerpt(maxLength = 1200) {
+  const minimal = document.documentElement.dataset.minimalEffects === 'true';
+  const header = [
+    `Render: ${minimal ? 'Minimal' : 'Standard'} | Samples: ${metrics.lastSampleCount} (${metrics.lastImportMs}ms)`,
+    `Catalog: ${metrics.catalogLoadMs}ms | Logs: ${entries.length}`,
+  ].join('\n');
+  const recent = entries.slice(-12).map((e) => `[${e.ts.slice(11, 19)}] [${e.level}] ${e.category}: ${e.message}`);
+  const combined = ['```text', header, ...recent, '```'].join('\n');
+  if (combined.length <= maxLength) return combined;
+  return `${combined.slice(0, Math.max(0, maxLength - 8))}\n...\n\`\`\``;
+}
+
 export function installDiagnosticsUI() {
   const openBtn = find('open-diagnostics');
   const dialog = find('diagnostics-dialog');
@@ -104,9 +116,15 @@ export function installDiagnosticsUI() {
     }));
   }
 
+  let lastDiagTrigger = null;
   openBtn.addEventListener('click', () => {
+    lastDiagTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : openBtn;
     render();
     dialog.showModal();
+  });
+  dialog.addEventListener('close', () => {
+    if (lastDiagTrigger?.isConnected) lastDiagTrigger.focus({ preventScroll: true });
+    lastDiagTrigger = null;
   });
 
   copyBtn?.addEventListener('click', async () => {
@@ -145,8 +163,14 @@ export function installDiagnosticsUI() {
   const licensesBtn = find('open-licenses');
   const licensesDialog = find('licenses-dialog');
   if (licensesBtn && licensesDialog) {
+    let lastLicenseTrigger = null;
     licensesBtn.addEventListener('click', () => {
+      lastLicenseTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : licensesBtn;
       licensesDialog.showModal();
+    });
+    licensesDialog.addEventListener('close', () => {
+      if (lastLicenseTrigger?.isConnected) lastLicenseTrigger.focus({ preventScroll: true });
+      lastLicenseTrigger = null;
     });
     window.addEventListener('podhours:workspace-locked', () => {
       if (licensesDialog.open) licensesDialog.close();

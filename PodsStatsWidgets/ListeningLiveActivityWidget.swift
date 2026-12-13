@@ -75,7 +75,12 @@ private struct ListeningLiveActivitySummary {
     var title: String { L10n.text("今日聆听", language: language) }
     var icon: Image { Image(systemName: stale ? "clock" : "headphones") }
     var direction: LayoutDirection { L10n.isRightToLeft(language) ? .rightToLeft : .leftToRight }
-    var tint: Color { stale ? .orange : .teal }
+    var tint: Color {
+        if stale { return .orange }
+        return ListeningSnapshot.loadAppTheme() == "christmas"
+            ? Color(red: 0.94, green: 0.30, blue: 0.34)
+            : .teal
+    }
     private var progress: Double? {
         guard state.goalMinutes > 0 else { return nil }
         return max(0, state.seconds / (Double(state.goalMinutes) * 60))

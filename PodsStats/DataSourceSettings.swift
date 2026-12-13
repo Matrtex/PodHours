@@ -18,19 +18,33 @@ struct DataSourceSettings: View {
 
     var body: some View {
         ListeningPage {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
                 if hasBackup || source == .imported {
-                    sourcePicker.listeningSegmentedPicker()
-                        .disabled(importing)
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("数据来源"),
+                        selection: $source,
+                        options: ReportSource.allCases
+                    ) { $0.title }
+                    .disabled(importing)
                 } else {
-                    Label(ReportSource.health.title, systemImage: "heart.fill")
-                        .foregroundStyle(ListeningTheme.mint)
+                    ListeningSettingsRow {
+                        HStack {
+                            Text(L10n.text("数据来源"))
+                                .foregroundStyle(ListeningTheme.text)
+                            Spacer(minLength: 8)
+                            Label(ReportSource.health.title, systemImage: "heart.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(ListeningTheme.mint)
+                        }
+                    }
                 }
                 if let exportDate {
                     Text(L10n.format("导出日期 %@", Fmt.date(exportDate))).font(.caption)
                         .foregroundStyle(ListeningTheme.secondary)
+                        .padding(.bottom, 8)
                 }
                 if source == .health {
+                    ListeningSettingsDivider()
                     ListeningGlassMenuPicker(
                         title: L10n.text("健康记录读取范围"),
                         selection: $healthHistoryDays,
@@ -45,6 +59,7 @@ struct DataSourceSettings: View {
                         }
                     }
                 }
+                ListeningSettingsDivider()
                 ListeningGlassMenuPicker(
                     title: L10n.text("计入聆听空档"),
                     selection: $countedGap,
@@ -105,13 +120,6 @@ struct DataSourceSettings: View {
         }
         .confirmationDialog(L10n.text("移除导入记录？"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(L10n.text("移除"), role: .destructive, action: removeImport)
-        }
-    }
-
-    private var sourcePicker: some View {
-        Picker(L10n.text("数据来源"), selection: $source) {
-            Text(ReportSource.health.title).tag(ReportSource.health)
-            if hasBackup || source == .imported { Text(ReportSource.imported.title).tag(ReportSource.imported) }
         }
     }
 }

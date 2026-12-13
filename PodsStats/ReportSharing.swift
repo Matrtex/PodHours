@@ -213,12 +213,13 @@ struct ShareReportView: View {
     let lifetime: DeviceStats
     var heading = "聆听报告"
     private enum CardStyle: String, Identifiable, CaseIterable {
-        case aurora, matrix, deviceCard, winterFrost, vinyl
+        case aurora, christmas, matrix, deviceCard, winterFrost, vinyl
         var id: Self { self }
 
         var title: String {
             switch self {
             case .aurora: return L10n.text("暗夜极光")
+            case .christmas: return L10n.text("圣诞夜")
             case .matrix: return L10n.text("LED 点阵")
             case .deviceCard: return L10n.text("设备档案")
             case .winterFrost: return L10n.text("冬日霜雪")
@@ -229,6 +230,7 @@ struct ShareReportView: View {
         var colors: [Color] {
             switch self {
             case .aurora: return [Color(red: 0.08, green: 0.22, blue: 0.38), Color(red: 0.06, green: 0.08, blue: 0.16)]
+            case .christmas: return [Color(red: 0.06, green: 0.16, blue: 0.11), Color(red: 0.13, green: 0.05, blue: 0.07)]
             case .matrix: return [Color(red: 0.11, green: 0.13, blue: 0.24), Color(red: 0.04, green: 0.05, blue: 0.09)]
             case .deviceCard: return [ListeningTheme.accent.opacity(0.38), Color(red: 0.07, green: 0.09, blue: 0.14)]
             case .winterFrost: return [Color(red: 0.85, green: 0.92, blue: 0.98), Color(red: 0.65, green: 0.81, blue: 0.94)]
@@ -239,6 +241,7 @@ struct ShareReportView: View {
         var accent: Color {
             switch self {
             case .aurora: return Color(red: 0.48, green: 0.91, blue: 0.83)
+            case .christmas: return Color(red: 0.97, green: 0.79, blue: 0.43)
             case .matrix: return Color(red: 0.72, green: 0.65, blue: 1.0)
             case .deviceCard: return ListeningTheme.accent
             case .winterFrost: return Color(red: 0.06, green: 0.36, blue: 0.66)
@@ -294,11 +297,13 @@ struct ShareReportView: View {
         let activeCard = renderedCard.flatMap { $0.request == request ? $0 : nil }
         return NavigationStack {
             ListeningPage {
-                VStack(alignment: .leading, spacing: 12) {
-                    Picker(L10n.text("图片比例"), selection: $ratio) {
-                        ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .listeningSegmentedPicker()
+                VStack(alignment: .leading, spacing: 0) {
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("图片比例"),
+                        selection: $ratio,
+                        options: CardRatio.allCases
+                    ) { $0.rawValue }
+                    ListeningSettingsDivider()
                     VStack(alignment: .leading, spacing: 8) {
                         Text(L10n.text("分享卡样式"))
                             .font(.subheadline.weight(.medium))
@@ -323,9 +328,12 @@ struct ShareReportView: View {
                             .padding(.vertical, 2)
                         }
                     }
-                    Divider()
-                    Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
-                    Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)
+                    .padding(.vertical, 10)
+                    ListeningSettingsDivider()
+                    ListeningSettingsToggle(title: L10n.text("隐藏设备名称"), isOn: $hideDevice)
+                    ListeningSettingsDivider()
+                    ListeningSettingsToggle(title: L10n.text("包含聆听画像"), isOn: $includesPersona)
+                    ListeningSettingsDivider()
                     ListeningLanguagePicker(title: L10n.text("分享卡语言"), selection: $language)
                 }
                 .listeningPanel()
@@ -405,10 +413,19 @@ struct ShareReportView: View {
                 StarHaloRing(tint: accent, highlight: .white, animated: false, size: 220)
                     .opacity(0.55)
                     .offset(x: 90, y: -80)
+            } else if request.style == .christmas {
+                RadialGradient(colors: [Color(red: 0.94, green: 0.30, blue: 0.34).opacity(0.28), .clear],
+                               center: UnitPoint(x: 0.86, y: 0.16), startRadius: 8, endRadius: 210)
+                RadialGradient(colors: [Color(red: 0.24, green: 0.82, blue: 0.54).opacity(0.22), .clear],
+                               center: UnitPoint(x: 0.15, y: 0.85), startRadius: 8, endRadius: 220)
+                Image(systemName: "sparkles")
+                    .font(.system(size: 56, weight: .light))
+                    .foregroundStyle(accent.opacity(0.32))
+                    .offset(x: 108, y: -120)
             }
 
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(ink.opacity(0.18), lineWidth: 1)
+                .strokeBorder((request.style == .christmas ? accent : ink).opacity(request.style == .christmas ? 0.34 : 0.18), lineWidth: 1)
                 .padding(14)
 
             VStack(alignment: .leading, spacing: request.ratio == .square ? 10 : 14) {

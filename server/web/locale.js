@@ -346,6 +346,7 @@ Android 未公开耳机聆听历史接口。可导入 Apple 健康导出文件�
 发布与定位|Release & tier|發表與定位|الإصدار والفئة
 关闭|Close|關閉|إغلاق
 未找到匹配项|No matches found|找不到相符項目|لا توجد نتائج مطابقة
+圣诞夜|Christmas Eve|聖誕夜|ليلة الميلاد
 极光白|Aurora White|極光白|أبيض الشفق
 冰川蓝|Glacier Frost|冰川藍|أزرق جليدي
 樱花雾|Sakura Mist|櫻花霧|ضباب الساكورا
@@ -506,6 +507,7 @@ export function installLanguage() {
 
   searchInput?.addEventListener('input', () => filterLanguages(searchInput.value));
   picker.addEventListener('toggle', () => {
+    summary.setAttribute('aria-expanded', String(picker.open));
     if (picker.open && searchInput) {
       filterLanguages(searchInput.value);
       requestAnimationFrame(() => searchInput.focus({ preventScroll: true }));

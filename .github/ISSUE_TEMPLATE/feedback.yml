@@ -1,18 +1,30 @@
 name: 反馈问题或建议
-description: 反馈 PodsStats 的使用问题或提出功能建议
+description: 向 PodHours / PodsStats 提交问题报错、功能建议或设备兼容反馈
+title: "[反馈] "
 body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 反馈类型
+      options:
+        - 问题报错 (Bug)
+        - 功能建议
+        - 设备型号缺失 / 识别错误
+        - 界面与体验优化
+    validations:
+      required: false
   - type: input
     id: environment
     attributes:
-      label: App 和 iOS 版本
-      description: App 版本可在个人页底部查看。
-      placeholder: PodsStats 2.2.0 / iOS 26
+      label: 运行环境与版本
+      description: 可在网页/客户端底部「意见反馈」中自动带出；请勿包含个人身份信息。
+      placeholder: PodHours Web 3.1.0 / Chrome 131 或 PodsStats 3.1.0 / iOS 26
     validations:
       required: true
   - type: textarea
     id: feedback
     attributes:
-      label: 问题或建议
-      description: 如需附图，请遮盖昵称和健康记录。请勿上传 Apple 健康导出文件或参榜凭据。
+      label: 问题描述或改进建议
+      description: 如需附图或附带诊断日志，请先遮盖昵称、健康导出明细和参榜凭据；切勿上传原始 Apple 健康压缩包。
     validations:
       required: true

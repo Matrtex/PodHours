@@ -1,8 +1,6 @@
 import Charts
 import SwiftUI
 
-private let reportViewport = "reportViewport"
-
 enum ReportPeriod: String, CaseIterable, Identifiable {
     case week, month, quarter, year, all, custom
     var id: Self { self }
@@ -43,7 +41,6 @@ struct StatsTabView: View {
     @State private var report: ReportSnapshot?
     @State private var day: Day?
     @State private var showShare = false
-    @State private var viewportHeight: CGFloat = 0
     @Namespace private var periodSelection
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -135,14 +132,6 @@ struct StatsTabView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .listeningBarBackground(for: .tabBar)
-            .coordinateSpace(name: reportViewport)
-            .background {
-                GeometryReader { geometry in
-                    Color.clear
-                        .onAppear { viewportHeight = geometry.size.height }
-                        .onChange(of: geometry.size.height) { viewportHeight = $0 }
-                }
-            }
             .task(id: request) {
                 if let device, let request {
                     await load(device, request: request)
@@ -373,8 +362,7 @@ struct StatsTabView: View {
             if !report.milestones.achievements.isEmpty {
                 ListeningMilestonesView(milestones: report.milestones)
             }
-            ReportTrend(library: current.library, range: range, engine: engine, dayCount: days,
-                        viewportHeight: viewportHeight)
+            ReportTrend(library: current.library, range: range, engine: engine, dayCount: days)
             ListeningMetrics(values: [
                 (L10n.text("佩戴次数"), "\(current.sessionCount)"),
                 (L10n.text("平均每次"), Fmt.hm(current.avgSessionSeconds)),
@@ -522,7 +510,7 @@ struct StatsTabView: View {
                     .foregroundStyle(ListeningTheme.secondary)
             }
         }
-        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue)
+        .listeningSummaryPanel(ListeningTheme.mint, highlight: ListeningTheme.blue, snowVariant: .splitPatches)
         .contentTransition(.opacity)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: report.request)
     }
@@ -621,13 +609,14 @@ struct StatsTabView: View {
                         .font(.caption.weight(.bold).monospacedDigit())
                         .foregroundStyle(whoUsage >= 0.85 ? ListeningTheme.rose : ListeningTheme.mint)
                 }
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(ListeningTheme.border.opacity(0.25))
-                        Capsule()
-                            .fill(whoUsage >= 0.85 ? ListeningTheme.rose : ListeningTheme.mint)
-                            .frame(width: max(8, geo.size.width * CGFloat(whoUsage)))
-                    }
+                Canvas { graphics, size in
+                    let track = CGRect(origin: .zero, size: size)
+                    graphics.fill(Path(roundedRect: track, cornerRadius: size.height * 0.5),
+                                  with: .color(ListeningTheme.border.opacity(0.25)))
+                    let fillW = max(8, size.width * CGFloat(whoUsage))
+                    let fillRect = CGRect(x: 0, y: 0, width: min(size.width, fillW), height: size.height)
+                    graphics.fill(Path(roundedRect: fillRect, cornerRadius: size.height * 0.5),
+                                  with: .color(whoUsage >= 0.85 ? ListeningTheme.rose : ListeningTheme.mint))
                 }
                 .frame(height: 6)
             }
@@ -697,22 +686,12 @@ private struct ReportTrend: View {
     let range: Range<Date>
     let engine: StatsEngine
     let dayCount: Int
-    let viewportHeight: CGFloat
     @State private var selected: TrendBucket?
-    @State private var chartVisible = false
-    @State private var sweepStart: Date?
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage("preferences.minimalEffects") private var minimalEffects = false
-    private let sweepDuration = 1.2
 
     var body: some View {
         let component: Calendar.Component = dayCount <= 120 ? .day : dayCount <= 840 ? .weekOfYear : .month
         let data = buckets(component)
-        let canSweep = !minimalEffects && chartVisible && scenePhase == .active && !reduceMotion && selected == nil
-            && (2...120).contains(data.count)
-        let sweepRange = canSweep ? range : nil
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -736,41 +715,17 @@ private struct ReportTrend: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 }
             }
-            TimelineView(.animation(minimumInterval: 0.075, paused: !canSweep || sweepStart == nil)) { context in
-                let elapsed = sweepStart.map { context.date.timeIntervalSince($0) }
-                let progress = canSweep ? elapsed.map { min(1, max(0, $0 / sweepDuration)) } : nil
-                chart(data, sweep: progress)
-            }
-            .background {
-                GeometryReader { geometry in
-                    let bounds = geometry.frame(in: .named(reportViewport))
-                    let overlap = min(viewportHeight, bounds.maxY) - max(0, bounds.minY)
-                    let visible = bounds.height > 0 && overlap >= bounds.height * 0.25
-                    Color.clear
-                        .onAppear { chartVisible = visible }
-                        .onChange(of: visible) { chartVisible = $0 }
-                        .onDisappear { chartVisible = false }
-                }
-            }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: range)
+            chart(data)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: range)
         }
         .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.8), value: selected?.date)
         .onChange(of: range) { _ in selected = nil }
         .onChange(of: library.dailyTotals) { _ in selected = nil }
         .listeningPanel()
-        .task(id: sweepRange) { await sweepLine(ifVisible: sweepRange != nil) }
     }
 
-    private func chart(_ data: [TrendBucket], sweep: Double?) -> some View {
+    private func chart(_ data: [TrendBucket]) -> some View {
         let accent = ListeningTheme.mint
-        let shine = colorScheme == .dark ? Color.white : ListeningTheme.text
-        let center = CGFloat(sweep ?? 0) * 1.26 - 0.13
-        // 光束的端点位于绘图区之外时整条线恢复原色，无需持续重绘。
-        let line = LinearGradient(
-            colors: [accent, sweep == nil ? accent : shine, accent],
-            startPoint: UnitPoint(x: center - 0.12, y: 0.5),
-            endPoint: UnitPoint(x: center + 0.12, y: 0.5)
-        )
         return Chart {
             ForEach(data) { point in
                 AreaMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
@@ -780,7 +735,7 @@ private struct ReportTrend: View {
                 LineMark(x: .value("Date", point.date), y: .value("Hours", point.seconds / 3600))
                     .interpolationMethod(.monotone)
                     .lineStyle(StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(line)
+                    .foregroundStyle(LinearGradient(colors: [ListeningTheme.blue, accent], startPoint: .leading, endPoint: .trailing))
                     .alignsMarkStylesWithPlotArea()
             }
             if let selected {
@@ -816,23 +771,6 @@ private struct ReportTrend: View {
                         }
                     })
             }
-        }
-    }
-
-    @MainActor
-    private func sweepLine(ifVisible visible: Bool) async {
-        guard !Task.isCancelled else { return }
-        sweepStart = nil
-        guard visible else { return }
-        do {
-            try await Task.sleep(for: .milliseconds(140))
-            guard !Task.isCancelled else { return }
-            sweepStart = .now
-            try await Task.sleep(for: .seconds(sweepDuration))
-            guard !Task.isCancelled else { return }
-            sweepStart = nil
-        } catch {
-            // 失去可见性时由新任务清除起点，取消的任务不覆盖新一轮动画。
         }
     }
 
