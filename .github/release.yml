@@ -1,0 +1,52 @@
+# GitHub Release 自动生成发行说明分类配置
+# Release Notes categorization config for GitHub Releases
+
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+      - invalid
+      - wontfix
+    authors:
+      - dependabot[bot]
+
+  categories:
+    - title: "🚀 新增功能 / New Features"
+      labels:
+        - enhancement
+        - feature
+    - title: "🎨 主题、节日特效与界面 / Themes, Holidays & UI"
+      labels:
+        - ui
+        - theme
+        - design
+    - title: "🎧 设备目录与跨平台适配 / Device Catalog & Platforms"
+      labels:
+        - device-catalog
+        - apple
+        - android
+        - wear-os
+        - desktop
+        - web
+    - title: "🐛 问题修复 / Bug Fixes"
+      labels:
+        - bug
+        - fix
+    - title: "♿ 无障碍、隐私与合规 / Accessibility, Privacy & Legal"
+      labels:
+        - accessibility
+        - privacy
+        - non-commercial
+    - title: "🌍 多语言与文档 / Localization & Documentation"
+      labels:
+        - localization
+        - documentation
+    - title: "⚙️ CI、Copilot 与依赖维护 / CI, Copilot & Dependencies"
+      labels:
+        - github-actions
+        - copilot
+        - dependencies
+    - title: "📦 其他变更 / Other Changes"
+      labels:
+        - "*"

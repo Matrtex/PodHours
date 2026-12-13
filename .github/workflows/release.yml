@@ -7,16 +7,16 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "发布版本号（例如 2.11.0 或 v2.11.0，须与仓库版本号一致）"
+        description: "Release version (e.g. 3.1.0 or v3.1.0; must match repo) / 发布版本号（须与仓库版本号一致）"
         required: true
         type: string
       prerelease:
-        description: "标记为 Pre-release 预发布版本"
+        description: "Mark as Pre-release / 标记为 Pre-release 预发布版本"
         required: false
         type: boolean
         default: false
       ipa_runner:
-        description: "iOS 打包 Runner"
+        description: "macOS runner for iOS IPA build / iOS 打包 Runner"
         required: false
         type: choice
         default: macos-15-intel

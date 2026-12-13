@@ -6,7 +6,7 @@
   <p>Analysez vos exports Apple Santé et vos données audio locales : tendances, habitudes quotidiennes, fiches techniques et sécurité d’écoute.</p>
 
   <p>
-    <a href="../BUILD.md"><img alt="Multiplateforme" src="https://img.shields.io/badge/Plateformes-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
+    <a href="../BUILD.en.md"><img alt="Multiplateforme" src="https://img.shields.io/badge/Plateformes-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="Licence non commerciale" src="https://img.shields.io/badge/Licence-Usage_non_commercial_uniquement-B45309?style=flat-square"></a>
@@ -88,7 +88,7 @@ Explorez **1 777 écouteurs, casques et sorties audio répartis en 19 catégorie
 <h2 id="getting-started">Choisir votre façon d’utiliser PodHours</h2>
 
 - **Directement dans le navigateur** : ouvrez [https://podhours.daipai.dev/](https://podhours.daipai.dev/), puis dans Apple Santé sur iPhone : avatar en haut à droite → **Exporter toutes les données de santé** et déposez `export.zip` ou `export.xml`.
-- **Installer l’application** : récupérez les paquets sur [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (détails de signature dans [BUILD.md](../BUILD.md)) :
+- **Installer l’application** : récupérez les paquets sur [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (détails de signature dans [BUILD.md](../BUILD.en.md)) :
 
 | Plateforme | Paquet / Accès | Source de données et atouts |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Explorez **1 777 écouteurs, casques et sorties audio répartis en 19 catégorie
 
 - **Expérience native Apple** : quatre onglets SwiftUI (*Aujourd’hui*, *Stats*, *Appareils*, *Profil*) avec horloge matricielle LED, radar 24 h, scène à particules, corrélation Santé (pas, sommeil, entraînements, fréquence cardiaque), records, bilan annuel et **studio local de détourage via Apple Vision**.
 - **Économie d’énergie & diagnostics** : mode basse consommation *Minimal Effects*, journal de diagnostic intégré, sauvegarde automatique iCloud Drive et verrouillage sélectif.
-- **Guide détaillé** : consultez [USAGE.md](../USAGE.md) pour chaque bouton, calcul et dépannage.
+- **Guide détaillé** : consultez [USAGE.md](../USAGE.en.md) pour chaque bouton, calcul et dépannage.
 
 </details>
 
@@ -133,7 +133,7 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-Documentation : [Guide d’utilisation](../USAGE.md) · [Compilation & Signature](../BUILD.md) · [Déploiement serveur](../DEPLOYMENT.md) · [Notes de version](../../RELEASE_NOTES.md) · [Feuille de route](../../TODO.md) · [Sécurité](../../SECURITY.md)
+Documentation : [Guide d’utilisation](../USAGE.en.md) · [Compilation & Signature](../BUILD.en.md) · [Déploiement serveur](../DEPLOYMENT.en.md) · [Notes de version](../../RELEASE_NOTES.md) · [Feuille de route](../../TODO.md) · [Sécurité](../../SECURITY.md)
 
 ## Crédits et licence
 

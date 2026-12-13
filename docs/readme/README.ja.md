@@ -6,7 +6,7 @@
   <p>Apple ヘルスケアの書き出しデータと端末内の聴取記録を解析し、視聴トレンド・習慣・デバイス情報・音量安全度を可視化。</p>
 
   <p>
-    <a href="../BUILD.md"><img alt="対応プラットフォーム" src="https://img.shields.io/badge/対応環境-Apple_·_Android_·_デスクトップ_·_Web-34424F?style=flat-square"></a>
+    <a href="../BUILD.en.md"><img alt="対応プラットフォーム" src="https://img.shields.io/badge/対応環境-Apple_·_Android_·_デスクトップ_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="非商用ライセンス" src="https://img.shields.io/badge/ライセンス-商用利用一切禁止-B45309?style=flat-square"></a>
@@ -88,7 +88,7 @@ OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを�
 <h2 id="getting-started">環境に合わせた利用方法</h2>
 
 - **ブラウザですぐ使う**：[https://podhours.daipai.dev/](https://podhours.daipai.dev/) を開き、iPhone「ヘルスケア」App 右上のプロフィールアイコン →「すべてのヘルスケアデータを書き出す」で保存した `export.zip` / `export.xml` をドロップしてください。
-- **各 OS 版の入手**：[GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) からインストールパッケージを取得できます（署名の詳細は [ビルド・リリース手順](../BUILD.md) を参照）：
+- **各 OS 版の入手**：[GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) からインストールパッケージを取得できます（署名の詳細は [ビルド・リリース手順](../BUILD.en.md) を参照）：
 
 | プラットフォーム | パッケージ / 入口 | データソースと主な特徴 |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを�
 
 - **ネイティブならではの体験**：iPhone / iPad / Mac 版（SwiftUI）には「今日」「統計」「デバイス」「個人」の 4 タブに加え、LED ドットマトリクス時計、24 時間レーダー、パーティクルステージ、歩数・睡眠・ワークアウト・心拍数との相関分析、年間サマリー、Apple Vision を用いた**端末内デバイス切り抜きエディター**を備えています。
 - **省電力＆安心設計**：発熱を抑える「ミニマル省電力モード」、診断ログビューア、iCloud Drive 自動設定バックアップ、アプリロックを搭載。
-- **詳しい操作解説**：ボタンの位置や集計ロジックの詳細は [使用ガイド](../USAGE.md) をご覧ください。
+- **詳しい操作解説**：ボタンの位置や集計ロジックの詳細は [使用ガイド](../USAGE.en.md) をご覧ください。
 
 </details>
 
@@ -133,7 +133,7 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-関連ドキュメント：[使用ガイド](../USAGE.md) · [ビルドと署名](../BUILD.md) · [サーバー配置](../DEPLOYMENT.md) · [更新履歴](../../RELEASE_NOTES.md) · [ロードマップ](../../TODO.md) · [セキュリティ](../../SECURITY.md)
+関連ドキュメント：[使用ガイド](../USAGE.en.md) · [ビルドと署名](../BUILD.en.md) · [サーバー配置](../DEPLOYMENT.en.md) · [更新履歴](../../RELEASE_NOTES.md) · [ロードマップ](../../TODO.md) · [セキュリティ](../../SECURITY.md)
 
 ## クレジットとライセンス
 

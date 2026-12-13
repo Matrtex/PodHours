@@ -1,0 +1,3 @@
+# 默认代码所有者 / Default Code Owners
+# 覆盖全仓库，保障 PR 自动指派审查 / Assigns default review ownership across the repository
+* @Matrtex

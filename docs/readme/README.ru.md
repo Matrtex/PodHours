@@ -6,7 +6,7 @@
   <p>Локальный разбор выгрузок Apple Здоровья и аудиоданных устройства: динамика прослушивания, привычки по дням, характеристики моделей и безопасная громкость.</p>
 
   <p>
-    <a href="../BUILD.md"><img alt="Все платформы" src="https://img.shields.io/badge/Платформы-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
+    <a href="../BUILD.en.md"><img alt="Все платформы" src="https://img.shields.io/badge/Платформы-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="Некоммерческая лицензия" src="https://img.shields.io/badge/Лицензия-Только_некоммерческое_использование-B45309?style=flat-square"></a>
@@ -88,7 +88,7 @@
 <h2 id="getting-started">Выберите удобный способ запуска</h2>
 
 - **Прямо в браузере**: откройте [https://podhours.daipai.dev/](https://podhours.daipai.dev/). В приложении «Здоровье» на iPhone нажмите на аватар профиля справа сверху → **Экспортировать все медданные** и перетащите `export.zip` или `export.xml`.
-- **Установить приложение**: скачайте сборки с [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (подробности о подписи см. в [BUILD.md](../BUILD.md)):
+- **Установить приложение**: скачайте сборки с [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (подробности о подписи см. в [BUILD.md](../BUILD.en.md)):
 
 | Платформа | Пакет / Вход | Источник данных и особенности |
 | --- | --- | --- |
@@ -105,7 +105,7 @@
 
 - **Нативный интерфейс Apple**: четыре вкладки SwiftUI («Сегодня», «Статистика», «Устройства», «Профиль») с LED-часами, 24-часовым радаром, сценой с частицами, связкой с шагами, сном, тренировками и пульсом, итогом года и **локальной обрезкой фото устройств через Apple Vision**.
 - **Энергосбережение и отладка**: режим снижения нагрузки «Минимальные эффекты», встроенный журнал диагностики, резервное копирование настроек в iCloud Drive и блокировка приложения.
-- **Подробная справка**: см. [USAGE.md](../USAGE.md) — описание всех кнопок, формул и решений частых проблем.
+- **Подробная справка**: см. [USAGE.md](../USAGE.en.md) — описание всех кнопок, формул и решений частых проблем.
 
 </details>
 
@@ -133,7 +133,7 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-Документация: [Руководство пользователя](../USAGE.md) · [Сборка и подпись](../BUILD.md) · [Развёртывание сервера](../DEPLOYMENT.md) · [Список изменений](../../RELEASE_NOTES.md) · [План развития](../../TODO.md) · [Безопасность](../../SECURITY.md)
+Документация: [Руководство пользователя](../USAGE.en.md) · [Сборка и подпись](../BUILD.en.md) · [Развёртывание сервера](../DEPLOYMENT.en.md) · [Список изменений](../../RELEASE_NOTES.md) · [План развития](../../TODO.md) · [Безопасность](../../SECURITY.md)
 
 ## Благодарности и лицензия
 

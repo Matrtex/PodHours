@@ -3,15 +3,22 @@ import { inAndroidApp } from './audio-devices.js';
 import { buildDiagnosticExcerpt } from './diagnostics.js';
 import { locale, localeEvent, t } from './locale.js';
 
-const issueBaseURL = 'https://github.com/Matrtex/PodHours/issues/new';
+const issueBaseURL = 'https://github.com/Matrtex/PodHours-PodsStats/issues/new';
 const issueTemplate = 'feedback.yml';
 const maxFeedbackParamLength = 2400;
 
 const feedbackKindLabels = {
-  bug: '问题报错 (Bug)',
-  feature: '功能建议',
-  catalog: '设备型号缺失 / 识别错误',
-  ui: '界面与体验优化',
+  bug: '问题报错 (Bug) / Bug Report',
+  feature: '功能建议 / Feature Request',
+  catalog: '设备型号缺失 / 识别错误 (Device Catalog)',
+  ui: '界面与体验优化 / UI & UX Polish',
+};
+
+const feedbackTitlePrefixes = {
+  bug: '[Bug / 问题报错] ',
+  feature: '[Feature / 功能建议] ',
+  catalog: '[Device / 设备目录] ',
+  ui: '[UI / 界面优化] ',
 };
 
 function currentVersion() {
@@ -51,7 +58,7 @@ export function buildFeedbackIssueURL({ kindKey, subject, detail, includeDiagnos
   const kindOption = feedbackKindLabels[kindKey] ?? feedbackKindLabels.bug;
   const environment = buildEnvironmentSummary();
   const trimmedSubject = (subject || '').trim();
-  const titlePrefix = `[${kindOption.replace(/\s*\(.*\)$/, '')}] `;
+  const titlePrefix = feedbackTitlePrefixes[kindKey] ?? feedbackTitlePrefixes.bug;
   const title = trimmedSubject ? `${titlePrefix}${trimmedSubject}` : titlePrefix;
 
   let body = (detail || '').trim();

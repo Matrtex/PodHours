@@ -133,7 +133,7 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-更多说明：[使用指南](docs/USAGE.md) · [构建与发版](docs/BUILD.md) · [服务器部署说明](docs/DEPLOYMENT.md) · [更新日志](RELEASE_NOTES.md) · [后续规划](TODO.md) · [安全说明](SECURITY.md)
+更多说明：[使用指南](docs/USAGE.md) · [构建与发版](docs/BUILD.md) · [服务器部署说明](docs/DEPLOYMENT.md) · [更新日志](RELEASE_NOTES.md) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [后续规划](TODO.md) · [安全说明](SECURITY.md)
 
 ## 致谢与许可
 

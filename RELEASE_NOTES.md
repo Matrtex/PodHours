@@ -1,5 +1,6 @@
 ## PodsStats 3.1.0
 
+### 简体中文
 - **全球 15 大特殊节日系统、可折叠二级菜单与按日期自动切换**：新增圣诞夜、元旦跨年、冬日星夜、农历春节、情人节 / 七夕、元宵灯会、圣帕特里克节、樱花花见季、复活节 / 地球日、国际音乐日、端午节、中秋节、万圣夜、感恩节与开斋·星月夜共 15 套差异化节日主题；内建公历、农历（含除夕/闰月排除）、伊斯兰乌姆库拉历及复活节离线算法，支持「按节日日期自动切换」开关与可折叠二级菜单收纳，非冰雪节日自动卸除飘雪并切换为各自独立动态特效（天灯、烟花、花瓣、音符、落枫、孔明灯、蝙蝠星月等）。
 - **圣诞夜浓厚氛围重构与全端圣诞树上线**：将圣诞夜深化为深邃松林夜色、高对比绯红（WCAG AA 6.26:1）与香槟暖金配色；新增四层覆雪冷杉圣诞树（含树顶星、礼盒与点击切灯互动）、彩灯挂串、徽标圣诞帽及互动水晶球角标，覆盖网页、Windows/Linux 桌面端、iPhone、iPad、Mac、Vision Pro、Apple Watch、桌面小组件、灵动岛、海报模板及 Android / Wear OS。
 - **许可协议变更为非商业用途（严禁任何形式商用）**：将项目本体重构与原创代码由 MIT 变更为自定义 **PodHours Non-Commercial License**，明令禁止任何直接或间接商用、收费分发、广告变现、商业 SaaS 部署或闭源商业捆绑，同步更新 11 语 README、桌面端元数据、网页与 Apple 33 语声明页（内置第三方库仍遵守各自原始许可证）。
@@ -7,8 +8,19 @@
 - **跨平台无障碍（Accessibility）与 Clean URL 完善**：Web 端新增 `aria-activedescendant` 键盘全览、弹窗焦点回落、折叠区 `aria-expanded` 同步与实时播报及高对比/低透明适配；Apple、Android 与 Wear OS 增强 VoiceOver/TalkBack、标题语义与 48dp 触控热区；启用 `/catalog`、`/tools`、`/leaderboard`、`/report` 规范路径与静态内容哈希。
 - **全端基础能力汇总**：延续 3.0.0 架构，完整集成 120Hz 高刷新率可调开关、发热与性能降频、Apple 隐私清单（`PrivacyInfo.xcprivacy`）、全端开源组件与非商用许可声明、参与公开榜单后可选「每次自动更新榜单」、1,777 款设备与 53 张高清透明实物图（含 110 款官方详尽参数）、离线多语言更新日志、GitHub Issue 一键反馈及诊断日志中心。
 
+### English
+- **15 Global Holiday Themes, Collapsible Submenu & Date Auto-Switching**: Added 15 distinct holiday themes (Christmas Eve, New Year's Eve, Winter Starlight, Lunar New Year, Valentine's / Qixi, Lantern Festival, St. Patrick's Day, Cherry Blossom Hanami, Easter / Earth Day, World Music Day, Dragon Boat Festival, Mid-Autumn Festival, Halloween, Thanksgiving, and Eid Starlight); built-in offline Gregorian, Chinese Lunar (New Year's Eve / leap-month safe), Islamic Umm al-Qura, and Easter calculators power an "Auto-switch by Holiday Date" toggle and collapsible submenu, replacing snow with bespoke animations (sky lanterns, fireworks, cherry blossoms, music notes, autumn maple leaves, bats & crescent moon, etc.).
+- **Rebuilt Christmas Eve Atmosphere & Cross-Platform Christmas Tree**: Refreshed Christmas Eve with deep pine forest tones, WCAG AA-compliant crimson (6.26:1), and champagne gold accents; added a 4-tier snow-capped fir tree (with star topper, gift boxes, and clickable blinking fairy lights), string lights, Santa hat logo badges, and snowglobe accents across Web, Electron Desktop, Apple apps, Widgets, Live Activities, Share Posters, Android, and Wear OS.
+- **License Transition to Strictly Non-Commercial**: Replaced MIT with the custom **PodHours Non-Commercial License** for original code and cross-platform enhancements, prohibiting any direct or indirect commercial use, paid distribution, ad monetization, commercial SaaS hosting, or closed-source commercial bundling across 11 README translations, Desktop metadata, Web, and 33 Apple `.lproj` localizations (bundled third-party libraries remain under their respective licenses).
+- **Refined Snow Caps & Bottom Edge Fade**: Removed snow caps from nested inputs and selects, retaining 10 distinct non-repeating snow cap designs exclusively on outer cards and modal dialogs; simplified bottom viewport snow to a subtle corner-fading rim.
+- **Accessibility (A11y) & Clean URLs**: Added `aria-activedescendant` keyboard navigation, modal focus restoration, live `aria-expanded` announcements, and high-contrast / reduced-transparency fallbacks on Web; enhanced VoiceOver/TalkBack semantics and 48dp touch targets on native apps; enabled clean routes (`/catalog`, `/tools`, `/leaderboard`, `/report`) and static cache-busting hashes.
+- **Cross-Platform Core & Leaderboard Auto-Update**: Carried forward 120Hz frame-rate controls, thermal throttling mitigations, `PrivacyInfo.xcprivacy`, opt-in leaderboard auto-refresh, 1,777 audio devices with 53 transparent WebP cutouts and 110 curated full specs, offline multi-language changelog, GitHub Issue pre-fill feedback, and diagnostics logging.
+
+---
+
 ## PodsStats 3.0.0
 
+### 简体中文
 - **iOS 高刷支持、性能与发热架构级优化**：开启 iPhone `CADisableMinimumFrameDurationOnPhone` 并提供「开启高刷新率 + 目标帧率（自动 / 120 Hz / 90 Hz / 80 Hz / 60 Hz）」可配置开关；重构滚动卡片移除多层嵌套 `.ultraThinMaterial` 实时模糊及外层离屏阴影，为霜花/雪帽与点阵时钟启用纹理光栅缓存，趋势图表与 1,777 款设备缩略图全面改为零主线程解码异步加载，消除滑动掉帧与 15 Pro Max 发烫。
 - **安装包体积大幅缩减**：App 内 133 款图标预览改为 SwiftUI 实时渐变矢量绘制（剔除冗余 PNG），129 款备用图标改用 8-bit 索引调色板高压缩编码，本地推理库切至 `MinSizeRel`（`-Os`）按节裁剪，Xcode Release 开启 `-Osize`、`DEAD_CODE_STRIPPING`、符号表全面剥离与资产空间压缩。
 - **全新视觉大屏与交互玩法**：iPhone、iPad 与网页端上线 LED 点阵时钟、音频频谱律动条、外发光平滑渐变波浪趋势曲线、24 小时极坐标点阵雷达时钟与黄金时段徽章、星尘粒子环设备舞台轮播（`AUTO-DETECTED`）以及自定义外观展示设备。
@@ -19,36 +31,76 @@
 - **全端更新日志、意见反馈与诊断日志中心**：iPhone、iPad、Mac、visionOS、Apple Watch、Android、Wear OS、Windows、Linux 及网页端全面上线离线可读、支持多语言与关键词检索的「更新日志 / Version History」（Apple 端同步融合 GitHub Releases 在线版本检测）及「意见反馈」直达入口；iOS 与网页端内置运行时诊断弹窗，实时追踪热控状态、内存占用与耗时并支持复制/导出 `.log`；全端按钮统一为 Apple 液态玻璃胶囊及圆形图标规范。
 - **安全与工程收口**：升级并锁定桌面端传递依赖（`tar`、`minimatch`、`rimraf` 等），清零 Dependabot 安全告警与依赖漏洞。
 
+### English
+- **iOS High Refresh Rate & Thermal/Performance Overhaul**: Enabled `CADisableMinimumFrameDurationOnPhone` with selectable target FPS (`Auto / 120 / 90 / 80 / 60 Hz`); eliminated nested `.ultraThinMaterial` blur layers and offscreen card shadows, added raster texture caching for frost/snow and dot-matrix elements, and moved chart & 1,777-device thumbnail decoding off the main thread.
+- **Aggressive Binary Size Reduction**: Replaced 133 static icon preview PNGs with SwiftUI vector gradients, indexed-palette compressed 129 alternate icons, compiled local inference with `MinSizeRel` (`-Os`), and enabled `-Osize`, dead code stripping, and symbol stripping in Release builds.
+- **Visual Overhaul & Interactive Labs**: Launched LED dot-matrix clock, audio spectrum bars, glowing smoothed trend waves, 24-hour polar listening radar, particle-ring gear stage, and **Try Sample Report** (180-day simulation), alongside Time Machine, 12 Achievement Badges, VS Arena, Listening Lab (high-frequency sweep, 360° spatial soundstage blind test, Web Audio winter soundscape mixer, WHO exposure budget), Gear Locker, and 7 share poster themes.
+- **On-Device Subject Cutout, Widget Styles & Real BLE Battery**: Added iOS 17+ Apple Vision foreground subject extraction/cropping on device sheets, 4 customizable Home Screen widget styles with live preview, and real peripheral battery readout via BLE GATT (`0x180F`) and system audio routing.
+- **Catalog Artwork & Spec Expansion**: Replaced 9 flawed cutouts and added custom transparent 512×512 WebP renders for Sony WH-1000XM6, HUAWEI FreeBuds Pro 4, and Marshall Major V (53 cutouts total, 148 photo mappings, 110 detailed specs, 39 brand-series fallback rules, and 1,777 devices including `Sonos Ace`).
+- **Privacy Manifest, Licenses, Changelog, Feedback & Diagnostics**: Added `PrivacyInfo.xcprivacy`, `THIRD_PARTY_LICENSES.md`, searchable offline changelog across all 10 targets, pre-filled GitHub Issue feedback, runtime thermal/memory diagnostics logs, and cleared Desktop Dependabot alerts.
+
+---
+
 ## PodsStats 2.12.0
 
+### 简体中文
 - iPhone 和 iPad 的「今天」可切换日期。「统计」集中提供筛选、分析、分享、年度报告、个人纪录、健康关联与排行榜。没有记录时可从前两页直接打开数据来源。
 - 「设备」整合输出检测、耳机工具、型号目录和对比。「个人」按数据与权限、目标与总结、外观和反馈排列。Mac 和 Vision Pro 使用设备、设置与导入菜单，Apple Watch 优先呈现摘要和同步状态。
 - 网页、Windows、Linux 与 Android 的工作台可直接选取或拖入文件。导入后首个导航入口切到报告，趋势、日历和近期记录靠前。休息计时移入耳机工具，Android 在有报告时提供手表同步。
 - 修复窄屏语言菜单、榜单周期按钮和应用锁下拉选项的遮挡。网页快捷日期按导出日计算，筛选更新期间暂停导出和手表同步。
 - Apple 各端复用当日统计，历史日期、设备分组、年度报告和桌面趋势在后台计算。网页按需请求榜单，复用格式器，日历只计算所选日期的会话，静态资源支持条件请求。
 
+### English
+- Added date switching in iPhone/iPad **Today** and consolidated filters, insights, sharing, annual recaps, records, health correlations, and leaderboards in **Stats**; reorganized **Devices** and **Profile**, plus Watch/Mac/visionOS refinements.
+- Streamlined Workbench import on Web, Desktop, and Android with report-first tab switching after import and Wear OS sync when matching records exist.
+- Fixed narrow-screen menu/dropdown overlaps, anchored Web quick ranges to export dates, moved history/annual/trend calculations off the UI thread, and added `ETag` conditional caching.
+
+---
+
 ## PodsStats 2.11.1
 
+### 简体中文
 - 修正大面板与首屏 Hero 的边缘冰裂衔接，不再在悬浮按钮高度断层；同步加密了网页和 Apple 全端的背景雪花。
 - 网页顶栏的下载按钮和语言切换一样只保留图标，并为左上角品牌图标、顶栏 4 枚圆形按钮和每页首张顶部卡片配上贴合形状的积雪。
 - 网页底部换成三栏液态玻璃页脚，方便直接切换视图、查看版本及直达开源下载页面。
 
+### English
+- Refined hero and card corner frost fracture continuity without breaks around floating controls and increased snowfall density across Web and Apple clients.
+- Converted the top-bar download control to icon-only with shaped snow caps across top bar buttons, logo, and primary page cards, plus a three-column Liquid Glass footer.
+
+---
+
 ## PodsStats 2.11.0
 
+### 简体中文
 - 全站网页与 Apple 客户端换装 Apple Liquid Glass 液态玻璃设计：加入 14 套带搜索栏的主题配色，语言切换改成纯地球图标入口并支持搜索。
 - 新增冬季氛围特效（雪花飘落、右上角与左下角冰裂纹、顶沿积雪），支持默认展示或随时分项开关。
 - 设备目录扩充到 1,776 款音频设备（涵盖耳机、音箱、车载音响、解码器与助听器等），加入 50 张透明背景实物图和详情参数弹窗。
 - 统一网页全站下拉选择框样式并支持搜索；新增 `Check` 轻量查错、`Release` 标签全端自动发版与 `Cleanup` 定时清理工作流。
 
+### English
+- Introduced Apple Liquid Glass styling, 14 searchable theme palettes, searchable globe language selector, and toggleable winter effects (snowfall, asymmetric corner frost fractures, snow caps).
+- Expanded the device catalog to 1,776 models with 50 transparent product images and unified searchable dropdowns, plus `Check`, `Release`, and `Cleanup` GitHub Actions workflows.
+
+---
+
 ## PodsStats 2.10.0
 
+### 简体中文
 - 新增可选应用锁。iPhone、iPad、Mac、Vision Pro、Android 和 Wear OS 可使用设备支持的系统验证和独立四位数字 PIN。Apple Watch、Windows 和 Linux 可使用四位数字 PIN。兼容浏览器可在 HTTPS 上设置系统验证。
 - 可保护整个应用或仅保护聆听工作台，分别设置单次解锁期限和后台重新锁定时间，也可手动立即锁定。应用锁默认关闭。
 - 网页浅色主题保留首页耳机背景图，语言菜单使用与配色菜单一致的样式。
 - 发布包与 Actions 制品采用统一的版本、平台、架构和包类型命名。
 
+### English
+- Added optional App Lock across all platforms with 4-digit PIN and biometric/WebAuthn system verification, scoped protection (full app or workbench-only), unlock expiry, and background auto-relock timers.
+- Standardized cross-platform artifact naming (`PodHours-<ver>-<platform>-<arch>-<type>`).
+
+---
+
 ## PodsStats 2.9.0
 
+### 简体中文
 - macOS 14 及以上分芯片提供下载。打开苹果菜单 →「关于本机」，显示 Apple M 系列芯片时选 `PodHours-macOS-Apple-Silicon-arm64.dmg`，显示 Intel 处理器时选 `PodHours-macOS-Intel-x86_64.dmg`。
 - iPhone 和 iPad 新增「个人 → 权限管理」，支持一键申请、检查状态和按功能申请。可管理健康读取、每日通知、照片添加和耳机头部动作，并查看实时活动开关。健康项目允许读取的具体内容可在系统设置中核对。
 - iPhone 和 iPad 首页首次读取健康数据时，进度圈和提示文字在可见区域内居中。
@@ -60,15 +112,27 @@
 - 网页、Windows、Linux 与 Android 手机共用 11 种语言的工具界面。Android 手机接入本机及音频输出检测、蓝牙设置与 Google 查找。
 - Windows 新增 x64 安装版 EXE，支持选择安装位置、创建开始菜单入口和通过系统设置卸载。便携版继续提供。
 
+### English
+- Added Apple Silicon & Intel macOS `.dmg` splits, iOS permissions manager, calendar day-by-day browser, Bluetooth output detection & Find My / Google Find shortcuts, cross-platform Audio Tools (ANC, seal check, cleaning sweep) in 11 languages, and Windows x64 installer EXE.
+
+---
+
 ## PodsStats 2.8.0
 
+### 简体中文
 - 网页新增面向生成式搜索的优化。增加可直接读取的统计口径和隐私说明、结构化元数据、`robots.txt` 和 `sitemap.xml`。浏览器地区和时区在设备和数据来源区显示。
 - iPhone 和 iPad 新增健康关联分析，可选近 7、30 或 90 天。按天比较聆听时长和步数、运动时间、睡眠、静息心率及心率变异性。HealthKit 已同步的 iPhone 与 Apple Watch 数据在本机合并。
 - 健康分析提供云端公开榜单对比。可查看参榜人数和本机同周期已读取时长。单个榜达到 10 位参与者时显示平均值、中位数和第 90 百分位。健康数据留在本机。
 - Siri 与快捷指令扩展到今日佩戴次数、每日目标进度、累计聆听时长、今日最常用耳机和数据更新时间。
 
+### English
+- Added Health Correlations (7/30/90 days comparing listening hours against steps, sleep, exercise, resting HR, and HRV), leaderboard statistical benchmarks (mean/median/P90), expanded Siri Shortcuts, and SEO/GEO metadata (`robots.txt`, `sitemap.xml`).
+
+---
+
 ## PodsStats 2.7.0
 
+### 简体中文
 - Apple Watch 支持在表上请求同步 iPhone 摘要，显示每日目标进度及数据更新时间。今日和近七天表盘组件会区分过期和没有数据的状态。
 - 新增 Wear OS 伴侣。Android 手机上的健康文件导入完成后，可以经确认把当前报告摘要发到已配对的手表。手机和手表 APK 使用相同的发行签名。
 - iPhone 和 iPad 的「个人 → 应用图标」提供 133 款图标的实际预览，可在 App 内切换主屏幕图标。
@@ -76,4 +140,10 @@
 - iPhone 新增锁屏实时活动和灵动岛进度。每日总结通知支持自选时间，可显示缓存的聆听摘要。聆听地图可以记录城市手记，并按需查询天气和空气质量。
 - 更新 App 的今日概览、报告、设备卡和液态玻璃视觉。新增 Windows、Linux、Android 分发包及 macOS DMG。Android 支持系统文件选择器、音频输出清单和 Surface Duo 双屏布局。
 
+### English
+- Launched Apple Watch & Wear OS companions, 133 alternate iOS app icons, automatic iCloud/folder settings backup, Lock Screen Live Activities & Dynamic Island progress, daily summary notifications, Listening Map with weather/AQI lookup, and Electron/Android builds.
+
+---
+
 最低版本为 iOS／iPadOS 16、watchOS 10、macOS 14、Android 6.0 和 Wear OS 2（API 28）。Wear OS 同步需要 Google Play 服务。IPA 采用 ad-hoc 签名，安装与配对前须按文档重签。macOS DMG 包含 ad-hoc 签名的 App。
+Minimum supported OS versions: iOS/iPadOS 16, watchOS 10, macOS 14, Android 6.0, and Wear OS 2 (API 28; requires Google Play services). IPA and macOS DMG releases use ad-hoc signing; follow [docs/BUILD.en.md](docs/BUILD.en.md) to re-sign before device installation.

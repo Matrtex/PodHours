@@ -27,27 +27,27 @@ enum FeedbackCategory: String, CaseIterable, Identifiable {
     /// 精确匹配 GitHub Issue 表单 dropdown 选项原文。
     var templateOption: String {
         switch self {
-        case .bug: return "问题报错 (Bug)"
-        case .feature: return "功能建议"
-        case .catalog: return "设备型号缺失 / 识别错误"
-        case .ui: return "界面与体验优化"
+        case .bug: return "问题报错 (Bug) / Bug Report"
+        case .feature: return "功能建议 / Feature Request"
+        case .catalog: return "设备型号缺失 / 识别错误 (Device Catalog)"
+        case .ui: return "界面与体验优化 / UI & UX Polish"
         }
     }
 
     var titlePrefix: String {
         switch self {
-        case .bug: return "[问题报错] "
-        case .feature: return "[功能建议] "
-        case .catalog: return "[设备型号缺失 / 识别错误] "
-        case .ui: return "[界面与体验优化] "
+        case .bug: return "[Bug / 问题报错] "
+        case .feature: return "[Feature / 功能建议] "
+        case .catalog: return "[Device / 设备目录] "
+        case .ui: return "[UI / 界面优化] "
         }
     }
 }
 
 /// 跨 Apple 平台（iOS / iPadOS / macOS / visionOS）共用的 GitHub Issue 反馈构造器与环境采集工具。
 enum FeedbackHelper {
-    static let issueBrowseURL = URL(string: "https://github.com/Matrtex/PodHours/issues")!
-    static let defaultNewIssueURL = URL(string: "https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml")!
+    static let issueBrowseURL = URL(string: "https://github.com/Matrtex/PodHours-PodsStats/issues")!
+    static let defaultNewIssueURL = URL(string: "https://github.com/Matrtex/PodHours-PodsStats/issues/new?template=feedback.yml")!
     private static let maxBodyParamLength = 2400
 
     static func environmentSummary() -> String {
@@ -82,7 +82,7 @@ enum FeedbackHelper {
             body = String(body.prefix(maxBodyParamLength - 28)) + "\n…（已按链接长度限制截断）"
         }
 
-        var components = URLComponents(string: "https://github.com/Matrtex/PodHours/issues/new")!
+        var components = URLComponents(string: "https://github.com/Matrtex/PodHours-PodsStats/issues/new")!
         components.queryItems = [
             URLQueryItem(name: "template", value: "feedback.yml"),
             URLQueryItem(name: "title", value: title),

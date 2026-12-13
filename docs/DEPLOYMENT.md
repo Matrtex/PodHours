@@ -1,5 +1,7 @@
 # 网页端与排行榜部署指南
 
+语言 / Language: **简体中文** | [English](DEPLOYMENT.en.md)
+
 PodHours 网页版和公开排行榜共用一个轻量 Python 服务（`server/leaderboard.py`）：`server/web/` 下放所有前端页面与设备目录，Python 服务同时托管静态资源和 `/api/` 接口，排行榜只往本机一个 SQLite 数据库写昵称和分钟总数。
 
 ---
@@ -120,3 +122,5 @@ sudo sqlite3 -readonly "$backup" 'PRAGMA quick_check;' 'SELECT COUNT(*) FROM all
 | 页面骨架出来了但图片/样式全 404 | 确认 `/opt/podhours-leaderboard/web/` 目录权属可读（`chmod -R a+rX`），且没少传文件。 |
 | 报错 `503 database_unavailable` | 看一眼服务日志 `sudo journalctl -u podhours-leaderboard -n 50 --no-pager`，多半是数据库路径或权限不可写。 |
 | 提交榜单报错 `409 period_changed` | 刚好赶上 UTC 跨日或跨周/月切换，刷新榜单重新获取周期边界后再点提交即可。 |
+
+返回 [项目首页](../README.md) · [English Deployment Guide](DEPLOYMENT.en.md)

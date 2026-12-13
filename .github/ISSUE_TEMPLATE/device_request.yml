@@ -1,0 +1,48 @@
+name: "🎧 耳机型号收录与参数纠错 / Device Catalog Request"
+description: "申请收录新耳机型号，或修正品牌、类型、图片及固件参数 / Request a new headphone model or fix catalog specs"
+title: "[Device] "
+labels:
+  - device-catalog
+body:
+  - type: markdown
+    attributes:
+      value: |
+        设备目录数据位于 `Shared/headphones_catalog.json`（全端共享 1,700+ 型号）。欢迎补充未识别型号或纠错参数！
+        The shared headphone catalog lives in `Shared/headphones_catalog.json`. Help us expand or refine it!
+
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: "申请类型 / Request Type"
+      options:
+        - 新增未识别耳机型号 / Add New Device Model
+        - 修正参数、分类或品牌 / Fix Specs, Type or Brand
+        - 补充或替换透明抠图图标 / Update Product Cutout Artwork
+    validations:
+      required: true
+
+  - type: input
+    id: model_name
+    attributes:
+      label: "品牌与完整型号名称 / Brand & Exact Model Name"
+      placeholder: "例如 / e.g., Sony WH-1000XM6 / Apple AirPods Pro 3"
+    validations:
+      required: true
+
+  - type: input
+    id: bluetooth_names
+    attributes:
+      label: "Apple 健康导出或系统蓝牙识别名称 / Exported Device Name or Bluetooth Identifier"
+      description: "在 Apple 健康 export.xml（sourceName / device）或系统蓝牙列表里显示的名称，如有 Model ID 更好。"
+      placeholder: "例如：AirPods Pro / WH-1000XM5 (可选)"
+
+  - type: textarea
+    id: specs
+    attributes:
+      label: "补充细节或纠错说明 / Specs & Details"
+      placeholder: |
+        - 形态 / Form Factor（入耳式 In-Ear / 头戴式 Over-Ear / 开放式 Open-Ear / 骨传导 Bone Conduction）
+        - 降噪与特性 / ANC, Spatial Audio, Codec, Weight, Release Year
+        - 纠错说明 / Notes
+    validations:
+      required: true

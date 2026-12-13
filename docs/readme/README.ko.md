@@ -6,7 +6,7 @@
   <p>Apple 건강 내보내기 파일과 기기 내 오디오 기록을 분석해 청취 추세, 습관, 기기 스펙, 청력 안전 정보를 깔끔하게 보여줍니다.</p>
 
   <p>
-    <a href="../BUILD.md"><img alt="전체 플랫폼 지원" src="https://img.shields.io/badge/플랫폼-Apple_·_Android_·_데스크톱_·_Web-34424F?style=flat-square"></a>
+    <a href="../BUILD.en.md"><img alt="전체 플랫폼 지원" src="https://img.shields.io/badge/플랫폼-Apple_·_Android_·_데스크톱_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="비상업적 라이선스" src="https://img.shields.io/badge/라이선스-모든_상업적_이용_금지-B45309?style=flat-square"></a>
@@ -88,7 +88,7 @@ iPhone「건강」앱에서 내보낸 `export.zip` 또는 `export.xml`을 창에
 <h2 id="getting-started">사용 환경에 맞게 시작하기</h2>
 
 - **웹 브라우저에서 바로 사용**: [https://podhours.daipai.dev/](https://podhours.daipai.dev/) 에 접속한 뒤, iPhone「건강」앱 우측 상단 프로필 → **모든 건강 데이터 내보내기**로 저장한 `export.zip` 또는 `export.xml`을 화면에 끌어다 놓으세요.
-- **클라이언트 설치**: [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 에서 기기에 맞는 패키지를 내려받을 수 있습니다(서명 안내: [빌드 및 배포 문서](../BUILD.md)):
+- **클라이언트 설치**: [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 에서 기기에 맞는 패키지를 내려받을 수 있습니다(서명 안내: [빌드 및 배포 문서](../BUILD.en.md)):
 
 | 플랫폼 | 패키지 / 경로 | 데이터 방식 및 특징 |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ iPhone「건강」앱에서 내보낸 `export.zip` 또는 `export.xml`을 창에
 
 - **네이티브 전용 UI**: iPhone / iPad / Mac(SwiftUI)에서는 '오늘', '통계', '기기', '개인' 4개 탭과 LED 도트 시계, 24시간 레이더, 파티클 기기 스테이지, 걸음수·수면·운동·심박수 연계 분석, 연간 리포트, Apple Vision 기반 **기기 내 배경 누끼 편집기**를 제공합니다.
 - **저전력 및 백업**: 발열과 배터리를 아끼는 '미니멀 절전 모드', 진단 로그 센터, iCloud Drive 자동 설정 백업, 앱 잠금을 지원합니다.
-- **자세한 사용법**: 버튼 위치와 집계 기준 안내는 [사용 가이드](../USAGE.md) 를 참고하세요.
+- **자세한 사용법**: 버튼 위치와 집계 기준 안내는 [사용 가이드](../USAGE.en.md) 를 참고하세요.
 
 </details>
 
@@ -133,7 +133,7 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-관련 문서: [사용 가이드](../USAGE.md) · [빌드 및 서명](../BUILD.md) · [서버 배포 가이드](../DEPLOYMENT.md) · [릴리스 노트](../../RELEASE_NOTES.md) · [로드맵](../../TODO.md) · [보안 안내](../../SECURITY.md)
+관련 문서: [사용 가이드](../USAGE.en.md) · [빌드 및 서명](../BUILD.en.md) · [서버 배포 가이드](../DEPLOYMENT.en.md) · [릴리스 노트](../../RELEASE_NOTES.md) · [로드맵](../../TODO.md) · [보안 안내](../../SECURITY.md)
 
 ## 출처 및 라이선스
 

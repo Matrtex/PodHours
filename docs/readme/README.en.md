@@ -6,7 +6,7 @@
   <p>Parse Apple Health exports and on-device audio records into listening trends, daily habits, gear specs, and safe exposure insights.</p>
 
   <p>
-    <a href="../BUILD.md"><img alt="All Platforms" src="https://img.shields.io/badge/Platforms-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
+    <a href="../BUILD.en.md"><img alt="All Platforms" src="https://img.shields.io/badge/Platforms-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="Non-Commercial License" src="https://img.shields.io/badge/License-Non--Commercial_Only-B45309?style=flat-square"></a>
@@ -88,7 +88,7 @@ Browse **1,777 wired, wireless, and audio output models across 19 categories**, 
 <h2 id="getting-started">Choose the way you want to run it</h2>
 
 - **Use directly in the browser**: Open [https://podhours.daipai.dev/](https://podhours.daipai.dev/). In Apple Health on iPhone, tap your profile avatar → **Export All Health Data**, then drop `export.zip` or `export.xml` onto the page.
-- **Download native or desktop builds**: Grab packages from [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (see [Build & Release](../BUILD.md) for signing details):
+- **Download native or desktop builds**: Grab packages from [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (see [Build & Release](../BUILD.en.md) for signing details):
 
 | Platform | Package / Entry | Data Source & Highlights |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Browse **1,777 wired, wireless, and audio output models across 19 categories**, 
 
 - **Native Apple experience**: Four SwiftUI tabs (*Today*, *Stats*, *Devices*, *Profile*) featuring an LED dot-matrix clock, 24-hour radar, particle gear stage, HealthKit cross-analysis (steps, sleep, workouts, heart rate), personal records, annual recap, and an on-device **Apple Vision cutout & crop studio**.
 - **Low-power & diagnostics**: Includes an aggressive Minimal Effects Battery Mode, built-in diagnostic log center, iCloud Drive settings backup, and scoped app lock.
-- **Full guide**: See [USAGE.md](../USAGE.md) for button locations, calculation rules, and troubleshooting.
+- **Full guide**: See [USAGE.en.md](../USAGE.en.md) for button locations, calculation rules, and troubleshooting.
 
 </details>
 
@@ -133,7 +133,7 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-More docs: [Usage Guide](../USAGE.md) · [Build & Signing](../BUILD.md) · [Server Deployment](../DEPLOYMENT.md) · [Release Notes](../../RELEASE_NOTES.md) · [Roadmap](../../TODO.md) · [Security](../../SECURITY.md)
+More docs: [Usage Guide](../USAGE.en.md) · [Build & Signing](../BUILD.en.md) · [Server Deployment](../DEPLOYMENT.en.md) · [Release Notes](../../RELEASE_NOTES.md) · [Contributing](../../CONTRIBUTING.md) · [Code of Conduct](../../CODE_OF_CONDUCT.md) · [Roadmap](../../TODO.md) · [Security](../../SECURITY.md)
 
 ## Credits & License
 

@@ -8,7 +8,7 @@
   <p>تحليل محلي لملفات تصدير Apple Health وسجلات الصوت على الجهاز لعرض الاتجاهات، العادات اليومية، مواصفات الأجهزة وسلامة مستوى الصوت.</p>
 
   <p dir="ltr">
-    <a href="../BUILD.md"><img alt="جميع المنصات" src="https://img.shields.io/badge/المنصات-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
+    <a href="../BUILD.en.md"><img alt="جميع المنصات" src="https://img.shields.io/badge/المنصات-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
     <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="رخصة غير تجارية" src="https://img.shields.io/badge/الترخيص-غير_تجاري_فقط-B45309?style=flat-square"></a>
@@ -90,7 +90,7 @@
 <h2 id="getting-started">اختر الطريقة الأنسب لبدء الاستخدام</h2>
 
 - **مباشرة في المتصفح**: افتح [https://podhours.daipai.dev/](https://podhours.daipai.dev/). في تطبيق «صحتي» على iPhone اضغط على صورتك الشخصية أعلى الزاوية → **تصدير كافة البيانات الصحية** ثم أسقط ملف `export.zip` أو `export.xml`.
-- **تثبيت التطبيقات**: نزّل الحزم من [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (راجع [دليل البناء والتوقيع](../BUILD.md)):
+- **تثبيت التطبيقات**: نزّل الحزم من [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (راجع [دليل البناء والتوقيع](../BUILD.en.md)):
 
 | المنصة | الحزمة / المدخل | مصدر البيانات وأبرز المزايا |
 | --- | --- | --- |
@@ -107,7 +107,7 @@
 
 - **تجربة Apple الأصلية**: أربع تبويبات في SwiftUI (*اليوم*، *الإحصاءات*، *الأجهزة*، *الشخصي*) تضم ساعة LED نقطية، رادار 24 ساعة، منصة جزيئات للأجهزة، ربط البيانات مع الخطوات والنوم والتمارين ونبض القلب، ملخصًا سنويًا، و**محرر قص محلي لصور السماعات عبر Apple Vision**.
 - **توفير الطاقة والتشخيص**: وضع *Minimal Effects* لتقليل استهلاك البطارية والحرارة، مركز سجلات التشخيص، نسخ احتياطي تلقائي إلى iCloud Drive، وقفل خصوصية للتطبيق.
-- **الدليل الكامل**: راجع [USAGE.md](../USAGE.md) لمعرفة أماكن الأزرار ومعادلات الحساب وحل المشكلات.
+- **الدليل الكامل**: راجع [USAGE.md](../USAGE.en.md) لمعرفة أماكن الأزرار ومعادلات الحساب وحل المشكلات.
 
 </details>
 
@@ -139,7 +139,7 @@ open PodsStats.xcodeproj
 
 </div>
 
-مستندات إضافية: [دليل الاستخدام](../USAGE.md) · [البناء والتوقيع](../BUILD.md) · [النشر على الخادم](../DEPLOYMENT.md) · [سجل الإصدارات](../../RELEASE_NOTES.md) · [خارطة الطريق](../../TODO.md) · [الأمان](../../SECURITY.md)
+مستندات إضافية: [دليل الاستخدام](../USAGE.en.md) · [البناء والتوقيع](../BUILD.en.md) · [النشر على الخادم](../DEPLOYMENT.en.md) · [سجل الإصدارات](../../RELEASE_NOTES.md) · [خارطة الطريق](../../TODO.md) · [الأمان](../../SECURITY.md)
 
 ## الشكر والتقدير والترخيص
 

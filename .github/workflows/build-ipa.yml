@@ -4,19 +4,19 @@ on:
   workflow_call:
     inputs:
       runner:
-        description: "macOS 构建环境"
+        description: "macOS build runner / macOS 构建环境"
         required: false
         type: string
         default: macos-15-intel
       push_dist:
-        description: "是否将结果同步推送到 dist 分支"
+        description: "Sync outputs to dist branch / 是否将结果同步推送到 dist 分支"
         required: false
         type: boolean
         default: false
   workflow_dispatch:
     inputs:
       runner:
-        description: "macOS 构建环境"
+        description: "macOS build runner / macOS 构建环境"
         type: choice
         default: macos-15-intel
         options:
@@ -25,7 +25,7 @@ on:
           - macos-15
           - macos-15-intel
       push_dist:
-        description: "将结果同步推送到 dist 分支"
+        description: "Sync outputs to dist branch / 将结果同步推送到 dist 分支"
         required: false
         type: boolean
         default: false

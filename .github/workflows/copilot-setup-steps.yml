@@ -1,0 +1,45 @@
+name: Copilot Setup Steps
+
+# GitHub Copilot Coding Agent 隔离沙盒预配置工作流 / Environment bootstrap for GitHub Copilot Coding Agent
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+permissions:
+  contents: read
+
+jobs:
+  # Job 名称必须严格为 copilot-setup-steps，以供 GitHub Copilot Agent 自动加载
+  copilot-setup-steps:
+    name: Setup Copilot Environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install desktop Electron dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Run repository integrity check
+        run: python tools/check_repo.py

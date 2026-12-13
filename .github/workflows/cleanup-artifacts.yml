@@ -6,22 +6,22 @@ on:
   workflow_dispatch:
     inputs:
       retention_days:
-        description: "清理超过多少天的构建产物与缓存"
+        description: "Delete artifacts & caches older than N days / 清理超过多少天的构建产物与缓存"
         required: false
         type: string
         default: "7"
       keep_latest:
-        description: "每个同名构建产物至少保留最新份数"
+        description: "Minimum latest artifacts per name to keep / 每个同名构建产物至少保留最新份数"
         required: false
         type: string
         default: "2"
       clean_caches:
-        description: "同时清理过期 Actions 缓存（Gradle / npm）"
+        description: "Also clean expired Actions caches (Gradle / npm) / 同时清理过期 Actions 缓存"
         required: false
         type: boolean
         default: true
       dry_run:
-        description: "仅演练统计，不实际删除"
+        description: "Dry run only (count without deleting) / 仅演练统计，不实际删除"
         required: false
         type: boolean
         default: false

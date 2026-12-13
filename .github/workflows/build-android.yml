@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       variant:
-        description: "构建类型（release 或 debug）"
+        description: "Build variant (release or debug) / 构建类型（release 或 debug）"
         required: false
         type: string
         default: release
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       variant:
-        description: "构建类型"
+        description: "Build variant (release or debug) / 构建类型"
         type: choice
         default: release
         options:

@@ -1,5 +1,7 @@
 # 构建、检查与发版说明
 
+语言 / Language: **简体中文** | [English](BUILD.en.md)
+
 这份文档面向开发者和想自己编译打包的人。仓库使用统一的版本检查和全端发版流水线，所有平台（iOS / watchOS / macOS / visionOS / Android / Wear OS / Windows / Linux / Web）共用同一套版本号与设备目录。
 
 ---
@@ -103,6 +105,7 @@ gradle :assembleDebug :wear:assembleDebug
 | [.github/workflows/release.yml](../.github/workflows/release.yml) | **推送 `v*.*.*` 标签**，或手动触发填入版本号 | **一键全端正式发版**：校验全仓版本一致并从 `RELEASE_NOTES.md` 提取更新日志 → 并行调用子工作流编译打包全 8 份平台安装产物 → 生成 `SHA256SUMS.txt` 并创建 GitHub Release。 |
 | [.github/workflows/cleanup-artifacts.yml](../.github/workflows/cleanup-artifacts.yml) | 每周日定时自动跑，也可手动演练 | 清理过期的 Artifacts 构建产物和缓存，默认每类至少保留最近 2 份、超过 7 天的自动清掉，避免仓库存储爆满。 |
 | [.github/workflows/codeql.yml](../.github/workflows/codeql.yml) | 定期 / 触发安全扫描 | 分别对 Actions、Python、Swift 代码做 CodeQL 安全分析。 |
+| [.github/workflows/copilot-setup-steps.yml](../.github/workflows/copilot-setup-steps.yml) | Copilot 会话 / 手动触发 | 预配置 Python 3.11、Node 22 与桌面端依赖，加速 GitHub Copilot 编程代理初始化。 |
 
 ### 发一版正式版的操作步骤（3 步搞定）
 1. 统一各端版本号，递增 Apple 构建号和 Android 版本码。
@@ -133,4 +136,4 @@ gradle :assembleDebug :wear:assembleDebug
    - `PodHours-<版本>-linux-x86_64-portable.AppImage`
    - `SHA256SUMS.txt`
 
-网页端与后端上线步骤见 [部署说明](DEPLOYMENT.md)。
+网页端与后端上线步骤见 [部署说明](DEPLOYMENT.md) · [English Build Guide](BUILD.en.md)。

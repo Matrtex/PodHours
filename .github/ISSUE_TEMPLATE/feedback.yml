@@ -1,30 +1,39 @@
-name: 反馈问题或建议
-description: 向 PodHours / PodsStats 提交问题报错、功能建议或设备兼容反馈
-title: "[反馈] "
+name: "💬 快速意见反馈 / General Feedback"
+description: "直接从 App 或网页端跳转预填环境摘要并提交反馈 / Pre-filled feedback entry from PodHours Apps & Web"
+title: "[Feedback / 反馈] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢支持 **PodHours / PodsStats**！通过 App 或网页端提交的反馈会自动带入脱敏运行环境，请**切勿附带真实昵称、排行榜密钥或原始 Apple Health `export.xml` 文件**。
+        Thanks for helping improve **PodHours / PodsStats**! Please do **NOT** attach raw Apple Health exports or leaderboard keys.
+
   - type: dropdown
     id: kind
     attributes:
-      label: 反馈类型
+      label: "反馈类型 / Category"
       options:
-        - 问题报错 (Bug)
-        - 功能建议
-        - 设备型号缺失 / 识别错误
-        - 界面与体验优化
+        - 问题报错 (Bug) / Bug Report
+        - 功能建议 / Feature Request
+        - 设备型号缺失 / 识别错误 (Device Catalog)
+        - 界面与体验优化 / UI & UX Polish
     validations:
-      required: false
+      required: true
+
   - type: input
     id: environment
     attributes:
-      label: 运行环境与版本
-      description: 可在网页/客户端底部「意见反馈」中自动带出；请勿包含个人身份信息。
-      placeholder: PodHours Web 3.1.0 / Chrome 131 或 PodsStats 3.1.0 / iOS 26
+      label: "版本与环境 / App Version & Environment"
+      description: "如已由应用自动填充，直接核对即可 / Auto-filled when launched from PodHours Web or Apps."
+      placeholder: "例如 / e.g., PodsStats 3.1.0 · iOS 18.2 / PodHours Web · Chrome"
     validations:
       required: true
+
   - type: textarea
     id: feedback
     attributes:
-      label: 问题描述或改进建议
-      description: 如需附图或附带诊断日志，请先遮盖昵称、健康导出明细和参榜凭据；切勿上传原始 Apple 健康压缩包。
+      label: "具体内容 / Details"
+      description: "请说明复现步骤、改进建议，或想新增/修正的耳机型号；如需附带系统诊断摘要，请在弹窗中勾选或脱敏后粘贴 / Describe steps, proposal, device details, or redacted diagnostics."
+      placeholder: "请在此补充细节… / Write details here..."
     validations:
       required: true

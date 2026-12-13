@@ -1,0 +1,53 @@
+name: "🐛 问题报错 / Bug Report"
+description: "报告崩溃、解析失败、UI 错位或跨平台同步异常 / Report crashes, parsing failures, layout bugs, or sync issues"
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢提交问题报告！本仓库严格遵守非商用许可，请尽量附带复现步骤与版本信息，勿上传原始 `export.xml` 敏感健康导出包。
+        Thanks for reporting! Never attach your raw Apple Health `export.xml`/`export.zip` containing private health data.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "运行平台 / Platform"
+      options:
+        - iOS / iPadOS
+        - macOS
+        - watchOS
+        - Android
+        - Wear OS
+        - Desktop (Windows / Linux)
+        - Web (podhours.daipai.dev / Self-hosted)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "版本与系统环境 / App Version & OS"
+      description: "例如：PodsStats 3.1.0 / iOS 18.2 / Chrome 131"
+      placeholder: "v3.1.0 · 系统版本与设备型号 / OS & device model"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "问题描述与预期行为 / What Happened & Expected Behavior"
+      placeholder: |
+        1. 触发步骤 / Steps to reproduce:
+        2. 实际现象 / Actual result:
+        3. 预期行为 / Expected result:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: "诊断日志或截图 / Diagnostic Logs or Screenshots (Optional)"
+      description: "可在 App 设置或网页工具中导出脱敏诊断日志；请注意移除个人隐私字段。"
+      render: text

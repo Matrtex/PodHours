@@ -1,0 +1,35 @@
+name: "💡 功能建议 / Feature Request"
+description: "提议新功能、节日视觉主题、工具或跨平台体验优化 / Propose a feature, holiday theme, tool, or UX improvement"
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: "所属模块 / Target Area"
+      options:
+        - 全端通用体验 / Cross-platform
+        - 报告分析与可视化 / Analytics & Charts
+        - 主题、雪效与节日皮肤 / Themes & Holiday Effects
+        - 耳机工具箱 / Audio Tools
+        - 排行榜与同步 / Leaderboard & Sync
+        - 多语言与无障碍 / Localization & Accessibility
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "想法描述与使用场景 / Problem & Proposed Solution"
+      placeholder: "你想解决什么痛点？希望以什么交互形式呈现？"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: non_commercial_ack
+    attributes:
+      label: "贡献确认 / Contribution Acknowledgement"
+      options:
+        - label: "我理解本仓库严格遵循非商用许可（禁止任何形式的商业使用）/ I acknowledge this project is strictly non-commercial."
+          required: true
