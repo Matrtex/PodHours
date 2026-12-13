@@ -7,9 +7,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
-import android.health.connect.ReadRecordsRequestUsingTimeRange;
+import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsResponse;
 import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.RestingHeartRateRecord;
 import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.StepsRecord;
@@ -24,6 +25,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -147,6 +149,10 @@ final class HealthConnectBridge {
 
     @TargetApi(34)
     private static final class Api34Reader {
+        private interface MetricReducer<T extends Record> {
+            double reduce(List<T> records);
+        }
+
         static void read(Activity activity, Executor executor, HealthConnectBridge bridge) {
             HealthConnectManager manager = activity.getSystemService(HealthConnectManager.class);
             if (manager == null) {
@@ -180,51 +186,54 @@ final class HealthConnectBridge {
                 bridge.sendMetrics(stepsAvg, sleepHours, restingHr, 30, note);
             };
 
-            ReadRecordsRequestUsingTimeRange<StepsRecord> stepsReq =
-                    new ReadRecordsRequestUsingTimeRange.Builder<>(StepsRecord.class).setTimeRangeFilter(range).build();
-            manager.readRecords(stepsReq, executor, new OutcomeReceiver<ReadRecordsResponse<StepsRecord>, HealthConnectException>() {
-                @Override public void onResult(ReadRecordsResponse<StepsRecord> response) {
-                    long total = 0;
-                    for (StepsRecord record : response.getRecords()) total += record.getCount();
-                    if (total > 0) metrics.put("stepsAvg", total / 30.0);
-                    finish.run();
-                }
-                @Override public void onError(HealthConnectException error) {
-                    if (error.getErrorCode() == HealthConnectException.ERROR_SECURITY) permErrors.incrementAndGet();
-                    finish.run();
-                }
-            });
+            queryMetric(manager, executor, range, StepsRecord.class, "stepsAvg", records -> {
+                long total = 0;
+                for (StepsRecord record : records) total += record.getCount();
+                return total > 0 ? total / 30.0 : 0.0;
+            }, metrics, permErrors, finish);
 
-            ReadRecordsRequestUsingTimeRange<SleepSessionRecord> sleepReq =
-                    new ReadRecordsRequestUsingTimeRange.Builder<>(SleepSessionRecord.class).setTimeRangeFilter(range).build();
-            manager.readRecords(sleepReq, executor, new OutcomeReceiver<ReadRecordsResponse<SleepSessionRecord>, HealthConnectException>() {
-                @Override public void onResult(ReadRecordsResponse<SleepSessionRecord> response) {
-                    long mins = 0;
-                    int count = response.getRecords().size();
-                    for (SleepSessionRecord record : response.getRecords()) {
-                        mins += Math.max(0L, Duration.between(record.getStartTime(), record.getEndTime()).toMinutes());
+            queryMetric(manager, executor, range, SleepSessionRecord.class, "sleepHours", records -> {
+                long mins = 0;
+                int count = records.size();
+                for (SleepSessionRecord record : records) {
+                    mins += Math.max(0L, Duration.between(record.getStartTime(), record.getEndTime()).toMinutes());
+                }
+                return count > 0 && mins > 0 ? (mins / 60.0) / count : 0.0;
+            }, metrics, permErrors, finish);
+
+            queryMetric(manager, executor, range, RestingHeartRateRecord.class, "restingHr", records -> {
+                long sum = 0;
+                int count = records.size();
+                for (RestingHeartRateRecord record : records) sum += record.getBeatsPerMinute();
+                return count > 0 ? (double) sum / count : 0.0;
+            }, metrics, permErrors, finish);
+        }
+
+        private static <T extends Record> void queryMetric(
+                HealthConnectManager manager,
+                Executor executor,
+                TimeInstantRangeFilter range,
+                Class<T> recordClass,
+                String key,
+                MetricReducer<T> reducer,
+                Map<String, Double> metrics,
+                AtomicInteger permErrors,
+                Runnable finish) {
+            ReadRecordsRequestUsingFilters<T> req =
+                    new ReadRecordsRequestUsingFilters.Builder<>(recordClass).setTimeRangeFilter(range).build();
+            manager.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
+                @Override
+                public void onResult(ReadRecordsResponse<T> response) {
+                    double val = reducer.reduce(response.getRecords());
+                    if (val > 0) metrics.put(key, val);
+                    finish.run();
+                }
+
+                @Override
+                public void onError(HealthConnectException error) {
+                    if (error.getErrorCode() == HealthConnectException.ERROR_SECURITY) {
+                        permErrors.incrementAndGet();
                     }
-                    if (count > 0 && mins > 0) metrics.put("sleepHours", (mins / 60.0) / count);
-                    finish.run();
-                }
-                @Override public void onError(HealthConnectException error) {
-                    if (error.getErrorCode() == HealthConnectException.ERROR_SECURITY) permErrors.incrementAndGet();
-                    finish.run();
-                }
-            });
-
-            ReadRecordsRequestUsingTimeRange<RestingHeartRateRecord> hrReq =
-                    new ReadRecordsRequestUsingTimeRange.Builder<>(RestingHeartRateRecord.class).setTimeRangeFilter(range).build();
-            manager.readRecords(hrReq, executor, new OutcomeReceiver<ReadRecordsResponse<RestingHeartRateRecord>, HealthConnectException>() {
-                @Override public void onResult(ReadRecordsResponse<RestingHeartRateRecord> response) {
-                    long sum = 0;
-                    int count = response.getRecords().size();
-                    for (RestingHeartRateRecord record : response.getRecords()) sum += record.getBeatsPerMinute();
-                    if (count > 0) metrics.put("restingHr", (double) sum / count);
-                    finish.run();
-                }
-                @Override public void onError(HealthConnectException error) {
-                    if (error.getErrorCode() == HealthConnectException.ERROR_SECURITY) permErrors.incrementAndGet();
                     finish.run();
                 }
             });
