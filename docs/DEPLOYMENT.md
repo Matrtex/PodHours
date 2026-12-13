@@ -21,13 +21,15 @@ python -c "from pathlib import Path; from tempfile import TemporaryDirectory; fr
 如果你希望直接用 **GitHub Pages** 提供免运维静态入口，仓库已内置自动打包与部署支持：
 
 - **构建脚本**：`tools/build_pages.py` 会将 `server/web/` 全套资源复制到静态站点目录（保留 `assets/` 路径与相对资源引用），并为 `/import`、`/report`、`/catalog`、`/tools`、`/leaderboard` 生成实体入口与 `404.html`，同时按 GitHub Pages 实际 `base_path`（项目子路径 `/PodHours-PodsStats` 或自定义域名根路径 `/`）自动改写站内链接和 Clean URL 路由。
-- **自动部署工作流**：[.github/workflows/pages.yml](../.github/workflows/pages.yml) 在修改网页前端或发布新版本时自动触发，使用官方 `configure-pages` + `deploy-pages` 部署到 GitHub Pages（无需手改分支配置；若绑了自定义域名会自动切换至根路径）。
-- **排行榜跨域联动**：静态站点的健康解析、本机 AI、设备目录与耳机工具 100% 在浏览器本地完成；公开排行榜接口请求会携带 `Bearer` 凭证定向发往主站 API（默认 `https://podhours.daipai.dev`）。自建后端通过环境变量 `PODHOURS_CORS_ORIGINS`（默认已允许 `https://matrtex.github.io` 与 `https://podhours.daipai.dev`）即可为 `/api/` 和 `/healthz` 安全开放 CORS 响应头。
+- **自动部署工作流**：[.github/workflows/pages.yml](../.github/workflows/pages.yml) 在修改网页前端或发布新版本时自动触发，使用官方 `configure-pages` + `deploy-pages` 部署到 GitHub Pages（若在 GitHub `Settings → Pages` 绑定自定义域名 `podhours.daipai.dev`，工作流会自动以根路径 `/` 重建并更新 `canonical` 与 `sitemap.xml`）。
+- **与 `https://podhours.daipai.dev/` 及排行榜后端协同的两种方式**：
+  1. **推荐（Cloudflare Origin Rule 路径分流，旧桌面端与同源 Zero-CORS 零感知）**：保留自建 VPS 跑 `server/leaderboard.py`，在 Cloudflare DNS 将 `podhours.daipai.dev` 设为 `CNAME -> matrtex.github.io` 并新增 `api.podhours.daipai.dev -> VPS IP`，再加一条 Cloudflare Origin Rule 让 `/api/*` 与 `/healthz` 请求回源到 `api.podhours.daipai.dev`；
+  2. **备选（纯 DNS 切换 + 独立 API 子域）**：若不想配 Cloudflare 路径分流，只需新增 `api.podhours.daipai.dev -> VPS IP`（更新 VPS 上的 `server/leaderboard.py` 以启用 `PODHOURS_CORS_ORIGINS`），网页在检测到同源 `/api/` 返回 `404/405` 时会自动切换访问 `https://api.podhours.daipai.dev`。
 
-本地模拟 GitHub Pages 子路径导出：
+本地模拟自定义域名根目录导出：
 
 ```bash
-python tools/build_pages.py --output _site --base-path /PodHours-PodsStats --site-origin https://matrtex.github.io --api-origin https://podhours.daipai.dev
+python tools/build_pages.py --output _site --site-origin https://podhours.daipai.dev --api-origin https://podhours.daipai.dev --api-fallback https://api.podhours.daipai.dev
 ```
 
 ---

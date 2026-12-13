@@ -12,9 +12,14 @@ on:
   workflow_dispatch:
     inputs:
       api_origin:
-        description: "Leaderboard API origin (default: https://podhours.daipai.dev) / 排行榜主站接口 Origin"
+        description: "Primary leaderboard API origin / 排行榜首选 API Origin"
         required: false
         default: "https://podhours.daipai.dev"
+        type: string
+      api_fallback:
+        description: "Fallback CORS API origin when same-origin /api returns 404 / 同源 404 时备用 API Origin"
+        required: false
+        default: "https://api.podhours.daipai.dev"
         type: string
 
 permissions:
@@ -42,16 +47,19 @@ jobs:
       - name: Build static web workbench
         env:
           API_ORIGIN: ${{ inputs.api_origin }}
+          API_FALLBACK: ${{ inputs.api_fallback }}
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
         run: |
           set -euo pipefail
           api_origin="${API_ORIGIN:-https://podhours.daipai.dev}"
+          api_fallback="${API_FALLBACK:-https://api.podhours.daipai.dev}"
           python3 tools/build_pages.py \
             --output _site \
             --base-path "$PAGES_BASE_PATH" \
             --site-origin "$PAGES_ORIGIN" \
-            --api-origin "$api_origin"
+            --api-origin "$api_origin" \
+            --api-fallback "$api_fallback"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

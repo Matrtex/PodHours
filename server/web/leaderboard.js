@@ -26,16 +26,29 @@ let rankingBusy = false;
 const rawApiOrigin = (document.querySelector('meta[name="podhours-api-origin"]')?.getAttribute('content') || '')
   .trim()
   .replace(/\/+$/, '');
-const externalApiOrigin = rawApiOrigin && rawApiOrigin !== location.origin ? rawApiOrigin : '';
+const rawFallbackOrigin = (document.querySelector('meta[name="podhours-api-fallback"]')?.getAttribute('content') || '')
+  .trim()
+  .replace(/\/+$/, '');
+const primaryApiOrigin = rawApiOrigin && rawApiOrigin !== location.origin ? rawApiOrigin : '';
+const fallbackApiOrigin = rawFallbackOrigin && rawFallbackOrigin !== location.origin ? rawFallbackOrigin : '';
+let lockedApiOrigin = primaryApiOrigin || null;
 
-async function api(path, options) {
+function buildFetchOptions(options, targetOrigin) {
   const fetchOptions = { cache: 'no-store', ...options };
-  const targetUrl = externalApiOrigin ? `${externalApiOrigin}${path}` : path;
-  if (externalApiOrigin) {
+  if (targetOrigin) {
     fetchOptions.mode = 'cors';
     fetchOptions.credentials = 'omit';
   }
-  const response = await fetch(targetUrl, fetchOptions);
+  return fetchOptions;
+}
+
+async function api(path, options) {
+  const activeOrigin = lockedApiOrigin ?? primaryApiOrigin;
+  let response = await fetch(activeOrigin ? `${activeOrigin}${path}` : path, buildFetchOptions(options, activeOrigin));
+  if ((response.status === 404 || response.status === 405) && fallbackApiOrigin && activeOrigin !== fallbackApiOrigin) {
+    response = await fetch(`${fallbackApiOrigin}${path}`, buildFetchOptions(options, fallbackApiOrigin));
+    if (response.ok) lockedApiOrigin = fallbackApiOrigin;
+  }
   if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || 'request_failed');
   return response.json();
 }
@@ -137,9 +150,9 @@ function renderBoard() {
     const retry = element('button', t('重试'), 'text-button');
     retry.type = 'button';
     retry.addEventListener('click', () => loadBoard(scope));
-    if (externalApiOrigin) {
+    if (primaryApiOrigin) {
       const portal = element('a', t('前往主站榜单'), 'text-button');
-      portal.href = `${externalApiOrigin}/leaderboard`;
+      portal.href = `${primaryApiOrigin}/leaderboard`;
       portal.target = '_blank';
       portal.rel = 'noopener noreferrer';
       status.replaceChildren(

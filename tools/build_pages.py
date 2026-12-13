@@ -53,6 +53,7 @@ def render_pages_html(
     base_path: str,
     site_origin: str,
     api_origin: str,
+    api_fallback: str = "",
 ) -> str:
     """按目标挂载前缀与域名改写静态 HTML 的资源路径、站内 Clean URL 及元信息。"""
     site_url = f"{site_origin}{base_path}/" if site_origin else f"{base_path}/"
@@ -81,6 +82,10 @@ def render_pages_html(
         meta_tags.append(
             f'  <meta name="podhours-api-origin" content="{html.escape(api_origin, quote=True)}">',
         )
+    if api_fallback:
+        meta_tags.append(
+            f'  <meta name="podhours-api-fallback" content="{html.escape(api_fallback, quote=True)}">',
+        )
     injection = "\n".join(meta_tags) + "\n</head>"
     if "</head>" not in rendered:
         raise RuntimeError("index.html 缺少 </head> 结束标签")
@@ -93,6 +98,8 @@ def build_site(
     base_path: str = "",
     site_origin: str = "https://matrtex.github.io",
     api_origin: str = "https://podhours.daipai.dev",
+    api_fallback: str = "https://api.podhours.daipai.dev",
+    cname: str = "",
 ) -> Path:
     """生成可直接由 GitHub Pages 发布的完整静态站点目录。"""
     if not (WEB_ROOT / "index.html").is_file():
@@ -101,6 +108,7 @@ def build_site(
     norm_base = normalize_base_path(base_path)
     norm_site = normalize_origin(site_origin)
     norm_api = normalize_origin(api_origin)
+    norm_fallback = normalize_origin(api_fallback)
 
     if output_dir.exists():
         shutil.rmtree(output_dir)
@@ -114,6 +122,7 @@ def build_site(
         base_path=norm_base,
         site_origin=norm_site,
         api_origin=norm_api,
+        api_fallback=norm_fallback,
     )
 
     (output_dir / "index.html").write_text(rendered_html, encoding="utf-8")
@@ -124,6 +133,8 @@ def build_site(
         (route_dir / "index.html").write_text(rendered_html, encoding="utf-8")
 
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
+    if cname.strip():
+        (output_dir / "CNAME").write_text(f"{cname.strip()}\n", encoding="utf-8")
 
     root_url = f"{norm_site}{norm_base}/" if norm_site else f"{norm_base}/"
     robots = "\n".join([
@@ -158,6 +169,8 @@ def main() -> None:
     parser.add_argument("--base-path", default="", help="站点子路径（如 /PodHours-PodsStats，自定义域名留空）")
     parser.add_argument("--site-origin", default="https://matrtex.github.io", help="静态站点 Origin")
     parser.add_argument("--api-origin", default="https://podhours.daipai.dev", help="排行榜主站 API Origin")
+    parser.add_argument("--api-fallback", default="https://api.podhours.daipai.dev", help="同源 404/405 时自动切换的备用 API Origin")
+    parser.add_argument("--cname", default="", help="可选：写入 Pages 自定义域名 CNAME 文件")
     args = parser.parse_args()
 
     out = build_site(
@@ -165,6 +178,8 @@ def main() -> None:
         base_path=args.base_path,
         site_origin=args.site_origin,
         api_origin=args.api_origin,
+        api_fallback=args.api_fallback,
+        cname=args.cname,
     )
     print(f"[OK] 已生成 GitHub Pages 静态站点 -> {out}")
 

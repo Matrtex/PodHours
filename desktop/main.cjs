@@ -6,7 +6,7 @@ const { generateDesktopInsight, probeDesktopAI } = require('./local-ai.cjs');
 let selectedModelPath = '';
 
 const origin = 'podhours://workspace';
-const rankingOrigin = 'https://podhours.daipai.dev';
+const rankingOrigins = ['https://podhours.daipai.dev', 'https://api.podhours.daipai.dev'];
 const mediaTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -47,18 +47,24 @@ async function rankingResponse(request, route) {
   const body = request.method === 'PUT' ? await request.arrayBuffer() : undefined;
   if (body?.byteLength > 1024) return failure(413, 'invalid_body_length');
 
-  try {
-    const upstream = await net.fetch(new URL(route, rankingOrigin), {
-      method: request.method, headers, body, credentials: 'omit', redirect: 'error',
-      signal: AbortSignal.timeout(12000),
-    });
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-    });
-  } catch {
-    return failure(503, 'ranking_unavailable');
+  for (let i = 0; i < rankingOrigins.length; i += 1) {
+    try {
+      const upstream = await net.fetch(new URL(route, rankingOrigins[i]), {
+        method: request.method, headers, body, credentials: 'omit', redirect: 'error',
+        signal: AbortSignal.timeout(12000),
+      });
+      if ((upstream.status === 404 || upstream.status === 405) && i + 1 < rankingOrigins.length) {
+        continue;
+      }
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    } catch {
+      // 主源不可达或尚未配置路径转发时，继续尝试备用 API 域名。
+    }
   }
+  return failure(503, 'ranking_unavailable');
 }
 
 async function workspaceResponse(request) {

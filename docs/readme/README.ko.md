@@ -28,7 +28,6 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>웹 버전 열기</strong></a> ·
-    <a href="https://matrtex.github.io/PodHours-PodsStats/"><strong>GitHub Pages</strong></a> ·
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>다운로드</strong></a> ·
     <a href="#preview">화면 미리보기</a> ·
     <a href="#getting-started">시작하기</a> ·

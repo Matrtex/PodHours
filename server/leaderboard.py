@@ -47,8 +47,8 @@ def compute_asset_tag():
 
 
 ASSET_TAG = compute_asset_tag()
-# 允许可信静态站点（如 GitHub Pages）只对公开接口与排行榜 API 发起跨源请求。
-DEFAULT_CORS_ORIGINS = {"https://matrtex.github.io", "https://podhours.daipai.dev"}
+# 允许可信静态站点（如 GitHub Pages 与主站/API 分离域名）只对公开接口与排行榜 API 发起跨源请求。
+DEFAULT_CORS_ORIGINS = {"https://matrtex.github.io", "https://podhours.daipai.dev", "https://api.podhours.daipai.dev"}
 ALLOWED_CORS_ORIGINS = DEFAULT_CORS_ORIGINS | {
     origin.strip().rstrip("/")
     for origin in os.environ.get("PODHOURS_CORS_ORIGINS", "").split(",")

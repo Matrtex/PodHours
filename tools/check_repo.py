@@ -109,6 +109,22 @@ def check_pages_export() -> None:
         html_text = (out / "index.html").read_text(encoding="utf-8")
         if 'href="/PodHours-PodsStats/catalog"' not in html_text or 'src="/PodHours-PodsStats/assets/app.js"' not in html_text:
             raise SystemExit("GitHub Pages 导出未正确改写子路径前缀")
+
+    with TemporaryDirectory(prefix="podhours-pages-custom-") as tmp:
+        custom_out = build_pages.build_site(
+            Path(tmp),
+            base_path="",
+            site_origin="https://podhours.daipai.dev",
+            api_origin="https://podhours.daipai.dev",
+            api_fallback="https://api.podhours.daipai.dev",
+        )
+        custom_html = (custom_out / "index.html").read_text(encoding="utf-8")
+        if (
+            'href="/catalog"' not in custom_html
+            or 'src="/assets/app.js"' not in custom_html
+            or 'content="https://api.podhours.daipai.dev"' not in custom_html
+        ):
+            raise SystemExit("GitHub Pages 自定义根域名导出校验失败")
     print("[OK] GitHub Pages 静态导出校验通过")
 
 
