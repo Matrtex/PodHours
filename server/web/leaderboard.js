@@ -1,10 +1,14 @@
 import { find, element } from './elements.js';
 import { inAndroidApp } from './audio-devices.js';
+import { logDiag } from './diagnostics.js';
 import { formatDuration as duration, formatNumber, localeEvent, localizeStatus, t } from './locale.js';
 import { currentViewId, viewEvent } from './navigation.js';
 
 const scopes = { week: '周榜', month: '月榜', year: '年榜' };
 const credentialKey = 'podhours.rank.credential';
+const nicknameKey = 'podhours.rank.nickname';
+const autoSyncKey = 'podhours.rank.autoSync';
+const lastSyncSigKey = 'podhours.rank.lastAutoSyncSig';
 let worker;
 let previewRequest;
 let activeScope = 'month';
@@ -13,6 +17,9 @@ let boardData;
 let insightsCache;
 let insightsRequest;
 let rankingRequest = 0;
+let autoSyncSeq = 0;
+let activeAutoReqId = '';
+let autoSyncController;
 let ranking;
 let rankingBusy = false;
 
@@ -189,6 +196,74 @@ function getCredential() {
   }
 }
 
+function getSavedNickname() {
+  try {
+    return (localStorage.getItem(nicknameKey) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+let hydratingNickname = false;
+async function hydrateNicknameFromEntry() {
+  const credential = getCredential();
+  if (!credential || getSavedNickname() || hydratingNickname) return '';
+  hydratingNickname = true;
+  try {
+    const data = await api(`/api/v2/entry/${activeScope}`, {
+      headers: { Authorization: `Bearer ${credential}` },
+    });
+    const name = (data?.entry?.nickname || '').trim();
+    if (name) {
+      try { localStorage.setItem(nicknameKey, name); } catch {}
+      syncEnrollmentControls();
+    }
+    return name;
+  } catch {
+    return '';
+  } finally {
+    hydratingNickname = false;
+  }
+}
+
+function isAutoSyncEnabled() {
+  try {
+    return localStorage.getItem(autoSyncKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setAutoSyncEnabled(enabled) {
+  try {
+    if (enabled) localStorage.setItem(autoSyncKey, '1');
+    else localStorage.setItem(autoSyncKey, '0');
+  } catch {}
+}
+
+function buildSyncSignature(nickname, results) {
+  if (!nickname || !results) return '';
+  return [
+    nickname,
+    ...Object.keys(scopes).map((k) => `${k}:${results[k]?.period || ''}:${results[k]?.minutes || 0}`),
+  ].join('|');
+}
+
+function syncEnrollmentControls() {
+  const enrolled = Boolean(getCredential());
+  const delBtn = find('ranking-delete');
+  const autoWrap = find('ranking-auto-wrap');
+  const autoCheck = find('ranking-auto-sync');
+  if (delBtn) delBtn.hidden = !enrolled;
+  if (autoWrap) autoWrap.hidden = !enrolled;
+  if (autoCheck) autoCheck.checked = enrolled && isAutoSyncEnabled();
+  const nickInput = find('ranking-nickname');
+  if (enrolled && nickInput && !nickInput.value.trim()) {
+    const saved = getSavedNickname();
+    if (saved) nickInput.value = saved;
+  }
+}
+
 function createCredential() {
   const credential = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('');
   // 先保存凭据再提交，避免提交成功后丢失榜单删除权限。
@@ -200,6 +275,7 @@ async function joinBoard(event) {
   event.preventDefault();
   if (!canPreview() || rankingBusy || !ranking || !find('ranking-consent').checked) return;
   const feedback = find('ranking-feedback');
+  const nickname = find('ranking-nickname').value.trim();
   rankingBusy = true;
   find('ranking-submit').disabled = true;
   find('ranking-delete').disabled = true;
@@ -212,12 +288,18 @@ async function joinBoard(event) {
       localizeStatus(feedback, '浏览器无法保存参榜凭据。请允许本地存储后重试。');
       return;
     }
-    find('ranking-delete').hidden = false;
+    try {
+      localStorage.setItem(nicknameKey, nickname);
+    } catch {}
+    syncEnrollmentControls();
     await api('/api/v2/entry', {
       method: 'PUT',
       headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: find('ranking-nickname').value.trim(), results: ranking }),
+      body: JSON.stringify({ nickname, results: ranking }),
     });
+    try {
+      localStorage.setItem(lastSyncSigKey, buildSyncSignature(nickname, ranking));
+    } catch {}
     localizeStatus(feedback, '已更新公开榜单。');
     find('ranking-consent').checked = false;
     refreshBoard();
@@ -242,6 +324,8 @@ async function joinBoard(event) {
 async function leaveBoard() {
   const credential = getCredential();
   if (!canPreview() || !credential || rankingBusy || !confirm(t('退出排行榜并删除此浏览器提交的公开条目？'))) return;
+  autoSyncController?.abort();
+  activeAutoReqId = '';
   rankingBusy = true;
   find('ranking-delete').disabled = true;
   find('ranking-submit').disabled = true;
@@ -257,8 +341,13 @@ async function leaveBoard() {
     find('ranking-submit').disabled = !ranking || !Object.values(ranking).some(({ minutes }) => minutes > 0);
   }
   localizeStatus(feedback, '已删除周、月、年榜公开条目。');
-  localStorage.removeItem(credentialKey);
-  find('ranking-delete').hidden = true;
+  try {
+    localStorage.removeItem(credentialKey);
+    localStorage.removeItem(nicknameKey);
+    localStorage.removeItem(autoSyncKey);
+    localStorage.removeItem(lastSyncSigKey);
+  } catch {}
+  syncEnrollmentControls();
   find('ranking-consent').checked = false;
   refreshBoard();
 }
@@ -281,26 +370,80 @@ function resetPreview() {
   find('ranking-submit').disabled = true;
 }
 
+async function submitAutoRanking(results, reqId) {
+  if (reqId !== activeAutoReqId || !isAutoSyncEnabled() || document.documentElement.classList.contains('workspace-restricted')) return;
+  const credential = getCredential();
+  const nickname = getSavedNickname() || await hydrateNicknameFromEntry();
+  if (!credential || !nickname || !results || !Object.values(results).some(({ minutes }) => minutes > 0)) return;
+  const sig = buildSyncSignature(nickname, results);
+  try {
+    if (localStorage.getItem(lastSyncSigKey) === sig) return;
+  } catch {}
+  try {
+    await api('/api/v2/entry', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nickname, results }),
+    });
+    try { localStorage.setItem(lastSyncSigKey, sig); } catch {}
+    logDiag('INFO', 'LeaderboardAutoSync', `已自动同步最新公开榜单（昵称：${nickname}）`);
+    const feedback = find('ranking-feedback');
+    if (feedback && isBoardVisible()) localizeStatus(feedback, '已自动更新公开榜单。');
+    refreshBoard();
+  } catch (error) {
+    logDiag('WARN', 'LeaderboardAutoSync', `自动更新公开榜单失败：${error?.message || 'network'}`);
+  }
+}
+
+async function scheduleAutoSync(source) {
+  if (inAndroidApp || !source || !getCredential() || !isAutoSyncEnabled()) return;
+  if (!(getSavedNickname() || await hydrateNicknameFromEntry())) return;
+  if (document.documentElement.classList.contains('workspace-restricted')) return;
+  autoSyncController?.abort();
+  autoSyncController = new AbortController();
+  const reqId = `auto-${++autoSyncSeq}`;
+  activeAutoReqId = reqId;
+  try {
+    const { now, periods } = await api('/api/v2/periods', { signal: autoSyncController.signal });
+    if (worker === source && reqId === activeAutoReqId && isAutoSyncEnabled()) {
+      source.postMessage({ type: 'ranking', requestId: reqId, now, periods });
+    }
+  } catch {
+    // 网络暂时不可用或用户切换数据源时静默忽略，不影响导入报告体验。
+  }
+}
+
 export function setRankingSource(source) {
   if (inAndroidApp) return;
   worker = source;
+  autoSyncController?.abort();
+  activeAutoReqId = '';
   resetPreview();
   find('ranking-form').hidden = !source;
   find('ranking-import-link').hidden = Boolean(source);
+  syncEnrollmentControls();
   if (!source) return;
   source.addEventListener('message', ({ data }) => {
-    if (worker !== source || data.requestId !== rankingRequest || !canPreview()) return;
+    if (worker !== source) return;
+    if (typeof data.requestId === 'string' && data.requestId === activeAutoReqId) {
+      if (data.type === 'ranking') void submitAutoRanking(data.results, data.requestId);
+      return;
+    }
+    if (data.requestId !== rankingRequest || !canPreview()) return;
     if (data.type === 'ranking') showRankingPreview(data.results);
     if (data.type === 'error' && data.operation === 'ranking') rankingPreviewError(data.message);
   });
   void refreshRankingPreview();
+  void scheduleAutoSync(source);
 }
 
 function syncBoard() {
   resetPreview();
+  syncEnrollmentControls();
   if (isBoardVisible()) {
     refreshBoard();
     void refreshRankingPreview();
+    if (getCredential() && !getSavedNickname()) void hydrateNicknameFromEntry();
   } else {
     boardRequest?.abort();
     boardRequest = undefined;
@@ -316,7 +459,18 @@ export function installLeaderboard() {
   }
   find('ranking-form').addEventListener('submit', joinBoard);
   find('ranking-delete').addEventListener('click', leaveBoard);
-  find('ranking-delete').hidden = !getCredential();
+  find('ranking-auto-sync')?.addEventListener('change', (event) => {
+    const enabled = Boolean(event.target.checked);
+    setAutoSyncEnabled(enabled);
+    const feedback = find('ranking-feedback');
+    if (enabled) {
+      localizeStatus(feedback, '已开启自动更新：后续每次导入健康数据将自动更新榜单。');
+      if (worker) void scheduleAutoSync(worker);
+    } else {
+      localizeStatus(feedback, '已关闭自动更新：后续仅在手动点击发布时更新榜单。');
+    }
+  });
+  syncEnrollmentControls();
   window.addEventListener(viewEvent, syncBoard);
   window.addEventListener('podhours:workspace-locked', syncBoard);
   window.addEventListener('podhours:workspace-unlocked', syncBoard);

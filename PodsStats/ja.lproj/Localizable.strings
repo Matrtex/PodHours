@@ -489,3 +489,4 @@
 "PodsStats / PodHours 许可范围" = "PodsStats / PodHours ライセンス範囲";
 "查看完整许可证全文" = "ライセンス全文を表示";
 "本项目原创重构与新增代码基于非商业使用协议（Non-Commercial License）发布（Copyright © 2026 Matrtex），严禁任何形式的商业用途，仅限个人学习、研究与非营利自用。基于 erdong97/podhours-local 持续重构扩展；内置第三方开源组件沿用各自原始许可协议。" = "独自コードと拡張部分は非商用ライセンス（Non-Commercial License, Copyright © 2026 Matrtex）で提供され、いかなる商用利用も厳禁です（個人の学習・研究・非営利利用のみ）。erdong97/podhours-local を基盤とし、同梱のサードパーティ OSS は元のライセンスに従います。";
+"每次自动更新榜单" = "毎回ランキングを自動更新";

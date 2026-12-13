@@ -279,6 +279,11 @@ PodHours 不隶属于 Apple Inc.。AirPods、Apple Watch 等属于 Apple Inc. �
 复制受限，可直接前往 GitHub 查看|Clipboard blocked — view details on GitHub|複製受限，可直接前往 GitHub 檢視|الحافظة مقيدة — اعرض التفاصيل على GitHub
 查看完整发行说明|Full RELEASE_NOTES.md|檢視完整發行說明|ملف RELEASE_NOTES الكامل
 前往 GitHub Releases|Open GitHub Releases|前往 GitHub Releases|فتح إصدارات GitHub
+每次自动更新榜单|Auto-update leaderboard on import|每次自動更新榜單|تحديث لوحة الصدارة تلقائيًا عند كل استيراد
+开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。|When enabled, newly imported Apple Health exports automatically refresh your public rank under your confirmed nickname.|開啟後，每次匯入新的 Apple 健康紀錄將使用目前確認暱稱自動更新名次。|عند التفعيل، سيتم تحديث ترتيبك تلقائيًا باللقب المؤكّد عند كل استيراد جديد لسجلات Apple Health.
+已开启自动更新：后续每次导入健康数据将自动更新榜单。|Auto-update enabled: future health imports will automatically update your ranking.|已開啟自動更新：後續每次匯入健康資料將自動更新榜單。|تم تفعيل التحديث التلقائي: سيتم تحديث ترتيبك تلقائيًا في عمليات الاستيراد القادمة.
+已关闭自动更新：后续仅在手动点击发布时更新榜单。|Auto-update disabled: rankings will only update when you submit manually.|已關閉自動更新：後續僅在手動點擊發布時更新榜單。|تم إيقاف التحديث التلقائي: لن يتم تحديث الترتيب إلا عند الإرسال يدويًا.
+已自动更新公开榜单。|Public leaderboard updated automatically.|已自動更新公開榜單。|تم تحديث لوحة الصدارة العامة تلقائيًا.
 `.trim().split('\n');
 
 export const funMessages = new Map(

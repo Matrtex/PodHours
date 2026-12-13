@@ -795,6 +795,13 @@
             <label class="checkbox-field"><input id="ranking-consent" type="checkbox" required> 我同意公开以上信息</label>
             <button id="ranking-submit" class="button button-primary button-small" type="submit">发布到排行榜</button>
           </form>
+          <div id="ranking-auto-wrap" class="ranking-auto-wrap" hidden>
+            <label class="checkbox-field ranking-auto-label">
+              <input id="ranking-auto-sync" type="checkbox">
+              <span>每次自动更新榜单</span>
+            </label>
+            <p class="ranking-auto-hint muted">开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。</p>
+          </div>
           <button id="ranking-delete" class="button button-secondary button-small" type="button" hidden>退出并删除记录</button>
           <p id="ranking-feedback" class="status-message" role="status"></p>
         </aside>

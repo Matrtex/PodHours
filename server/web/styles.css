@@ -2178,6 +2178,19 @@ input[type="date"], input[type="text"], input[type="search"], select, .select-fi
   font-size: 13px;
 }
 #ranking-delete { margin-block-start: 14px; }
+.ranking-auto-wrap {
+  margin-block-start: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--line-soft);
+}
+.ranking-auto-label { font-weight: 560; cursor: pointer; }
+.ranking-auto-wrap .ranking-auto-hint {
+  margin-block: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
 
 /* （弹窗与详情样式已拆分封装至 /assets/modals-diagnostics.css） */
 

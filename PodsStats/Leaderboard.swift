@@ -202,6 +202,11 @@ enum LeaderboardSync {
 
     static var hasConsent: Bool { UserDefaults.standard.string(forKey: nicknameKey) != nil }
 
+    static func rememberConsent(nickname: String) {
+        guard !nickname.isEmpty, !hasConsent else { return }
+        UserDefaults.standard.set(nickname, forKey: nicknameKey)
+    }
+
     static func publish(_ stats: DeviceStats) {
         guard !manualUpdate, pending == nil, UserDefaults.standard.bool(forKey: enabledKey),
               let nickname = UserDefaults.standard.string(forKey: nicknameKey) else { return }
@@ -405,12 +410,18 @@ struct LeaderboardView: View {
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
             }
             if hasToken {
-                if LeaderboardSync.hasConsent {
-                    Toggle(L10n.text("自动同步"), isOn: Binding(
-                        get: { automaticallySync },
-                        set: { if $0 { confirmSync = true } else { automaticallySync = false } }
-                    ))
-                    .disabled(working)
+                if LeaderboardSync.hasConsent || entry != nil {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle(L10n.text("每次自动更新榜单"), isOn: Binding(
+                            get: { automaticallySync },
+                            set: { if $0 { confirmSync = true } else { automaticallySync = false } }
+                        ))
+                        .disabled(working)
+                        Text(L10n.text("每次完成全部 Apple 健康记录刷新后，自动更新公开榜单。"))
+                            .font(.caption)
+                            .foregroundStyle(ListeningTheme.secondary)
+                    }
+                    .padding(.vertical, 2)
                 }
                 Button(role: .destructive) {
                     confirmLeave = true
@@ -508,8 +519,11 @@ struct LeaderboardView: View {
             let membership = try await LeaderboardAPI.membership(scope, token: token)
             guard membership.period == updatedBoard.period else { throw LeaderboardError.periodChanged }
             entry = membership.entry
-            if let entry, nickname.isEmpty || nickname == UserDefaults.standard.string(forKey: "preferences.nickname") {
-                nickname = entry.nickname
+            if let entry {
+                LeaderboardSync.rememberConsent(nickname: entry.nickname)
+                if nickname.isEmpty || nickname == UserDefaults.standard.string(forKey: "preferences.nickname") {
+                    nickname = entry.nickname
+                }
             }
         }
     }

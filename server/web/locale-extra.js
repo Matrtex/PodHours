@@ -417,7 +417,12 @@ export const extraMessages = {
     "非商业协议全文": "非商用ライセンス全文",
     "PodHours · Non-Commercial Only": "PodHours · 商用利用禁止",
     "项目许可协议（Non-Commercial · 禁止商用）": "プロジェクトライセンス（非商用・営利利用禁止）",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "PodHours / PodsStats の独自コードと拡張部分は非商用ライセンス（Copyright © 2026 Matrtex）に従い、いかなる直接的・間接的商用利用、有償配布、広告・課金、商用 SaaS やプロプライエタリ組み込みも禁止されています（個人の学習・非営利利用のみ）。erdong97/podhours-local を基盤としており、同梱のサードパーティ OSS には各元のライセンスが適用されます。"
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "PodHours / PodsStats の独自コードと拡張部分は非商用ライセンス（Copyright © 2026 Matrtex）に従い、いかなる直接的・間接的商用利用、有償配布、広告・課金、商用 SaaS やプロプライエタリ組み込みも禁止されています（個人の学習・非営利利用のみ）。erdong97/podhours-local を基盤としており、同梱のサードパーティ OSS には各元のライセンスが適用されます。",
+    "每次自动更新榜单": "インポートごとにランキングを自動更新",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "有効にすると、新しい Apple ヘルスケア記録を読み込むたびに確定済みのニックネームで順位が自動更新されます。",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "自動更新をオンにしました：今後のデータ読み込み時にランキングを自動更新します。",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "自動更新をオフにしました：手動で送信した場合のみ更新されます。",
+    "已自动更新公开榜单。": "公開ランキングを自動更新しました。"
   },
   "ko": {
     "休息一分钟": "1분 쉬기",
@@ -837,7 +842,12 @@ export const extraMessages = {
     "非商业协议全文": "비상업적 라이선스 원문",
     "PodHours · Non-Commercial Only": "PodHours · 비상업적 전용",
     "项目许可协议（Non-Commercial · 禁止商用）": "프로젝트 라이선스 (비상업적 · 상업 이용 금지)",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "PodHours / PodsStats의 독창적 재구성 및 확장 코드는 비상업적 라이선스(Copyright © 2026 Matrtex)를 따르며, 유료 배포·광고·인앱결제·상업 SaaS·독점 번들링 등 어떠한 직·간접적 상업 이용도 엄격히 금지됩니다(개인 학습 및 비영리 사용만 허용). erdong97/podhours-local을 기반으로 하며 내장된 서드파티 오픈소스는 각 원래 라이선스를 따릅니다."
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "PodHours / PodsStats의 독창적 재구성 및 확장 코드는 비상업적 라이선스(Copyright © 2026 Matrtex)를 따르며, 유료 배포·광고·인앱결제·상업 SaaS·독점 번들링 등 어떠한 직·간접적 상업 이용도 엄격히 금지됩니다(개인 학습 및 비영리 사용만 허용). erdong97/podhours-local을 기반으로 하며 내장된 서드파티 오픈소스는 각 원래 라이선스를 따릅니다.",
+    "每次自动更新榜单": "데이터를 가져올 때마다 순위 자동 업데이트",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "활성화하면 새 Apple 건강 데이터를 가져올 때마다 확인된 닉네임으로 공개 순위가 자동 갱신됩니다.",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "자동 업데이트가 켜졌습니다. 앞으로 건강 데이터를 가져올 때마다 순위가 자동 갱신됩니다.",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "자동 업데이트가 꺼졌습니다. 이제 직접 게시를 누를 때만 순위가 갱신됩니다.",
+    "已自动更新公开榜单。": "공개 순위가 자동으로 업데이트되었습니다."
   },
   "fr": {
     "休息一分钟": "Pause d’une minute",
@@ -1257,7 +1267,12 @@ export const extraMessages = {
     "非商业协议全文": "Texte intégral de la licence",
     "PodHours · Non-Commercial Only": "PodHours · Usage non commercial",
     "项目许可协议（Non-Commercial · 禁止商用）": "Licence du projet (Usage non commercial uniquement)",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Les contributions originales et extensions de PodHours / PodsStats sont soumises à une licence strictement non commerciale (Copyright © 2026 Matrtex) interdisant tout usage commercial direct ou indirect, vente, publicité, SaaS commercial ou intégration propriétaire (usage personnel et recherche uniquement). Basé sur erdong97/podhours-local ; les composants tiers conservent leurs licences respectives."
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Les contributions originales et extensions de PodHours / PodsStats sont soumises à une licence strictement non commerciale (Copyright © 2026 Matrtex) interdisant tout usage commercial direct ou indirect, vente, publicité, SaaS commercial ou intégration propriétaire (usage personnel et recherche uniquement). Basé sur erdong97/podhours-local ; les composants tiers conservent leurs licences respectives.",
+    "每次自动更新榜单": "Mettre à jour automatiquement le classement",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "Une fois activé, chaque nouvel import Apple Santé mettra automatiquement à jour votre classement avec le pseudo confirmé.",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "Mise à jour automatique activée : les prochains imports actualiseront votre classement.",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "Mise à jour automatique désactivée : le classement ne sera mis à jour que manuellement.",
+    "已自动更新公开榜单。": "Le classement public a été mis à jour automatiquement."
   },
   "de": {
     "休息一分钟": "Eine Minute Pause",
@@ -1677,7 +1692,12 @@ export const extraMessages = {
     "非商业协议全文": "Vollständige Lizenzbedingungen",
     "PodHours · Non-Commercial Only": "PodHours · Nicht-kommerziell",
     "项目许可协议（Non-Commercial · 禁止商用）": "Projektlizenz (Nicht-kommerziell · Keine gewerbliche Nutzung)",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Eigene Beiträge und Erweiterungen von PodHours / PodsStats unterliegen einer rein nicht-kommerziellen Lizenz (Copyright © 2026 Matrtex). Jegliche direkte oder indirekte kommerzielle Nutzung, kostenpflichtige Weitergabe, Werbung, kommerzielles SaaS oder proprietäre Bündelung ist streng untersagt (nur für persönliche Zwecke und Forschung). Auf Basis von erdong97/podhours-local; Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen."
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Eigene Beiträge und Erweiterungen von PodHours / PodsStats unterliegen einer rein nicht-kommerziellen Lizenz (Copyright © 2026 Matrtex). Jegliche direkte oder indirekte kommerzielle Nutzung, kostenpflichtige Weitergabe, Werbung, kommerzielles SaaS oder proprietäre Bündelung ist streng untersagt (nur für persönliche Zwecke und Forschung). Auf Basis von erdong97/podhours-local; Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.",
+    "每次自动更新榜单": "Rangliste bei jedem Import automatisch aktualisieren",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "Bei Aktivierung wird Ihr öffentlicher Rang bei jedem neuen Apple-Health-Import automatisch unter dem bestätigten Spitznamen aktualisiert.",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "Automatische Aktualisierung aktiv: künftige Health-Importe aktualisieren Ihren Rang.",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "Automatische Aktualisierung deaktiviert: Aktualisierung erfolgt nur noch manuell.",
+    "已自动更新公开榜单。": "Die öffentliche Rangliste wurde automatisch aktualisiert."
   },
   "es": {
     "休息一分钟": "Descansar un minuto",
@@ -2097,7 +2117,12 @@ export const extraMessages = {
     "非商业协议全文": "Licencia completa",
     "PodHours · Non-Commercial Only": "PodHours · Uso no comercial",
     "项目许可协议（Non-Commercial · 禁止商用）": "Licencia del proyecto (Uso no comercial estrictamente)",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Las contribuciones originales y extensiones de PodHours / PodsStats se rigen por una licencia estrictamente no comercial (Copyright © 2026 Matrtex): queda prohibido todo uso comercial directo o indirecto, venta, publicidad, SaaS comercial o empaquetado propietario (solo uso personal y estudio). Basado en erdong97/podhours-local; los paquetes de terceros conservan sus licencias."
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Las contribuciones originales y extensiones de PodHours / PodsStats se rigen por una licencia estrictamente no comercial (Copyright © 2026 Matrtex): queda prohibido todo uso comercial directo o indirecto, venta, publicidad, SaaS comercial o empaquetado propietario (solo uso personal y estudio). Basado en erdong97/podhours-local; los paquetes de terceros conservan sus licencias.",
+    "每次自动更新榜单": "Actualizar clasificación automáticamente al importar",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "Si se activa, cada nueva importación de Salud de Apple actualizará automáticamente tu posición con el apodo confirmado.",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "Actualización automática activada: las próximas importaciones actualizarán tu clasificación.",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "Actualización automática desactivada: solo se actualizará al enviar manualmente.",
+    "已自动更新公开榜单。": "La clasificación pública se ha actualizado automáticamente."
   },
   "pt-BR": {
     "休息一分钟": "Pausa de um minuto",
@@ -2517,7 +2542,12 @@ export const extraMessages = {
     "非商业协议全文": "Licença completa",
     "PodHours · Non-Commercial Only": "PodHours · Não comercial",
     "项目许可协议（Non-Commercial · 禁止商用）": "Licença do projeto (Uso não comercial estrito)",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "As contribuições originais e extensões do PodHours / PodsStats seguem uma licença estritamente não comercial (Copyright © 2026 Matrtex), proibindo qualquer uso comercial direto ou indireto, venda, anúncios, SaaS comercial ou empacotamento proprietário (apenas uso pessoal e pesquisa). Baseado em erdong97/podhours-local; bibliotecas de terceiros mantêm suas licenças."
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "As contribuições originais e extensões do PodHours / PodsStats seguem uma licença estritamente não comercial (Copyright © 2026 Matrtex), proibindo qualquer uso comercial direto ou indireto, venda, anúncios, SaaS comercial ou empacotamento proprietário (apenas uso pessoal e pesquisa). Baseado em erdong97/podhours-local; bibliotecas de terceiros mantêm suas licenças.",
+    "每次自动更新榜单": "Atualizar ranking automaticamente ao importar",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "Quando ativado, cada nova importação do Apple Saúde atualizará automaticamente sua posição com o apelido confirmado.",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "Atualização automática ativada: futuras importações atualizarão sua classificação.",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "Atualização automática desativada: o ranking só será atualizado ao enviar manualmente.",
+    "已自动更新公开榜单。": "O ranking público foi atualizado automaticamente."
   },
   "ru": {
     "休息一分钟": "Минутный перерыв",
@@ -2937,6 +2967,11 @@ export const extraMessages = {
     "非商业协议全文": "Текст лицензии",
     "PodHours · Non-Commercial Only": "PodHours · Некоммерческая",
     "项目许可协议（Non-Commercial · 禁止商用）": "Лицензия проекта (Только некоммерческое использование)",
-    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Оригинальные наработки и расширения PodHours / PodsStats распространяются по строго некоммерческой лицензии (Copyright © 2026 Matrtex): запрещено любое прямое или косвенное коммерческое использование, продажа, реклама, коммерческий SaaS и проприетарное встраивание (только личное изучение и некоммерческое использование). На базе erdong97/podhours-local; сторонние компоненты сохраняют свои лицензии."
+    "PodHours / PodsStats 原创重构及扩展部分受非商业使用协议约束（Copyright © 2026 Matrtex），严禁任何形式的直接或间接商业用途、收费分发、广告变现、商业 SaaS 服务或闭源整合，仅限个人学习、研究与非营利自用。本项目基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。": "Оригинальные наработки и расширения PodHours / PodsStats распространяются по строго некоммерческой лицензии (Copyright © 2026 Matrtex): запрещено любое прямое или косвенное коммерческое использование, продажа, реклама, коммерческий SaaS и проприетарное встраивание (только личное изучение и некоммерческое использование). На базе erdong97/podhours-local; сторонние компоненты сохраняют свои лицензии.",
+    "每次自动更新榜单": "Автоматически обновлять рейтинг при импорте",
+    "开启后，每次导入新的 Apple 健康记录将使用当前确认昵称自动更新名次。": "Если включено, каждый новый импорт данных Apple Здоровья будет автоматически обновлять ваше место в рейтинге с подтверждённым псевдонимом.",
+    "已开启自动更新：后续每次导入健康数据将自动更新榜单。": "Автообновление включено: последующие импорты будут автоматически обновлять ваш рейтинг.",
+    "已关闭自动更新：后续仅在手动点击发布时更新榜单。": "Автообновление отключено: рейтинг будет обновляться только при ручной отправке.",
+    "已自动更新公开榜单。": "Публичный рейтинг автоматически обновлён."
   }
 };
