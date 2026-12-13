@@ -115,32 +115,22 @@ jobs:
           assert old_dep in proj_txt, "Expected PodsStatsWatch embed block not found in project.yml"
           proj.write_text(proj_txt.replace(old_dep, "", 1), encoding="utf-8")
 
-          # 2. Extend podsstats:// deep links locally for deterministic tab switching
+          # 2. Allow deterministic initial tab selection via defaults without triggering system Open URL confirmation dialogs
           cv = Path("PodsStats/ContentView.swift")
           cv_txt = cv.read_text(encoding="utf-8")
-          old_url = "\n".join([
-              "            .onOpenURL { url in",
-              "                if url == ListeningLink.today {",
-              "                    Task { await openDailySummary() }",
-              "                }",
-              "            }",
+          old_tab = "    @State private var tab: ListeningTab = .today"
+          new_tab = "\n".join([
+              "    @State private var tab: ListeningTab = {",
+              '        switch UserDefaults.standard.string(forKey: "capture.initialTab") {',
+              '        case "stats", "reports": return .reports',
+              '        case "devices": return .devices',
+              '        case "profile", "settings": return .profile',
+              "        default: return .today",
+              "        }",
+              "    }()",
           ])
-          new_url = "\n".join([
-              "            .onOpenURL { url in",
-              "                if url == ListeningLink.today {",
-              "                    Task { await openDailySummary() }",
-              '                } else if url.scheme == "podsstats" {',
-              "                    switch url.host {",
-              '                    case "stats", "reports": tab = .reports',
-              '                    case "devices": tab = .devices',
-              '                    case "profile", "settings": tab = .profile',
-              "                    default: break",
-              "                    }",
-              "                }",
-              "            }",
-          ])
-          assert old_url in cv_txt, "Expected onOpenURL block not found in ContentView.swift"
-          cv.write_text(cv_txt.replace(old_url, new_url, 1), encoding="utf-8")
+          assert old_tab in cv_txt, "Expected tab declaration not found in ContentView.swift"
+          cv.write_text(cv_txt.replace(old_tab, new_tab, 1), encoding="utf-8")
 
           # 3. Allow HealthKitReader on iOS Simulator to read seeded Latest.json cleanly
           hk = Path("PodsStats/HealthKitReader.swift")
@@ -176,7 +166,24 @@ jobs:
           ])
           assert old_cal in stv_txt, "Expected monthsPerRow expression not found in StatsTabView.swift"
           stv.write_text(stv_txt.replace(old_cal, new_cal, 1), encoding="utf-8")
-          print("Applied runner-local project, deep-link, HealthKit seed & Debug type-check patches.")
+
+          # 5. Bypass Keychain entitlement failure on unsigned Simulator builds when AppLock is disabled
+          lock = Path("Shared/AppLock.swift")
+          lock_txt = lock.read_text(encoding="utf-8")
+          old_lock = "    func read() {\n        guard !ready else { return }"
+          new_lock = "\n".join([
+              "    func read() {",
+              "        guard !ready else { return }",
+              "        #if targetEnvironment(simulator)",
+              "        if !UserDefaults.standard.bool(forKey: Self.key) {",
+              "            ready = true",
+              "            return",
+              "        }",
+              "        #endif",
+          ])
+          assert old_lock in lock_txt, "Expected read() guard not found in AppLock.swift"
+          lock.write_text(lock_txt.replace(old_lock, new_lock, 1), encoding="utf-8")
+          print("Applied runner-local project, initial-tab, HealthKit seed, Debug type-check & AppLock patches.")
           PY
 
       - name: Generate Xcode project
@@ -327,12 +334,9 @@ jobs:
             xcrun simctl terminate "$UDID" "$BUNDLE" || true
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.language -string "$lang"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.theme -string "$theme"
+            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
             SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$UDID" "$BUNDLE"
-            sleep 4
-            if [[ "$route" != "today" ]]; then
-              xcrun simctl openurl "$UDID" "podsstats://$route"
-              sleep 3
-            fi
+            sleep 6
             xcrun simctl io "$UDID" screenshot "ios-screenshots/$filename"
             echo "Captured ios-screenshots/$filename"
           }
