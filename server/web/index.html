@@ -153,24 +153,28 @@
               <span>原始健康数据仅在当前浏览器内处理</span>
             </p>
           </div>
-          <div id="drop-zone" class="drop-zone glass-panel">
-            <div class="file-control">
-              <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" aria-describedby="file-hint">
-              <label for="health-file" class="file-picker">
-                <span class="file-symbol" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7-5-5-5 5m5-5v12"/>
-                  </svg>
-                </span>
-                <span class="file-picker-label">
-                  <strong>选择健康文件</strong>
-                  <small id="file-hint">也可以把 ZIP 或 XML 拖到这里</small>
-                </span>
-                <span class="file-arrow-pill" aria-hidden="true">
-                  <svg class="file-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-                </span>
-              </label>
-            </div>
+          <div class="import-hero-stage" aria-hidden="true"></div>
+        </div>
+
+        <div id="drop-zone" class="drop-zone glass-panel import-upload-card">
+          <div class="file-control">
+            <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" aria-describedby="file-hint">
+            <label for="health-file" class="file-picker">
+              <span class="file-symbol" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7-5-5-5 5m5-5v12"/>
+                </svg>
+              </span>
+              <span class="file-picker-label">
+                <strong>选择健康文件</strong>
+                <small id="file-hint">也可以把 ZIP 或 XML 拖到这里</small>
+              </span>
+              <span class="file-arrow-pill" aria-hidden="true">
+                <svg class="file-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </span>
+            </label>
+          </div>
+          <div class="upload-card-side">
             <progress id="import-progress" aria-label="健康数据导入进度" max="100" hidden></progress>
             <div class="import-status-row">
               <p id="import-status" class="status-message" role="status"></p>
@@ -834,6 +838,42 @@
     </div>
   </dialog>
 
+  <dialog id="licenses-dialog" class="poster-dialog device-dialog diag-dialog" aria-labelledby="licenses-title">
+    <header>
+      <h2 id="licenses-title">开源许可与免责声明</h2>
+      <form method="dialog"><button type="submit" class="button button-quiet" aria-label="关闭许可声明">×</button></form>
+    </header>
+    <div class="diag-body licenses-body">
+      <section class="license-card">
+        <h3>项目许可协议（MIT License）</h3>
+        <p class="muted">PodHours / PodsStats 原创重构及扩展部分依据 MIT License 开源（Copyright © 2026 Matrtex），并基于 erdong97/podhours-local 持续重构；内置或打包的第三方开源组件保留其原始版权与许可条款。</p>
+      </section>
+      <section class="license-card">
+        <h3>第三方开源组件许可</h3>
+        <ul class="license-list">
+          <li><strong>@zip.js/zip.js (2.25.1)</strong><span>BSD 3-Clause</span></li>
+          <li><strong>saxes (6.0.0) &amp; Lucide icons</strong><span>ISC License</span></li>
+          <li><strong>xmlchars (2.2.0)</strong><span>MIT License</span></li>
+          <li><strong>ZIPFoundation &amp; llama.cpp</strong><span>MIT License</span></li>
+          <li><strong>Electron &amp; electron-builder</strong><span>MIT License</span></li>
+          <li><strong>AndroidX &amp; Google Play Services</strong><span>Apache 2.0</span></li>
+        </ul>
+      </section>
+      <section class="license-card">
+        <h3>设备商标与实物图来源说明</h3>
+        <p class="muted">设备目录收录 1,777 款产品与 53 张透明参考图。所有第三方音频品牌、系列与型号名称及注册商标均归原厂商所有，仅用于本地兼容识别，不代表官方合作或联名。具体参数与外观请以原厂商官方页面为准。</p>
+      </section>
+      <section class="license-card">
+        <h3>隐私边界与非医疗声明</h3>
+        <p class="muted">原始健康导入包与本机蓝牙检测仅在当前浏览器/设备本地处理，绝不上传服务器；WHO 暴露预算、高频听力极限扫频及 360° 空间声场测验仅供参考，不构成医疗诊断或临床建议。</p>
+      </section>
+      <div class="diag-actions">
+        <a class="button button-secondary button-small" href="https://github.com/Matrtex/PodHours/blob/main/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener noreferrer">查看完整许可证全文</a>
+        <a class="button button-primary button-small" href="https://github.com/Matrtex/PodHours/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 协议原文</a>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="container site-footer">
     <div class="glass-panel footer-shell">
       <div class="footer-grid">
@@ -862,12 +902,13 @@
             <li><a href="https://github.com/Matrtex/PodHours">GitHub 源码</a></li>
             <li><a href="https://github.com/Matrtex/PodHours/issues">问题反馈</a></li>
             <li><button id="open-diagnostics" type="button" class="text-button footer-diag-btn">诊断日志</button></li>
+            <li><button id="open-licenses" type="button" class="text-button footer-diag-btn">许可与声明</button></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>本地分析 Apple 健康耳机记录 · 覆盖 1,776 款音频设备 · 支持 11 种语言</span>
-        <span>PodHours · Open Source</span>
+        <span>本地分析 Apple 健康耳机记录 · 覆盖 1,777 款音频设备 · 支持 11 种语言</span>
+        <span>PodHours · Open Source (MIT)</span>
       </div>
     </div>
   </footer>

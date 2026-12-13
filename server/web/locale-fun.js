@@ -194,6 +194,11 @@ LocalStorage 占用|LocalStorage usage|LocalStorage 佔用|استخدام LocalS
 复制受限，请直接导出 .log|Clipboard blocked — export .log instead|複製受限，請直接匯出 .log|الحافظة محظورة — صدّر ملف .log
 导出 .log|Export .log|匯出 .log|تصدير .log
 清空日志|Clear logs|清空日誌|مسح السجل
+许可与声明|Licenses & Notices|許可與聲明|التراخيص والإشعارات
+开源许可与免责声明|Open-Source Licenses & Disclaimers|開源許可與免責聲明|التراخيص وإخلاء المسؤولية
+关闭许可声明|Close licenses|關閉許可聲明|إغلاق التراخيص
+查看完整许可证全文|View full license notices|檢視完整許可證全文|عرض نص التراخيص الكامل
+MIT 协议原文|MIT License|MIT 協議原文|نص رخصة MIT
 `.trim().split('\n');
 
 export const funMessages = new Map(

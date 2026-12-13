@@ -68,7 +68,7 @@
 
 - **报告与健康关联**。在 iPhone 或 iPad 的「今天」「统计」「设备」提供 LED 点阵时钟、24 小时点阵雷达、外发光趋势曲线、星尘粒子设备舞台与多风格海报导出；支持年度报告、个人纪录与健康关联（对照步数、睡眠、运动和心率），还可通过本地系统智能或导入 Qwen 权重生成本机解读，并集成「极简省电模式」与运行时诊断日志中心。
 - **网页工作台与互动实验室**。网页端免导入即可体验 180 天「示例报告」，提供聆听时光机、12 枚成就勋章、双耳机 PK 对决台、WHO 声暴露预算，以及听音实验室（高频极限扫频、360° 空间声场盲测与 Web Audio 冬日音景混音台）。
-- **设备目录与本机智能抠图**。覆盖 19 类、1,776 款音频设备，内置 53 张高清透明实物图、110 款精选官方详尽描述与声学参数（含 28 条品牌系列规格），支持浏览器「我的耳机柜」与 iOS 端基于 Vision 的本机智能抠图裁剪编辑器。
+- **设备目录与本机智能抠图**。覆盖 19 类、1,777 款音频设备，内置 53 张高清透明实物图、110 款精选官方详尽描述与声学参数（含 39 条品牌系列规格），支持浏览器「我的耳机柜」与 iOS 端基于 Vision 的本机智能抠图裁剪编辑器。
 - **提醒与备份**。在「个人」设定每日总结时间，或选取 iCloud 云盘文件夹，自动备份外观、目标和设备整理设置。
 - **公开榜单**。网页、Windows、Linux 和 iPhone / iPad 可查看周榜、月榜和年榜。参榜需单独确认，仅公开昵称和各期实测分钟数。
 - **Mac 与 Vision Pro**。从工具栏进入设备、设置与导入。visionOS 由源码构建，Release 提供两种架构的 Mac 安装包。
@@ -112,7 +112,7 @@ open PodsStats.xcodeproj
 
 ## 致谢与协议
 
-本项目基于 [erdong97/podhours-local](https://github.com/erdong97/podhours-local) 持续重构扩展。项目内原创修改部分按 [MIT 许可证](LICENSE) 开源；网页第三方依赖声明见 [NOTICE](server/web/vendor/NOTICE)。
+本项目基于 [erdong97/podhours-local](https://github.com/erdong97/podhours-local) 持续重构扩展。项目内原创修改部分按 [MIT 许可证](LICENSE) 开源；全端第三方开源组件协议（含 `ZIPFoundation`、`llama.cpp`、`@zip.js/zip.js`、`saxes`、`xmlchars`、`Lucide icons`、`Electron`、`AndroidX`）、设备商标与参考图归属及非医疗免责声明见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) 与 [NOTICE](server/web/vendor/NOTICE)。
 
 ## Star 趋势
 

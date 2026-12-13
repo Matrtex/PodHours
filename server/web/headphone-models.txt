@@ -196,6 +196,7 @@ Beats|speaker|Beats Pill (2024)
 JBL|speaker|JBL Go 3/JBL Go 4/JBL Clip 4/JBL Clip 5/JBL Grip/JBL Flip 5/JBL Flip 6/JBL Flip 7/JBL Charge 5/JBL Charge 6/JBL Pulse 5/JBL Xtreme 3/JBL Xtreme 4/JBL Boombox 3/JBL Boombox 4
 Soundcore|speaker|Soundcore Motion 300/Soundcore Motion X500/Soundcore Motion X600/Soundcore Motion Boom/Soundcore Motion Boom Plus/Soundcore Boom 2/Soundcore Boom 2 Plus
 Sonos|speaker|Sonos Roam 2/Sonos Move 2/Sonos Play/Sonos Era 100/Sonos Era 100 SL/Sonos Era 300/Sonos Five
+Sonos|overEar|Sonos Ace
 Bose|speaker|Bose SoundLink Flex (2nd Gen)/Bose SoundLink Plus/Bose SoundLink Revolve+ II/Bose SoundLink Max
 Sony|speaker|Sony ULT FIELD 1/Sony ULT FIELD 3/Sony ULT FIELD 5/Sony ULT FIELD 7/Sony ULT TOWER 9/Sony SRS-XB100
 Marshall|speaker|Marshall Emberton II/Marshall Emberton III/Marshall Willen II/Marshall Middleton/Marshall Kilburn II/Marshall Stanmore III

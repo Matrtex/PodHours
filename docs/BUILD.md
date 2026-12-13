@@ -16,7 +16,7 @@ python tools/check_repo.py
 1. 检查 `project.yml`（全部 Apple 目标）、`desktop/package.json`、`desktop/package-lock.json`、`android/build.gradle` 和网页页脚的版本号。
 2. 用 `node --check` 扫描 `server/web/*.js` 与 `desktop/main.cjs` 有没有语法错误；
 3. 检查 `server/leaderboard.py` Python 语法；
-4. 核对 1,776 款设备清单、`device-photos.json`、`device-specs.json` 与实拍文件有没有缺失或命名不合法；
+4. 核对 1,777 款设备清单、`device-photos.json`、`device-specs.json` 与实拍文件有没有缺失或命名不合法；
 5. 检查 iOS `.lproj/Localizable.strings` 文件格式。
 
 发布新版本时，可带上期望版本号：
@@ -84,10 +84,10 @@ gradle :assembleDebug :wear:assembleDebug
 ## 三、设备目录和照片扩展
 
 网页端和所有客户端共用同一份设备库清单：
-- 型号主表：[server/web/headphone-models.txt](../server/web/headphone-models.txt)（覆盖 19 个分类、1,776 款音频设备）
+- 型号主表：[server/web/headphone-models.txt](../server/web/headphone-models.txt)（覆盖 19 个分类、1,777 款音频设备）
 - 别名字典：[server/web/headphone-aliases.txt](../server/web/headphone-aliases.txt)
-- 照片索引：[server/web/device-photos.json](../server/web/device-photos.json)（144 组精准型号照片关联）与透明实物图目录 [server/web/device-photos/](../server/web/device-photos/)（53 张 512×512 透明 WebP 产品图）
-- 随包分发的设备参数：[server/web/device-specs.json](../server/web/device-specs.json)（收录 110 款精选官方详尽描述及声学参数、28 组品牌系列前缀规格与 45 组品牌分类兜底图）
+- 照片索引：[server/web/device-photos.json](../server/web/device-photos.json)（148 组精准型号照片关联）与透明实物图目录 [server/web/device-photos/](../server/web/device-photos/)（53 张 512×512 透明 WebP 产品图）
+- 随包分发的设备参数：[server/web/device-specs.json](../server/web/device-specs.json)（收录 110 款精选官方详尽描述及声学参数、39 组品牌系列前缀规格与 45 组品牌分类兜底图）
 
 加新设备或图之后，一定跑一遍 `python tools/check_repo.py` 确认格式、文件命名和 URL 全部合法。
 

@@ -46,6 +46,18 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
+---
+
+Additional Cross-Platform Licenses & Brand Notices
+See THIRD_PARTY_LICENSES.md in the repository root for complete license texts
+and disclosures covering:
+- ZIPFoundation (MIT License)
+- llama.cpp (MIT License, OfflineModel/llama.cpp-LICENSE.txt)
+- Electron & electron-builder (MIT License)
+- AndroidX & Google Play Services Wearable (Apache-2.0)
+- Audio brand trademarks, device catalog illustrations, and non-medical
+  listening-test disclaimers.
+
 xmlchars 2.2.0
 MIT License
 
@@ -85,3 +97,15 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+Additional Cross-Platform Licenses & Brand Notices
+See THIRD_PARTY_LICENSES.md in the repository root for complete license texts
+and disclosures covering:
+- ZIPFoundation (MIT License)
+- llama.cpp (MIT License, OfflineModel/llama.cpp-LICENSE.txt)
+- Electron & electron-builder (MIT License)
+- AndroidX & Google Play Services Wearable (Apache-2.0)
+- Audio brand trademarks, device catalog illustrations, and non-medical
+  listening-test disclaimers.

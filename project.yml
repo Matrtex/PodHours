@@ -62,6 +62,7 @@ targets:
         NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         NSMotionUsageDescription: "用于随设备倾斜移动雪景中的雪球，以及在你启动检测时读取兼容耳机的头部动作。"
         NSBluetoothAlwaysUsageDescription: "用于在您打开设备页或检测耳机时读取支持标准蓝牙电池协议的耳机实时电量，不会在后台扫描或上传位置。"
+        ITSAppUsesNonExemptEncryption: NO
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -115,11 +116,14 @@ targets:
       - path: Shared/ListeningSnapshot.swift
       - path: Shared/ListeningWidgetPresentation.swift
       - path: Shared/ListeningActivityAttributes.swift
+      - path: PodsStats/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: PodsStatsWidgets/Info.plist
       properties:
         CFBundleShortVersionString: "3.0.0"
         CFBundleVersion: "16"
+        ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -141,6 +145,8 @@ targets:
       - *localizedUI
       - path: Shared
         excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift]
+      - path: PodsStats/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - target: PodsStatsWatchWidgets
         embed: true
@@ -150,6 +156,7 @@ targets:
         CFBundleDisplayName: PodsStats
         CFBundleShortVersionString: "3.0.0"
         CFBundleVersion: "16"
+        ITSAppUsesNonExemptEncryption: NO
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
     entitlements:
@@ -170,11 +177,14 @@ targets:
       - *localizedUI
       - path: Shared/ListeningSnapshot.swift
       - path: Shared/ListeningWidgetPresentation.swift
+      - path: PodsStats/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: PodsStatsWatchWidgets/Info.plist
       properties:
         CFBundleShortVersionString: "3.0.0"
         CFBundleVersion: "16"
+        ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -220,6 +230,8 @@ targets:
       - *deviceSpecManifest
       - *devicePhotoFolder
       - *localizedUI
+      - path: PodsStats/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies: &desktopDependencies
       - package: ZIPFoundation
       - sdk: FoundationModels.framework
@@ -236,6 +248,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_CFBundleIconFile: PodsStats.icns
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         MARKETING_VERSION: "3.0.0"
         CURRENT_PROJECT_VERSION: "16"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
@@ -292,6 +306,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         MARKETING_VERSION: "3.0.0"
         CURRENT_PROJECT_VERSION: "16"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision

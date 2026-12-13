@@ -2248,27 +2248,6 @@
         "weight_en": "228.8 × 98.5 × 94 mm · ~0.96 kg"
       }
     },
-    "Shure SE846 (Gen 2)": {
-      "official": true,
-      "release": "2022-09",
-      "url": "https://www.shure.com/",
-      "zh": "舒尔四动铁经典监听旗舰第二代（SE846 Gen 2），利用独创低通滤波器打造如同独立低音炮的真实深潜低频，出厂自带平衡、暖声、通透及延伸 4 枚可换金属声学导管（最高隔噪 -37 dB）。",
-      "en": "Shure's quad high-definition Balanced Armature flagship (Gen 2) featuring a true subwoofer low-pass filter, -37 dB sound isolation, and 4 interchangeable metal nozzle inserts (Extended, Balanced, Warm, Bright).",
-      "specs": {
-        "driver": "4 动铁单元 + 真实物理低通声学滤波器（9 Ω · 114 dB）",
-        "driver_en": "Quad Balanced Armature + physical low-pass filter (9 Ω · 114 dB)",
-        "anc": "Sound Isolating™ 专业隔音高达 37 dB · 4 组可换声学导管",
-        "anc_en": "Sound Isolating™ up to -37 dB · 4 swappable tuning nozzles",
-        "connectivity": "MMCX 可换线接口 · 标配 3.5 mm 线（兼容蓝牙无线套件）",
-        "connectivity_en": "Detachable MMCX · 3.5 mm cable (Bluetooth adapter ready)",
-        "battery": "无源监听级入耳耳塞（适配舞台及随身高灵敏度直推）",
-        "battery_en": "Passive wired IEM (ultra-easy 9 Ω load)",
-        "protection": "耐磨透明/金属质感工程腔体 · 丰富的隔音耳塞套组",
-        "protection_en": "Durable translucent housing · Rich foam/silicone tip kit",
-        "weight": "人体工学绕耳防脱落专业设计",
-        "weight_en": "Ergonomic over-ear lock-in monitor fit"
-      }
-    },
     "FiiO K11": {
       "official": true,
       "release": "2023-09",
@@ -2309,6 +2288,27 @@
         "protection_en": "IP54 dust & water resistance",
         "weight": "紧凑入耳佩戴 · 多款炫彩配色",
         "weight_en": "Compact ergonomic fit"
+      }
+    },
+    "Shure SE846 Gen 2": {
+      "official": true,
+      "release": "2022-09",
+      "url": "https://www.shure.com/",
+      "zh": "舒尔四动铁经典监听旗舰第二代（SE846 Gen 2），利用独创低通滤波器打造如同独立低音炮的真实深潜低频，出厂自带平衡、暖声、通透及延伸 4 枚可换金属声学导管（最高隔噪 -37 dB）。",
+      "en": "Shure's quad high-definition Balanced Armature flagship (Gen 2) featuring a true subwoofer low-pass filter, -37 dB sound isolation, and 4 interchangeable metal nozzle inserts (Extended, Balanced, Warm, Bright).",
+      "specs": {
+        "driver": "4 动铁单元 + 真实物理低通声学滤波器（9 Ω · 114 dB）",
+        "driver_en": "Quad Balanced Armature + physical low-pass filter (9 Ω · 114 dB)",
+        "anc": "Sound Isolating™ 专业隔音高达 37 dB · 4 组可换声学导管",
+        "anc_en": "Sound Isolating™ up to -37 dB · 4 swappable tuning nozzles",
+        "connectivity": "MMCX 可换线接口 · 标配 3.5 mm 线（兼容蓝牙无线套件）",
+        "connectivity_en": "Detachable MMCX · 3.5 mm cable (Bluetooth adapter ready)",
+        "battery": "无源监听级入耳耳塞（适配舞台及随身高灵敏度直推）",
+        "battery_en": "Passive wired IEM (ultra-easy 9 Ω load)",
+        "protection": "耐磨透明/金属质感工程腔体 · 丰富的隔音耳塞套组",
+        "protection_en": "Durable translucent housing · Rich foam/silicone tip kit",
+        "weight": "人体工学绕耳防脱落专业设计",
+        "weight_en": "Ergonomic over-ear lock-in monitor fit"
       }
     }
   },
@@ -2927,6 +2927,248 @@
         "protection_en": "Spring-steel headband + fully replaceable wear parts",
         "weight": "约 270–370 g · 银灰经典天鹅绒包耳",
         "weight_en": "Approx. 270–370 g · Signature grey velour pads"
+      }
+    },
+    {
+      "prefix": "AirPods 5",
+      "official": true,
+      "release": "2026",
+      "url": "https://www.apple.com/airpods/",
+      "zh": "Apple 2026 年新一代半入耳无线耳机，搭载 H2 芯片并将开放式主动降噪较前代最高提升 50%，升级 IP57 防尘抗水与支持查找的无线充电盒，支持耳机柄滑触调音及实时翻译。",
+      "en": "Apple's 2026 open-fit AirPods powered by the H2 chip with enhanced open-ear ANC, IP57 resistance, stem volume touch control, and Apple Intelligence Live Translation.",
+      "specs": {
+        "driver": "Apple H2 芯片 · 定制高振幅声学动圈",
+        "driver_en": "Apple H2 chip · Custom high-excursion acoustic driver",
+        "anc": "半入耳主动降噪 + 自适应音频 + 对话感知",
+        "anc_en": "Open-fit ANC + Adaptive Audio + Conversation Awareness",
+        "connectivity": "蓝牙 5.3 · 个性化空间音频 · Apple 查找网络",
+        "connectivity_en": "Bluetooth 5.3 · Personalized Spatial Audio · Find My",
+        "battery": "单次约 4–5 小时 · 配盒总计 20–22 小时",
+        "battery_en": "4–5 hrs buds · 20–22 hrs total with USB-C case",
+        "protection": "IP57 防尘抗汗抗水",
+        "protection_en": "IP57 dust & water resistance",
+        "weight": "轻巧贴合无硅胶塞设计",
+        "weight_en": "Tip-free ergonomic open fit"
+      }
+    },
+    {
+      "prefix": "AirPods Max",
+      "official": true,
+      "release": "2020-2026",
+      "url": "https://www.apple.com/airpods-max/",
+      "zh": "Apple 标志性阳极氧化铝耳罩与透气网面穹顶包耳旗舰耳机（包含初代 Lightning、2024 USB-C 更新版及双 H2 无损版 Max 2），融合计算音频、强效主动降噪、空间音频与磁吸记忆耳垫。",
+      "en": "Apple's signature over-ear flagship (Lightning, USB-C, and dual-H2 AirPods Max 2) uniting anodized aluminum cups, breathable knit-mesh canopy, computational audio, pro-level ANC, and Spatial Audio.",
+      "specs": {
+        "driver": "Apple 定制 40 mm 动圈单元 · H1 / 双 H2 计算音频",
+        "driver_en": "Custom 40 mm dynamic drivers · H1 or Dual H2 chips",
+        "anc": "专业级主动降噪、自适应音频与高自然通透模式",
+        "anc_en": "Pro-level Active Noise Cancellation & Transparency",
+        "connectivity": "蓝牙 5.0 / 5.3 · USB-C 24-bit/48kHz 无损（Max 2）",
+        "connectivity_en": "Bluetooth 5.0/5.3 · Wired USB-C 24/48 lossless (Max 2)",
+        "battery": "开启降噪与空间音频最长约 20 小时",
+        "battery_en": "Up to 20 hrs with ANC & Spatial Audio",
+        "protection": "不锈钢伸缩头梁 + 阳极氧化铝耳罩",
+        "protection_en": "Stainless steel headband + anodized aluminum cups",
+        "weight": "约 384.8–386.2 g · 磁吸可替换织物耳垫",
+        "weight_en": "Approx. 384.8–386.2 g · Magnetic ear cushions"
+      }
+    },
+    {
+      "prefix": "Apple EarPods",
+      "official": true,
+      "release": "2012-2024",
+      "url": "https://www.apple.com/shop/accessories/all/headphones-speakers",
+      "zh": "Apple 经典有线半入耳耳机，依人耳几何造型设计实现低失真声学传导，覆盖 3.5 mm、Lightning 与 USB-C 全接口版本并配备三键线控高清通话麦。",
+      "en": "Apple's iconic wired earphones contoured to ear geometry with 3.5 mm, Lightning, and USB-C connectors and an inline 3-button mic remote.",
+      "specs": {
+        "driver": "Apple 定制全频声学动圈单元",
+        "driver_en": "Apple custom acoustic dynamic driver",
+        "anc": "半入耳自然通透 · 线控集成清晰通话麦克风",
+        "anc_en": "Open-fit ambient listening · Inline mic",
+        "connectivity": "有线零延迟即插即用（3.5 mm / Lightning / USB-C）",
+        "connectivity_en": "Wired zero-latency plug-and-play",
+        "battery": "设备总线直连供电，无需电池充电",
+        "battery_en": "Bus-powered, no battery needed",
+        "protection": "耐用强化抗汗防潮结构",
+        "protection_en": "Sweat and water resistant cable design",
+        "weight": "极轻量有线佩戴",
+        "weight_en": "Featherlight wired earphones"
+      }
+    },
+    {
+      "prefix": "Sony WH-CH",
+      "official": true,
+      "release": "2019-2025",
+      "url": "https://www.sony.com/electronics/headphones",
+      "zh": "索尼主打轻盈舒适与超长续航的无线日常头戴系列（如 WH-CH720N 搭载与旗舰同款 V1 降噪芯片仅重 192 g，WH-CH520 轻量贴耳提供 50 小时续航），支持 DSEE 音源修复与双设备多点连接。",
+      "en": "Sony's lightweight everyday wireless headphones (including the 192 g V1-powered WH-CH720N ANC and 50-hr WH-CH520 on-ear) with DSEE upscaling and multipoint pairing.",
+      "specs": {
+        "driver": "30 mm 定制高解析动圈单元 + DSEE 数字声音增强",
+        "driver_en": "30 mm dynamic drivers + DSEE sound upscaling",
+        "anc": "轻量化双噪声传感器主动降噪（CH720N 系列）",
+        "anc_en": "Dual noise sensor ANC on CH700/720N series",
+        "connectivity": "蓝牙 5.2 · 多点连接 · AAC / SBC",
+        "connectivity_en": "Bluetooth 5.2 · Multipoint · AAC / SBC",
+        "battery": "35 小时（降噪开）至 50 小时超长续航",
+        "battery_en": "35 hrs (ANC on) up to 50 hrs playtime",
+        "protection": "超轻无压头梁与柔软减压耳垫",
+        "protection_en": "Ultra-light comfort frame & soft cushions",
+        "weight": "约 147–192 g（极轻通勤负担）",
+        "weight_en": "Approx. 147–192 g featherlight build"
+      }
+    },
+    {
+      "prefix": "Sony WF-C",
+      "official": true,
+      "release": "2021-2025",
+      "url": "https://www.sony.com/electronics/headphones",
+      "zh": "索尼紧凑贴合入门至中端真无线豆系列（WF-C500/C510/C700N/C710N），以微型轻巧人体工学腔体适配小耳道用户，配备 DSEE 声学补偿、IPX4 防汗防水及稳定多点蓝牙切换。",
+      "en": "Sony's compact ergonomic TWS earbuds (WF-C500/C510/C700N/C710N) crafted for comfortable small-ear fit with DSEE restoration, IPX4 splash resistance, and multipoint switching.",
+      "specs": {
+        "driver": "5–5.8 mm 高敏动圈单元 + DSEE 音源增强",
+        "driver_en": "5–5.8 mm dynamic drivers + DSEE audio enhancement",
+        "anc": "数字降噪与自然环境声模式（C700N / C710N）",
+        "anc_en": "Digital Noise Cancelling & Ambient Sound (C7xx)",
+        "connectivity": "蓝牙 5.0–5.3 · 多点连接 · 快速配对",
+        "connectivity_en": "Bluetooth 5.0–5.3 · Multipoint · Fast Pair",
+        "battery": "单次 7.5–11 小时 · 配盒 15–30 小时",
+        "battery_en": "7.5–11 hrs buds · 15–30 hrs total",
+        "protection": "IPX4 抗汗防泼水防护",
+        "protection_en": "IPX4 splash & sweat resistance",
+        "weight": "单耳仅约 4.6 g 超小巧腔体",
+        "weight_en": "Ultra-compact ~4.6 g per bud"
+      }
+    },
+    {
+      "prefix": "Bose QuietComfort",
+      "official": true,
+      "release": "2016-2026",
+      "url": "https://www.bose.com/",
+      "zh": "Bose 享誉全球的消噪头戴与耳塞标准标杆，以深厚声学物理隔音结合主动反相消噪、均衡三频与全天零压耳罩/鲨鱼鳍耳翼舒适性成为长途航旅与办公首选。",
+      "en": "Bose's world-renowned noise-cancelling benchmark across over-ear headphones and in-ear earbuds combining plush acoustic sealing, deep proprietary ANC, and all-day travel comfort.",
+      "specs": {
+        "driver": "Bose TriPort 声学结构或定制全频单元 + 主动均衡",
+        "driver_en": "Bose TriPort acoustics or custom full-range transducers",
+        "anc": "世界级消噪模式 + 通透感知模式",
+        "anc_en": "Signature Bose Quiet & Aware noise cancelling modes",
+        "connectivity": "蓝牙多点无线 · 多数头戴附带 2.5mm 有线接口",
+        "connectivity_en": "Bluetooth multipoint · 2.5mm wired cable on over-ears",
+        "battery": "头戴约 20–24 小时 · 耳塞单次 6–8.5 小时",
+        "battery_en": "~20–24 hrs over-ears · 6–8.5 hrs earbuds",
+        "protection": "坚固耐用玻纤尼龙与减压蛋白皮",
+        "protection_en": "Glass-filled nylon & plush protein-leather pads",
+        "weight": "人体工学轻量化久戴设计",
+        "weight_en": "Engineered for fatigue-free long flights"
+      }
+    },
+    {
+      "prefix": "Beats Studio",
+      "official": true,
+      "release": "2017-2025",
+      "url": "https://www.beatsbydre.com/",
+      "zh": "Beats 标志性旗舰消噪与动感入耳系列（Studio3 / Studio Pro 头戴及 Studio Buds / Studio Buds+ 透明壳降噪豆），兼顾苹果一键无缝切换与 Android 快速配对生态。",
+      "en": "Beats' iconic active noise-cancelling lineup (Studio over-ear & Studio Buds series) blending expressive acoustics with native dual iOS and Android ecosystem pairing.",
+      "specs": {
+        "driver": "Beats 定制声学平台与双元件振膜单元",
+        "driver_en": "Beats proprietary acoustic platform & dual-element drivers",
+        "anc": "纯自适应主动降噪（Pure ANC）+ 通透模式",
+        "anc_en": "Pure Adaptive Noise Cancelling & Transparency",
+        "connectivity": "Class 1 蓝牙无线 · 双生态一键弹窗配对",
+        "connectivity_en": "Class 1 Bluetooth · Native iOS & Android pairing",
+        "battery": "头戴 22–40 小时 · 入耳配盒 24–36 小时",
+        "battery_en": "22–40 hrs over-ear · 24–36 hrs buds total",
+        "protection": "入耳款 IPX4 抗汗抗水 · Fast Fuel 闪充",
+        "protection_en": "IPX4 sweat resistant (buds) · Fast Fuel rapid charge",
+        "weight": "潮流辨识度外观设计",
+        "weight_en": "Signature ergonomic Beats styling"
+      }
+    },
+    {
+      "prefix": "Beats Solo",
+      "official": true,
+      "release": "2016-2025",
+      "url": "https://www.beatsbydre.com/",
+      "zh": "Beats 高人气轻量压耳头戴与超迷你真无线入耳（Solo3 / Solo 4 / Solo Buds），兼具紧凑折叠便携机身与 40–50 小时超高无线续航。",
+      "en": "Beats' compact on-ear wireless headphones and ultra-pocketable Solo Buds delivering energetic sound and class-leading 18–50 hr portability.",
+      "specs": {
+        "driver": "Beats 定制调校高响应动圈单元",
+        "driver_en": "Custom Beats tuned dynamic drivers",
+        "anc": "被动精密声学隔音贴合设计",
+        "anc_en": "Passive acoustic-isolation ergonomic fit",
+        "connectivity": "Class 1 无线蓝牙 · 兼容 iOS / Android 查找定位",
+        "connectivity_en": "Class 1 Bluetooth · Find My & Find My Device",
+        "battery": "Solo 头戴 40–50 小时 · Solo Buds 盒电直充长达 18 小时",
+        "battery_en": "40–50 hrs on-ear · 18 hrs Solo Buds continuous",
+        "protection": "紧凑可折叠/超轻迷你随身携带",
+        "protection_en": "Foldable on-ear or ultra-compact buds",
+        "weight": "轻盈无坠感街头出行利器",
+        "weight_en": "Lightweight everyday portable design"
+      }
+    },
+    {
+      "prefix": "Powerbeats",
+      "official": true,
+      "release": "2016-2025",
+      "url": "https://www.beatsbydre.com/",
+      "zh": "专为高强度跑步与力量训练打造的稳固耳挂运动耳机家族（含 Powerbeats Pro 2 内置运动心率与 ANC），在剧烈甩头和大量出汗下仍稳如磐石。",
+      "en": "Athletic earhook headphones (including heart-rate sensing Powerbeats Pro 2) engineered to stay locked in through intense workouts with IPX4 sweat resistance.",
+      "specs": {
+        "driver": "声学重塑动圈与运动高频均衡",
+        "driver_en": "Acoustically engineered athletic drivers",
+        "anc": "运动防水稳固耳挂（Pro 2 升级主动降噪）",
+        "anc_en": "Secure earhooks (ANC & Transparency on Pro 2)",
+        "connectivity": "Class 1 蓝牙 + Apple 芯片高效协同",
+        "connectivity_en": "Class 1 Bluetooth · Apple acoustic chip integration",
+        "battery": "单次 9–15 小时 · 配合充电盒最长 45 小时",
+        "battery_en": "9–15 hrs buds · Up to 45 hrs with case",
+        "protection": "IPX4 强效防汗防水防滑涂装",
+        "protection_en": "IPX4 sweat & water resistant athletic finish",
+        "weight": "镍钛合金/可塑形贴合运动耳挂",
+        "weight_en": "Reinforced memory-alloy athletic earhooks"
+      }
+    },
+    {
+      "prefix": "Sennheiser ACCENTUM",
+      "official": true,
+      "release": "2023-2025",
+      "url": "https://www.sennheiser-hearing.com/",
+      "zh": "森海塞尔面向年轻与日常通勤的 ACCENTUM 无线降噪头戴线，承袭家族 37 mm 德国动圈调音并配备混合 ANC、高达 50 小时续航及 USB-C 直连音频。",
+      "en": "Sennheiser's everyday wireless ANC headphones bringing 37 mm German-tuned dynamic sound, hybrid ANC, USB-C digital audio, and up to 50 hours battery life.",
+      "specs": {
+        "driver": "37 mm 定制德国调校动圈单元",
+        "driver_en": "37 mm Sennheiser tuned dynamic drivers",
+        "anc": "混合主动降噪 + 通透模式",
+        "anc_en": "Hybrid ANC + Transparency Mode",
+        "connectivity": "蓝牙 5.2 多点连接 · aptX HD / Adaptive (Plus 版) · USB-C 音频",
+        "connectivity_en": "Bluetooth 5.2 Multipoint · aptX HD/Adaptive · USB-C audio",
+        "battery": "长达 50 小时连续播放续航 · 10 分钟快充听 5 小时",
+        "battery_en": "Up to 50 hrs battery · 10-min charge = 5 hrs",
+        "protection": "人体工学硅胶减压内衬头梁",
+        "protection_en": "Ergonomic soft-touch padded headband",
+        "weight": "约 222 g（轻盈长戴不夹头）",
+        "weight_en": "Lightweight ~222 g build"
+      }
+    },
+    {
+      "prefix": "Bang & Olufsen Beoplay",
+      "official": true,
+      "release": "2018-2026",
+      "url": "https://www.bang-olufsen.com/",
+      "zh": "丹麦奢华声学品牌 B&O Beoplay 便携随身系列，严选小羊皮、阳极氧化铝、钛金属与钢化玻璃工艺，由专业声学大师调校通透温润且富有空间细节的标志性 Signature Sound。",
+      "en": "Danish luxury portable audio handcrafted with lambskin, anodized aluminum, titanium, and glass, voiced for Bang & Olufsen's rich, natural Signature Sound.",
+      "specs": {
+        "driver": "定制钛金属/电声动圈与高精数字调音",
+        "driver_en": "Custom titanium or electro-dynamic drivers",
+        "anc": "自适应数字主动降噪 + 透明声学环境模式",
+        "anc_en": "Adaptive Digital ANC & acoustic Transparency",
+        "connectivity": "蓝牙 5.x · aptX Adaptive · 高级铝/触控交互",
+        "connectivity_en": "Bluetooth 5.x · aptX Adaptive · Aluminum/glass touch",
+        "battery": "头戴约 30–38 小时 · 入耳约 6–8 小时+盒",
+        "battery_en": "30–38 hrs over-ear · 6–8 hrs TWS + case",
+        "protection": "精密铝制 CNC 构件与精选天然皮质",
+        "protection_en": "Precision CNC aluminum & genuine leather craft",
+        "weight": "北欧极简奢华工业美学",
+        "weight_en": "Iconic Scandinavian industrial craft"
       }
     }
   ],

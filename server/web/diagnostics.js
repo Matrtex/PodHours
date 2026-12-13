@@ -141,4 +141,15 @@ export function installDiagnosticsUI() {
   window.addEventListener(localeEvent, () => {
     if (dialog.open) render();
   });
+
+  const licensesBtn = find('open-licenses');
+  const licensesDialog = find('licenses-dialog');
+  if (licensesBtn && licensesDialog) {
+    licensesBtn.addEventListener('click', () => {
+      licensesDialog.showModal();
+    });
+    window.addEventListener('podhours:workspace-locked', () => {
+      if (licensesDialog.open) licensesDialog.close();
+    });
+  }
 }

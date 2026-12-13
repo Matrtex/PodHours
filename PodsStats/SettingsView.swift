@@ -141,6 +141,8 @@ struct SettingsView: View {
                 navigationRow("意见反馈", symbol: "bubble.left", tint: ListeningTheme.mint) { FeedbackView() }
                 Divider()
                 navigationRow("版本记录", symbol: "clock.arrow.circlepath", tint: ListeningTheme.amber) { AppReleaseHistoryView() }
+                Divider()
+                navigationRow("开源许可与声明", symbol: "doc.text.magnifyingglass", tint: ListeningTheme.blue) { LicensesView() }
             }
             .listeningPanel()
         }

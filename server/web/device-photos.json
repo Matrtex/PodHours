@@ -43,7 +43,7 @@
   },
   "AirPods 5": {
     "author": "Apple",
-    "file": "airpods-4.webp",
+    "file": "airpods-4-anc.webp",
     "license": "Official product render",
     "licenseURL": "https://www.apple.com/airpods/",
     "source": "https://www.apple.com/airpods/"
@@ -103,6 +103,27 @@
     "license": "Official product render",
     "licenseURL": "https://www.apple.com/airpods-pro/",
     "source": "https://www.apple.com/airpods-pro/"
+  },
+  "Apple EarPods (3.5 mm)": {
+    "author": "PodHours Studio",
+    "file": "earpods.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.apple.com/shop/accessories/all/headphones-speakers",
+    "source": "https://www.apple.com/shop/accessories/all/headphones-speakers"
+  },
+  "Apple EarPods (Lightning)": {
+    "author": "PodHours Studio",
+    "file": "earpods.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.apple.com/shop/accessories/all/headphones-speakers",
+    "source": "https://www.apple.com/shop/accessories/all/headphones-speakers"
+  },
+  "Apple EarPods (USB-C)": {
+    "author": "PodHours Studio",
+    "file": "earpods.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.apple.com/shop/accessories/all/headphones-speakers",
+    "source": "https://www.apple.com/shop/accessories/all/headphones-speakers"
   },
   "Apple TV 4K": {
     "author": "Apple",
@@ -831,6 +852,13 @@
     "license": "Studio product render",
     "licenseURL": "https://podhours.com/",
     "source": "https://podhours.com/"
+  },
+  "Shure SE846 Gen 2": {
+    "author": "PodHours Studio",
+    "file": "audiophile-iem.webp",
+    "license": "Studio product render",
+    "licenseURL": "https://www.shure.com/",
+    "source": "https://www.shure.com/"
   },
   "Sonos Arc Ultra": {
     "author": "PodHours Studio",
