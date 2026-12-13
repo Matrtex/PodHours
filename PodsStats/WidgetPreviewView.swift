@@ -35,11 +35,30 @@ struct WidgetPreviewView: View {
 
     @ViewBuilder
     private func previewTile(metric: WidgetMetric, snapshot: ListeningSnapshot?, date: Date) -> some View {
+        let isChristmas = preferences.widgetStyle == .christmas
+            || (preferences.widgetStyle == .followApp && preferences.theme == .christmas)
         let base = ListeningWidgetPresentation(summary: snapshot, date: date, metric: metric,
-                                               family: .systemSmall, language: preferences.language)
+                                               family: .systemSmall, language: preferences.language,
+                                               isChristmas: isChristmas)
             .frame(minHeight: 106)
             .padding(14)
         switch preferences.widgetStyle {
+        case .christmas:
+            base
+                .foregroundStyle(Color(red: 0.98, green: 0.97, blue: 0.95))
+                .background(
+                    ZStack {
+                        LinearGradient(
+                            colors: [Color(red: 0.06, green: 0.14, blue: 0.10), Color(red: 0.14, green: 0.05, blue: 0.07)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        )
+                        RadialGradient(
+                            colors: [Color(red: 0.97, green: 0.79, blue: 0.43).opacity(0.24), .clear],
+                            center: .topTrailing, startRadius: 4, endRadius: 120
+                        )
+                    },
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                )
         case .frostedLight:
             base
                 .foregroundStyle(Color(red: 0.08, green: 0.14, blue: 0.18))
