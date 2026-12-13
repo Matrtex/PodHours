@@ -157,7 +157,26 @@ jobs:
           ])
           assert old_hk in hk_txt, "Expected fetchWithCoverage signature not found in HealthKitReader.swift"
           hk.write_text(hk_txt.replace(old_hk, new_hk, 1), encoding="utf-8")
-          print("Applied runner-local project, deep-link & simulator HealthKit seed patches.")
+
+          # 4. Break up ReportCalendar monthsPerRow expression so Swift Debug type-checker never times out on Xcode 26
+          stv = Path("PodsStats/StatsTabView.swift")
+          stv_txt = stv.read_text(encoding="utf-8")
+          old_cal = "\n".join([
+              "        let monthsPerRow = [12, 6, 4].first { count in",
+              "            CGFloat(count) * compactDaySize + CGFloat(count - 1) * 4 <= pageWidth - 32",
+              "        } ?? 3",
+          ])
+          new_cal = "\n".join([
+              "        let availableWidth: CGFloat = pageWidth - 32",
+              "        let monthsPerRow: Int = ([12, 6, 4] as [Int]).first { (count: Int) -> Bool in",
+              "            let w: CGFloat = CGFloat(count) * compactDaySize",
+              "            let gaps: CGFloat = CGFloat(count - 1) * 4",
+              "            return w + gaps <= availableWidth",
+              "        } ?? 3",
+          ])
+          assert old_cal in stv_txt, "Expected monthsPerRow expression not found in StatsTabView.swift"
+          stv.write_text(stv_txt.replace(old_cal, new_cal, 1), encoding="utf-8")
+          print("Applied runner-local project, deep-link, HealthKit seed & Debug type-check patches.")
           PY
 
       - name: Generate Xcode project
