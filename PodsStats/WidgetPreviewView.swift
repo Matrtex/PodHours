@@ -46,7 +46,7 @@ struct WidgetPreviewView: View {
         case .christmas:
             base
                 .foregroundStyle(Color(red: 0.98, green: 0.97, blue: 0.95))
-                .background(
+                .background {
                     ZStack {
                         LinearGradient(
                             colors: [Color(red: 0.06, green: 0.14, blue: 0.10), Color(red: 0.14, green: 0.05, blue: 0.07)],
@@ -56,9 +56,9 @@ struct WidgetPreviewView: View {
                             colors: [Color(red: 0.97, green: 0.79, blue: 0.43).opacity(0.24), .clear],
                             center: .topTrailing, startRadius: 4, endRadius: 120
                         )
-                    },
-                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-                )
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
         case .frostedLight:
             base
                 .foregroundStyle(Color(red: 0.08, green: 0.14, blue: 0.18))
