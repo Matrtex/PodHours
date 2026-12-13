@@ -316,17 +316,17 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
         }
 
         let chinese = Calendar(identifier: .chinese)
-        let lc = chinese.dateComponents([.month, .day, .isLeapMonth], from: date)
-        if lc.isLeapMonth != true, let lm = lc.month, let ld = lc.day {
-            if lm == 1 && ld == 15 { return .lantern }
-            if lm == 1 && (1...7).contains(ld) { return .spring }
-            if let tomorrow = greg.date(byAdding: .day, value: 1, to: date) {
-                let tc = chinese.dateComponents([.month, .day, .isLeapMonth], from: tomorrow)
-                if tc.isLeapMonth != true && tc.month == 1 && tc.day == 1 { return .spring }
+        if let lc = chineseMonthDay(calendar: chinese, on: date), !lc.isLeap {
+            if lc.month == 1 && lc.day == 15 { return .lantern }
+            if lc.month == 1 && (1...7).contains(lc.day) { return .spring }
+            if let tomorrow = greg.date(byAdding: .day, value: 1, to: date),
+               let tc = chineseMonthDay(calendar: chinese, on: tomorrow),
+               !tc.isLeap && tc.month == 1 && tc.day == 1 {
+                return .spring
             }
-            if lm == 5 && ld == 5 { return .duanwu }
-            if lm == 7 && ld == 7 { return .valentine }
-            if lm == 8 && ld == 15 { return .midautumn }
+            if lc.month == 5 && lc.day == 5 { return .duanwu }
+            if lc.month == 7 && lc.day == 7 { return .valentine }
+            if lc.month == 8 && lc.day == 15 { return .midautumn }
         }
 
         if (month == 3 && day >= 28) || (month == 4 && day <= 5) {
@@ -341,6 +341,20 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
             }
         }
         return nil
+    }
+
+    /// 兼容 iOS 16 的中国农历月/日/闰月读取：若上一农历月月末与当前月份编号相同即为闰月。
+    private static func chineseMonthDay(calendar chinese: Calendar, on date: Date) -> (month: Int, day: Int, isLeap: Bool)? {
+        if #available(iOS 17, macOS 14, watchOS 10, visionOS 1, *) {
+            let comps = chinese.dateComponents([.month, .day, .isLeapMonth], from: date)
+            guard let m = comps.month, let d = comps.day else { return nil }
+            return (m, d, comps.isLeapMonth ?? false)
+        }
+        let comps = chinese.dateComponents([.month, .day], from: date)
+        guard let m = comps.month, let d = comps.day else { return nil }
+        let prevEnd = chinese.date(byAdding: .day, value: -d, to: date)
+        let isLeap = prevEnd.map { chinese.component(.month, from: $0) == m } ?? false
+        return (m, d, isLeap)
     }
 
     private static func easterSunday(year: Int) -> (Int, Int) {

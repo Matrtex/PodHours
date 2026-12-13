@@ -108,20 +108,17 @@ private struct WatchHolidayStyle {
 
         // 农历节日
         let cnCal = Calendar(identifier: .chinese)
-        let cnMonth = cnCal.component(.month, from: date)
-        let cnDay = cnCal.component(.day, from: date)
-        let isLeap = cnCal.dateComponents([.isLeapMonth], from: date).isLeapMonth ?? false
-        if let tomorrow = cal.date(byAdding: .day, value: 1, to: date),
-           cnCal.component(.month, from: tomorrow) == 1,
-           cnCal.component(.day, from: tomorrow) == 1,
-           !(cnCal.dateComponents([.isLeapMonth], from: tomorrow).isLeapMonth ?? false) {
-            return "spring"
-        }
-        if !isLeap {
-            if cnMonth == 1 && (1...7).contains(cnDay) { return "spring" }
-            if cnMonth == 1 && cnDay == 15 { return "lantern" }
-            if cnMonth == 5 && cnDay == 5 { return "duanwu" }
-            if cnMonth == 8 && cnDay == 15 { return "midautumn" }
+        if let cur = chineseMonthDay(cnCal, on: date), !cur.isLeap {
+            if let tomorrow = cal.date(byAdding: .day, value: 1, to: date),
+               let next = chineseMonthDay(cnCal, on: tomorrow),
+               !next.isLeap && next.month == 1 && next.day == 1 {
+                return "spring"
+            }
+            if cur.month == 1 && (1...7).contains(cur.day) { return "spring" }
+            if cur.month == 1 && cur.day == 15 { return "lantern" }
+            if cur.month == 5 && cur.day == 5 { return "duanwu" }
+            if cur.month == 7 && cur.day == 7 { return "valentine" }
+            if cur.month == 8 && cur.day == 15 { return "midautumn" }
         }
 
         // 伊斯兰乌姆库拉历开斋节 / 古尔邦节
@@ -132,6 +129,19 @@ private struct WatchHolidayStyle {
             return "eid"
         }
         return nil
+    }
+
+    private static func chineseMonthDay(_ cnCal: Calendar, on date: Date) -> (month: Int, day: Int, isLeap: Bool)? {
+        if #available(watchOS 10, *) {
+            let c = cnCal.dateComponents([.month, .day, .isLeapMonth], from: date)
+            guard let m = c.month, let d = c.day else { return nil }
+            return (m, d, c.isLeapMonth ?? false)
+        }
+        let c = cnCal.dateComponents([.month, .day], from: date)
+        guard let m = c.month, let d = c.day else { return nil }
+        let prev = cnCal.date(byAdding: .day, value: -d, to: date)
+        let isLeap = prev.map { cnCal.component(.month, from: $0) == m } ?? false
+        return (m, d, isLeap)
     }
 }
 
