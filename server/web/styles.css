@@ -856,7 +856,7 @@ main {
     var(--frost, none) center / 100% 100% no-repeat,
     linear-gradient(var(--hero-angle), var(--hero-shade) 14%, var(--hero-middle) 46%, var(--hero-edge) 88%),
     linear-gradient(var(--accent-soft), var(--accent-soft)),
-    url("/assets/listening-hero.webp") right 52% / cover no-repeat;
+    url("./listening-hero.webp") right 52% / cover no-repeat;
 }
 
 .import-hero-stage {

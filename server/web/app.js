@@ -567,7 +567,7 @@ function importFile(file) {
   progress.value = 0;
   importStatus('正在本地读取健康文件…', true);
   const startedAt = performance.now();
-  const current = new Worker('/assets/import.js', { type: 'module' });
+  const current = new Worker(new URL('./import.js', import.meta.url), { type: 'module' });
   worker = current;
   attachWorkerHandlers(current, { sampleMode: false, startedAt });
   current.postMessage({ type: 'import', file });
@@ -579,7 +579,7 @@ function loadSampleReport() {
   isSampleReport = true;
   importStatus('正在载入示例报告…', true);
   const startedAt = performance.now();
-  const current = new Worker('/assets/import.js', { type: 'module' });
+  const current = new Worker(new URL('./import.js', import.meta.url), { type: 'module' });
   worker = current;
   attachWorkerHandlers(current, { sampleMode: true, startedAt });
   const sample = generateSampleListeningData();

@@ -13,7 +13,11 @@ from pathlib import Path
 
 DATABASE = Path(os.environ.get("PODHOURS_DB", "leaderboard.sqlite3"))
 WEB_ROOT = Path(__file__).resolve().parent / "web"
-ASSET_PATH = re.compile(r"/assets/(?:(?:vendor|device-photos)/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*", re.ASCII)
+VERSION_PREFIX = re.compile(r"^v-[0-9a-f]{10}/", re.ASCII)
+ASSET_PATH = re.compile(
+    r"/assets/(?:v-[0-9a-f]{10}/)?(?:(?:vendor|device-photos)/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*",
+    re.ASCII,
+)
 ASSET_TYPES = {
     ".css": "text/css",
     ".js": "text/javascript",
@@ -29,6 +33,20 @@ SEO_FILES = {
     "/sitemap.xml": (WEB_ROOT / "sitemap.xml", "application/xml"),
 }
 WEB_PAGES = {"/", "/import", "/report", "/catalog", "/tools", "/leaderboard"}
+
+
+def compute_asset_tag():
+    digest = hashlib.sha256()
+    if not WEB_ROOT.is_dir():
+        return "v-0000000000"
+    for item in sorted(WEB_ROOT.rglob("*")):
+        if item.is_file():
+            digest.update(item.relative_to(WEB_ROOT).as_posix().encode("utf-8"))
+            digest.update(item.read_bytes())
+    return f"v-{digest.hexdigest()[:10]}"
+
+
+ASSET_TAG = compute_asset_tag()
 WEB_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
     "font-src 'self'; worker-src 'self'; connect-src 'self'; "
@@ -321,14 +339,19 @@ def web_response(path, method, if_none_match):
     if method not in {"GET", "HEAD"}:
         raise APIError(405, "method_not_allowed")
     normalized = path.rstrip("/") or "/"
-    if normalized in WEB_PAGES:
+    is_page = normalized in WEB_PAGES
+    versioned_asset = False
+    if is_page:
         asset, kind = WEB_ROOT / "index.html", "text/html"
     elif path in SEO_FILES:
         asset, kind = SEO_FILES[path]
     else:
         if not ASSET_PATH.fullmatch(path):
             raise APIError(404, "not_found")
-        asset = WEB_ROOT / path.removeprefix("/assets/")
+        raw_rel = path.removeprefix("/assets/")
+        rel = VERSION_PREFIX.sub("", raw_rel, count=1)
+        versioned_asset = rel != raw_rel
+        asset = WEB_ROOT / rel
         kind = ASSET_TYPES.get(asset.suffix)
         if kind is None:
             raise APIError(404, "not_found")
@@ -336,15 +359,23 @@ def web_response(path, method, if_none_match):
         # 在同一个文件描述符上取版本和内容，切换部署目录时也能保持一致。
         with asset.open("rb") as stream:
             info = os.fstat(stream.fileno())
-            tag = f'"{info.st_ino:x}-{info.st_mtime_ns:x}-{info.st_ctime_ns:x}-{info.st_size:x}"'
+            tag = (
+                f'"{info.st_ino:x}-{info.st_mtime_ns:x}-{info.st_ctime_ns:x}-{info.st_size:x}-{ASSET_TAG}"'
+                if is_page
+                else f'"{info.st_ino:x}-{info.st_mtime_ns:x}-{info.st_ctime_ns:x}-{info.st_size:x}"'
+            )
             validators = {item.strip().removeprefix("W/") for item in if_none_match.split(",")}
             unchanged = tag in validators or "*" in validators
-            headers = [("ETag", f"W/{tag}"), ("Cache-Control", "no-cache, no-transform")]
+            cache_control = "public, max-age=31536000, immutable, no-transform" if versioned_asset else "no-cache, no-transform"
+            headers = [("ETag", f"W/{tag}"), ("Cache-Control", cache_control)]
             if unchanged:
                 return 304, b"", headers
+            data = stream.read()
+            if is_page:
+                data = data.replace(b'"/assets/', f'"/assets/{ASSET_TAG}/'.encode("ascii"))
             content_type = kind if kind.startswith("image/") else f"{kind}; charset=utf-8"
-            headers.extend([("Content-Type", content_type), ("Content-Length", str(info.st_size))])
-            return 200, b"" if method == "HEAD" else stream.read(), headers
+            headers.extend([("Content-Type", content_type), ("Content-Length", str(len(data)))])
+            return 200, b"" if method == "HEAD" else data, headers
     except FileNotFoundError:
         raise APIError(404, "not_found") from None
 
