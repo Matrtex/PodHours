@@ -139,8 +139,12 @@ struct ReportPosterActions: View {
             }
         }
         .controlSize(.large)
-        .padding()
-        .background(.regularMaterial)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .background(.ultraThinMaterial)
+        .overlay(alignment: .top) {
+            Divider().opacity(0.6)
+        }
         .alert(saveNotice ?? "", isPresented: Binding(
             get: { saveNotice != nil },
             set: { if !$0 { saveNotice = nil } }
@@ -295,10 +299,30 @@ struct ShareReportView: View {
                         ForEach(CardRatio.allCases) { Text($0.rawValue).tag($0) }
                     }
                     .listeningSegmentedPicker()
-                    Picker(L10n.text("分享卡样式"), selection: $style) {
-                        ForEach(CardStyle.allCases) { Text($0.title).tag($0) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(L10n.text("分享卡样式"))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(ListeningTheme.secondary)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(CardStyle.allCases) { item in
+                                    let selected = style == item
+                                    Button {
+                                        style = item
+                                    } label: {
+                                        Text(item.title)
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(selected ? ListeningTheme.text : ListeningTheme.secondary)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 7)
+                                            .listeningGlassControl(tint: item.accent, selected: selected, interactive: true)
+                                    }
+                                    .buttonStyle(ListeningPressStyle())
+                                }
+                            }
+                            .padding(.vertical, 2)
+                        }
                     }
-                    .listeningSegmentedPicker()
                     Divider()
                     Toggle(L10n.text("隐藏设备名称"), isOn: $hideDevice)
                     Toggle(L10n.text("包含聆听画像"), isOn: $includesPersona)

@@ -48,10 +48,10 @@ struct LicensesView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 sectionHeader("商标归属与免责声明", symbol: "exclamationmark.triangle", tint: ListeningTheme.rose)
-                Text(L10n.text("• 商标声明：设备目录中所列的 1,777 款音频产品品牌名称、系列与型号（如 Apple、Sony、Bose、Huawei、Marshall、Sennheiser、Samsung 等）均归各自商标持有人所有；本工具与之无官方从属或背书关系。内置 53 张参考图及官网摘要仅作设备识别辅助。"))
+                Text(L10n.text("• 商标声明：PodHours / PodsStats 不隶属于 Apple Inc.。AirPods、Apple Watch 为 Apple Inc. 的商标；设备目录中收录的 1,777 款品牌系列型号（如 Apple、Sony、Bose、Huawei、Marshall、Sennheiser 等）商标及外观均归原厂商所有，仅作本地识别辅助，不存在官方联名或背书。"))
                     .font(.footnote)
                     .foregroundStyle(ListeningTheme.secondary)
-                Text(L10n.text("• 非医疗诊断声明：应用内提供的 WHO 安全暴露参考模型、高音量告警、高频听力极限测试及 360° 声场测验仅供参考与护耳提醒，不构成医疗诊断、听力处方或临床结论。如有耳部不适请及时就医。"))
+                Text(L10n.text("• 隐私与非医疗声明：所有健康数据均在本机解析，绝不上传原文件（仅主动参与公开排行时提交昵称与汇总时长），亦不使用第三方追踪统计或 Cookie。WHO 安全参考模型与声场/扫频测验仅作日常护耳参考，不构成医疗诊断。"))
                     .font(.footnote)
                     .foregroundStyle(ListeningTheme.secondary)
             }

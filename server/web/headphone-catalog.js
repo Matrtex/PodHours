@@ -1,5 +1,6 @@
 import { formatNumber, languages, localeEvent, localizeStatus, t, translate } from './locale.js';
 import { createCatalogLab } from './catalog-lab.js';
+import { currentViewId, viewEvent } from './navigation.js';
 
 const categories = {
   buds: '半入耳',
@@ -450,7 +451,7 @@ export function installCatalog() {
   }
 
   async function prepare() {
-    if (location.hash !== '#catalog' || models || loading) return;
+    if (currentViewId() !== 'catalog' || models || loading) return;
     loading = true;
     status.textContent = t('正在读取音频设备目录…');
     retry.hidden = true;
@@ -508,7 +509,7 @@ export function installCatalog() {
   });
   retry.addEventListener('click', prepare);
   more.addEventListener('click', () => advance(true));
-  window.addEventListener('hashchange', prepare);
+  window.addEventListener(viewEvent, prepare);
   prepare();
 }
 

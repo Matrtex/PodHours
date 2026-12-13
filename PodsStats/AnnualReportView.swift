@@ -38,10 +38,14 @@ struct AnnualReportView: View {
         let request = Request(year: year, revision: revision)
         let current = summary?.request == request ? summary : nil
         ListeningPage {
-            Picker(L10n.text("年份"), selection: $year) {
-                ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+            if !years.isEmpty {
+                ListeningGlassMenuPicker(
+                    title: L10n.text("年份"),
+                    selection: $year,
+                    options: years
+                ) { String($0) }
+                .listeningPanel(padding: 14, cornerRadius: 18)
             }
-            .pickerStyle(.menu)
             if let current {
                 details(report: current.report, top: current.top)
             } else {
@@ -53,6 +57,7 @@ struct AnnualReportView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                    .buttonStyle(ListeningCircleButtonStyle(size: 32, prominent: current != nil))
                     .accessibilityLabel(L10n.text("分享报告"))
                     .disabled(current == nil)
             }

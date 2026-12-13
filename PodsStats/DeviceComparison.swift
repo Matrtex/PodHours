@@ -39,22 +39,32 @@ struct DeviceComparisonView: View {
         let request = Request(first: firstID, second: secondID, range: range, revision: revision)
         ListeningPage {
             VStack(alignment: .leading, spacing: 12) {
-                Picker(L10n.text("耳机一"), selection: $firstID) {
-                    ForEach(devices.filter { $0.id != secondID }) {
-                        Text(preferences.name(for: $0)).tag($0.id)
+                let firstOptions = devices.filter { $0.id != secondID }
+                let secondOptions = devices.filter { $0.id != firstID }
+                if !firstOptions.isEmpty {
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("耳机一"),
+                        selection: $firstID,
+                        options: firstOptions.map(\.id)
+                    ) { id in
+                        firstOptions.first { $0.id == id }.map { preferences.name(for: $0) } ?? id
                     }
                 }
-                Picker(L10n.text("耳机二"), selection: $secondID) {
-                    ForEach(devices.filter { $0.id != firstID }) {
-                        Text(preferences.name(for: $0)).tag($0.id)
+                if !secondOptions.isEmpty {
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("耳机二"),
+                        selection: $secondID,
+                        options: secondOptions.map(\.id)
+                    ) { id in
+                        secondOptions.first { $0.id == id }.map { preferences.name(for: $0) } ?? id
                     }
                 }
                 Divider()
-                Picker(L10n.text("日期范围"), selection: $period) {
-                    ForEach([ReportPeriod.week, .month, .quarter, .year, .all]) {
-                        Text($0.title).tag($0)
-                    }
-                }
+                ListeningGlassMenuPicker(
+                    title: L10n.text("日期范围"),
+                    selection: $period,
+                    options: [ReportPeriod.week, .month, .quarter, .year, .all]
+                ) { $0.title }
                 if let range {
                     Text("\(Fmt.date(range.lowerBound)) – \(Fmt.date(range.upperBound.addingTimeInterval(-1)))")
                         .font(.caption)

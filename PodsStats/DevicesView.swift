@@ -131,46 +131,58 @@ struct DevicesView: View {
             .frame(maxWidth: .infinity)
 
             if !orderedDevices.isEmpty {
-                TabView {
-                    ForEach(orderedDevices.prefix(6)) { device in
-                        let share = deviceSeconds > 0 ? device.totalSeconds / deviceSeconds : 0
-                        let model = preferences.model(for: device)
-                        let appearance = preferences.appearance(device)
-                        let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
-                        NavigationLink {
-                            DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
-                        } label: {
-                            VStack(spacing: 10) {
-                                HStack {
-                                    Text("AUTO-DETECTED")
-                                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(orderedDevices.prefix(6)) { device in
+                            let share = deviceSeconds > 0 ? device.totalSeconds / deviceSeconds : 0
+                            let model = preferences.model(for: device)
+                            let appearance = preferences.appearance(device)
+                            let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
+                            NavigationLink {
+                                DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                            } label: {
+                                VStack(spacing: 10) {
+                                    HStack {
+                                        Text("AUTO-DETECTED")
+                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(tint)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(tint.opacity(0.16), in: Capsule())
+                                        Spacer()
+                                        Text(share, format: .percent.precision(.fractionLength(0)))
+                                            .font(.caption.weight(.bold).monospacedDigit())
+                                            .foregroundStyle(ListeningTheme.secondary)
+                                    }
+                                    HeadphoneIcon(device: device, model: model, size: 52, appearance: appearance)
+                                    Text(preferences.name(for: device))
+                                        .font(.headline)
+                                        .lineLimit(1)
+                                    Text(Fmt.hm(device.totalSeconds))
+                                        .font(.title3.weight(.bold).monospacedDigit())
                                         .foregroundStyle(tint)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(tint.opacity(0.16), in: Capsule())
-                                    Spacer()
-                                    Text(share, format: .percent.precision(.fractionLength(0)))
-                                        .font(.caption.weight(.bold).monospacedDigit())
-                                        .foregroundStyle(ListeningTheme.secondary)
                                 }
-                                HeadphoneIcon(device: device, model: model, size: 54, appearance: appearance)
-                                Text(preferences.name(for: device))
-                                    .font(.headline)
-                                    .lineLimit(1)
-                                Text(Fmt.hm(device.totalSeconds))
-                                    .font(.title3.weight(.bold).monospacedDigit())
-                                    .foregroundStyle(tint)
+                                .padding(15)
+                                .frame(width: 244)
+                                .background(
+                                    LinearGradient(
+                                        colors: [tint.opacity(0.14), ListeningTheme.surface.opacity(0.45)],
+                                        startPoint: .topTrailing,
+                                        endPoint: .bottomLeading
+                                    ),
+                                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                )
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                        .strokeBorder(tint.opacity(0.28), lineWidth: 1)
+                                        .allowsHitTesting(false)
+                                }
                             }
-                            .padding(16)
-                            .frame(maxWidth: .infinity)
-                            .listeningTintedTile(tint, padding: 14, cornerRadius: 24)
+                            .buttonStyle(ListeningPressStyle())
                         }
-                        .buttonStyle(ListeningPressStyle())
-                        .padding(.horizontal, 4)
                     }
+                    .padding(.vertical, 2)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .automatic))
-                .frame(height: 238)
             }
 
             LiveAudioBatteryPill()
@@ -531,12 +543,15 @@ struct DeviceDetailView: View {
             } label: {
                 Label(L10n.text("设备分组"), systemImage: "folder")
             }
-            Picker(L10n.text("设备配色"), selection: Binding(
-                get: { preferences.appearance(device) },
-                set: { preferences.setAppearance($0, device: device) }
-            )) {
-                ForEach(DeviceColor.allCases) { Text($0.title).tag($0) }
-            }
+            ListeningGlassMenuPicker(
+                title: L10n.text("设备配色"),
+                selection: Binding(
+                    get: { preferences.appearance(device) },
+                    set: { preferences.setAppearance($0, device: device) }
+                ),
+                options: DeviceColor.allCases
+            ) { $0.title }
+            Divider()
             Button { showingProduct = true } label: {
                 Label(L10n.text("编辑设备图片与参数"), systemImage: "photo.badge.plus")
                     .frame(maxWidth: .infinity)
@@ -555,8 +570,8 @@ struct DeviceDetailView: View {
                 Label(L10n.text("分享耳机档案"), systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
             }
-                .listeningActionStyle()
-                .tint(ListeningTheme.rose)
+            .listeningActionStyle()
+            .tint(ListeningTheme.rose)
         }
         .listeningPanel()
     }

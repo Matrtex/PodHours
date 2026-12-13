@@ -28,6 +28,7 @@ SEO_FILES = {
     "/robots.txt": (WEB_ROOT / "robots.txt", "text/plain"),
     "/sitemap.xml": (WEB_ROOT / "sitemap.xml", "application/xml"),
 }
+WEB_PAGES = {"/", "/import", "/report", "/catalog", "/tools", "/leaderboard"}
 WEB_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
     "font-src 'self'; worker-src 'self'; connect-src 'self'; "
@@ -319,7 +320,8 @@ def route(environ):
 def web_response(path, method, if_none_match):
     if method not in {"GET", "HEAD"}:
         raise APIError(405, "method_not_allowed")
-    if path == "/":
+    normalized = path.rstrip("/") or "/"
+    if normalized in WEB_PAGES:
         asset, kind = WEB_ROOT / "index.html", "text/html"
     elif path in SEO_FILES:
         asset, kind = SEO_FILES[path]
@@ -360,9 +362,10 @@ def api_response(data, kind, status=200):
 
 def application(environ, start_response):
     path = environ["PATH_INFO"]
+    normalized_page = path.rstrip("/") or "/"
     # 静态文件和 API 共用来源，原始健康数据只能在浏览器 Worker 中处理。
     is_web = path.startswith("/assets/") or path in SEO_FILES or (
-        path == "/" and (WEB_ROOT / "index.html").is_file()
+        normalized_page in WEB_PAGES and (WEB_ROOT / "index.html").is_file()
     )
     try:
         if is_web:

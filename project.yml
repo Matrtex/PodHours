@@ -144,7 +144,7 @@ targets:
       - path: PodsStats/L10n.swift
       - *localizedUI
       - path: Shared
-        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift]
+        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift, ThemePalettes.swift]
       - path: PodsStats/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
@@ -210,6 +210,7 @@ targets:
       - path: PodsStats/L10n.swift
       - path: PodsStats/ListeningRhythmHeatmap.swift
       - path: Shared/ListeningMilestones.swift
+      - path: Shared/ThemePalettes.swift
       - path: Shared/WinterGlassEffects.swift
       - path: Shared/ListeningAnalysisView.swift
       - path: Shared/ListeningAnalysisOfflineModel.swift
@@ -273,6 +274,7 @@ targets:
       - path: PodsStats/L10n.swift
       - path: PodsStats/ListeningRhythmHeatmap.swift
       - path: Shared/ListeningMilestones.swift
+      - path: Shared/ThemePalettes.swift
       - path: Shared/WinterGlassEffects.swift
       - path: Shared/ListeningAnalysisView.swift
       - path: Shared/ListeningAnalysisOfflineModel.swift
@@ -293,6 +295,8 @@ targets:
       - *deviceSpecManifest
       - *devicePhotoFolder
       - *localizedUI
+      - path: PodsStats/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies: *desktopDependencies
     settings:
       base:

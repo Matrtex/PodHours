@@ -36,7 +36,8 @@
     "files": ["main.cjs", "package.json"],
     "extraResources": [
       { "from": "../server/web", "to": "web" },
-      { "from": "../LICENSE", "to": "LICENSE" }
+      { "from": "../LICENSE", "to": "LICENSE" },
+      { "from": "../THIRD_PARTY_LICENSES.md", "to": "THIRD_PARTY_LICENSES.md" }
     ],
     "directories": { "output": "dist" },
     "win": {

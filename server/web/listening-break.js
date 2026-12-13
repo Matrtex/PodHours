@@ -1,4 +1,5 @@
 import { localeEvent, t } from './locale.js';
+import { viewEvent } from './navigation.js';
 
 // 静音休息只跟踪本次页面里的截止时间，切换页面或锁屏后无需在后台逐秒运行。
 export function installListeningBreak() {
@@ -54,7 +55,7 @@ export function installListeningBreak() {
     toggle.focus({ preventScroll: true });
   });
   document.addEventListener('visibilitychange', render);
-  window.addEventListener('hashchange', render);
+  window.addEventListener(viewEvent, render);
   window.addEventListener(localeEvent, render);
   panel.hidden = false;
   render();

@@ -38,7 +38,7 @@ PodHours / PodsStats 整合了多端开源组件及公开参考资料。本文�
 
 ## 三、设备品牌商标、图片与规格声明
 
-1. **商标归属与非联名声明**：目录中收录的 **1,777** 款音频设备涉及的品牌名、系列名及产品型号名称（包括但不限于 Apple、AirPods、Beats、Sony、Bose、Sennheiser、Marshall、Harman Kardon、Bowers & Wilkins、Sonos、Bang & Olufsen、Samsung、Huawei、Xiaomi、OPPO、Nothing、Shokz、JBL、MOONDROP、FiiO、HIFIMAN、Audio-Technica、beyerdynamic、Shure、SteelSeries、Audeze、Cardo 等）均为各自品牌及版权所有者的商标或注册商标，仅用于用户检索分类与识别自有音频设备。PodHours / PodsStats 与上述厂商不存在官方合作、联名、赞助或背书关系。
+1. **商标归属与非联名声明**：PodHours / PodsStats 不隶属于 Apple Inc.。AirPods、Apple Watch 为 Apple Inc. 的注册商标；目录中收录的 **1,777** 款音频设备涉及的其余品牌名、系列名及产品型号名称均归各自品牌及版权所有者的商标或注册商标，仅用于用户检索分类与识别自有音频设备，不存在任何官方合作、联名、赞助或背书关系。
 2. **图片素材与规格参数说明**：[server/web/device-photos/](server/web/device-photos/) 中内置的 **53** 张透明实物图包含公开授权参考素材及 PodHours 工作台绘制的参考示意图，仅用于在软件界面内辅助识别，详细来源与许可字段记录于 [server/web/device-photos.json](server/web/device-photos.json)。[server/web/device-specs.json](server/web/device-specs.json) 所收录的官方简介与核心声学参数（110 款精选型号与 39 组品牌系列规格）仅供快速查阅参考，具体规格因产品批次、发售地区与固件更新可能有所差异，请以各品牌官方页面为准。
 
 ---

@@ -412,8 +412,15 @@ struct LeaderboardView: View {
                     ))
                     .disabled(working)
                 }
-                Button(L10n.text("退出并删除"), role: .destructive) { confirmLeave = true }
-                    .disabled(working)
+                Button(role: .destructive) {
+                    confirmLeave = true
+                } label: {
+                    Label(L10n.text("退出并删除"), systemImage: "trash")
+                        .foregroundStyle(ListeningTheme.rose)
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle()
+                .disabled(working)
             }
         }
         .listeningPanel()

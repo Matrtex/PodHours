@@ -1,4 +1,5 @@
 import { translate, localeEvent } from './locale.js';
+import { viewEvent } from './navigation.js';
 
 // 为所有独立文本/搜索/日期输入框包一层微容器，使其在开启结冰/积雪时呈现统一边框霜纹与顶部雪帽。
 function wrapSnowInput(input) {
@@ -333,7 +334,7 @@ export function enhanceControls(root) {
 document.addEventListener('close', (event) => {
   if (activeSelectController && event.target.contains(activeSelectController.field)) closeActiveSelect();
 }, true);
-window.addEventListener('hashchange', () => closeActiveSelect());
+window.addEventListener(viewEvent, () => closeActiveSelect());
 window.addEventListener('podhours:workspace-locked', () => closeActiveSelect());
 
 document.addEventListener('pointerdown', (event) => {

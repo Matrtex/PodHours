@@ -1,6 +1,7 @@
 import { bluetoothBattery, browserOutputs, canChooseOutput, hostName, inAndroidApp, platformName } from './audio-devices.js';
 import { deviceCopy } from './device-source-copy.js';
 import { formatNumber, localeEvent, localizeStatus, t } from './locale.js';
+import { currentViewId, viewEvent } from './navigation.js';
 
 export async function saveAndroidReport(blob, filename) {
   const bridge = window.PodHoursSave;
@@ -95,7 +96,7 @@ export function installImportSources(importFile) {
   const meter = playback ? installPlayback(playback, actions, reading, title) : null;
   const open = document.createElement('a');
   open.className = 'button button-secondary button-small';
-  open.href = ios ? 'podsstats://today' : '#tools';
+  open.href = ios ? 'podsstats://today' : '/tools';
   if (ios || inAndroidApp || !navigator.mediaDevices?.enumerateDevices) actions.append(open);
   const scan = action(actions, () => run(readOutputs, '无法读取输出，请在系统中确认。'));
   scan.hidden = inAndroidApp || (!canChooseOutput && !navigator.mediaDevices?.enumerateDevices);
@@ -212,8 +213,8 @@ export function installImportSources(importFile) {
     meter?.stop();
   }
 
-  window.addEventListener('hashchange', () => {
-    if (location.hash && location.hash !== '#import') {
+  window.addEventListener(viewEvent, () => {
+    if (currentViewId() !== 'import') {
       cancelPending();
       meter?.stop();
     }

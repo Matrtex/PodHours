@@ -123,19 +123,29 @@ struct AudioSpectrumBars: View {
 
     var body: some View {
         let paused = !active || reduceMotion || minimalEffects || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 12.0, paused: paused)) { context in
-            let phase = paused ? 0.0 : context.date.timeIntervalSinceReferenceDate * 3.4
-            HStack(spacing: 3) {
-                ForEach(0..<barCount, id: \.self) { index in
+        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: paused)) { context in
+            let phase = paused ? 0.0 : context.date.timeIntervalSinceReferenceDate * 3.2
+            Canvas { graphics, size in
+                let barWidth: CGFloat = 3
+                let gap: CGFloat = 3
+                let step = barWidth + gap
+                let totalW = CGFloat(barCount) * barWidth + CGFloat(max(0, barCount - 1)) * gap
+                let startX = max(0, (size.width - totalW) * 0.5)
+                let gradient = Gradient(colors: [highlight, tint])
+                for index in 0..<barCount {
                     let base = baseProfile[index % baseProfile.count]
                     let dynamic = paused ? base : (0.24 + 0.76 * abs(sin(phase + Double(index) * 0.72)) * base)
-                    Capsule()
-                        .fill(LinearGradient(colors: [highlight, tint], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 3, height: 6 + 34 * CGFloat(dynamic))
-                        .opacity(0.45 + 0.55 * dynamic)
+                    let h = 6 + 34 * CGFloat(dynamic)
+                    let x = startX + CGFloat(index) * step
+                    let rect = CGRect(x: x, y: (size.height - h) * 0.5, width: barWidth, height: h)
+                    graphics.opacity = 0.45 + 0.55 * dynamic
+                    graphics.fill(
+                        Path(roundedRect: rect, cornerRadius: barWidth * 0.5),
+                        with: .linearGradient(gradient, startPoint: CGPoint(x: x, y: rect.minY), endPoint: CGPoint(x: x, y: rect.maxY))
+                    )
                 }
             }
-            .frame(height: 42)
+            .frame(width: CGFloat(barCount) * 6, height: 42)
         }
         .accessibilityHidden(true)
     }
@@ -155,7 +165,7 @@ struct StarHaloRing: View {
 
     var body: some View {
         let paused = !animated || reduceMotion || minimalEffects || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 10.0, paused: paused)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: paused)) { context in
             let phase = paused ? 0.0 : context.date.timeIntervalSinceReferenceDate
             Canvas { graphics, canvasSize in
                 let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)

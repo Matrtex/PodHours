@@ -59,6 +59,10 @@ struct AudioOutputView: View {
                 }
             }
             .navigationTitle(L10n.text("当前音频输出"))
+            #if os(iOS)
+            .scrollContentBackground(.hidden)
+            .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.text("关闭")) { dismiss() }

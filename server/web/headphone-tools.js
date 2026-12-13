@@ -2,9 +2,10 @@ import { audioBridge, browserOutputs, canChooseOutput, hostName } from './audio-
 import { HeadphonePlayer } from './headphone-player.js';
 import { installListeningLab } from './listening-lab.js';
 import { formatNumber, locale, localeEvent, localizeStatus, t } from './locale.js';
+import { currentViewId, viewEvent } from './navigation.js';
 
 const find = (id) => document.getElementById(id);
-const inTools = () => location.hash === '#tools';
+const inTools = () => currentViewId() === 'tools';
 
 function installNoiseCheck() {
   const off = find('anc-off');
@@ -286,7 +287,7 @@ function installDevices(listening) {
     if (inTools() && !document.hidden) refresh();
     else listening.reset();
   }
-  window.addEventListener('hashchange', handleVisibility);
+  window.addEventListener(viewEvent, handleVisibility);
   window.addEventListener('pagehide', listening.reset);
   document.addEventListener('visibilitychange', handleVisibility);
   refresh();
@@ -299,7 +300,7 @@ export function installHeadphoneTools() {
   installDevices(listening);
   installCareCheck();
   window.addEventListener('pagehide', lab.stopAll);
-  window.addEventListener('hashchange', lab.stopNonAmbient);
+  window.addEventListener(viewEvent, lab.stopNonAmbient);
   const modes = [...find('tool-modes').querySelectorAll('button')];
   function select(panel) {
     listening.reset();

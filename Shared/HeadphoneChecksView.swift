@@ -16,6 +16,10 @@ struct HeadphoneChecksView: View {
             testLink("耳机除尘护理", symbol: "sparkles", tool: .care)
         }
         .navigationTitle(localized("耳机工具"))
+        #if os(iOS)
+        .scrollContentBackground(.hidden)
+        .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
+        #endif
     }
 
     private func testLink(_ title: String, symbol: String, tool: HeadphoneCheckView.Tool) -> some View {
@@ -68,6 +72,10 @@ private struct HeadphoneCheckView: View {
             }
         }
         .navigationTitle(localized(title))
+        #if os(iOS)
+        .scrollContentBackground(.hidden)
+        .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
+        #endif
         .onDisappear { audio.stop() }
         .onChange(of: originalNoise) { _ in reducedNoise = nil }
         .onChange(of: scenePhase) { phase in

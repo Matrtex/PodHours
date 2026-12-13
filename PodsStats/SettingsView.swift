@@ -86,14 +86,11 @@ struct SettingsView: View {
                     }
                 }
                 Divider()
-                HStack {
-                    Text(L10n.text("耳机电量样式"))
-                    Spacer()
-                    Picker(L10n.text("耳机电量样式"), selection: $preferences.batteryStyle) {
-                        ForEach(BatteryDisplayStyle.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.menu)
-                }
+                ListeningGlassMenuPicker(
+                    title: L10n.text("耳机电量样式"),
+                    selection: $preferences.batteryStyle,
+                    options: BatteryDisplayStyle.allCases
+                ) { $0.title }
                 Divider()
                 Toggle(isOn: $preferences.minimalEffects) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -104,14 +101,11 @@ struct SettingsView: View {
                     }
                 }
                 if !preferences.minimalEffects {
-                    HStack {
-                        Text(L10n.text("首页动效"))
-                        Spacer()
-                        Picker(L10n.text("首页动效"), selection: $preferences.homeMotion) {
-                            ForEach(HomeMotionStyle.allCases) { Text($0.title).tag($0) }
-                        }
-                        .pickerStyle(.menu)
-                    }
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("首页动效"),
+                        selection: $preferences.homeMotion,
+                        options: HomeMotionStyle.allCases
+                    ) { $0.title }
                 }
                 Toggle(L10n.text("LED 点阵主时钟数字"), isOn: $preferences.usesMatrixClock)
                 Divider()

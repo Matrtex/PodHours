@@ -1,5 +1,5 @@
 import { closeActiveSelect, enhanceControls } from './form-controls.js';
-import { isPublicView } from './navigation.js';
+import { isPublicView, navigateTo, viewEvent } from './navigation.js';
 import { locale, localeEvent, formatNumber } from './locale.js';
 import { inAndroidApp } from './audio-devices.js';
 import { newPinSalt, pinVerifier, platformUnlockAvailable, registerUnlockCredential, verifyUnlockCredential } from './device-unlock.js';
@@ -287,7 +287,7 @@ export function installWorkspaceLock() {
       }
       if (configuration.scope === 'workspace') {
         content.append(button('tools', () => {
-          location.hash = 'tools';
+          navigateTo('tools');
           sync();
         }));
       }
@@ -347,7 +347,7 @@ export function installWorkspaceLock() {
     }
     sync();
   });
-  window.addEventListener('hashchange', sync);
+  window.addEventListener(viewEvent, sync);
   window.addEventListener('pageshow', sync);
   window.addEventListener(localeEvent, () => { if (dialog.open) render(); });
   void platformUnlockAvailable().then((supported) => {

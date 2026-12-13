@@ -81,6 +81,10 @@ struct HeadphoneDirectoryView: View {
             }
             .searchable(text: $query, prompt: L10n.text("搜索品牌或型号"))
             .navigationTitle(L10n.text(onSelect == nil ? "音频设备目录" : "选择音频设备型号"))
+            #if os(iOS)
+            .scrollContentBackground(.hidden)
+            .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.text("关闭")) { dismiss() }
@@ -362,6 +366,10 @@ private struct HeadphoneDirectoryProductView: View {
             HeadphoneProductSpecifications(product: product)
         }
         .navigationTitle(L10n.text("产品资料"))
+        #if os(iOS)
+        .scrollContentBackground(.hidden)
+        .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
+        #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(L10n.text("关闭")) { dismiss() }

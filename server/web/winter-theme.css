@@ -1,0 +1,157 @@
+/* 冬季雪霜边框、边缘非均匀结冰、顶部弧形积雪与极简省电模式 */
+
+.snow-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  inline-size: 100%;
+  border-radius: 13px;
+}
+
+.snow-input-wrap > input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* 适当点缀每页顶部首卡、焦点卡、交互输入框与选择器（仅右上角与左下角非均匀自然结冰） */
+html[data-winter-frost="true"] :is(.filter-bar, .catalog-filters, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .poster-dialog) {
+  background-image: url("/assets/winter-frost.svg");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-color: color-mix(in srgb, #e2effc 26%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    var(--glass-shadow);
+}
+
+html[data-winter-frost="true"] .select-field,
+html[data-winter-frost="true"] .snow-input-wrap > input {
+  background-image: url("/assets/winter-frost.svg");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-color: color-mix(in srgb, #e6f2ff 30%, var(--glass-border));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+html[data-scheme="light"][data-winter-frost="true"] :is(.filter-bar, .catalog-filters, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .poster-dialog) {
+  background-image:
+    url("/assets/winter-frost.svg"),
+    radial-gradient(230px 125px at 99% 2%, rgba(114, 178, 238, 0.17), transparent 72%),
+    radial-gradient(190px 105px at 1% 98%, rgba(128, 188, 242, 0.13), transparent 70%);
+  background-position: center, right top, left bottom;
+  background-size: 100% 100%, auto, auto;
+  border-color: color-mix(in srgb, #74b6ec 42%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    var(--glass-shadow);
+}
+
+html[data-scheme="light"][data-winter-frost="true"] :is(.select-field, .snow-input-wrap > input) {
+  background-image:
+    url("/assets/winter-frost.svg"),
+    radial-gradient(145px 62px at 98% 6%, rgba(110, 178, 240, 0.16), transparent 72%),
+    radial-gradient(110px 50px at 2% 94%, rgba(124, 186, 242, 0.12), transparent 70%);
+  background-position: center, right top, left bottom;
+  background-size: 100% 100%, auto, auto;
+  border-color: color-mix(in srgb, #70b2ea 46%, var(--glass-border));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+}
+
+html[data-winter-frost="true"] .import-hero {
+  --frost: url("/assets/winter-frost.svg");
+  border-color: color-mix(in srgb, #e2effc 28%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    var(--glass-shadow);
+}
+
+/* 积雪盖层：按各控件真实轮廓形状自然坐落与弯弧贴合 */
+html[data-winter-snowcap="true"] .import-hero,
+html[data-winter-snowcap="true"] .filter-bar,
+html[data-winter-snowcap="true"] .catalog-filters,
+html[data-winter-snowcap="true"] .tool-devices,
+html[data-winter-snowcap="true"] .leaderboard-insights,
+html[data-winter-snowcap="true"] .leaderboard-table,
+html[data-winter-snowcap="true"] .summary-metrics,
+html[data-winter-snowcap="true"] .join-panel,
+html[data-winter-snowcap="true"] .snow-input-wrap,
+html[data-winter-snowcap="true"] .select-field,
+html[data-winter-snowcap="true"] .site-nav,
+html[data-winter-snowcap="true"] .brand-mark,
+html[data-winter-snowcap="true"] .download-link,
+html[data-winter-snowcap="true"] .language-indicator,
+html[data-winter-snowcap="true"] .appearance-menu > summary,
+html[data-winter-snowcap="true"] .header-actions .glass-icon-action,
+html[data-winter-snowcap="true"] .workspace-lock-command {
+  overflow: visible;
+}
+
+html[data-winter-snowcap="true"] :is(.import-hero, .filter-bar, .catalog-filters, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .snow-input-wrap, .select-field, .site-nav, .brand-mark)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: auto;
+  inset-block-end: calc(100% - 2.5px);
+  inset-inline: 10px;
+  block-size: 9px;
+  pointer-events: none;
+  z-index: 6;
+  background: url("/assets/winter-snowcap.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 -1px 2px rgba(170, 214, 255, 0.16));
+}
+
+html[data-winter-snowcap="true"] :is(.snow-input-wrap, .select-field, .site-nav)::after {
+  inset-inline: 6px;
+  block-size: 7px;
+}
+
+html[data-winter-snowcap="true"] .brand-mark::after {
+  inset-inline: 0;
+  inset-block-end: calc(100% - 8px);
+  block-size: 12px;
+  background: url("/assets/winter-snowcap-logo.svg") center bottom / 100% 100% no-repeat;
+}
+
+html[data-winter-snowcap="true"] :is(.download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: auto;
+  inset-block-end: calc(100% - 10px);
+  inset-inline: 0;
+  block-size: 14px;
+  pointer-events: none;
+  z-index: 6;
+  background: url("/assets/winter-snowcap-round.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 -1px 2px rgba(170, 214, 255, 0.16));
+}
+
+/* 浅色模式下为纯白雪帽叠加微弱冷冰蓝底影，保证立体边缘清晰可辨 */
+html[data-scheme="light"][data-winter-snowcap="true"] :is(.import-hero, .filter-bar, .catalog-filters, .tool-devices, .leaderboard-insights, .leaderboard-table, .summary-metrics, .join-panel, .snow-input-wrap, .select-field, .site-nav, .brand-mark, .download-link, .language-indicator, .appearance-menu > summary, .header-actions .glass-icon-action, .workspace-lock-command)::after {
+  filter: drop-shadow(0 -1px 2px rgba(72, 132, 200, 0.36)) drop-shadow(0 1px 1.5px rgba(96, 148, 204, 0.30));
+}
+
+/* 极简省电模式：停用全屏背景光晕、模糊滤镜、雪景和过渡动画 */
+[data-minimal-effects="true"] .ambient-backdrop,
+[data-minimal-effects="true"] .winter-canvas,
+[data-minimal-effects="true"] .glass-panel::before,
+[data-minimal-effects="true"] .glass-panel::after {
+  display: none !important;
+  animation: none !important;
+}
+
+[data-minimal-effects="true"] .glass-panel,
+[data-minimal-effects="true"] .site-header,
+[data-minimal-effects="true"] .catalog-card,
+[data-minimal-effects="true"] .poster-dialog,
+[data-minimal-effects="true"] :is(.appearance-options, .language-options) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--panel) !important;
+}
+
+[data-minimal-effects="true"] * {
+  animation: none !important;
+  transition-duration: 0ms !important;
+}

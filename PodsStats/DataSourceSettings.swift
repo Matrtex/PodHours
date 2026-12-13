@@ -31,18 +31,26 @@ struct DataSourceSettings: View {
                         .foregroundStyle(ListeningTheme.secondary)
                 }
                 if source == .health {
-                    Picker(L10n.text("健康记录读取范围"), selection: $healthHistoryDays) {
-                        Text(L10n.text("全部")).tag(0)
-                        Text(L10n.text("今天")).tag(1)
-                        Text(L10n.text("近 7 天")).tag(7)
-                        Text(L10n.text("近 30 天")).tag(30)
+                    ListeningGlassMenuPicker(
+                        title: L10n.text("健康记录读取范围"),
+                        selection: $healthHistoryDays,
+                        options: [0, 1, 7, 30]
+                    ) { days in
+                        switch days {
+                        case 0: return L10n.text("全部")
+                        case 1: return L10n.text("今天")
+                        case 7: return L10n.text("近 7 天")
+                        case 30: return L10n.text("近 30 天")
+                        default: return "\(days)"
+                        }
                     }
                 }
-                Picker(L10n.text("计入聆听空档"), selection: $countedGap) {
-                    Text(L10n.text("关闭")).tag(0)
-                    ForEach([30, 60, 120, 180], id: \.self) { seconds in
-                        Text(L10n.format("%lld 秒", Int64(seconds))).tag(seconds)
-                    }
+                ListeningGlassMenuPicker(
+                    title: L10n.text("计入聆听空档"),
+                    selection: $countedGap,
+                    options: [0, 30, 60, 120, 180]
+                ) { seconds in
+                    seconds == 0 ? L10n.text("关闭") : L10n.format("%lld 秒", Int64(seconds))
                 }
             }
             .listeningPanel()
@@ -63,6 +71,25 @@ struct DataSourceSettings: View {
                 }
                 Text(L10n.text("在 iPhone 健康 App 的个人资料页导出全部健康数据。导入后可单独查看该文件，数据仅存储在本机。"))
                     .font(.footnote).foregroundStyle(ListeningTheme.secondary)
+            }
+            .listeningPanel()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text(L10n.text("常见问题"))
+                    .listeningSectionHeading()
+                DisclosureGroup(L10n.text("为什么部分耳机没有显示记录？")) {
+                    Text(L10n.text("「健康」只记录 iPhone 估算的耳机播放音量，AirPods、Beats 以及支持苹果音频暴露测量的设备才会有数据。可在「健康 → 浏览 → 听觉 → 耳机音频音量」确认。"))
+                        .font(.footnote)
+                        .foregroundStyle(ListeningTheme.secondary)
+                        .padding(.top, 4)
+                }
+                Divider()
+                DisclosureGroup(L10n.text("导出包很大，导入会卡顿吗？")) {
+                    Text(L10n.text("不会一次性载入全部内存，应用使用流式后台解压扫描。文件本身仅在本机读取处理，不会上传任何服务器；只有主动加入公开排行榜时才提交汇总时长。"))
+                        .font(.footnote)
+                        .foregroundStyle(ListeningTheme.secondary)
+                        .padding(.top, 4)
+                }
             }
             .listeningPanel()
         }

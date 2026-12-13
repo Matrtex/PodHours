@@ -23,6 +23,8 @@
   <title>PodHours · 耳机聆听报告</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/winter-theme.css">
+  <link rel="stylesheet" href="/assets/modals-diagnostics.css">
   <link rel="stylesheet" href="/assets/headphone-tools.css">
   <link rel="stylesheet" href="/assets/workspace-lock.css">
   <script type="module" data-cfasync="false" src="/assets/appearance.js"></script>
@@ -35,17 +37,17 @@
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#import" aria-label="PodHours 首页">
+      <a class="brand" href="/" aria-label="PodHours 首页">
         <span class="brand-mark"><img src="/assets/favicon.svg" width="28" height="28" alt=""></span>
         <span class="brand-name">PodHours</span>
       </a>
       <nav class="site-nav" aria-label="主要导航">
         <span class="nav-indicator" aria-hidden="true"></span>
-        <a href="#import" id="import-nav" aria-current="page">工作台</a>
-        <a href="#report" id="report-nav" hidden>报告</a>
-        <a href="#catalog" id="catalog-nav">设备目录</a>
-        <a href="#tools" id="tools-nav">耳机工具</a>
-        <a href="#leaderboard" id="leaderboard-nav">排行榜</a>
+        <a href="/" id="import-nav" aria-current="page">工作台</a>
+        <a href="/report" id="report-nav" hidden>报告</a>
+        <a href="/catalog" id="catalog-nav">设备目录</a>
+        <a href="/tools" id="tools-nav">耳机工具</a>
+        <a href="/leaderboard" id="leaderboard-nav">排行榜</a>
       </nav>
       <div class="header-actions">
         <a class="button button-secondary button-small download-link icon-only" href="https://github.com/Matrtex/PodHours/releases/latest" aria-label="下载应用" title="下载应用">
@@ -137,7 +139,7 @@
             <p class="muted" id="loaded-report-summary"></p>
           </div>
           <div class="loaded-banner-actions">
-            <a class="button button-primary button-small" href="#report">查看报告</a>
+            <a class="button button-primary button-small" href="/report">查看报告</a>
             <button id="banner-clear-import" type="button" class="button button-quiet button-small">清除本次导入</button>
           </div>
         </div>
@@ -157,7 +159,7 @@
         </div>
 
         <div id="drop-zone" class="drop-zone glass-panel import-upload-card">
-          <div class="file-control">
+          <div class="upload-card-main">
             <input id="health-file" class="visually-hidden" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" aria-describedby="file-hint">
             <label for="health-file" class="file-picker">
               <span class="file-symbol" aria-hidden="true">
@@ -169,19 +171,19 @@
                 <strong>选择健康文件</strong>
                 <small id="file-hint">也可以把 ZIP 或 XML 拖到这里</small>
               </span>
-              <span class="file-arrow-pill" aria-hidden="true">
-                <svg class="file-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-              </span>
             </label>
+            <div class="upload-card-actions">
+              <button id="load-sample-report" type="button" class="button button-secondary button-small">没有健康包？试试示例报告</button>
+              <label for="health-file" class="file-arrow-pill" aria-hidden="true" title="选择健康文件">
+                <svg class="file-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </label>
+            </div>
           </div>
-          <div class="upload-card-side">
+          <div class="upload-card-feedback">
             <progress id="import-progress" aria-label="健康数据导入进度" max="100" hidden></progress>
             <div class="import-status-row">
               <p id="import-status" class="status-message" role="status"></p>
               <button id="import-cancel" type="button" class="button button-secondary button-small" hidden>取消导入</button>
-            </div>
-            <div class="sample-cta-row">
-              <button id="load-sample-report" type="button" class="button button-secondary button-small">没有健康包？试试示例报告</button>
             </div>
           </div>
         </div>
@@ -193,26 +195,49 @@
             <section class="glass-panel guide-card" aria-labelledby="guide-export-title">
               <h2 id="guide-export-title">从 iPhone 导出健康数据</h2>
               <ol class="export-steps">
-                <li>打开 iPhone 的「健康」App，轻点个人头像。</li>
-                <li>选择「导出所有健康数据」。</li>
-                <li>将 ZIP 存到「文件」，回到这里选取。</li>
+                <li>
+                  <div>
+                    <b>打开「健康」App，轻点右上角个人头像</b>
+                    <span>在「健康数据」或底部菜单进入导出页面</span>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>轻点「导出所有健康数据」并确认</b>
+                    <span>iPhone 会在数十秒内把健康档案打包成压缩文件</span>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>存到「文件」，回到这里选取或拖入</b>
+                    <span>建议优先保存到「我的 iPhone」本地目录，避免 iCloud 尚未下载完整</span>
+                  </div>
+                </li>
               </ol>
             </section>
 
             <section class="glass-panel guide-card" aria-labelledby="guide-faq-title">
-              <h2 id="guide-faq-title">统计口径和数据去向</h2>
+              <h2 id="guide-faq-title">常见问题与隐私边界</h2>
               <div class="data-answers">
                 <details>
-                  <summary>PodHours 支持哪些记录？</summary>
-                  <p>导入 Apple 健康的 ZIP 或 XML 后，网页从耳机音频暴露记录统计聆听时长、会话、音量和耳机使用分布。</p>
+                  <summary>为什么我的耳机没有出现？</summary>
+                  <p>「健康」只记录 iPhone 估算的耳机播放音量，AirPods、Beats 以及部分兼容苹果音频暴露测量的蓝牙/有线设备才会有记录。可在 iPhone 的「健康 → 浏览 → 听觉 → 耳机音频音量」确认是否有数据。</p>
                 </details>
                 <details>
-                  <summary>同时使用多副耳机怎么计时？</summary>
-                  <p>全部耳机报告合并重叠的聆听区间，同一段时间只计一次。设备报告按所选耳机计算。</p>
+                  <summary>导出文件很大，浏览器会卡吗？</summary>
+                  <p>不会一次性读进内存，而是通过 Web Worker 在后台流式边解压边扫描，几百 MB 到数 GB 的导出包都能稳健解析；手机上处理特大文件约需 1～2 分钟，请保持页面留在前台即可。</p>
                 </details>
                 <details>
-                  <summary>参加公开榜单会分享什么？</summary>
-                  <p>确认参榜后会公开昵称和当前周、月、年的实测聆听分钟数，周期按 UTC 划分。原始健康文件留在当前浏览器。</p>
+                  <summary>同时使用多副耳机或切换设备怎么计时？</summary>
+                  <p>全部耳机总报告会自动合并重叠的聆听区间，同一段时间只计一次；按具体设备型号筛选时，仅汇总该设备关联的会话和平均声级。</p>
+                </details>
+                <details>
+                  <summary>数据安全吗？参与公开排行榜会分享什么？</summary>
+                  <p>原始健康 ZIP / XML 仅在当前浏览器沙箱解析，文件本身绝不会发送给服务器。只有当你主动点击「加入排行榜」时，才提交自定义昵称及当前 UTC 周、月、年的实测总分钟数用于计算排名，其余健康记录与耳机名称均留在本地。</p>
+                </details>
+                <details>
+                  <summary>设备目录的图片和硬件参数从哪来？</summary>
+                  <p>收录 1,777 款耳机、音箱、车载及听音外设与 53 张透明参考图；产品介绍及规格优先采自原厂商公开技术页面并标注「官方资料」，其余条目结合公开行业规范「综合整理」。</p>
                 </details>
               </div>
             </section>
@@ -228,7 +253,7 @@
           <p id="report-range" class="range-badge muted"></p>
         </div>
         <div class="report-actions">
-          <a class="button button-secondary button-small" href="#import">更换文件</a>
+          <a class="button button-secondary button-small" href="/">更换文件</a>
           <button id="wear-sync-button" class="button button-secondary button-small" type="button" hidden aria-label="同步到手表" title="同步到手表">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V6M9 18v2.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V18"/>
@@ -404,7 +429,7 @@
       </div>
 
       <div class="report-footer glass-panel">
-        <a class="button button-secondary button-small" href="#leaderboard">查看聆听排行榜</a>
+        <a class="button button-secondary button-small" href="/leaderboard">查看聆听排行榜</a>
         <button id="clear-import" type="button" class="button button-quiet button-small">清除本次导入</button>
       </div>
     </section>
@@ -660,7 +685,7 @@
         <aside class="glass-panel join-panel" aria-labelledby="join-title">
           <h3 id="join-title">加入排行榜</h3>
           <p>榜单由参与者自报。确认后仅公开昵称和 UTC 周、月、年的汇总分钟数。请使用同一浏览器更新或移除记录。</p>
-          <a id="ranking-import-link" class="button button-secondary button-small" href="#import">
+          <a id="ranking-import-link" class="button button-secondary button-small" href="/">
             先导入健康文件
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14m-7-7 7 7-7 7"/>
@@ -861,11 +886,11 @@
       </section>
       <section class="license-card">
         <h3>设备商标与实物图来源说明</h3>
-        <p class="muted">设备目录收录 1,777 款产品与 53 张透明参考图。所有第三方音频品牌、系列与型号名称及注册商标均归原厂商所有，仅用于本地兼容识别，不代表官方合作或联名。具体参数与外观请以原厂商官方页面为准。</p>
+        <p class="muted">PodHours 不隶属于 Apple Inc.。AirPods、Apple Watch 等属于 Apple Inc. 的注册商标，部分设备外观图参照 Apple 等原厂商公开外观资料与工作室透底制作；目录收录 1,777 款产品与 53 张透明参考图，仅用于本地兼容识别，不代表官方合作或联名。具体参数请以原厂商官方页面为准。</p>
       </section>
       <section class="license-card">
-        <h3>隐私边界与非医疗声明</h3>
-        <p class="muted">原始健康导入包与本机蓝牙检测仅在当前浏览器/设备本地处理，绝不上传服务器；WHO 暴露预算、高频听力极限扫频及 360° 空间声场测验仅供参考，不构成医疗诊断或临床建议。</p>
+        <h3>隐私边界、排行榜与非医疗声明</h3>
+        <p class="muted">健康导出记录仅在本机浏览器内解析，文件绝不上传服务器；只有主动参与排行榜时，才提交昵称与聚合分钟数用于计算名次。当前站点未接入 Google Analytics 4、Plausible 等第三方访问统计，也不使用跟踪 Cookie。WHO 安全预算与声场/扫频测验仅供参考，不构成医疗诊断或临床建议。</p>
       </section>
       <div class="diag-actions">
         <a class="button button-secondary button-small" href="https://github.com/Matrtex/PodHours/blob/main/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener noreferrer">查看完整许可证全文</a>
@@ -888,10 +913,10 @@
         <div class="footer-col">
           <h3>功能视图</h3>
           <ul class="footer-links">
-            <li><a href="#import">工作台</a></li>
-            <li><a href="#catalog">设备目录</a></li>
-            <li><a href="#tools">耳机工具</a></li>
-            <li><a href="#leaderboard">排行榜</a></li>
+            <li><a href="/">工作台</a></li>
+            <li><a href="/catalog">设备目录</a></li>
+            <li><a href="/tools">耳机工具</a></li>
+            <li><a href="/leaderboard">排行榜</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -901,14 +926,20 @@
             <li><a href="https://github.com/Matrtex/PodHours/blob/main/RELEASE_NOTES.md">更新日志</a></li>
             <li><a href="https://github.com/Matrtex/PodHours">GitHub 源码</a></li>
             <li><a href="https://github.com/Matrtex/PodHours/issues">问题反馈</a></li>
-            <li><button id="open-diagnostics" type="button" class="text-button footer-diag-btn">诊断日志</button></li>
-            <li><button id="open-licenses" type="button" class="text-button footer-diag-btn">许可与声明</button></li>
           </ul>
         </div>
       </div>
+      <div class="footer-legal" role="note" aria-label="法律声明与隐私提醒">
+        <p>PodHours 不隶属于 Apple。AirPods、Apple Watch 为 Apple Inc. 的商标，部分产品外观参考图源自原厂商公开资料。</p>
+        <p>健康数据在本机解析，原始文件不上传；只有主动参与公开排行时，才上传昵称与周期汇总时长用来计算名次。当前站点未接入第三方跟踪统计（如 Plausible / Google Analytics 4），亦不使用追踪 Cookie。</p>
+      </div>
       <div class="footer-bottom">
         <span>本地分析 Apple 健康耳机记录 · 覆盖 1,777 款音频设备 · 支持 11 种语言</span>
-        <span>PodHours · Open Source (MIT)</span>
+        <div class="footer-bottom-actions">
+          <button id="open-diagnostics" type="button" class="button button-secondary button-small footer-diag-btn">诊断日志</button>
+          <button id="open-licenses" type="button" class="button button-secondary button-small footer-diag-btn">许可与声明</button>
+          <span class="footer-license-tag">PodHours · Open Source (MIT)</span>
+        </div>
       </div>
     </div>
   </footer>

@@ -155,7 +155,11 @@ public final class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (isReportOrigin(uri)) {
-                    if ("/".equals(uri.getPath())) uri = Uri.parse(START_PAGE);
+                    String reqPath = uri.getPath();
+                    if ("/".equals(reqPath) || "/import".equals(reqPath) || "/report".equals(reqPath)
+                            || "/catalog".equals(reqPath) || "/tools".equals(reqPath) || "/leaderboard".equals(reqPath)) {
+                        uri = Uri.parse(START_PAGE);
+                    }
                     WebResourceResponse response = loader.shouldInterceptRequest(uri);
                     if (response != null) return response;
                 }

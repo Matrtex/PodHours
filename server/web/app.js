@@ -1,6 +1,6 @@
 import { element, find } from './elements.js';
 import { enhanceControls } from './form-controls.js';
-import { setReportAvailable } from './navigation.js';
+import { navigateTo, setReportAvailable, viewEvent } from './navigation.js';
 import { installLeaderboard, setRankingSource } from './leaderboard.js';
 import { listeningPersona, openReportPoster } from './report-poster.js';
 import { bindCatalogSuggestions, installCatalog } from './headphone-catalog.js';
@@ -476,7 +476,7 @@ function closeReportDialogs() {
 }
 
 window.addEventListener('podhours:workspace-locked', closeReportDialogs);
-window.addEventListener('hashchange', closeReportDialogs);
+window.addEventListener(viewEvent, closeReportDialogs);
 
 function clearImport() {
   importSources.clear();
@@ -545,7 +545,7 @@ function attachWorkerHandlers(current, { sampleMode = false, startedAt = perform
         return;
       }
       renderReport(data.report);
-      if (firstReport && !find('import').hidden) location.hash = 'report';
+      if (firstReport && !find('import').hidden) navigateTo('report');
     } else if (data.type === 'day' && data.requestId === dayRequest) {
       find('day-sessions').replaceChildren(...data.sessions.map((session) => element('li', sessionText(session))));
     } else if (data.type === 'compareResult' && data.requestId === compareRequest) {
@@ -634,7 +634,7 @@ find('import-cancel').addEventListener('click', () => {
 find('clear-import').addEventListener('click', () => {
   clearImport();
   importStatus('已清除本次导入。');
-  location.hash = 'import';
+  navigateTo('import');
 });
 find('banner-clear-import')?.addEventListener('click', () => {
   clearImport();

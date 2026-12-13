@@ -22,6 +22,7 @@ const contentPolicy = [
 ].join('; ');
 const apiRoute = /^\/api\/v2\/(?:periods|insights|board\/(?:week|month|year)|entry(?:\/(?:week|month|year))?)$/;
 const assetRoute = /^\/assets\/(?:(?:vendor|device-photos)\/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
+const pageRoutes = new Set(['/', '/import', '/report', '/catalog', '/tools', '/leaderboard']);
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'podhours', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
@@ -63,7 +64,8 @@ async function workspaceResponse(request) {
   if (apiRoute.test(url.pathname)) return rankingResponse(request, url.pathname);
   if (request.method !== 'GET' && request.method !== 'HEAD') return failure(405, 'method_not_allowed');
 
-  const name = url.pathname === '/' ? 'index.html' : assetRoute.test(url.pathname) && url.pathname.slice(8);
+  const normalizedPath = url.pathname.replace(/\/+$/, '') || '/';
+  const name = pageRoutes.has(normalizedPath) ? 'index.html' : assetRoute.test(url.pathname) && url.pathname.slice(8);
   const type = name && mediaTypes[path.extname(name)];
   if (!type) return failure(404, 'not_found');
   const webRoot = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.resolve(__dirname, '../server/web');

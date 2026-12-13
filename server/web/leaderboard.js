@@ -1,6 +1,7 @@
 import { find, element } from './elements.js';
 import { inAndroidApp } from './audio-devices.js';
 import { formatDuration as duration, formatNumber, localeEvent, localizeStatus, t } from './locale.js';
+import { currentViewId, viewEvent } from './navigation.js';
 
 const scopes = { week: '周榜', month: '月榜', year: '年榜' };
 const credentialKey = 'podhours.rank.credential';
@@ -263,7 +264,7 @@ async function leaveBoard() {
 }
 
 function isBoardVisible() {
-  return !inAndroidApp && location.hash === '#leaderboard' && !document.documentElement.classList.contains('workspace-blocking');
+  return !inAndroidApp && currentViewId() === 'leaderboard' && !document.documentElement.classList.contains('workspace-blocking');
 }
 
 function canPreview() {
@@ -316,7 +317,7 @@ export function installLeaderboard() {
   find('ranking-form').addEventListener('submit', joinBoard);
   find('ranking-delete').addEventListener('click', leaveBoard);
   find('ranking-delete').hidden = !getCredential();
-  window.addEventListener('hashchange', syncBoard);
+  window.addEventListener(viewEvent, syncBoard);
   window.addEventListener('podhours:workspace-locked', syncBoard);
   window.addEventListener('podhours:workspace-unlocked', syncBoard);
   window.addEventListener(localeEvent, () => {
