@@ -719,7 +719,9 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "推論エンジン：{engine} · {ms} ms · 完全オフライン処理",
     "本机推理暂时不可用，请重试。": "ローカル推論を実行できませんでした。再試行してください。",
     "已绑定本机模型：{model}": "ローカルモデルを設定しました：{model}",
-    "已复制 AI 解读": "AI 解説をコピーしました"
+    "已复制 AI 解读": "AI 解説をコピーしました",
+    "前往主站榜单": "公式サイトのランキングへ",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "この静的ミラーからはランキングサーバーに直接接続できません。公式サイトで閲覧・参加してください。"
   },
   "ko": {
     "休息一分钟": "1분 쉬기",
@@ -1441,7 +1443,9 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "추론 엔진: {engine} · {ms} ms · 완전 오프라인 처리",
     "本机推理暂时不可用，请重试。": "로컬 추론을 사용할 수 없습니다. 다시 시도하세요.",
     "已绑定本机模型：{model}": "로컬 모델 선택됨: {model}",
-    "已复制 AI 解读": "AI 분석을 복사했습니다"
+    "已复制 AI 解读": "AI 분석을 복사했습니다",
+    "前往主站榜单": "공식 순위표 열기",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "이 정적 미러에서는 순위표 백엔드에 직접 연결되지 않았습니다. 메인 사이트에서 확인하거나 참여하세요."
   },
   "fr": {
     "休息一分钟": "Pause d’une minute",
@@ -2163,7 +2167,9 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "Moteur : {engine} · {ms} ms · 100 % hors ligne sur l’appareil",
     "本机推理暂时不可用，请重试。": "Inférence locale indisponible ; réessayez.",
     "已绑定本机模型：{model}": "Modèle local sélectionné : {model}",
-    "已复制 AI 解读": "Analyse copiée !"
+    "已复制 AI 解读": "Analyse copiée !",
+    "前往主站榜单": "Ouvrir le classement principal",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "Le serveur de classement n’est pas relié depuis ce miroir statique ; consultez ou rejoignez le classement sur le site principal."
   },
   "de": {
     "休息一分钟": "Eine Minute Pause",
@@ -2885,7 +2891,9 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "Engine: {engine} · {ms} ms · 100 % lokal offline",
     "本机推理暂时不可用，请重试。": "Lokale Inferenz nicht verfügbar – bitte erneut versuchen.",
     "已绑定本机模型：{model}": "Lokales Modell gewählt: {model}",
-    "已复制 AI 解读": "KI-Analyse kopiert!"
+    "已复制 AI 解读": "KI-Analyse kopiert!",
+    "前往主站榜单": "Zur Haupt-Bestenliste",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "Dieser statische Spiegel ist nicht direkt mit dem Bestenlisten-Backend verbunden; bitte auf der Hauptseite ansehen oder teilnehmen."
   },
   "es": {
     "休息一分钟": "Descansar un minuto",
@@ -3607,7 +3615,9 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "Motor: {engine} · {ms} ms · 100 % local sin conexión",
     "本机推理暂时不可用，请重试。": "Inferencia local no disponible; inténtalo de nuevo.",
     "已绑定本机模型：{model}": "Modelo local seleccionado: {model}",
-    "已复制 AI 解读": "¡Análisis copiado!"
+    "已复制 AI 解读": "¡Análisis copiado!",
+    "前往主站榜单": "Abrir clasificación principal",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "Este espejo estático no está conectado directamente al servidor de clasificación; consulta o participa en el sitio principal."
   },
   "pt-BR": {
     "休息一分钟": "Pausa de um minuto",
@@ -4329,7 +4339,9 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "Motor: {engine} · {ms} ms · 100% local offline",
     "本机推理暂时不可用，请重试。": "Inferência local indisponível; tente novamente.",
     "已绑定本机模型：{model}": "Modelo local selecionado: {model}",
-    "已复制 AI 解读": "Análise copiada!"
+    "已复制 AI 解读": "Análise copiada!",
+    "前往主站榜单": "Abrir ranking principal",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "Este espelho estático não está conectado diretamente ao servidor do ranking; veja ou participe no site principal."
   },
   "ru": {
     "休息一分钟": "Минутный перерыв",
@@ -5051,6 +5063,8 @@ export const extraMessages = {
     "推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理": "Движок: {engine} · {ms} мс · полностью локально",
     "本机推理暂时不可用，请重试。": "Локальный вывод недоступен; повторите попытку.",
     "已绑定本机模型：{model}": "Выбрана локальная модель: {model}",
-    "已复制 AI 解读": "Разбор скопирован!"
+    "已复制 AI 解读": "Разбор скопирован!",
+    "前往主站榜单": "Открыть основной рейтинг",
+    "静态站点未直连榜单后端，请前往主站查看或参与榜单。": "Это статическое зеркало не подключено напрямую к серверу рейтинга; откройте основной сайт для просмотра или участия."
   }
 };

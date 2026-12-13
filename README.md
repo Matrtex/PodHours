@@ -28,6 +28,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>打开网页版</strong></a> ·
+    <a href="https://matrtex.github.io/PodHours-PodsStats/"><strong>GitHub Pages</strong></a> ·
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下载客户端</strong></a> ·
     <a href="#界面预览">界面预览</a> ·
     <a href="#选一个趁手的版本开始">使用与下载</a> ·

@@ -30,6 +30,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>افتح نسخة الويب</strong></a> ·
+    <a href="https://matrtex.github.io/PodHours-PodsStats/"><strong>GitHub Pages</strong></a> ·
     <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>التنزيلات</strong></a> ·
     <a href="#preview">معاينة الواجهة</a> ·
     <a href="#getting-started">البدء والاستخدام</a> ·

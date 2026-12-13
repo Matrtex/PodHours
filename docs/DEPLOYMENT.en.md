@@ -16,6 +16,22 @@ python -c "from pathlib import Path; from tempfile import TemporaryDirectory; fr
 
 ---
 
+## 1.5 Serverless Static Hosting via GitHub Pages
+
+You can also serve the entire client-side workbench directly from **GitHub Pages** without maintaining a server:
+
+- **Static Exporter**: `tools/build_pages.py` bundles `server/web/` into a self-contained static site with `assets/`, `404.html`, and pre-rendered clean-URL entry directories (`/import`, `/report`, `/catalog`, `/tools`, `/leaderboard`). It reads GitHub Pages' actual `base_path` (either `/PodHours-PodsStats` or root `/` for custom domains) and rewrites asset URLs, links, and `podhours-base-path` routing automatically.
+- **Automated Workflow**: [.github/workflows/pages.yml](../.github/workflows/pages.yml) deploys automatically whenever `server/web/**`, `tools/build_pages.py`, or releases update.
+- **Cross-Origin Leaderboard Sync**: Parsing, on-device AI, the device catalog, and headphone tools run 100% locally in the browser; the public leaderboard forwards `/api/v2/*` calls to the live backend origin (`podhours-api-origin`, defaulting to `https://podhours.daipai.dev`). On the backend side, `server/leaderboard.py` allows trusted static origins via `PODHOURS_CORS_ORIGINS` (defaulting to `https://matrtex.github.io` and `https://podhours.daipai.dev`). If the API origin is unreachable or CORS is disabled, the UI gracefully offers a direct link to the live leaderboard.
+
+Preview the generated GitHub Pages bundle locally:
+
+```bash
+python tools/build_pages.py --output _site --base-path /PodHours-PodsStats --site-origin https://matrtex.github.io --api-origin https://podhours.daipai.dev
+```
+
+---
+
 ## 2. Self-Hosting on Linux (`systemd` + Gunicorn + Reverse Proxy)
 
 ### 1. Prepare Directory & Pinned Dependencies

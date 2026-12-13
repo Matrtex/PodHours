@@ -23,8 +23,19 @@ let autoSyncController;
 let ranking;
 let rankingBusy = false;
 
+const rawApiOrigin = (document.querySelector('meta[name="podhours-api-origin"]')?.getAttribute('content') || '')
+  .trim()
+  .replace(/\/+$/, '');
+const externalApiOrigin = rawApiOrigin && rawApiOrigin !== location.origin ? rawApiOrigin : '';
+
 async function api(path, options) {
-  const response = await fetch(path, { cache: 'no-store', ...options });
+  const fetchOptions = { cache: 'no-store', ...options };
+  const targetUrl = externalApiOrigin ? `${externalApiOrigin}${path}` : path;
+  if (externalApiOrigin) {
+    fetchOptions.mode = 'cors';
+    fetchOptions.credentials = 'omit';
+  }
+  const response = await fetch(targetUrl, fetchOptions);
   if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || 'request_failed');
   return response.json();
 }
@@ -126,6 +137,19 @@ function renderBoard() {
     const retry = element('button', t('重试'), 'text-button');
     retry.type = 'button';
     retry.addEventListener('click', () => loadBoard(scope));
+    if (externalApiOrigin) {
+      const portal = element('a', t('前往主站榜单'), 'text-button');
+      portal.href = `${externalApiOrigin}/leaderboard`;
+      portal.target = '_blank';
+      portal.rel = 'noopener noreferrer';
+      status.replaceChildren(
+        document.createTextNode(`${t('静态站点未直连榜单后端，请前往主站查看或参与榜单。')} `),
+        portal,
+        document.createTextNode(' · '),
+        retry,
+      );
+      return;
+    }
     status.replaceChildren(document.createTextNode(`${t('暂时无法加载榜单。')} `), retry);
     return;
   }

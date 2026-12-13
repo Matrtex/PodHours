@@ -16,6 +16,22 @@ python -c "from pathlib import Path; from tempfile import TemporaryDirectory; fr
 
 ---
 
+## 一之二、通过 GitHub Pages 免服务器托管静态工作台
+
+如果你希望直接用 **GitHub Pages** 提供免运维静态入口，仓库已内置自动打包与部署支持：
+
+- **构建脚本**：`tools/build_pages.py` 会将 `server/web/` 全套资源复制到静态站点目录（保留 `assets/` 路径与相对资源引用），并为 `/import`、`/report`、`/catalog`、`/tools`、`/leaderboard` 生成实体入口与 `404.html`，同时按 GitHub Pages 实际 `base_path`（项目子路径 `/PodHours-PodsStats` 或自定义域名根路径 `/`）自动改写站内链接和 Clean URL 路由。
+- **自动部署工作流**：[.github/workflows/pages.yml](../.github/workflows/pages.yml) 在修改网页前端或发布新版本时自动触发，使用官方 `configure-pages` + `deploy-pages` 部署到 GitHub Pages（无需手改分支配置；若绑了自定义域名会自动切换至根路径）。
+- **排行榜跨域联动**：静态站点的健康解析、本机 AI、设备目录与耳机工具 100% 在浏览器本地完成；公开排行榜接口请求会携带 `Bearer` 凭证定向发往主站 API（默认 `https://podhours.daipai.dev`）。自建后端通过环境变量 `PODHOURS_CORS_ORIGINS`（默认已允许 `https://matrtex.github.io` 与 `https://podhours.daipai.dev`）即可为 `/api/` 和 `/healthz` 安全开放 CORS 响应头。
+
+本地模拟 GitHub Pages 子路径导出：
+
+```bash
+python tools/build_pages.py --output _site --base-path /PodHours-PodsStats --site-origin https://matrtex.github.io --api-origin https://podhours.daipai.dev
+```
+
+---
+
 ## 二、部署到自己的 Linux 服务器
 
 线上推荐使用 `systemd` + `Gunicorn` + 反向代理（Nginx 或 Caddy）。

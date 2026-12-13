@@ -27,6 +27,8 @@ updateHeaderLayout();
 // 单页多视图路由与导航栏液态指示滑块（标准无 # Pathname 路由）
 export const viewEvent = 'podhours:viewchange';
 
+const rawBasePath = document.querySelector('meta[name="podhours-base-path"]')?.getAttribute('content') || '';
+const basePath = rawBasePath.trim().replace(/\/+$/, '');
 const viewIds = ['import', 'report', 'catalog', 'tools', 'leaderboard'];
 const validViewSet = new Set(viewIds);
 const routePaths = {
@@ -37,6 +39,18 @@ const routePaths = {
   leaderboard: '/leaderboard',
 };
 
+function stripBase(pathname) {
+  if (basePath && (pathname === basePath || pathname.startsWith(`${basePath}/`))) {
+    return pathname.slice(basePath.length) || '/';
+  }
+  return pathname;
+}
+
+function withBase(routePath) {
+  if (!basePath) return routePath;
+  return routePath === '/' ? `${basePath}/` : `${basePath}${routePath}`;
+}
+
 const views = [...document.querySelectorAll('.app-view')];
 const navContainer = document.querySelector('.site-nav');
 const navIndicator = navContainer?.querySelector('.nav-indicator');
@@ -44,7 +58,7 @@ const navIndicator = navContainer?.querySelector('.nav-indicator');
 function parseViewFromPath(pathname, hash = '') {
   const hashId = hash.replace(/^#/, '').toLowerCase();
   if (validViewSet.has(hashId)) return hashId;
-  const normalized = pathname.replace(/\/+$/, '') || '/';
+  const normalized = stripBase(pathname).replace(/\/+$/, '') || '/';
   if (normalized === '/' || normalized === '/import' || normalized === '/assets/index.html') return 'import';
   const candidate = normalized.startsWith('/') ? normalized.slice(1) : normalized;
   return validViewSet.has(candidate) ? candidate : 'import';
@@ -65,7 +79,7 @@ function resolveAnchorView(anchor) {
   // 同页正文锚点（如 #main 跳链）不拦截为视图切换
   if (url.hash && url.pathname === location.pathname && !validViewSet.has(hashId)) return null;
   if (validViewSet.has(hashId)) return hashId;
-  const normalized = url.pathname.replace(/\/+$/, '') || '/';
+  const normalized = stripBase(url.pathname).replace(/\/+$/, '') || '/';
   if (normalized === '/' || normalized === '/import') return 'import';
   const candidate = normalized.slice(1);
   return validViewSet.has(candidate) ? candidate : null;
@@ -110,7 +124,7 @@ export function setReportAvailable(available) {
 
 function syncBrowserURL(targetId, historyMode) {
   if (location.protocol === 'file:' || historyMode === 'none') return;
-  const targetPath = routePaths[targetId] ?? '/';
+  const targetPath = withBase(routePaths[targetId] ?? '/');
   const hashId = location.hash.replace(/^#/, '').toLowerCase();
   const hasStaleRouteHash = Boolean(location.hash) && (validViewSet.has(hashId) || hashId === '');
   if (location.pathname !== targetPath || hasStaleRouteHash) {

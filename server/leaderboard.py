@@ -47,6 +47,13 @@ def compute_asset_tag():
 
 
 ASSET_TAG = compute_asset_tag()
+# 允许可信静态站点（如 GitHub Pages）只对公开接口与排行榜 API 发起跨源请求。
+DEFAULT_CORS_ORIGINS = {"https://matrtex.github.io", "https://podhours.daipai.dev"}
+ALLOWED_CORS_ORIGINS = DEFAULT_CORS_ORIGINS | {
+    origin.strip().rstrip("/")
+    for origin in os.environ.get("PODHOURS_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+}
 WEB_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
     "font-src 'self'; worker-src 'self'; connect-src 'self'; "
@@ -391,28 +398,54 @@ def api_response(data, kind, status=200):
     ]
 
 
+def api_cors_headers(environ):
+    path = environ.get("PATH_INFO", "")
+    if path != "/healthz" and not path.startswith("/api/"):
+        return []
+    origin = environ.get("HTTP_ORIGIN", "").strip().rstrip("/")
+    if not origin or origin not in ALLOWED_CORS_ORIGINS:
+        return [("Vary", "Origin")]
+    return [
+        ("Access-Control-Allow-Origin", origin),
+        ("Vary", "Origin"),
+        ("Access-Control-Allow-Methods", "GET, HEAD, PUT, DELETE, OPTIONS"),
+        ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
+        ("Access-Control-Max-Age", "86400"),
+    ]
+
+
 def application(environ, start_response):
     path = environ["PATH_INFO"]
+    method = environ["REQUEST_METHOD"]
     normalized_page = path.rstrip("/") or "/"
     # 静态文件和 API 共用来源，原始健康数据只能在浏览器 Worker 中处理。
     is_web = path.startswith("/assets/") or path in SEO_FILES or (
         normalized_page in WEB_PAGES and (WEB_ROOT / "index.html").is_file()
     )
+    cors_headers = api_cors_headers(environ)
+    if method == "OPTIONS" and not is_web and (path == "/healthz" or path.startswith("/api/")):
+        start_response("204 No Content", cors_headers + [
+            ("Content-Length", "0"),
+            ("X-Content-Type-Options", "nosniff"),
+            ("Referrer-Policy", "no-referrer"),
+            ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
+        ])
+        return [b""]
     try:
         if is_web:
-            status, body, headers = web_response(path, environ["REQUEST_METHOD"], environ.get("HTTP_IF_NONE_MATCH", ""))
+            status, body, headers = web_response(path, method, environ.get("HTTP_IF_NONE_MATCH", ""))
         else:
             status, body, headers = api_response(*route(environ))
     except APIError as error:
         status, body, headers = api_response({"error": error.code}, "application/json", error.status)
     except sqlite3.Error:
         status, body, headers = api_response({"error": "database_unavailable"}, "application/json", 503)
-    start_response(f"{status} {HTTPStatus(status).phrase}", headers + [
+    start_response(f"{status} {HTTPStatus(status).phrase}", headers + cors_headers + [
         ("X-Content-Type-Options", "nosniff"),
         ("Referrer-Policy", "no-referrer"),
         ("Content-Security-Policy", WEB_POLICY if is_web else "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
     ])
-    return [b"" if environ["REQUEST_METHOD"] == "HEAD" else body]
+    return [b"" if method == "HEAD" else body]
 
 
 if __name__ == "__main__":

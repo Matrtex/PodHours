@@ -381,6 +381,8 @@ CPU 省电|CPU power saver|CPU 省電|توفير طاقة CPU
 本机推理暂时不可用，请重试。|On-device inference unavailable; please try again.|本機推論暫時無法使用，請重試。|الاستدلال المحلي غير متاح مؤقتًا، حاول مجددًا.
 已绑定本机模型：{model}|Local model selected: {model}|已綁定本機模型：{model}|تم اختيار النموذج المحلي: {model}
 已复制 AI 解读|AI insight copied!|已複製 AI 解讀|تم نسخ التحليل!
+前往主站榜单|Open live leaderboard|前往主站榜單|فتح لوحة الصدارة المباشرة
+静态站点未直连榜单后端，请前往主站查看或参与榜单。|Live leaderboard backend isn’t connected from this static mirror; view or join on the main site.|靜態站點未直連榜單後端，請前往主站查看或參與榜單。|لا يتصل هذا الموقع الثابت بخادم لوحة الصدارة مباشرة؛ اعرض اللوحة أو شارك عبر الموقع الرئيسي.
 `.trim().split('\n');
 
 export const funMessages = new Map(

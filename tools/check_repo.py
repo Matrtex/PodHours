@@ -84,9 +84,32 @@ def check_js_syntax() -> None:
 
 
 def check_python_syntax() -> None:
-    py_file = ROOT / "server" / "leaderboard.py"
-    py_compile.compile(str(py_file), doraise=True)
-    print(f"[OK] Python 语法检查通过 ({py_file.relative_to(ROOT)})")
+    for py_file in (ROOT / "server" / "leaderboard.py", ROOT / "tools" / "build_pages.py"):
+        py_compile.compile(str(py_file), doraise=True)
+    print("[OK] Python 语法检查通过 (server/leaderboard.py, tools/build_pages.py)")
+
+
+def check_pages_export() -> None:
+    from tempfile import TemporaryDirectory
+    import build_pages
+
+    with TemporaryDirectory(prefix="podhours-pages-check-") as tmp:
+        out = build_pages.build_site(Path(tmp), base_path="/PodHours-PodsStats")
+        for rel in (
+            "index.html",
+            "404.html",
+            ".nojekyll",
+            "catalog/index.html",
+            "tools/index.html",
+            "leaderboard/index.html",
+            "assets/app.js",
+        ):
+            if not (out / rel).is_file():
+                raise SystemExit(f"GitHub Pages 导出缺少必需文件: {rel}")
+        html_text = (out / "index.html").read_text(encoding="utf-8")
+        if 'href="/PodHours-PodsStats/catalog"' not in html_text or 'src="/PodHours-PodsStats/assets/app.js"' not in html_text:
+            raise SystemExit("GitHub Pages 导出未正确改写子路径前缀")
+    print("[OK] GitHub Pages 静态导出校验通过")
 
 
 def check_catalog_and_assets() -> None:
@@ -164,6 +187,7 @@ def main() -> None:
 
     check_js_syntax()
     check_python_syntax()
+    check_pages_export()
     check_catalog_and_assets()
     check_localization_strings()
     print("[DONE] 全部静态检查通过。")
