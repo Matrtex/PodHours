@@ -7,8 +7,8 @@
 
   <p>
     <a href="../BUILD.en.md"><img alt="전체 플랫폼 지원" src="https://img.shields.io/badge/플랫폼-Apple_·_Android_·_데스크톱_·_Web-34424F?style=flat-square"></a>
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours-PodsStats?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours-PodsStats/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="비상업적 라이선스" src="https://img.shields.io/badge/라이선스-모든_상업적_이용_금지-B45309?style=flat-square"></a>
   </p>
 
@@ -28,7 +28,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>웹 버전 열기</strong></a> ·
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>다운로드</strong></a> ·
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><strong>다운로드</strong></a> ·
     <a href="#preview">화면 미리보기</a> ·
     <a href="#getting-started">시작하기</a> ·
     <a href="#local-dev">로컬 개발</a>
@@ -38,21 +38,21 @@
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Overview"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>웹 / 데스크톱 및 네이티브 iPhone(iOS 26 Liquid Glass) 실기 스크린샷 · GitHub 라이트/다크 모드에 맞춰 실버/스페이스 그레이 MacBook Pro와 글래시어 블루/스페이스 그레이 iPhone 18 Pro Max 자동 전환</sub></p>
+  <p><sub>웹 / 데스크톱 및 네이티브 iPhone / iPad / Apple Watch(iOS 26 / watchOS 26 Liquid Glass) 실기 스크린샷 · GitHub 라이트/다크 모드에 맞춰 기기 프레임 자동 전환 · 100% 로컬 분석</sub></p>
 </div>
 
 ---
 
 <h2 id="preview">건강 데이터를 불러와 청취 습관을 다각도로 분석</h2>
 
-Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XML/JSON/CSV)를 지원하며 요약 추세, 24시간 리듬 레이더, 듀얼 이어폰 PK, 온디바이스 NPU/GPU/CPU AI 인사이트를 즉시 생성합니다.
+Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XML/JSON/CSV)를 지원하며 요약 추세, 24시간 리듬 레이더, 듀얼 이어폰 PK, 온디바이스 NPU/GPU/CPU AI 및 멀티 프로토콜 클라우드 AI 대화를 제공합니다.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
@@ -61,13 +61,13 @@ Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XM
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>상단: 요약 추세 & 히트맵 · 24시간 리듬 & 음량 분포 | 하단: 듀얼 이어폰 PK · 로컬 NPU/GPU/CPU AI 분석</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local & Cloud AI Insights"></picture>
+  <p><sub>상단: 요약 추세 & 히트맵 · 24시간 리듬 & 음량 분포 | 하단: 듀얼 이어폰 PK · 로컬 AI & 클라우드 AI 분석</sub></p>
 </div>
 
 ## 청취 시간을 타임머신 척도, 24종 배지 & 공유 포스터로
 
-누적 시간을 바이닐 앨범·장거리 비행·콘서트로 환산하고 24개 컬러 성취 배지, 일별 캘린더 상세, 다비율 페르소나 포스터와 주/월/년 공개 순위표를 제공합니다.
+누적 시간을 바이닐 앨범·장거리 비행·콘서트로 환산하고 Apple Watch 질감의 24개 컬러 성취 배지, 일별 캘린더 상세, 다비율 페르소나 포스터와 주/월/년 공개 순위표를 제공합니다.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
@@ -82,7 +82,7 @@ Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XM
 
 ## 13가지 Liquid Glass 테마 & 글로벌 15대 기념일 자동 스킨
 
-시스템 연동 및 24종 라이트/다크 테마, 접이식 겨울 눈·성에·적설 효과와 크리스마스·설날·벚꽃·할로윈 등 전 세계 15대 기념일 날짜별 자동 전환을 지원합니다.
+시스템 연동 및 12종 라이트/다크 테마, 글래스 투명도 조절, 기본 활성화된 겨울 눈·성에·적설 효과와 크리스마스·설날·벚꽃·할로윈 등 전 세계 15대 기념일 날짜별 자동 전환을 지원합니다.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -125,27 +125,27 @@ Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XM
   <p><sub>상단: 5트랙 겨울 사운드스케이프 · 360° 공간 음향 레이더 | 하단: 고주파 청력 테스트 & WHO 예산 · ANC 비교 & 출력 감지</sub></p>
 </div>
 
-## 탭별 앱 잠금, 노치/곡률 화면 맞춤 & 온라인 업데이트 센터
+## 탭별 앱 잠금, 노치/곡률 화면 맞춤 & 직결 업데이트 센터
 
-원하는 탭만 선택해 잠그는 앱 잠금, 노치·펀치홀·라운드 코너 자동+수동 여백 조정과 안전 프레임 미리보기, 온라인 우선 업데이트 로그, 시작 시 자동 업데이트 확인, GitHub 피드백을 지원합니다.
+원하는 탭만 선택해 잠그는 앱 잠금, 노치·펀치홀·라운드 코너 수동 조정, GitHub 직결 설치파일 다운로드(불가 시 Release 자동 이동) 업데이트 확인 및 GitHub 피드백을 지원합니다.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Liquid Glass Translucency & Display Safe Area"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Direct Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>상단: 탭별 앱 잠금 · 노치/라운드 코너 조정 & 안전 프레임 | 하단: 온라인 업데이트 로그 & 자동 확인 · GitHub 피드백</sub></p>
+  <p><sub>상단: 탭별 앱 잠금 · 투명도 & 노치 안전 프레임 | 하단: 온라인 업데이트 로그 & 직결 자동 확인 · GitHub 피드백</sub></p>
 </div>
 
 ## iPhone 네이티브 앱 (PodsStats · iOS 26 Liquid Glass)
 
-SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인을 모두 탑재했습니다: LED 도트 시계, 기념일 스킨, 파티클 기기 스테이지, 타임머신, 24 배지, 듀얼 PK, 연간 리포트, 1,777 도감, 룰렛, 사운드 랩 4종 및 120Hz ProMotion 제어.
+SwiftUI 네이티브 앱에도 10대 재미 기능, 멀티 프로토콜 클라우드 AI 엔드포인트 및 직결 업데이트를 모두 탑재했습니다: LED 도트 시계, 파티클 기기 스테이지, 타임머신, 24 배지, 듀얼 PK, 연간 리포트, 1,777 도감, 룰렛, 사운드 랩 4종 및 120Hz 최적화.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-cloudai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-cloudai-light.png"><img src="../images/screenshots/ios/ios-settings-cloudai-light.png" width="23%" alt="PodsStats Multi-Protocol Cloud AI"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
@@ -168,7 +168,37 @@ SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>상단: 기념일 스킨 · 타임머신 · 24 배지 · 듀얼 PK | 중단: 연간 리포트 · 1,777 도감 · 오늘의 룰렛 · 업데이트 로그 | 하단: 겨울 믹서 · 360° 공간 · 청력 한계 · WHO 예산</sub></p>
+  <p><sub>상단: 클라우드 AI 설정 · 타임머신 · 24 배지 · 듀얼 PK | 중단: 연간 리포트 · 1,777 도감 · 오늘의 룰렛 · 업데이트 로그 | 하단: 겨울 믹서 · 360° 공간 · 청력 한계 · WHO 예산</sub></p>
+</div>
+
+## iPad 네이티브 앱 (iPad Pro 13-inch · 대화면 레이아웃)
+
+iPadOS 와이드스크린 및 멀티태스킹에 맞춰 오늘의 요약, 추세 차트, 24종 메탈릭 배지 월, 1,777 기기 도감을 넓은 그리드로 쾌적하게 표시합니다.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-today-light.png"><img src="../images/screenshots/ipad/ipad-today-light.png" width="48%" alt="PodsStats iPad Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-overview-light.png"><img src="../images/screenshots/ipad/ipad-stats-overview-light.png" width="48%" alt="PodsStats iPad Stats Overview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-badges-light.png"><img src="../images/screenshots/ipad/ipad-stats-badges-light.png" width="48%" alt="PodsStats iPad 24 Achievement Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-catalog-directory-light.png"><img src="../images/screenshots/ipad/ipad-catalog-directory-light.png" width="48%" alt="PodsStats iPad 1,777 Device Directory"></picture>
+  <p><sub>상단: iPad 개요 대시보드 · 통계 추세 | 하단: 24종 성취 배지 월 · 1,777 기기 도감 (실버 화이트 / 스페이스 그레이)</sub></p>
+</div>
+
+## Apple Watch 독립 워치 앱 (watchOS 26 · 손목에서 한눈에)
+
+iPhone 동기화와 워치 단독 건강 읽기를 동시에 지원하며 오늘 착용 시간, 시간대 분포, 7일 추세, 이어폰별 비중, 기념일 테마 및 워치 페이스 컴플리케이션을 제공합니다.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-home-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-home-light.png"><img src="../images/screenshots/watch/watch-home-light.png" width="23%" alt="PodsStats Apple Watch Home"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-today-light.png"><img src="../images/screenshots/watch/watch-today-light.png" width="23%" alt="PodsStats Apple Watch Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-week-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-week-light.png"><img src="../images/screenshots/watch/watch-week-light.png" width="23%" alt="PodsStats Apple Watch 7-Day Trends"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-devices-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-devices-light.png"><img src="../images/screenshots/watch/watch-devices-light.png" width="23%" alt="PodsStats Apple Watch Headphone Breakdown"></picture>
+  <p><sub>왼쪽부터: 홈 & 기념일 테마 · 오늘 상세 · 7일 추세 · 이어폰 분포 (내추럴 티타늄 / 스페이스 블랙)</sub></p>
 </div>
 
 ---
@@ -176,7 +206,7 @@ SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인
 <h2 id="getting-started">사용 환경에 맞게 시작하기</h2>
 
 - **웹 브라우저에서 바로 사용**: [https://podhours.daipai.dev/](https://podhours.daipai.dev/) 에 접속한 뒤, iPhone「건강」앱 우측 상단 프로필 → **모든 건강 데이터 내보내기**로 저장한 `export.zip` 또는 `export.xml`을 화면에 끌어다 놓으세요.
-- **클라이언트 설치**: [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 에서 기기에 맞는 패키지를 내려받을 수 있습니다(서명 안내: [빌드 및 배포 문서](../BUILD.en.md)):
+- **클라이언트 설치**: [GitHub Releases](https://github.com/Matrtex/PodHours-PodsStats/releases/latest) 에서 기기에 맞는 패키지를 내려받을 수 있습니다(서명 안내: [빌드 및 배포 문서](../BUILD.en.md)):
 
 | 플랫폼 | 패키지 / 경로 | 데이터 방식 및 특징 |
 | --- | --- | --- |
@@ -184,9 +214,9 @@ SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인
 | **Apple Watch** | iOS 빌드에 포함 | 오늘 및 최근 7일 요약 자동 동기화·워치 페이스 컴플리케이션 지원 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | 네이티브 SwiftUI 창(ad-hoc 서명)·내보내기 분석 및 로컬 모델 요약 지원 |
 | **visionOS** | 소스 코드 빌드 | 네이티브 공간 컴퓨팅 창 지원 |
-| **Windows** | `-installer.exe` / `-portable.exe` | Electron 데스크톱 앱·로컬 파일 분석·시스템 오디오 출력 감지·사운드 랩 전체 지원 |
+| **Windows** | `x86_64` (64-bit) & `x86` (32-bit) `-installer.exe` / `-portable.exe` | Electron 데스크톱 앱·로컬 파일 분석·시스템 오디오 출력 감지·사운드 랩 전체 지원 |
 | **Linux** | `-linux-x86_64-portable.AppImage` | 설치 없이 바로 실행 가능한 포터블 Electron AppImage |
-| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | 스마트폰은 파일 분석 및 재생 타이머 지원, 워치는 페어링된 폰의 요약 리포트 수신 |
+| **Android / Wear OS** | `arm64-v8a` (64-bit) / `armeabi-v7a` (32-bit) / `universal` APK & `.aab` (`android`, `android-lite`, `wearos`) | 스마트폰은 파일 분석 및 재생 타이머 지원, 워치는 페어링된 폰의 요약 리포트 수신 |
 
 <details>
   <summary>Apple 네이티브 앱(PodsStats) 전용 기능 및 설명서 보기</summary>
@@ -237,16 +267,16 @@ open PodsStats.xcodeproj
 ---
 
 <p align="center">
-  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+  <a href="https://www.star-history.com/#Matrtex/PodHours-PodsStats&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
-      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="Matrtex/PodHours Star 추이">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date" alt="Matrtex/PodHours-PodsStats Star 추이">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="PodHours 기여자">
+  <a href="https://github.com/Matrtex/PodHours-PodsStats/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours-PodsStats" alt="PodHours 기여자">
   </a>
 </p>

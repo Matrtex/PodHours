@@ -1,3 +1,29 @@
+## PodsStats 3.4.0
+
+### 简体中文
+- **全端自动更新直连 GitHub 下载与回退机制**：iOS / macOS / visionOS、Windows / Linux 桌面端、Android（主端 / Lite）与网页工作台检查更新时，先探测对应平台最新安装包是否可直连 GitHub 下载，可达则一键直接拉取/打开安装包，不可达时自动平滑回退至 GitHub Releases 发布页；更新日志「大版本」筛选改为严格按 `x.x.x` 首位 `x`（即仅 `x.0.0`）判定。
+- **Android 与 Windows 原生 32 位 / 64 位双架构全覆盖**：
+  - Android 新增原生 C11 JNI 字节流加速核心 `libpodhours_native.so`（适配 Android 15/16 16KB 页对齐与 R8 规则保护），同步发布 `arm64-v8a`（64 位）、`armeabi-v7a`（32 位）、`universal` 多版本 APK 及 Google Play `.aab`；
+  - Windows 桌面端切换至最后一个完整支持 `win32-ia32` 的正式版 `electron@43.9.2`，同步打包发布 64 位（`x86_64`）与 32 位（`x86`）安装版及便携版 4 款 `.exe`。
+- **官网独立多平台下载中心（`/downloads`）与自动设备检测**：新增参考现代跨端下载页布局的 `/downloads` 下载中心，打开官网即可自动检测访客系统与 32/64 位架构并优先置顶展示推荐安装包（支持 Android 32/64 位选择弹窗、iOS 原地二维码与直连 GitHub 下载）；同时官网冬季三件套特效（飘雪、边缘结冰、顶部积雪）改为默认全部开启。
+- **云端多协议 AI、24 枚 Watch 质感勋章、通透度调节与 iOS 丝滑优化**：
+  - 支持自定义终结点与多协议云端 AI（OpenAI / Responses / Anthropic Claude / Google Gemini / 预设主流服务商）及对话式聆听分析；
+  - 全面扩充并重绘 24 枚 Apple Watch 质感金属全彩成就勋章，修正外沿积雪两侧圆弧贴合，全端新增液态玻璃通透度调节并优化 iOS 滚动与渲染帧率；
+  - 替换全部 11 语 README 中的 iPhone 实机图，并新增 iPad Pro 13-inch（浅银白/深空灰）与 Apple Watch Ultra 3（浅原色钛银/深深空黑）原生实机双模画廊。
+
+### English
+- **Direct GitHub Auto-Update Downloads with Automatic Release Fallback**: Checking for updates across Apple (iOS/macOS/visionOS), Windows/Linux Desktop, Android/Lite, and Web now probes direct GitHub installer reachability first—downloading/opening the matching package directly when reachable and seamlessly falling back to GitHub Releases otherwise. The changelog "Major releases only" filter now strictly matches `x.0.0` major releases.
+- **Native 32-bit & 64-bit Support for Android & Windows**:
+  - Added a native C11 JNI acceleration library (`libpodhours_native.so`, 16KB page-aligned with R8 keep rules) on Android, shipping `arm64-v8a` (64-bit), `armeabi-v7a` (32-bit), `universal` APKs, and Google Play `.aab` bundles;
+  - Switched Desktop to `electron@43.9.2` to ship full 64-bit (`x86_64`) and 32-bit (`x86`) Windows installer & portable `.exe` packages alongside Linux AppImage.
+- **Dedicated Multi-Platform Download Center (`/downloads`) & Auto-Detection**: Launched `/downloads` with automatic visitor OS & 32/64-bit detection to highlight the recommended platform first (including Android 32/64-bit chooser modal, inline iOS QR code, and direct GitHub links); enabled all three winter effects (snowfall, corner frost, snowcaps) by default on the website.
+- **Multi-Protocol Cloud AI, 24 Metallic Watch-Style Badges, Translucency & Refreshed Apple Gallery**:
+  - Added custom multi-protocol cloud AI endpoints (OpenAI / Responses / Anthropic / Gemini + presets) with conversational listening analysis;
+  - Redesigned 24 Apple Watch-inspired metallic achievement badges, refined snowcap corner curvature, added cross-platform Liquid Glass translucency controls, and eliminated iOS scroll jank;
+  - Refreshed all iPhone simulator captures across 11 READMEs and added native iPad Pro 13-inch and Apple Watch Ultra 3 light/dark adaptive galleries.
+
+---
+
 ## PodsStats 3.3.0
 
 ### 简体中文

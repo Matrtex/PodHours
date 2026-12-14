@@ -1,6 +1,6 @@
 {
   "name": "entry",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "PodHours 元服务入口与万能服务卡片模块",
   "main": "",
   "dependencies": {}

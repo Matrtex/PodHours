@@ -31,6 +31,13 @@ enum BuiltInReleaseCatalog {
     static func entries(for lang: String) -> [Seed] {
         [
             Seed(
+                version: "3.4.0",
+                stage: "2026-12",
+                isMajor: false,
+                title: title340[lang] ?? title340["en"]!,
+                bullets: bullets340[lang] ?? bullets340["en"]!
+            ),
+            Seed(
                 version: "3.3.0",
                 stage: "2026-12",
                 isMajor: false,
@@ -109,6 +116,38 @@ enum BuiltInReleaseCatalog {
             ),
         ]
     }
+
+    private static let title340: [String: String] = [
+        "zh-Hans": "多协议云端 AI 对话、24 枚 Watch 质感勋章、32/64 位双架构与自动更新直连下载",
+        "zh-Hant": "多協定雲端 AI 對話、24 枚 Watch 質感勳章、32/64 位雙架構與自動更新直連下載",
+        "en": "Multi-Protocol Cloud AI, 24 Metallic Badges, 32/64-bit Builds & Direct Update Downloads",
+        "ja": "マルチプロトコルクラウド AI・24 種バッジ・32/64bit 対応＆直結アップデート",
+        "ko": "멀티 프로토콜 클라우드 AI, 24종 배지, 32/64비트 지원 및 직결 업데이트",
+        "fr": "IA cloud multi-protocoles, 24 badges métalliques, 32/64 bits & téléchargement direct",
+        "de": "Multi-Protokoll-Cloud-KI, 24 Abzeichen, 32/64-Bit-Builds & Direkt-Updates",
+        "es": "IA cloud multiprotocolo, 24 medallas, 32/64 bits y descarga directa de actualizaciones",
+        "pt-BR": "IA na nuvem multiprotocolo, 24 medalhas, 32/64 bits e atualizações diretas",
+        "ru": "Облачный ИИ, 24 металлические награды, 32/64-бит сборки и прямые обновления",
+        "ar": "ذكاء اصطناعي سحابي متعدد البروتوكولات، 24 وسامًا، دعم 32/64 بت وتحديثات مباشرة",
+    ]
+
+    private static let bullets340: [String: [String]] = [
+        "zh-Hans": [
+            "自动更新直连 GitHub 探测安装包下载，不可达自动回退 Release 页；大版本筛选调整为严格按 x.0.0 首位主版本号判定。",
+            "Android（C11 JNI 加速 + arm64-v8a / armeabi-v7a / universal APK & AAB）与 Windows（x86_64 & x86 安装/便携版）原生支持 32/64 位；官网上线自动识别平台的 /downloads 下载中心并默认开启冬季特效。",
+            "支持自定义多协议云端 AI 与对话式分析、24 枚 Watch 质感全彩勋章、全端液态玻璃通透度调节、积雪贴合修正与 iOS 帧率优化，同步更新 iPhone 并新增 iPad / Apple Watch 实机图。",
+        ],
+        "zh-Hant": [
+            "自動更新支援直連 GitHub 探測下載安裝包，不可達自動退回 Release 頁；大版本篩選調整為嚴格依 x.0.0 主版本號判定。",
+            "Android 與 Windows 全面支援 32/64 位雙架構；官網上線自動偵測裝置的 /downloads 下載中心並預設開啟冬季特效。",
+            "支援多協定雲端 AI 對話、24 枚 Watch 質感勳章、液態玻璃通透度調整與 iOS 流暢度最佳化。",
+        ],
+        "en": [
+            "Direct GitHub installer downloads for auto-updates with automatic fallback to Releases; changelog major filter now strictly matches x.0.0 versions.",
+            "Native 32-bit & 64-bit packages for Android (C11 JNI + arm64-v8a / armeabi-v7a / universal APK & AAB) and Windows (x86_64 & x86), plus an auto-detecting /downloads page and default-on winter effects.",
+            "Added multi-protocol cloud AI chat, 24 Apple Watch-style metallic badges, Liquid Glass translucency controls, refined snowcap curvature, smoother iOS rendering, and new iPhone/iPad/Watch captures.",
+        ],
+    ]
 
     private static let title330: [String: String] = [
         "zh-Hans": "全仓分门别类重构与规范门禁、全平台隐私声明、概览标签升级与全端原生进化",

@@ -7,8 +7,8 @@
 
   <p>
     <a href="../BUILD.en.md"><img alt="Multiplateforme" src="https://img.shields.io/badge/Plateformes-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours-PodsStats?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours-PodsStats/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="Licence non commerciale" src="https://img.shields.io/badge/Licence-Usage_non_commercial_uniquement-B45309?style=flat-square"></a>
   </p>
 
@@ -28,7 +28,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>Ouvrir l’app Web</strong></a> ·
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>Téléchargements</strong></a> ·
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><strong>Téléchargements</strong></a> ·
     <a href="#preview">Aperçu</a> ·
     <a href="#getting-started">Démarrer</a> ·
     <a href="#local-dev">Développement local</a>
@@ -38,21 +38,21 @@
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Overview"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Captures réelles Web / Bureau & iPhone natif (iOS 26 Liquid Glass) · Bascule auto clair/sombre (MacBook Pro Argent/Gris sidéral & iPhone 18 Pro Max Bleu glacier/Gris sidéral) · Analyse 100 % locale</sub></p>
+  <p><sub>Captures réelles Web / Bureau & iPhone / iPad / Apple Watch natifs (iOS 26 / watchOS 26 Liquid Glass) · Châssis clair/sombre adapté automatiquement au thème GitHub · Analyse 100 % locale</sub></p>
 </div>
 
 ---
 
 <h2 id="preview">Importez vos données Santé, analysez chaque habitude d’écoute</h2>
 
-Compatible Apple Santé, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor et Google (ZIP/XML/JSON/CSV) : tendances, radar 24 h, duel de casques PK et synthèse IA locale (NPU/GPU/CPU) sans envoi cloud.
+Compatible Apple Santé, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor et Google (ZIP/XML/JSON/CSV) : tendances, radar 24 h, duel de casques PK, IA locale (NPU/GPU/CPU) et chat IA cloud multi-protocoles optionnel.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
@@ -61,13 +61,13 @@ Compatible Apple Santé, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor et
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>Haut : Tendances & calendrier thermique · Radar 24 h & volume | Bas : Duel de casques PK · Analyse IA locale NPU/GPU/CPU</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local & Cloud AI Insights"></picture>
+  <p><sub>Haut : Tendances & calendrier thermique · Radar 24 h & volume | Bas : Duel de casques PK · IA locale & IA cloud multi-protocoles</sub></p>
 </div>
 
-## Transformez vos heures en repères concrets, badges & affiches
+## Transformez vos heures en repères concrets, 24 badges & affiches
 
-Convertissez votre temps d’écoute en vinyles, vols long-courriers et concerts, débloquez 24 badges colorés, explorez le détail journalier, générez des affiches multi-formats et rejoignez les classements optionnels.
+Convertissez votre temps d’écoute en vinyles, vols long-courriers et concerts, débloquez 24 badges métalliques façon Apple Watch, explorez le détail journalier, générez des affiches multi-formats et rejoignez les classements optionnels.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
@@ -82,7 +82,7 @@ Convertissez votre temps d’écoute en vinyles, vols long-courriers et concerts
 
 ## Treize thèmes Liquid Glass et 15 fêtes mondiales automatiques
 
-13 palettes clair/sombre Liquid Glass, effets hivernaux repliables (neige, givre, congères) et sous-menu de 15 fêtes internationales (Noël, Nouvel An lunaire, Sakura, Halloween…) activées automatiquement selon la date.
+13 palettes clair/sombre Liquid Glass, transparence réglable, effets hivernaux activés par défaut (neige, givre, congères) et 15 fêtes internationales (Noël, Nouvel An lunaire, Sakura, Halloween…) activées automatiquement selon la date.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -125,27 +125,27 @@ Synthèse temps réel sans fichiers lourds : mixeur hivernal 5 pistes, radar spa
   <p><sub>Haut : Mixeur d’ambiances 5 pistes · Radar spatial 360° | Bas : Limite haute fréquence & budget OMS · Test ANC & sortie audio</sub></p>
 </div>
 
-## Verrouillage par onglet, zones sûres d’écran & mises à jour en ligne
+## Verrouillage par onglet, zones sûres d’écran & mises à jour directes
 
-Choisissez exactement les onglets protégés par code, ajustez les marges d’encoche et coins arrondis avec cadre d’aperçu en direct, consultez le journal de versions en ligne avec vérification auto et envoyez vos retours sur GitHub.
+Choisissez les onglets protégés par code, ajustez encoche et coins arrondis avec aperçu en direct, téléchargez directement les mises à jour depuis GitHub (avec repli automatique vers Releases) et envoyez vos retours.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Liquid Glass Translucency & Display Safe Area"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Direct Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>Haut : Verrouillage par onglet · Marges d’encoche & cadre d’aperçu | Bas : Journal en ligne & vérification auto · Retour GitHub anonymisé</sub></p>
+  <p><sub>Haut : Verrouillage par onglet · Transparence & cadre d’aperçu | Bas : Journal en ligne & téléchargement direct · Retour GitHub</sub></p>
 </div>
 
 ## Application native iPhone (PodsStats · iOS 26 Liquid Glass)
 
-L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérification des mises à jour : horloge matricielle LED, thèmes festifs, scène à particules, Time Machine, 24 badges, duel PK, bilan annuel, catalogue, roulette, 4 outils labo et ProMotion 120 Hz.
+L’app SwiftUI native réunit les 10 modules ludiques, les terminaux IA cloud multi-protocoles et le téléchargement direct des mises à jour : horloge LED, scène à particules, Time Machine, 24 badges, duel PK, bilan annuel, catalogue, roulette, 4 outils labo et ProMotion 120 Hz.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-cloudai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-cloudai-light.png"><img src="../images/screenshots/ios/ios-settings-cloudai-light.png" width="23%" alt="PodsStats Multi-Protocol Cloud AI"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
@@ -168,7 +168,37 @@ L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérificat
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>Haut : Thème festif · Time Machine · 24 Badges · Duel PK | Milieu : Bilan annuel · Catalogue · Roulette · Journal en ligne | Bas : Mixeur hiver · Radar 360° · Audition · Budget OMS</sub></p>
+  <p><sub>Haut : IA Cloud multi-protocoles · Time Machine · 24 Badges · Duel PK | Milieu : Bilan annuel · Catalogue · Roulette · Journal | Bas : Mixeur hiver · Radar 360° · Audition · Budget OMS</sub></p>
+</div>
+
+## Application native iPad (iPad Pro 13 pouces · Grand écran)
+
+Conçue pour le grand écran iPadOS et Split View : grilles panoramiques pour l’Aperçu, les graphiques de tendances, le mur de 24 badges et le catalogue de 1 777 modèles avec synchronisation iCloud.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-today-light.png"><img src="../images/screenshots/ipad/ipad-today-light.png" width="48%" alt="PodsStats iPad Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-overview-light.png"><img src="../images/screenshots/ipad/ipad-stats-overview-light.png" width="48%" alt="PodsStats iPad Stats Overview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-badges-light.png"><img src="../images/screenshots/ipad/ipad-stats-badges-light.png" width="48%" alt="PodsStats iPad 24 Achievement Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-catalog-directory-light.png"><img src="../images/screenshots/ipad/ipad-catalog-directory-light.png" width="48%" alt="PodsStats iPad 1,777 Device Directory"></picture>
+  <p><sub>Haut : Aperçu iPad · Tendances statistiques | Bas : Mur de 24 badges · Catalogue 1 777 modèles (Argent clair / Gris sidéral sombre)</sub></p>
+</div>
+
+## Application autonome Apple Watch (watchOS 26 · Au poignet)
+
+Compagnon watchOS avec lecture HealthKit locale : durée du jour, répartition horaire, tendances 7 jours, classement des casques, thèmes festifs et complications de cadran.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-home-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-home-light.png"><img src="../images/screenshots/watch/watch-home-light.png" width="23%" alt="PodsStats Apple Watch Home"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-today-light.png"><img src="../images/screenshots/watch/watch-today-light.png" width="23%" alt="PodsStats Apple Watch Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-week-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-week-light.png"><img src="../images/screenshots/watch/watch-week-light.png" width="23%" alt="PodsStats Apple Watch 7-Day Trends"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-devices-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-devices-light.png"><img src="../images/screenshots/watch/watch-devices-light.png" width="23%" alt="PodsStats Apple Watch Headphone Breakdown"></picture>
+  <p><sub>De gauche à droite : Accueil & fête · Détail du jour · Tendances 7 j · Répartition casques (Titane naturel / Noir sidéral)</sub></p>
 </div>
 
 ---
@@ -176,7 +206,7 @@ L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérificat
 <h2 id="getting-started">Choisir votre façon d’utiliser PodHours</h2>
 
 - **Directement dans le navigateur** : ouvrez [https://podhours.daipai.dev/](https://podhours.daipai.dev/), puis dans Apple Santé sur iPhone : avatar en haut à droite → **Exporter toutes les données de santé** et déposez `export.zip` ou `export.xml`.
-- **Installer l’application** : récupérez les paquets sur [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (détails de signature dans [BUILD.md](../BUILD.en.md)) :
+- **Installer l’application** : récupérez les paquets sur [GitHub Releases](https://github.com/Matrtex/PodHours-PodsStats/releases/latest) (détails de signature dans [BUILD.md](../BUILD.en.md)) :
 
 | Plateforme | Paquet / Accès | Source de données et atouts |
 | --- | --- | --- |
@@ -184,7 +214,7 @@ L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérificat
 | **Apple Watch** | Inclus avec la version iOS | Synchronisation automatique du résumé du jour et sur 7 jours + complications |
 | **Mac** | `.dmg` `macos-arm64` / `macos-x86_64` | Fenêtre SwiftUI native (signature ad-hoc) ; analyse d’exports Santé et synthèses LLM locales |
 | **visionOS** | Compilation depuis les sources | Expérience fenêtrée spatiale native |
-| **Windows** | `-installer.exe` / `-portable.exe` | Application Electron avec analyse locale, détection audio Windows et laboratoire complet |
+| **Windows** | `x86_64` (64-bit) & `x86` (32-bit) `-installer.exe` / `-portable.exe` | Application Electron avec analyse locale, détection audio Windows et laboratoire complet |
 | **Linux** | `-linux-x86_64-portable.AppImage` | AppImage portable prête à lancer sans installation |
 | **Android / Wear OS** | `-universal-release.apk` (`android` / `wearos`) | Le mobile analyse les exports et estime la lecture ; la montre reçoit les résumés du téléphone jumelé |
 
@@ -237,16 +267,16 @@ Le code original et les contributions de ce dépôt sont soumis à la [Licence N
 ---
 
 <p align="center">
-  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+  <a href="https://www.star-history.com/#Matrtex/PodHours-PodsStats&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
-      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="Historique des étoiles Matrtex/PodHours">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date" alt="Historique des étoiles Matrtex/PodHours-PodsStats">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="Contributeurs PodHours">
+  <a href="https://github.com/Matrtex/PodHours-PodsStats/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours-PodsStats" alt="Contributeurs PodHours">
   </a>
 </p>

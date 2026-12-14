@@ -7,8 +7,8 @@
 
   <p>
     <a href="../BUILD.en.md"><img alt="Все платформы" src="https://img.shields.io/badge/Платформы-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours-PodsStats?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours-PodsStats/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="Некоммерческая лицензия" src="https://img.shields.io/badge/Лицензия-Только_некоммерческое_использование-B45309?style=flat-square"></a>
   </p>
 
@@ -28,7 +28,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>Открыть веб-версию</strong></a> ·
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>Скачать</strong></a> ·
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><strong>Скачать</strong></a> ·
     <a href="#preview">Скриншоты</a> ·
     <a href="#getting-started">Начало работы</a> ·
     <a href="#local-dev">Локальный запуск</a>
@@ -38,21 +38,21 @@
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Overview"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Живые скриншоты Web / Desktop и нативного iPhone (iOS 26 Liquid Glass) · Автопереключение с темой GitHub (MacBook Pro Серебро/Космический серый и iPhone 18 Pro Max Голубой/Космический серый) · 100% локально</sub></p>
+  <p><sub>Живые скриншоты Web / Desktop и нативных iPhone / iPad / Apple Watch (iOS 26 / watchOS 26 Liquid Glass) · Автосмена корпуса под светлую/тёмную тему GitHub · 100% локально</sub></p>
 </div>
 
 ---
 
 <h2 id="preview">Импортируйте данные Здоровья и изучите каждую привычку</h2>
 
-Поддержка Apple Здоровья, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor и Google (ZIP/XML/JSON/CSV): тренды, 24-часовой радар, дуэль наушников PK и локальный ИИ-анализ (NPU/GPU/CPU) без облака.
+Поддержка Apple Здоровья, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor и Google (ZIP/XML/JSON/CSV): тренды, 24ч-радар, дуэль наушников PK, локальный ИИ (NPU/GPU/CPU) и мультипротокольный облачный ИИ-чат.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
@@ -61,13 +61,13 @@
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>Сверху: Обзор и тепловой календарь · 24ч-радар и громкость | Снизу: Дуэль наушников PK · Локальный ИИ NPU/GPU/CPU</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local & Cloud AI Insights"></picture>
+  <p><sub>Сверху: Обзор и тепловой календарь · 24ч-радар и громкость | Снизу: Дуэль наушников PK · Локальный и облачный ИИ</sub></p>
 </div>
 
-## Превратите часы прослушивания в наглядные масштабы, награды и постеры
+## Превратите часы прослушивания в наглядные масштабы, 24 награды и постеры
 
-Перевод минут в виниловые альбомы, перелёты и концерты, 12 цветных достижений, детализация по дням календаря, постеры разных форматов и добровольный рейтинг.
+Перевод минут в виниловые альбомы, перелёты и концерты, 24 металлические награды в стиле Apple Watch, детализация по дням календаря, постеры и добровольный рейтинг.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
@@ -77,12 +77,12 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>Сверху: Машина времени и 24 наград · Постер для публикации | Снизу: Публичный рейтинг · Сессии выбранного дня</sub></p>
+  <p><sub>Сверху: Машина времени и 24 награды · Постер для публикации | Снизу: Публичный рейтинг · Сессии выбранного дня</sub></p>
 </div>
 
 ## Тринадцать тем Liquid Glass и 15 мировых праздников автоматически
 
-13 светлых/тёмных палитр, сворачиваемые зимние эффекты (снег, иней, сугробы) и подменю из 15 мировых праздников (Рождество, Новый год, Сакура, Хэллоуин…) с автопереключением по дате.
+13 светлых/тёмных палитр, настройка прозрачности стекла, включённые по умолчанию зимние эффекты (снег, иней, сугробы) и 15 мировых праздников с автопереключением по дате.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -125,27 +125,27 @@
   <p><sub>Сверху: 5-дорожечный зимний микшер · 360° радар | Снизу: ВЧ-тест слуха и бюджет ВОЗ · Оценка ANC и аудиовыход</sub></p>
 </div>
 
-## Блокировка по вкладкам, вырезы экрана и центр обновлений
+## Блокировка по вкладкам, вырезы экрана и прямое обновление
 
-Выбирайте защищённые вкладки, настраивайте отступы под вырезы и скругления с предпросмотром рамки, проверяйте обновления и онлайн-историю версий, отправляйте отзывы в GitHub.
+Выбирайте защищённые вкладки, настраивайте отступы вырезов с рамкой предпросмотра, скачивайте обновления напрямую с GitHub (с откатом на Releases) и отправляйте отзывы.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Liquid Glass Translucency & Display Safe Area"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Direct Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>Сверху: Блокировка по вкладкам · Настройка вырезов и рамка | Снизу: Онлайн-история версий и автопроверка · Отзыв в GitHub</sub></p>
+  <p><sub>Сверху: Блокировка по вкладкам · Прозрачность и вырезы экрана | Снизу: Онлайн-история и прямая загрузка · Отзыв в GitHub</sub></p>
 </div>
 
 ## Нативное приложение для iPhone (PodsStats · iOS 26 Liquid Glass)
 
-Нативный SwiftUI-клиент включает все 10 интерактивных возможностей и проверку обновлений: LED-часы, праздничные темы, сцену частиц, Машину времени, 24 наград, PK-дуэль, годовой отчёт, каталог, рулетку, 4 инструмента лаборатории и 120 Гц ProMotion.
+Нативный SwiftUI-клиент включает все 10 интерактивных возможностей, мультипротокольные конечные точки ИИ и прямое скачивание обновлений: LED-часы, сцена частиц, Машина времени, 24 награды, PK-дуэль, годовой отчёт, каталог, рулетка, 4 инструмента лаборатории и 120 Гц ProMotion.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-cloudai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-cloudai-light.png"><img src="../images/screenshots/ios/ios-settings-cloudai-light.png" width="23%" alt="PodsStats Multi-Protocol Cloud AI"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
@@ -168,7 +168,37 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>Сверху: Праздник · Машина времени · 24 наград · Дуэль PK | Центр: Годовой отчёт · Каталог · Рулетка · Обновления | Снизу: Зимний микшер · 360° радар · Тест слуха · Бюджет ВОЗ</sub></p>
+  <p><sub>Сверху: Облачный ИИ · Машина времени · 24 награды · Дуэль PK | Центр: Годовой отчёт · Каталог · Рулетка · Обновления | Снизу: Зимний микшер · 360° радар · Тест слуха · Бюджет ВОЗ</sub></p>
+</div>
+
+## Нативное приложение для iPad (iPad Pro 13″ · Широкий экран)
+
+Оптимизировано для широкого экрана и Split View в iPadOS: многоколоночный Обзор, графики трендов, стена из 24 наград и каталог из 1 777 устройств с синхронизацией iCloud.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-today-light.png"><img src="../images/screenshots/ipad/ipad-today-light.png" width="48%" alt="PodsStats iPad Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-overview-light.png"><img src="../images/screenshots/ipad/ipad-stats-overview-light.png" width="48%" alt="PodsStats iPad Stats Overview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-badges-light.png"><img src="../images/screenshots/ipad/ipad-stats-badges-light.png" width="48%" alt="PodsStats iPad 24 Achievement Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-catalog-directory-light.png"><img src="../images/screenshots/ipad/ipad-catalog-directory-light.png" width="48%" alt="PodsStats iPad 1,777 Device Directory"></picture>
+  <p><sub>Сверху: Обзор на iPad · Статистика и тренды | Снизу: Стена 24 наград · Каталог 1 777 устройств (Серебристый / Космический серый)</sub></p>
+</div>
+
+## Самостоятельное приложение Apple Watch (watchOS 26 · На запястье)
+
+Нативный компаньон watchOS с автономным чтением HealthKit: время за сегодня, почасовой график, тренды за 7 дней, доля наушников, праздничные темы и расширения циферблата.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-home-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-home-light.png"><img src="../images/screenshots/watch/watch-home-light.png" width="23%" alt="PodsStats Apple Watch Home"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-today-light.png"><img src="../images/screenshots/watch/watch-today-light.png" width="23%" alt="PodsStats Apple Watch Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-week-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-week-light.png"><img src="../images/screenshots/watch/watch-week-light.png" width="23%" alt="PodsStats Apple Watch 7-Day Trends"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-devices-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-devices-light.png"><img src="../images/screenshots/watch/watch-devices-light.png" width="23%" alt="PodsStats Apple Watch Headphone Breakdown"></picture>
+  <p><sub>Слева направо: Главная и праздник · Детали за сегодня · Тренды 7 дн. · Наушники (Натуральный титан / Космический чёрный)</sub></p>
 </div>
 
 ---
@@ -176,7 +206,7 @@
 <h2 id="getting-started">Выберите удобный способ запуска</h2>
 
 - **Прямо в браузере**: откройте [https://podhours.daipai.dev/](https://podhours.daipai.dev/). В приложении «Здоровье» на iPhone нажмите на аватар профиля справа сверху → **Экспортировать все медданные** и перетащите `export.zip` или `export.xml`.
-- **Установить приложение**: скачайте сборки с [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (подробности о подписи см. в [BUILD.md](../BUILD.en.md)):
+- **Установить приложение**: скачайте сборки с [GitHub Releases](https://github.com/Matrtex/PodHours-PodsStats/releases/latest) (подробности о подписи см. в [BUILD.md](../BUILD.en.md)):
 
 | Платформа | Пакет / Вход | Источник данных и особенности |
 | --- | --- | --- |
@@ -184,7 +214,7 @@
 | **Apple Watch** | В комплекте с iOS-сборкой | Автосинхронизация сводок за сегодня и 7 дней + расширения циферблата |
 | **Mac** | `.dmg` `macos-arm64` / `macos-x86_64` | Нативное окно SwiftUI (ad-hoc-подпись); разбор выгрузок Здоровья и локальные сводки LLM |
 | **visionOS** | Сборка из исходников | Нативное пространственное окно |
-| **Windows** | `-installer.exe` / `-portable.exe` | Приложение Electron с локальным разбором файлов, определением аудиовыходов и всей лабораторией |
+| **Windows** | `x86_64` (64-bit) & `x86` (32-bit) `-installer.exe` / `-portable.exe` | Приложение Electron с локальным разбором файлов, определением аудиовыходов и всей лабораторией |
 | **Linux** | `-linux-x86_64-portable.AppImage` | Портативный образ AppImage без установки |
 | **Android / Wear OS** | `-universal-release.apk` (`android` / `wearos`) | Смартфон разбирает экспорты и ведёт таймер воспроизведения; часы получают синхронизированную сводку |
 
@@ -237,16 +267,16 @@ open PodsStats.xcodeproj
 ---
 
 <p align="center">
-  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+  <a href="https://www.star-history.com/#Matrtex/PodHours-PodsStats&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
-      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="График звёзд Matrtex/PodHours">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date" alt="График звёзд Matrtex/PodHours-PodsStats">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="Участники PodHours">
+  <a href="https://github.com/Matrtex/PodHours-PodsStats/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours-PodsStats" alt="Участники PodHours">
   </a>
 </p>

@@ -7,8 +7,8 @@
 
   <p>
     <a href="../BUILD.md"><img alt="全平台支援" src="https://img.shields.io/badge/全平台-Apple_·_Android_·_桌面_·_Web-34424F?style=flat-square"></a>
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours-PodsStats?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours-PodsStats/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="非商業使用協議 · 禁止任何商用" src="https://img.shields.io/badge/授權協議-嚴禁任何形式商用-B45309?style=flat-square"></a>
   </p>
 
@@ -28,7 +28,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>開啟網頁版</strong></a> ·
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>下載用戶端</strong></a> ·
+    <a href="https://podhours.daipai.dev/downloads"><strong>下載用戶端</strong></a> ·
     <a href="#preview">介面預覽</a> ·
     <a href="#getting-started">使用與下載</a> ·
     <a href="#local-dev">本機開發</a>
@@ -38,21 +38,21 @@
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Overview"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>網頁版 / 桌面端與原生 iPhone（iOS 26 液態玻璃）實機截圖 · 隨 GitHub 深淺模式自動切換銀白/深空灰 MacBook Pro 與冰川藍/深空灰 iPhone 18 Pro Max · 原始健康資料僅於本機解析</sub></p>
+  <p><sub>網頁版 / 桌面端與原生 iPhone / iPad / Apple Watch（iOS 26 / watchOS 26 液態玻璃）實機截圖 · 隨 GitHub 深淺模式自動切換銀白/深空灰 MacBook Pro 與 iPad、冰川藍/深空灰 iPhone 18 Pro Max 及原色鈦銀/深空黑 Apple Watch Ultra 3 · 原始健康資料僅於本機解析</sub></p>
 </div>
 
 ---
 
 <h2 id="preview">匯入健康壓縮檔，全維度看懂每天的聆聽習慣</h2>
 
-支援 Apple 健康與華為/鴻蒙、三星、小米、OPPO、vivo、榮耀、Google 等多廠牌匯出檔（ZIP / XML / JSON / CSV），數秒呈現總覽趨勢、24 小時雷達分佈、雙耳機 PK 對決台，並呼叫本機 NPU / GPU / CPU 產出零上傳端側 AI 解讀。
+支援 Apple 健康與華為/鴻蒙、三星、小米、OPPO、vivo、榮耀、Google 等多廠牌匯出檔（ZIP / XML / JSON / CSV），數秒呈現總覽趨勢、24 小時雷達分佈、雙耳機 PK 對決台，並支援本機 NPU / GPU / CPU 推論與多協定雲端 AI 對話分析。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
@@ -61,13 +61,13 @@
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>上：總覽曲線與熱力日曆 · 24 小時節律與音量分佈 ｜ 下：雙耳機對決台 PK · 本機 NPU/GPU/CPU 端側 AI 解讀</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local & Cloud AI Insights"></picture>
+  <p><sub>上：總覽曲線與熱力日曆 · 24 小時節律與音量分佈 ｜ 下：雙耳機對決台 PK · 本機 NPU/GPU/CPU 與雲端多協定 AI 分析</sub></p>
 </div>
 
 ## 把聆聽時長變成生活刻度、全彩勳章與分享海報
 
-將累計分鐘數換算成黑膠專輯、跨洋航線與現場音樂會，解鎖 24 枚全彩聆聽成就勳章，支援熱力日曆單日明細下鑽、多比例聆聽人格海報與自願公開的週 / 月 / 年排行榜。
+將累計分鐘數換算成黑膠專輯、跨洋航線與現場音樂會，解鎖 24 枚 Apple Watch 質感全彩聆聽成就勳章，支援熱力日曆單日明細下鑽、多比例聆聽人格海報與自願公開的週 / 月 / 年排行榜。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
@@ -77,12 +77,12 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>上：聆聽時光機與 24 枚成就勳章牆 · 多比例聆聽人格海報 ｜ 下：週 / 月 / 年公開榜單 · 熱力日曆單日配戴下鑽</sub></p>
+  <p><sub>上：聆聽時光機與 24 枚 Watch 質感勳章牆 · 多比例聆聽人格海報 ｜ 下：週 / 月 / 年公開榜單 · 熱力日曆單日配戴下鑽</sub></p>
 </div>
 
 ## 十三套液態玻璃外觀，與全球十五大節日自動皮膚
 
-內建跟隨系統與 12 套淺/深色 Apple 液態玻璃主題、可折疊冬季飄雪/結冰/頂部積雪特效，以及涵蓋聖誕夜、農曆春節、櫻花季、萬聖夜、國際音樂日等全球 15 大節日二級選單與依日期自動切換。
+內建跟隨系統與 12 套淺/深色 Apple 液態玻璃主題、液態玻璃通透度微調、預設開啟的冬季飄雪/結冰/頂部積雪特效，以及涵蓋聖誕夜、農曆春節、櫻花季、萬聖夜、國際音樂日等全球 15 大節日二級選單與依日期自動切換。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -127,25 +127,25 @@
 
 ## 依分頁細粒度應用程式鎖、異形螢幕適配與線上更新中心
 
-應用程式鎖可依分頁自由勾選保護範圍；異形螢幕適配支援自動避讓、像素級滑桿微調與安全框預覽；全端支援伺服器優先 + GitHub 備援線上更新日誌、啟動自動檢查更新與一鍵附帶脫敏環境的 GitHub 意見回饋。
+應用程式鎖可依分頁自由勾選保護範圍；異形螢幕適配支援自動避讓、像素級滑桿微調與安全框預覽；全端支援直連 GitHub 探測自動下載更新與回退 Release、依主版本篩選更新日誌與脫敏環境 GitHub 意見回饋。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Liquid Glass Translucency & Display Safe Area"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Direct Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>上：依 5 個分頁勾選保護的應用程式鎖 · 異形螢幕/大圓角微調與安全框預覽 ｜ 下：線上更新日誌與自動檢查更新 · 脫敏環境 GitHub 意見回饋</sub></p>
+  <p><sub>上：依 5 個分頁勾選保護的應用程式鎖 · 通透度調節與異形螢幕安全框預覽 ｜ 下：線上更新日誌與直連自動更新 · 脫敏環境 GitHub 意見回饋</sub></p>
 </div>
 
 ## iPhone 原生用戶端（PodsStats · iOS 26 液態玻璃）
 
-原生 SwiftUI 用戶端完整同步全部 10 大趣味玩法與檢查更新功能：涵蓋 LED 點陣時鐘、全球節日主題、星塵粒子舞台、聆聽時光機、24 枚全彩勳章、雙耳機 PK、年度報告、1,777 裝置庫、今天戴哪副、聽音實驗室 4 大件、120 Hz ProMotion 與線上更新日誌。
+原生 SwiftUI 用戶端完整同步全部 10 大趣味玩法、多協定雲端 AI 端點與直連檢查更新：涵蓋 LED 點陣時鐘、全球節日主題、星塵粒子舞台、聆聽時光機、24 枚 Watch 質感勳章、雙耳機 PK、年度報告、1,777 裝置庫、今天戴哪副、聽音實驗室 4 大件與 120 Hz ProMotion 最佳化。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-cloudai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-cloudai-light.png"><img src="../images/screenshots/ios/ios-settings-cloudai-light.png" width="23%" alt="PodsStats Multi-Protocol Cloud AI"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
@@ -168,7 +168,37 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>上：節日主題 · 聆聽時光機 · 24 枚成就勳章 · 雙耳機 PK ｜ 中：年度報告 · 1,777 裝置目錄 · 今天戴哪副 · 線上更新日誌 ｜ 下：冬日音景混音 · 360° 空間聲場 · 高頻聽力極限 · WHO 安全預算</sub></p>
+  <p><sub>上：多協定雲端 AI · 聆聽時光機 · 24 枚成就勳章 · 雙耳機 PK ｜ 中：年度報告 · 1,777 裝置目錄 · 今天戴哪副 · 線上更新日誌 ｜ 下：冬日音景混音 · 360° 空間聲場 · 高頻聽力極限 · WHO 安全預算</sub></p>
+</div>
+
+## iPad 原生用戶端（iPad Pro 13-inch · 大螢幕多欄適配）
+
+針對 iPadOS 寬螢幕與多工畫面深入適配，寬幅格線呈現今日概覽、統計趨勢、24 枚全彩成就勳章牆與 1,777 款裝置目錄，與 iPhone 共享 iCloud 偏好備份。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-today-light.png"><img src="../images/screenshots/ipad/ipad-today-light.png" width="48%" alt="PodsStats iPad Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-overview-light.png"><img src="../images/screenshots/ipad/ipad-stats-overview-light.png" width="48%" alt="PodsStats iPad Stats Overview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-badges-light.png"><img src="../images/screenshots/ipad/ipad-stats-badges-light.png" width="48%" alt="PodsStats iPad 24 Achievement Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-catalog-directory-light.png"><img src="../images/screenshots/ipad/ipad-catalog-directory-light.png" width="48%" alt="PodsStats iPad 1,777 Device Directory"></picture>
+  <p><sub>上：iPad 概覽大螢幕 · 統計趨勢總覽 ｜ 下：24 枚 Apple Watch 質感勳章牆 · 1,777 款音訊裝置目錄（淺色銀白 / 深色深空灰機身）</sub></p>
+</div>
+
+## Apple Watch 獨立腕錶端（watchOS 26 · 抬腕即看）
+
+原生 watchOS 伴侶與獨立健康讀取雙引擎，抬腕即可查看今日配戴總時長、24 小時分佈、近 7 天趨勢、主力耳機占比與節日主題，並支援多款錶面複雜功能。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-home-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-home-light.png"><img src="../images/screenshots/watch/watch-home-light.png" width="23%" alt="PodsStats Apple Watch Home"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-today-light.png"><img src="../images/screenshots/watch/watch-today-light.png" width="23%" alt="PodsStats Apple Watch Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-week-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-week-light.png"><img src="../images/screenshots/watch/watch-week-light.png" width="23%" alt="PodsStats Apple Watch 7-Day Trends"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-devices-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-devices-light.png"><img src="../images/screenshots/watch/watch-devices-light.png" width="23%" alt="PodsStats Apple Watch Headphone Breakdown"></picture>
+  <p><sub>左起：手錶主頁與節日主題 · 今日詳情與時段 · 近 7 天趨勢 · 耳機排行與分佈（淺色原色鈦銀 / 深色深空黑錶殼）</sub></p>
 </div>
 
 ---
@@ -176,7 +206,7 @@
 <h2 id="getting-started">挑一個順手的版本開始</h2>
 
 - **打開網頁直接用**：前往 [https://podhours.daipai.dev/](https://podhours.daipai.dev/)，在 iPhone「健康」App 右上角點選個人頭像 →「輸出所有健康資料」，將得到的 `export.zip` 或 `export.xml` 拖入頁面即可分析。
-- **安裝對應裝置版本**：至 [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) 挑選安裝包（完整建置方式與簽章說明見 [建置與發版文件](../BUILD.md)）：
+- **安裝對應裝置版本**：至 [GitHub Releases](https://github.com/Matrtex/PodHours-PodsStats/releases/latest) 挑選安裝包（完整建置方式與簽章說明見 [建置與發版文件](../BUILD.md)）：
 
 | 裝置平台 | 安裝包／入口 | 資料來源與平台特色 |
 | --- | --- | --- |
@@ -184,9 +214,9 @@
 | **Apple Watch** | 隨 iOS 安裝包提供 | 自動同步 iPhone 今日與近 7 天摘要，支援錶面複雜功能 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | 原生 SwiftUI 視窗（ad-hoc 簽章）；拖入健康匯出檔生成報告，並支援匯入本機模型解讀 |
 | **visionOS** | 原始碼編譯 | 原生空間計算視窗體驗 |
-| **Windows** | `-installer.exe` / `-portable.exe` | Electron 桌面版，完整提供匯出檔解析、系統音訊偵測與實驗室工具 |
+| **Windows** | `x86_64` (64-bit) & `x86` (32-bit) `-installer.exe` / `-portable.exe` | Electron 桌面版，完整提供匯出檔解析、系統音訊偵測與實驗室工具 |
 | **Linux** | `-linux-x86_64-portable.AppImage` | Electron 免安裝可攜映像檔，開啟即用 |
-| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | 手機支援健康匯出檔解析與播放計時估算；手錶接收配對手機傳送的報告摘要 |
+| **Android / Wear OS** | `arm64-v8a` (64-bit) / `armeabi-v7a` (32-bit) / `universal` APK & `.aab` (`android`, `android-lite`, `wearos`) | 手機支援健康匯出檔解析與播放計時估算；手錶接收配對手機傳送的報告摘要 |
 
 <details>
   <summary>展開查看 Apple 原生端（PodsStats）專屬功能與使用手冊</summary>
@@ -237,16 +267,16 @@ open PodsStats.xcodeproj
 ---
 
 <p align="center">
-  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+  <a href="https://www.star-history.com/#Matrtex/PodHours-PodsStats&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
-      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="Matrtex/PodHours Star 趨勢">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date" alt="Matrtex/PodHours-PodsStats Star 趨勢">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="PodHours 貢獻者">
+  <a href="https://github.com/Matrtex/PodHours-PodsStats/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours-PodsStats" alt="PodHours 貢獻者">
   </a>
 </p>

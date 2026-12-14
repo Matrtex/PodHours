@@ -1,5 +1,5 @@
 // PodHours PWA 轻应用 Service Worker：离线壳缓存在本机，排行榜 /api 接口始终实时穿透网络。
-const CACHE_NAME = 'podhours-pwa-v3.3.0';
+const CACHE_NAME = 'podhours-pwa-v3.4.0';
 const BASE_PATH = '__PODHOURS_BASE_PATH__'.startsWith('__') ? '' : '__PODHOURS_BASE_PATH__';
 // 独立服务端只响应 `/`，静态 Pages 站点 `/` 也会返回 index.html，统一用根路径作离线壳
 const APP_SHELL = `${BASE_PATH}/`;

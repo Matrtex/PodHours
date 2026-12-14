@@ -9,8 +9,8 @@
 
   <p dir="ltr">
     <a href="../BUILD.en.md"><img alt="جميع المنصات" src="https://img.shields.io/badge/المنصات-Apple_·_Android_·_Desktop_·_Web-34424F?style=flat-square"></a>
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours-PodsStats?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours-PodsStats/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="رخصة غير تجارية" src="https://img.shields.io/badge/الترخيص-غير_تجاري_فقط-B45309?style=flat-square"></a>
   </p>
 
@@ -30,7 +30,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>افتح نسخة الويب</strong></a> ·
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>التنزيلات</strong></a> ·
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><strong>التنزيلات</strong></a> ·
     <a href="#preview">معاينة الواجهة</a> ·
     <a href="#getting-started">البدء والاستخدام</a> ·
     <a href="#local-dev">التطوير المحلي</a>
@@ -40,21 +40,21 @@
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Overview"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>لقطات حقيقية للويب وسطح المكتب وتطبيق iPhone الأصلي (iOS 26 Liquid Glass) · تبديل تلقائي مع وضع GitHub الفاتح/الداكن (MacBook Pro فضي/رمادي فلكي و iPhone 18 Pro Max أزرق ثلجي/رمادي فلكي) · معالجة محلية 100%</sub></p>
+  <p><sub>لقطات حقيقية للويب وسطح المكتب وتطبيقات iPhone و iPad و Apple Watch الأصلية (iOS 26 / watchOS 26 Liquid Glass) · تبديل تلقائي لإطار الجهاز مع وضع GitHub الفاتح/الداكن · معالجة محلية 100%</sub></p>
 </div>
 
 ---
 
 <h2 id="preview">استورد بيانات صحتك وافهم عادات الاستماع بكل تفاصيلها</h2>
 
-يدعم Apple Health وتصدير Huawei وSamsung وXiaomi وOPPO وvivo وHonor وGoogle (ZIP/XML/JSON/CSV) لعرض المنحنيات، رادار 24 ساعة، مقارنة السماعتين PK، وتحليل الذكاء الاصطناعي المحلي عبر NPU/GPU/CPU دون رفع أي بيانات.
+يدعم Apple Health وتصدير Huawei وSamsung وXiaomi وOPPO وvivo وHonor وGoogle (ZIP/XML/JSON/CSV) لعرض المنحنيات، رادار 24 ساعة، مقارنة السماعتين PK، الذكاء الاصطناعي المحلي عبر NPU/GPU/CPU ودردشة AI سحابية اختيارية.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
@@ -63,13 +63,13 @@
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>أعلى: المنحنيات وتقويم الكثافة · رادار 24 ساعة وتوزيع الصوت | أسفل: مقارنة السماعتين PK · تحليل AI محلي</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local & Cloud AI Insights"></picture>
+  <p><sub>أعلى: المنحنيات وتقويم الكثافة · رادار 24 ساعة وتوزيع الصوت | أسفل: مقارنة السماعتين PK · تحليل AI محلي وسحابي</sub></p>
 </div>
 
-## حوّل ساعات الاستماع إلى مقاييس واقعية و12 وسامًا وملصقات
+## حوّل ساعات الاستماع إلى مقاييس واقعية و24 وسامًا وملصقات
 
-حوّل إجمالي الدقائق إلى ألبومات فينيل ورحلات طيران وحفلات، وافتح 24 وسام إنجاز ملونًا، واستعرض تفاصيل اليوم في التقويم مع ملصقات شخصية ولوحة صدارة اختيارية.
+حوّل إجمالي الدقائق إلى ألبومات فينيل ورحلات طيران وحفلات، وافتح 24 وسام إنجاز معدني بأسلوب Apple Watch، واستعرض تفاصيل اليوم في التقويم مع ملصقات شخصية ولوحة صدارة اختيارية.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
@@ -79,12 +79,12 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>أعلى: آلة الزمن و12 وسامًا · ملصق المشاركة | أسفل: لوحة الصدارة العامة · تفاصيل جلسات اليوم</sub></p>
+  <p><sub>أعلى: آلة الزمن و24 وسامًا · ملصق المشاركة | أسفل: لوحة الصدارة العامة · تفاصيل جلسات اليوم</sub></p>
 </div>
 
 ## ثلاثة عشر مظهرًا زجاجيًا و15 مناسبة عالمية تلقائية
 
-13 مظهر Liquid Glass فاتح وداكن، تأثيرات شتاء قابلة للطي (ثلج وصقيع)، وقائمة فرعية تضم 15 مناسبة عالمية تتبدل تلقائيًا حسب التاريخ.
+13 مظهر Liquid Glass فاتح وداكن مع التحكم بدرجة الشفافية، وتأثيرات شتاء مفعّلة افتراضيًا (ثلج وصقيع)، و15 مناسبة عالمية تتبدل تلقائيًا حسب التاريخ.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -127,27 +127,27 @@
   <p><sub>أعلى: مازج الأصوات الشتوية · رادار 360° | أسفل: اختبار التردد وميزانية WHO · مقارنة ANC ومخرج الصوت</sub></p>
 </div>
 
-## قفل حسب التبويبات وتكيّف حواف الشاشة ومركز التحديثات
+## قفل حسب التبويبات وتكيّف حواف الشاشة وتحديث مباشر من GitHub
 
-قفل انتقائي للتبويبات، ضبط تلقائي ويدوي لهوامش النتوء والزوايا الدائرية مع معاينة الإطار الآمن، وسجل إصدارات مباشر وفحص تلقائي للتحديثات وملاحظات GitHub.
+قفل انتقائي للتبويبات، ضبط يدوي وتلقائي لهوامش الشاشة، تنزيل مباشر لحزم التحديث من GitHub مع التراجع التلقائي إلى صفحة الإصدارات وملاحظات GitHub.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Liquid Glass Translucency & Display Safe Area"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Direct Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>أعلى: قفل التطبيق بالتبويبات · هوامش الشاشة والإطار الآمن | أسفل: سجل الإصدارات والفحص التلقائي · ملاحظات GitHub</sub></p>
+  <p><sub>أعلى: قفل التطبيق بالتبويبات · الشفافية وهوامش الشاشة | أسفل: سجل الإصدارات والتحديث المباشر · ملاحظات GitHub</sub></p>
 </div>
 
 ## تطبيق iPhone الأصلي (PodsStats · iOS 26 Liquid Glass)
 
-يضم تطبيق SwiftUI الأصلي جميع الميزات التفاعلية الـ 10 وفحص التحديثات: ساعة LED نقطية، مظاهر المناسبات، منصة الجسيمات، آلة الزمن، 24 وسامًا، مقارنة PK، التقرير السنوي، الدليل، العجلة، أدوات المختبر الأربعة ودعم 120Hz.
+يضم تطبيق SwiftUI الأصلي جميع الميزات التفاعلية الـ 10 ونقاط نهاية AI السحابية متعددة البروتوكولات والتحديث المباشر: ساعة LED، منصة الجسيمات، آلة الزمن، 24 وسامًا، مقارنة PK، التقرير السنوي، الدليل، العجلة، أدوات المختبر الأربعة و120Hz.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-cloudai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-cloudai-light.png"><img src="../images/screenshots/ios/ios-settings-cloudai-light.png" width="23%" alt="PodsStats Multi-Protocol Cloud AI"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
@@ -170,7 +170,37 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>أعلى: المناسبات · آلة الزمن · 24 وسامًا · مقارنة PK | وسط: التقرير السنوي · الدليل · العجلة · التحديثات | أسفل: الأصوات الشتوية · رادار 360° · حد السمع · ميزانية WHO</sub></p>
+  <p><sub>أعلى: AI السحابي · آلة الزمن · 24 وسامًا · مقارنة PK | وسط: التقرير السنوي · الدليل · العجلة · التحديثات | أسفل: الأصوات الشتوية · رادار 360° · حد السمع · ميزانية WHO</sub></p>
+</div>
+
+## تطبيق iPad الأصلي (iPad Pro 13 بوصة · شاشة واسعة)
+
+مصمم لشاشة iPadOS العريضة وتعدد المهام لعرض نظرة عامة والمنحنيات وجدار 24 وسامًا ودليل 1,777 جهازًا مع مزامنة iCloud.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-today-light.png"><img src="../images/screenshots/ipad/ipad-today-light.png" width="48%" alt="PodsStats iPad Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-overview-light.png"><img src="../images/screenshots/ipad/ipad-stats-overview-light.png" width="48%" alt="PodsStats iPad Stats Overview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-badges-light.png"><img src="../images/screenshots/ipad/ipad-stats-badges-light.png" width="48%" alt="PodsStats iPad 24 Achievement Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-catalog-directory-light.png"><img src="../images/screenshots/ipad/ipad-catalog-directory-light.png" width="48%" alt="PodsStats iPad 1,777 Device Directory"></picture>
+  <p><sub>أعلى: نظرة عامة على iPad · الإحصاءات | أسفل: جدار 24 وسامًا · دليل 1,777 جهازًا (فضي فاتح / رمادي فلكي داكن)</sub></p>
+</div>
+
+## تطبيق Apple Watch المستقل (watchOS 26 · على معصمك)
+
+تطبيق watchOS أصلي بقراءة مستقلة لـ HealthKit لعرض مدة اليوم والتوزيع الساعي واتجاهات 7 أيام وتفاصيل السماعات ومظاهر المناسبات.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-home-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-home-light.png"><img src="../images/screenshots/watch/watch-home-light.png" width="23%" alt="PodsStats Apple Watch Home"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-today-light.png"><img src="../images/screenshots/watch/watch-today-light.png" width="23%" alt="PodsStats Apple Watch Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-week-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-week-light.png"><img src="../images/screenshots/watch/watch-week-light.png" width="23%" alt="PodsStats Apple Watch 7-Day Trends"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-devices-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-devices-light.png"><img src="../images/screenshots/watch/watch-devices-light.png" width="23%" alt="PodsStats Apple Watch Headphone Breakdown"></picture>
+  <p><sub>من اليسار لليمين: الرئيسية والمناسبات · تفاصيل اليوم · اتجاه 7 أيام · السماعات (تيتانيوم طبيعي / أسود فلكي)</sub></p>
 </div>
 
 ---
@@ -178,7 +208,7 @@
 <h2 id="getting-started">اختر الطريقة الأنسب لبدء الاستخدام</h2>
 
 - **مباشرة في المتصفح**: افتح [https://podhours.daipai.dev/](https://podhours.daipai.dev/). في تطبيق «صحتي» على iPhone اضغط على صورتك الشخصية أعلى الزاوية → **تصدير كافة البيانات الصحية** ثم أسقط ملف `export.zip` أو `export.xml`.
-- **تثبيت التطبيقات**: نزّل الحزم من [GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) (راجع [دليل البناء والتوقيع](../BUILD.en.md)):
+- **تثبيت التطبيقات**: نزّل الحزم من [GitHub Releases](https://github.com/Matrtex/PodHours-PodsStats/releases/latest) (راجع [دليل البناء والتوقيع](../BUILD.en.md)):
 
 | المنصة | الحزمة / المدخل | مصدر البيانات وأبرز المزايا |
 | --- | --- | --- |
@@ -186,7 +216,7 @@
 | **Apple Watch** | مرفق مع نسخة iOS | مزامنة تلقائية لملخص اليوم وآخر 7 أيام + إضافات واجهة الساعة |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | نافذة SwiftUI أصلية (توقيع ad-hoc)؛ تحليل ملفات التصدير مع ملخصات LLM محلية |
 | **visionOS** | البناء من الشفرة المصدرية | تجربة نوافذ مكانية أصلية |
-| **Windows** | `-installer.exe` / `-portable.exe` | تطبيق Electron للتحليل المحلي واكتشاف مخارج صوت النظام وكامل المختبر الصوتي |
+| **Windows** | `x86_64` (64-bit) & `x86` (32-bit) `-installer.exe` / `-portable.exe` | تطبيق Electron للتحليل المحلي واكتشاف مخارج صوت النظام وكامل المختبر الصوتي |
 | **Linux** | `-linux-x86_64-portable.AppImage` | نسخة محمولة جاهزة للتشغيل دون تثبيت |
 | **Android / Wear OS** | `-universal-release.apk` (`android` / `wearos`) | تطبيق الهاتف يحلل التصدير ويقيس التشغيل؛ الساعة تستلم الملخصات المتزامنة |
 
@@ -243,17 +273,17 @@ open PodsStats.xcodeproj
 ---
 
 <p align="center">
-  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+  <a href="https://www.star-history.com/#Matrtex/PodHours-PodsStats&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
-      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="تاريخ النجوم Matrtex/PodHours">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date" alt="تاريخ النجوم Matrtex/PodHours-PodsStats">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="المساهمون في PodHours">
+  <a href="https://github.com/Matrtex/PodHours-PodsStats/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours-PodsStats" alt="المساهمون في PodHours">
   </a>
 </p>
 

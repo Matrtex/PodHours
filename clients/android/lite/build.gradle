@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def isBundleBuild = project.hasProperty('podHoursBuildBundle')
+
 android {
     namespace 'dev.daipai.podhours.lite'
     compileSdk 36
@@ -13,8 +15,10 @@ android {
         targetSdk 36
         versionCode rootProject.podHoursVersionCode
         versionName rootProject.podHoursVersionName
-        ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+        if (isBundleBuild) {
+            ndk {
+                abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            }
         }
     }
 
@@ -27,7 +31,7 @@ android {
 
     splits {
         abi {
-            enable true
+            enable !isBundleBuild
             reset()
             include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
             universalApk true

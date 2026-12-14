@@ -7,8 +7,8 @@
 
   <p>
     <a href="../BUILD.en.md"><img alt="対応プラットフォーム" src="https://img.shields.io/badge/対応環境-Apple_·_Android_·_デスクトップ_·_Web-34424F?style=flat-square"></a>
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours?style=flat-square&amp;color=27796C"></a>
-    <a href="https://github.com/Matrtex/PodHours/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Matrtex/PodHours-PodsStats?style=flat-square&amp;color=27796C"></a>
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/actions/workflows/check.yml"><img alt="Check Status" src="https://img.shields.io/github/actions/workflow/status/Matrtex/PodHours-PodsStats/check.yml?branch=main&amp;style=flat-square&amp;label=Check"></a>
     <a href="../../LICENSE"><img alt="非商用ライセンス" src="https://img.shields.io/badge/ライセンス-商用利用一切禁止-B45309?style=flat-square"></a>
   </p>
 
@@ -28,7 +28,7 @@
 
   <p>
     <a href="https://podhours.daipai.dev/"><strong>Web 版を開く</strong></a> ·
-    <a href="https://github.com/Matrtex/PodHours/releases/latest"><strong>ダウンロード</strong></a> ·
+    <a href="https://github.com/Matrtex/PodHours-PodsStats/releases/latest"><strong>ダウンロード</strong></a> ·
     <a href="#preview">画面プレビュー</a> ·
     <a href="#getting-started">使い方と入手</a> ·
     <a href="#local-dev">ローカル開発</a>
@@ -38,21 +38,21 @@
 
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Overview"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Web・デスクトップ版＆ネイティブ iPhone（iOS 26 Liquid Glass）実機スクリーンショット・GitHub のライト／ダーク切替に完全連動・生データは端末内のみで解析</sub></p>
+  <p><sub>Web・デスクトップ＆ネイティブ iPhone / iPad / Apple Watch（iOS 26 / watchOS 26 Liquid Glass）実機スクリーンショット・GitHub のライト／ダーク切替に完全連動・生データは端末内のみで解析</sub></p>
 </div>
 
 ---
 
 <h2 id="preview">ヘルスケアデータを取り込み、リスニング習慣を多角的に可視化</h2>
 
-Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエクスポート（ZIP/XML/JSON/CSV）に対応。トレンド推移、24 時間リズム、イヤホン対決 PK、ローカル NPU/GPU/CPU による端末内 AI 分析を数秒で表示します。
+Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエクスポート（ZIP/XML/JSON/CSV）に対応。トレンド推移、24 時間リズム、イヤホン対決 PK、端末内 NPU/GPU/CPU AI＆マルチプロトコルクラウド AI チャット分析を数秒で表示します。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
@@ -61,13 +61,13 @@ Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエ
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>上：概要トレンド＆ヒートマップ・24 時間リズムと音量分布 ｜ 下：イヤホン対決 PK・端末内 NPU/GPU/CPU AI インサイト</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local & Cloud AI Insights"></picture>
+  <p><sub>上：概要トレンド＆ヒートマップ・24 時間リズムと音量分布 ｜ 下：イヤホン対決 PK・ローカル AI＆マルチプロトコルクラウド AI</sub></p>
 </div>
 
-## 再生時間をタイムマシン換算・12 種バッジ・共有ポスターに
+## 再生時間をタイムマシン換算・24 種バッジ・共有ポスターに
 
-累計時間をアナログ盤や国際線フライトに換算し、12 種類のフルカラー実績バッジを解除。日別履歴ドリルダウン、複数比率のペルソナ共有ポスター、任意参加の週・月・年ランキングを備えています。
+累計時間をアナログ盤や国際線フライトに換算し、Apple Watch 質感の 24 種類フルカラー実績バッジを解除。日別履歴ドリルダウン、複数比率のペルソナ共有ポスター、任意参加の週・月・年ランキングを備えています。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
@@ -82,7 +82,7 @@ Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエ
 
 ## 13 種の Liquid Glass テーマと世界 15 大イベント自動スキン
 
-ライト／ダーク 13 種のグラステーマ、折りたたみ式の雪・氷結・積雪エフェクトに加え、クリスマス・春節・桜花見・ハロウィンなど世界 15 の祝祭テーマを日付で自動切替できます。
+ライト／ダーク 13 種のグラステーマ、透過度調整スライダー、標準有効の冬エフェクト（雪・氷結・積雪）に加え、クリスマス・春節・桜花見・ハロウィンなど世界 15 の祝祭テーマを日付で自動切替できます。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -125,27 +125,27 @@ Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエ
   <p><sub>上：5 トラック冬音景ミキサー・360° 空間レーダー ｜ 下：高周波聴力チェック＆WHO 安全予算・ノイキャン評価</sub></p>
 </div>
 
-## タブ別アプリロック、ノッチ／角丸セーフエリア調整＆オンライン更新センター
+## タブ別アプリロック、ノッチ／角丸調整＆直結アップデートセンター
 
-保護対象をタブ単位で選べるアプリロック、ノッチ・パンチホール・大角丸の自動＋手動調整と安全枠プレビュー、オンライン優先の更新履歴・起動時自動チェック、環境情報付き GitHub フィードバックを備えます。
+保護対象をタブ単位で選べるアプリロック、ノッチ・角丸の自動＋手動調整、GitHub 直結ダウンロード（接続不可時は Release へ自動フォールバック）対応の更新チェック＆GitHub フィードバックを備えます。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Liquid Glass Translucency & Display Safe Area"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Direct Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>上：タブ別保護アプリロック・ノッチ／角丸調整＆安全枠プレビュー ｜ 下：オンライン更新履歴＆自動更新チェック・GitHub フィードバック</sub></p>
+  <p><sub>上：タブ別アプリロック・透過度＆ノッチ安全枠プレビュー ｜ 下：オンライン更新履歴＆直結アップデート・GitHub フィードバック</sub></p>
 </div>
 
 ## iPhone ネイティブアプリ（PodsStats · iOS 26 Liquid Glass）
 
-SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェックを完全搭載。LED ドット時計、祝祭テーマ、星環ステージ、タイムマシン、24 バッジ、イヤホン PK、年次レポート、図鑑＆抽選、サウンドラボ 4 種、120 Hz 制御をネイティブ体験で。
+SwiftUI ネイティブ版にも Web の全 10 大機能、マルチプロトコルクラウド AI 設定、直結アップデートを完全搭載。LED ドット時計、星環ステージ、タイムマシン、24 バッジ、イヤホン PK、年次レポート、図鑑＆抽選、サウンドラボ 4 種、120 Hz 最適化をネイティブ体験で。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-cloudai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-cloudai-light.png"><img src="../images/screenshots/ios/ios-settings-cloudai-light.png" width="23%" alt="PodsStats Multi-Protocol Cloud AI"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
@@ -168,7 +168,37 @@ SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェッ
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>上：祝祭テーマ・タイムマシン・24 バッジ・イヤホン PK ｜ 中：年次レポート・1,777 図鑑・今日の一本・更新履歴 ｜ 下：冬音景ミキサー・360° 空間・聴力限界・WHO 予算</sub></p>
+  <p><sub>上：クラウド AI 設定・タイムマシン・24 バッジ・イヤホン PK ｜ 中：年次レポート・1,777 図鑑・今日の一本・更新履歴 ｜ 下：冬音景ミキサー・360° 空間・聴力限界・WHO 予算</sub></p>
+</div>
+
+## iPad ネイティブアプリ（iPad Pro 13-inch · 大画面レイアウト）
+
+iPadOS の大画面と Split View 向けに最適化。ワイドグリッドで概要カード、統計グラフ、24 種バッジウォール、1,777 機種図鑑を快適に閲覧できます。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-today-light.png"><img src="../images/screenshots/ipad/ipad-today-light.png" width="48%" alt="PodsStats iPad Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-overview-light.png"><img src="../images/screenshots/ipad/ipad-stats-overview-light.png" width="48%" alt="PodsStats iPad Stats Overview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-stats-badges-light.png"><img src="../images/screenshots/ipad/ipad-stats-badges-light.png" width="48%" alt="PodsStats iPad 24 Achievement Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ipad/ipad-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ipad/ipad-catalog-directory-light.png"><img src="../images/screenshots/ipad/ipad-catalog-directory-light.png" width="48%" alt="PodsStats iPad 1,777 Device Directory"></picture>
+  <p><sub>上：iPad 概要ダッシュボード・統計トレンド ｜ 下：24 種バッジウォール・1,777 機種図鑑（ライト＝シルバー／ダーク＝スペースグレイ）</sub></p>
+</div>
+
+## Apple Watch 独立アプリ（watchOS 26 · 手首で即確認）
+
+iPhone 連携と Watch 単体ヘルスケア読み取りに両対応。今日の装着時間、時間帯別グラフ、7 日間トレンド、イヤホン別集計、祝祭テーマ＆コンプリケーションを備えます。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-home-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-home-light.png"><img src="../images/screenshots/watch/watch-home-light.png" width="23%" alt="PodsStats Apple Watch Home"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-today-light.png"><img src="../images/screenshots/watch/watch-today-light.png" width="23%" alt="PodsStats Apple Watch Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-week-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-week-light.png"><img src="../images/screenshots/watch/watch-week-light.png" width="23%" alt="PodsStats Apple Watch 7-Day Trends"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/watch/watch-devices-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/watch/watch-devices-light.png"><img src="../images/screenshots/watch/watch-devices-light.png" width="23%" alt="PodsStats Apple Watch Headphone Breakdown"></picture>
+  <p><sub>左から：ホーム＆祝祭テーマ・今日の詳細・7 日間トレンド・イヤホン内訳（ライト＝チタニウム／ダーク＝スペースブラック）</sub></p>
 </div>
 
 ---
@@ -176,7 +206,7 @@ SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェッ
 <h2 id="getting-started">環境に合わせた利用方法</h2>
 
 - **ブラウザですぐ使う**：[https://podhours.daipai.dev/](https://podhours.daipai.dev/) を開き、iPhone「ヘルスケア」App 右上のプロフィールアイコン →「すべてのヘルスケアデータを書き出す」で保存した `export.zip` / `export.xml` をドロップしてください。
-- **各 OS 版の入手**：[GitHub Releases](https://github.com/Matrtex/PodHours/releases/latest) からインストールパッケージを取得できます（署名の詳細は [ビルド・リリース手順](../BUILD.en.md) を参照）：
+- **各 OS 版の入手**：[GitHub Releases](https://github.com/Matrtex/PodHours-PodsStats/releases/latest) からインストールパッケージを取得できます（署名の詳細は [ビルド・リリース手順](../BUILD.en.md) を参照）：
 
 | プラットフォーム | パッケージ / 入口 | データソースと主な特徴 |
 | --- | --- | --- |
@@ -184,9 +214,9 @@ SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェッ
 | **Apple Watch** | iOS 版に同梱 | 本日・直近 7 日間のサマリーを自動同期、文字盤コンプリケーション対応 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | SwiftUI ネイティブウィンドウ（ad-hoc 署名）・書き出しファイル解析＆ローカルモデル要約対応 |
 | **visionOS** | ソースからビルド | 空間ウィンドウ向けネイティブ体験 |
-| **Windows** | `-installer.exe` / `-portable.exe` | Electron デスクトップ版・書き出しデータ解析・システム音声デバイス検出・全ラボ機能搭載 |
+| **Windows** | `x86_64` (64-bit) & `x86` (32-bit) `-installer.exe` / `-portable.exe` | Electron デスクトップ版・書き出しデータ解析・システム音声デバイス検出・全ラボ機能搭載 |
 | **Linux** | `-linux-x86_64-portable.AppImage` | インストール不要のポータブル Electron AppImage |
-| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | スマホ版は書き出し解析と再生時間計測、ウォッチ版はペアリング端末からの要約受信に対応 |
+| **Android / Wear OS** | `arm64-v8a` (64-bit) / `armeabi-v7a` (32-bit) / `universal` APK & `.aab` (`android`, `android-lite`, `wearos`) | スマホ版は書き出し解析と再生時間計測、ウォッチ版はペアリング端末からの要約受信に対応 |
 
 <details>
   <summary>Apple ネイティブ版（PodsStats）独自機能とガイドを見る</summary>
@@ -237,16 +267,16 @@ open PodsStats.xcodeproj
 ---
 
 <p align="center">
-  <a href="https://www.star-history.com/#Matrtex/PodHours&amp;Date">
+  <a href="https://www.star-history.com/#Matrtex/PodHours-PodsStats&amp;Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date&amp;theme=dark">
-      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours&amp;type=Date" alt="Matrtex/PodHours Star 推移">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Matrtex/PodHours-PodsStats&amp;type=Date" alt="Matrtex/PodHours-PodsStats Star 推移">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Matrtex/PodHours/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours" alt="PodHours コントリビューター">
+  <a href="https://github.com/Matrtex/PodHours-PodsStats/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Matrtex/PodHours-PodsStats" alt="PodHours コントリビューター">
   </a>
 </p>

@@ -1,5 +1,24 @@
 {
-  "extends": "./package.json",
+  "appId": "dev.daipai.podhours",
+  "productName": "PodHours",
+  "files": ["main.cjs", "preload.cjs", "local-ai.cjs", "package.json", "!build-win32.json"],
+  "extraResources": [
+    {
+      "from": "../../server/web",
+      "to": "web"
+    },
+    {
+      "from": "../../LICENSE",
+      "to": "LICENSE"
+    },
+    {
+      "from": "../../THIRD_PARTY_LICENSES.md",
+      "to": "THIRD_PARTY_LICENSES.md"
+    }
+  ],
+  "directories": {
+    "output": "dist"
+  },
   "win": {
     "target": ["portable", "nsis"],
     "icon": "../../docs/images/podsstats-icon.png",

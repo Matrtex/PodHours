@@ -1,6 +1,41 @@
 // 各版本更新日志静态数据（与 changelog.js 视图渲染解耦）
 export const changelogData = [
   {
+    version: '3.4.0',
+    major: false,
+    stage: '2026-12',
+    titles: {
+      'zh-CN': '多协议云端 AI 对话、24 枚 Watch 质感勋章、Android/Windows 32&64 位与官网下载中心',
+      'zh-TW': '多協定雲端 AI 對話、24 枚 Watch 質感勳章、Android/Windows 32&64 位與官網下載中心',
+      en: 'Multi-Protocol Cloud AI Chat, 24 Metallic Badges, 32/64-bit Android & Windows & Download Center',
+      ja: 'マルチプロトコルクラウド AI・24 種バッジ・32/64bit 対応＆公式ダウンロードセンター',
+      ko: '멀티 프로토콜 클라우드 AI, 24종 배지, 32/64비트 지원 및 공식 다운로드 센터',
+      fr: 'IA cloud multi-protocoles, 24 badges métalliques, 32/64 bits & centre de téléchargement',
+      de: 'Multi-Protokoll-Cloud-KI, 24 Abzeichen, 32/64-Bit-Builds & Download-Center',
+      es: 'IA cloud multiprotocolo, 24 medallas, 32/64 bits y centro de descargas',
+      'pt-BR': 'IA na nuvem multiprotocolo, 24 medalhas, 32/64 bits e central de downloads',
+      ru: 'Облачный ИИ, 24 металлические награды, 32/64-бит сборки и центр загрузок',
+      ar: 'ذكاء اصطناعي سحابي متعدد البروتوكولات، 24 وسامًا، دعم 32/64 بت ومركز التنزيلات',
+    },
+    items: {
+      'zh-CN': [
+        '自动更新直连 GitHub 探测下载与大版本筛选优化：全端优先探测 GitHub 直连下载匹配安装包，不可达自动回退 Release 页；更新日志「大版本」改为仅按 x.x.x 首位主版本（x.0.0）筛选。',
+        'Android 与 Windows 原生 32/64 位双架构 + 官网下载中心：Android 引入 16KB 页对齐 C11 JNI 加速库并分发 arm64-v8a / armeabi-v7a / universal APK 与 AAB；Windows 同步提供 64/32 位安装与便携版；官网上线自动识别设备的 /downloads 下载中心并默认开启冬季特效。',
+        '视觉体验与多协议 AI 升级：新增自定义多协议云端 AI 对话分析、24 枚 Apple Watch 质感全彩勋章、全端液态玻璃通透度调节、积雪圆弧贴合与 iOS 掉帧优化，并全面替换 iPhone 实机图、新增 iPad 与 Apple Watch 实机画廊。',
+      ],
+      'zh-TW': [
+        '自動更新直連探測下載與大版本篩選：全端優先直連 GitHub 下載安裝包並支援回退 Release 頁；大版本篩選改為僅按 x.0.0 主版本判定。',
+        'Android 與 Windows 32/64 位雙架構及官網下載中心：新增 Android C11 JNI 32/64 位分包與 Windows 32/64 位安裝/可攜版；官網上線自動偵測平台的 /downloads 頁面並預設開啟冬季特效。',
+        '視覺質感與多協定 AI 升級：支援多協定雲端 AI 對話、24 枚 Watch 質感勳章、液態玻璃通透度微調與 iOS 效能優化。',
+      ],
+      en: [
+        'Direct GitHub Auto-Update & Major Filter Refinement: all clients now probe direct GitHub installer downloads before falling back to Releases; the changelog major filter strictly matches x.0.0 versions.',
+        '32/64-bit Android & Windows + Auto-Detecting Download Center: shipped C11 JNI 32/64-bit Android splits/AAB and Windows x86_64/x86 installers & portables; launched /downloads with visitor OS/bitness detection and default-on winter effects.',
+        'Multi-Protocol Cloud AI & Polish: added custom cloud AI endpoints & chat, 24 Watch-style metallic badges, Liquid Glass translucency sliders, snowcap curvature fixes, smoother iOS rendering, and refreshed iPhone/iPad/Watch galleries.',
+      ],
+    },
+  },
+  {
     version: '3.3.0',
     major: false,
     stage: '2026-12',

@@ -61,11 +61,10 @@ jobs:
         working-directory: clients/android
         run: |
           set -euo pipefail
-          tasks=(:assembleDebug :lite:assembleDebug :wear:assembleDebug)
+          gradle --no-daemon :assembleDebug :lite:assembleDebug :wear:assembleDebug
           if [[ "$BUILD_AAB" == "true" ]]; then
-            tasks+=(:bundleDebug :lite:bundleDebug :wear:bundleDebug)
+            gradle --no-daemon -PpodHoursBuildBundle=true :bundleDebug :lite:bundleDebug :wear:bundleDebug
           fi
-          gradle --no-daemon "${tasks[@]}"
       - name: Build Android, Lite and Wear OS release APKs & AABs
         if: env.APK_VARIANT == 'release'
         working-directory: clients/android
@@ -81,11 +80,10 @@ jobs:
           test -n "$PODHOURS_ANDROID_KEYSTORE_BASE64"
           printf '%s' "$PODHOURS_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$PODHOURS_ANDROID_KEYSTORE"
           unset PODHOURS_ANDROID_KEYSTORE_BASE64
-          tasks=(:assembleRelease :lite:assembleRelease :wear:assembleRelease)
+          gradle --no-daemon :assembleRelease :lite:assembleRelease :wear:assembleRelease
           if [[ "$BUILD_AAB" == "true" ]]; then
-            tasks+=(:bundleRelease :lite:bundleRelease :wear:bundleRelease)
+            gradle --no-daemon -PpodHoursBuildBundle=true :bundleRelease :lite:bundleRelease :wear:bundleRelease
           fi
-          gradle --no-daemon "${tasks[@]}"
           tool="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           phone_sha=""
           for apk in build/outputs/apk/release/*.apk lite/build/outputs/apk/release/*.apk wear/build/outputs/apk/release/*.apk; do
