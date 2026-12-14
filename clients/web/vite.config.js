@@ -29,7 +29,7 @@ export default defineConfig({
     emptyOutDir: false,
     sourcemap: false,
     manifest: false,
-    minify: 'esbuild',
+    minify: true,
     rollupOptions: {
       input: path.resolve(rootDir, 'src/main.jsx'),
       output: {
