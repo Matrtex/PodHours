@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Web・デスクトップ＆ネイティブ iPhone / iPad / Apple Watch（iOS 26 / watchOS 26 Liquid Glass）実機スクリーンショット・GitHub のライト／ダーク切替に完全連動・生データは端末内のみで解析</sub></p>
+  <p><sub>Web・デスクトップ＆ネイティブ iPhone / iPhone Duo / iPad / iPod touch / Apple Watch 実機スクリーンショット・GitHub のライト／ダーク切替に完全連動・生データは端末内のみで解析</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@ SwiftUI ネイティブ版にも Web の全 10 大機能、マルチプロトコ
   <p><sub>上：クラウド AI 設定・タイムマシン・24 バッジ・イヤホン PK ｜ 中：年次レポート・1,777 図鑑・今日の一本・更新履歴 ｜ 下：冬音景ミキサー・360° 空間・聴力限界・WHO 予算</sub></p>
 </div>
 
+## iPhone Duo ワイド折りたたみ対応（展開時 2 ペイン横画面）
+
+2026 年モデル iPhone Duo の 7.8 インチ展開ワイド画面に最適化。横画面サイドバーとワイド概要カード、24 種のフルカラー実績バッジウォールを余すことなく表示します。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>左：iPhone Duo 展開時 2 ペイン概要 ｜ 右：ワイド 24 バッジウォール（ライト＝氷河ブルー／ダーク＝スペースグレイ）</sub></p>
+</div>
+
 ## iPad ネイティブアプリ（iPad Pro 13-inch · 大画面レイアウト）
 
 iPadOS の大画面と Split View 向けに最適化。ワイドグリッドで概要カード、統計グラフ、24 種バッジウォール、1,777 機種図鑑を快適に閲覧できます。
@@ -201,6 +212,17 @@ iPhone 連携と Watch 単体ヘルスケア読み取りに両対応。今日の
   <p><sub>左から：ホーム＆祝祭テーマ・今日の詳細・7 日間トレンド・イヤホン内訳（ライト＝チタニウム／ダーク＝スペースブラック）</sub></p>
 </div>
 
+## iPod touch クラシック専用版（PodsStats Touch · iOS 15.0+）
+
+iPod touch（第 7 世代・iOS 15.8）の 4 インチ画面・3.5mm 有線／Bluetooth 音声出力検知向けに軽量設計された独立ターゲット。7 日トレンド、1,777 機種検索、ポスター直接共有に対応。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>左：今日の概要＆3.5mm／Bluetooth 出力 ｜ 右：累計統計＆1,777 機種検索（ライト＝シルバー／ダーク＝スペースグレイ）</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">環境に合わせた利用方法</h2>
@@ -211,6 +233,7 @@ iPhone 連携と Watch 単体ヘルスケア読み取りに両対応。今日の
 | プラットフォーム | パッケージ / 入口 | データソースと主な特徴 |
 | --- | --- | --- |
 | **iPhone / iPad** | Release `.ipa` またはソースビルド | ヘルスケア「ヘッドフォン音量」を直接読み取り・ホームウィジェット対応（配布 `.ipa` は ad-hoc 署名のため要再署名） |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` またはソースビルド | 第 7 世代 iPod touch の 4 インチ画面と 3.5mm 有線／Bluetooth 向けに最適化した独立軽量ネイティブ版（`PodsStatsTouch`） |
 | **Apple Watch** | iOS 版に同梱 | 本日・直近 7 日間のサマリーを自動同期、文字盤コンプリケーション対応 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | SwiftUI ネイティブウィンドウ（ad-hoc 署名）・書き出しファイル解析＆ローカルモデル要約対応 |
 | **visionOS** | ソースからビルド | 空間ウィンドウ向けネイティブ体験 |

@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-devices-stage-light.png"><img src="docs/images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-profile-settings-light.png"><img src="docs/images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>网页版 / 桌面端与原生 iPhone / iPad / Apple Watch（iOS 26 / watchOS 26 液态玻璃）实机截图 · 随 GitHub 深浅模式自动切换银白/深空灰 MacBook Pro 与 iPad、冰川蓝/深空灰 iPhone 18 Pro Max 及原色钛银/深空黑 Apple Watch Ultra 3 · 原始健康数据仅在本机解析</sub></p>
+  <p><sub>网页版 / 桌面端与原生 iPhone / iPhone Duo / iPad / iPod touch / Apple Watch 实机截图 · 随 GitHub 深浅模式自动切换银白/深空灰 MacBook Pro、iPad 与 iPod touch、冰川蓝/深空灰 iPhone 18 Pro Max 与 iPhone Duo 及原色钛银/深空黑 Apple Watch Ultra 3 · 原始健康数据仅在本机解析</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@
   <p><sub>上：多协议云端 AI · 聆听时光机 · 24 枚 Watch 质感勋章 · 双耳机 PK ｜ 中：年度报告 · 1,777 设备目录 · 今天戴哪副 · 在线更新日志 ｜ 下：冬日音景混音 · 360° 空间声场 · 高频听力极限 · WHO 安全预算</sub></p>
 </div>
 
+## iPhone Duo 阔折叠屏适配（2026 展开态横屏双栏）
+
+针对 2026 款 iPhone Duo 7.8 英寸阔折叠展开内屏深度适配，原生横屏侧边栏与阔幅数据卡片、24 枚全彩成就勋章墙同屏展开，兼顾折叠便携与掌上大屏效率。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/duo/duo-today-light.png"><img src="docs/images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/duo/duo-stats-badges-light.png"><img src="docs/images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>左：iPhone Duo 阔折叠横屏双栏概览 ｜ 右：8 列全彩成就勋章墙（浅色冰川蓝 / 深色深空灰钛金属中框）</sub></p>
+</div>
+
 ## iPad 原生客户端（iPad Pro 13-inch · 大屏多栏适配）
 
 针对 iPadOS 宽屏与分屏多任务深度适配，宽幅网格清晰呈现今日概览、趋势图表、24 枚全彩成就勋章墙与 1,777 款设备目录，与 iPhone 共享 iCloud 设置备份与全套听音实验室能力。
@@ -201,6 +212,17 @@
   <p><sub>左起：手表主页与节日主题 · 今日详情与时段 · 近 7 天趋势 · 耳机排行与分布（浅色原色钛银 / 深色深空黑表壳）</sub></p>
 </div>
 
+## iPod touch 经典专版（PodsStats Touch · iOS 15.0+）
+
+专为 iPod touch（第 7 代 · iOS 15.8）4 英寸 320pt 紧凑屏幕、3.5mm 有线/蓝牙音频路由与轻量内存环境独立构建，完整提供今日趋势、1,777 款设备目录搜索与 9:16 社交海报直分享。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/touch/touch-overview-light.png"><img src="docs/images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/touch/touch-stats-light.png"><img src="docs/images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>左：iPod touch 今日概览与 3.5mm / 蓝牙输出探测 ｜ 右：累计统计与 1,777 款设备搜索（浅色经典银白 / 深色深空灰机身）</sub></p>
+</div>
+
 ---
 
 ## 选一个趁手的版本开始
@@ -211,6 +233,7 @@
 | 设备平台 | 安装包 / 入口 | 数据来源与平台特点 |
 | --- | --- | --- |
 | **iPhone / iPad** | Release `.ipa` 或源码编译 | 直读 Apple 健康「耳机音频暴露」、桌面小组件；Release 默认 ad-hoc 签名，需自签保留 HealthKit 权限 |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` 或源码编译 | 专为第 7 代 iPod touch 4 英寸小屏与 3.5mm 有线/蓝牙路由打造的原生轻量客户端（`PodsStatsTouch`），支持 HealthKit、导入包与多平台海报直分享 |
 | **Apple Watch** | 随 iOS 包附带 | 自动同步 iPhone 今日与近 7 天摘要，支持表盘复杂功能 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | 原生 SwiftUI 窗口（ad-hoc 签名）；拖入 Apple 健康导出包生成报告，支持导入本地模型解读 |
 | **visionOS** | 源码编译 | 原生空间窗口体验 |
@@ -232,7 +255,7 @@
 
 | 目录 / 文件 | 负责内容 |
 | --- | --- |
-| `apple/PodsStats/`、`apple/PodsStatsWidgets/`、`apple/PodsStatsWatch/` | iPhone / iPad 主程序、桌面小组件与 Apple Watch 伴侣（SwiftUI） |
+| `apple/PodsStats/`、`apple/PodsStatsTouch/`、`apple/PodsStatsWidgets/`、`apple/PodsStatsWatch/` | iPhone / iPhone Duo / iPad 主程序、iPod touch (iOS 15+) 专版、桌面小组件与 Apple Watch 伴侣（SwiftUI） |
 | `apple/PodsStatsPlatform/` | macOS 与 visionOS 原生窗口适配 |
 | `apple/Shared/` | 全 Apple 端共用的液态玻璃样式、冬季特效、设备目录、应用锁与统计引擎 |
 | `clients/web/`、`server/web/` | React 19 + Vite 前端组件源码，以及同步产出的静态工作台、PWA 轻应用、13 份样式与设备目录（健康文件解析全程在 Web Worker 内运行） |

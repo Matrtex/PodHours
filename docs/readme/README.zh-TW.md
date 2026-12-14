@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>網頁版 / 桌面端與原生 iPhone / iPad / Apple Watch（iOS 26 / watchOS 26 液態玻璃）實機截圖 · 隨 GitHub 深淺模式自動切換銀白/深空灰 MacBook Pro 與 iPad、冰川藍/深空灰 iPhone 18 Pro Max 及原色鈦銀/深空黑 Apple Watch Ultra 3 · 原始健康資料僅於本機解析</sub></p>
+  <p><sub>網頁版 / 桌面端與原生 iPhone / iPhone Duo / iPad / iPod touch / Apple Watch 實機截圖 · 隨 GitHub 深淺模式自動切換銀白/深空灰 MacBook Pro、iPad 與 iPod touch、冰川藍/深空灰 iPhone 18 Pro Max 與 iPhone Duo 及原色鈦銀/深空黑 Apple Watch Ultra 3 · 原始健康資料僅於本機解析</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@
   <p><sub>上：多協定雲端 AI · 聆聽時光機 · 24 枚成就勳章 · 雙耳機 PK ｜ 中：年度報告 · 1,777 裝置目錄 · 今天戴哪副 · 線上更新日誌 ｜ 下：冬日音景混音 · 360° 空間聲場 · 高頻聽力極限 · WHO 安全預算</sub></p>
 </div>
 
+## iPhone Duo 闊摺疊螢幕適配（2026 展開態橫向雙欄）
+
+針對 2026 款 iPhone Duo 7.8 吋闊摺疊展開內螢幕深入適配，原生橫向側邊欄與寬幅資料卡片、24 枚全彩成就勳章牆同螢幕呈現，兼顧摺疊攜帶性與大螢幕瀏覽效率。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>左：iPhone Duo 闊摺疊橫向雙欄概覽 ｜ 右：全彩成就勳章牆（淺色冰川藍 / 深色深空灰鈦金屬中框）</sub></p>
+</div>
+
 ## iPad 原生用戶端（iPad Pro 13-inch · 大螢幕多欄適配）
 
 針對 iPadOS 寬螢幕與多工畫面深入適配，寬幅格線呈現今日概覽、統計趨勢、24 枚全彩成就勳章牆與 1,777 款裝置目錄，與 iPhone 共享 iCloud 偏好備份。
@@ -201,6 +212,17 @@
   <p><sub>左起：手錶主頁與節日主題 · 今日詳情與時段 · 近 7 天趨勢 · 耳機排行與分佈（淺色原色鈦銀 / 深色深空黑錶殼）</sub></p>
 </div>
 
+## iPod touch 經典專版（PodsStats Touch · iOS 15.0+）
+
+專為 iPod touch（第 7 代 · iOS 15.8）4 吋緊湊螢幕、3.5mm 有線/藍牙音訊路由與輕量記憶體獨立建置，提供今日趨勢、1,777 款裝置目錄搜尋與多平台海報直分享。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>左：iPod touch 今日概覽與 3.5mm / 藍牙偵測 ｜ 右：累計統計與 1,777 款裝置搜尋（淺色銀白 / 深色深空灰機身）</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">挑一個順手的版本開始</h2>
@@ -211,6 +233,7 @@
 | 裝置平台 | 安裝包／入口 | 資料來源與平台特色 |
 | --- | --- | --- |
 | **iPhone / iPad** | Release `.ipa` 或原始碼編譯 | 直讀 Apple 健康「耳機音量」、支援桌面小工具；Release 預設為 ad-hoc 簽章，需自行重簽以保留 HealthKit 權限 |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` 或原始碼編譯 | 專為第 7 代 iPod touch 4 吋小螢幕與 3.5mm 有線/藍牙路由打造的原生輕量用戶端（`PodsStatsTouch`） |
 | **Apple Watch** | 隨 iOS 安裝包提供 | 自動同步 iPhone 今日與近 7 天摘要，支援錶面複雜功能 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | 原生 SwiftUI 視窗（ad-hoc 簽章）；拖入健康匯出檔生成報告，並支援匯入本機模型解讀 |
 | **visionOS** | 原始碼編譯 | 原生空間計算視窗體驗 |

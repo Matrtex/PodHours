@@ -47,7 +47,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>لقطات حقيقية للويب وسطح المكتب وتطبيقات iPhone و iPad و Apple Watch الأصلية (iOS 26 / watchOS 26 Liquid Glass) · تبديل تلقائي لإطار الجهاز مع وضع GitHub الفاتح/الداكن · معالجة محلية 100%</sub></p>
+  <p><sub>لقطات حقيقية للويب وسطح المكتب وتطبيقات iPhone و iPhone Duo و iPad و iPod touch و Apple Watch الأصلية · تبديل تلقائي لإطار الجهاز مع وضع GitHub الفاتح/الداكن · معالجة محلية 100%</sub></p>
 </div>
 
 ---
@@ -173,6 +173,17 @@
   <p><sub>أعلى: AI السحابي · آلة الزمن · 24 وسامًا · مقارنة PK | وسط: التقرير السنوي · الدليل · العجلة · التحديثات | أسفل: الأصوات الشتوية · رادار 360° · حد السمع · ميزانية WHO</sub></p>
 </div>
 
+## دعم الشاشة القابلة للطي iPhone Duo (عرض أفقي بعمودين)
+
+مصمم لشاشة iPhone Duo 2026 المفتوحة بقياس 7.8 بوصة مع شريط جانبي أفقي أصلي وبطاقات واسعة وجدار الأوسمة الـ 24 كامل العرض.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>يسار: نظرة عامة بعمودين على iPhone Duo | يمين: جدار 24 وسامًا (أزرق جليدي فاتح / رمادي فلكي داكن)</sub></p>
+</div>
+
 ## تطبيق iPad الأصلي (iPad Pro 13 بوصة · شاشة واسعة)
 
 مصمم لشاشة iPadOS العريضة وتعدد المهام لعرض نظرة عامة والمنحنيات وجدار 24 وسامًا ودليل 1,777 جهازًا مع مزامنة iCloud.
@@ -203,6 +214,17 @@
   <p><sub>من اليسار لليمين: الرئيسية والمناسبات · تفاصيل اليوم · اتجاه 7 أيام · السماعات (تيتانيوم طبيعي / أسود فلكي)</sub></p>
 </div>
 
+## إصدار iPod touch الكلاسيكي (PodsStats Touch · iOS 15.0+)
+
+تطبيق SwiftUI خفيف مخصص لجهاز iPod touch (الجيل السابع · iOS 15.8) وشاشة 4 بوصات ومخرج السماعة 3.5 ملم / بلوتوث ودليل 1,777 جهازًا ومشاركة الملصقات مباشرة.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>يسار: نظرة عامة ومخرج 3.5 ملم / بلوتوث | يمين: الإحصاءات وبحث 1,777 جهازًا (فضي كلاسيكي / رمادي فلكي)</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">اختر الطريقة الأنسب لبدء الاستخدام</h2>
@@ -213,6 +235,7 @@
 | المنصة | الحزمة / المدخل | مصدر البيانات وأبرز المزايا |
 | --- | --- | --- |
 | **iPhone / iPad** | ملف `.ipa` من الإصدارات أو البناء من المصدر | قراءة مباشرة من HealthKit «مستويات صوت سماعات الرأس» + ودجت الشاشة (حزمة Release موقّعة ad-hoc وتتطلب إعادة توقيع لصلاحيات HealthKit) |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` أو البناء من المصدر | تطبيق أصلي خفيف مخصص (`PodsStatsTouch`) لجهاز iPod touch الجيل السابع وشاشة 4 بوصات ومنفذ 3.5 ملم |
 | **Apple Watch** | مرفق مع نسخة iOS | مزامنة تلقائية لملخص اليوم وآخر 7 أيام + إضافات واجهة الساعة |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | نافذة SwiftUI أصلية (توقيع ad-hoc)؛ تحليل ملفات التصدير مع ملخصات LLM محلية |
 | **visionOS** | البناء من الشفرة المصدرية | تجربة نوافذ مكانية أصلية |

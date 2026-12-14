@@ -249,6 +249,9 @@ def wrap_watch(src: Path, dst: Path, is_light: bool, target_w: int = 380) -> Non
 def wrap_iphone_duo(src: Path, dst: Path, is_light: bool, target_w: int = 920) -> None:
     """渲染 2026 款 iPhone Duo 阔折叠屏展开态（浅色冰川蓝 / 深色深空灰 · 5 级钛金属超薄中框 + 铰链盖 + Touch ID 键）。"""
     raw = Image.open(src).convert("RGBA")
+    # XCUITest 横屏截图原始 framebuffer 为顺时针 90° 竖放，按无损逆时针 90° 摆正为标准横屏阔折叠画幅
+    if raw.height > raw.width:
+        raw = raw.transpose(Image.Transpose.ROTATE_90)
     scr_w = 1520
     scr_h = round(scr_w * (raw.height / raw.width))
     content = raw.resize((scr_w, scr_h), Image.Resampling.LANCZOS)
@@ -275,8 +278,9 @@ def wrap_iphone_duo(src: Path, dst: Path, is_light: bool, target_w: int = 920) -
     cd.rectangle((cx, 0, cx + 8, scr_h), fill=(255, 255, 255, 10))
     canvas.alpha_composite(crease.filter(ImageFilter.GaussianBlur(radius=5)), (sx, sy))
 
-    cam_x, cam_y = sx + scr_w - 58, sy + 36
-    draw.ellipse((cam_x - 10, cam_y - 10, cam_x + 10, cam_y + 10), fill=(12, 16, 22, 240))
+    # 右半展开屏顶部超微打孔前摄（避开右上角电池图标）
+    cam_x, cam_y = sx + int(scr_w * 0.75), sy + 24
+    draw.ellipse((cam_x - 9, cam_y - 9, cam_x + 9, cam_y + 9), fill=(12, 16, 22, 240))
     draw.ellipse((cam_x - 4, cam_y - 4, cam_x + 4, cam_y + 4), fill=(58, 96, 152, 210))
     draw.rounded_rectangle((sx, sy, sx + scr_w - 1, sy + scr_h - 1), radius=scr_r, outline=(255, 255, 255, 36), width=2)
 

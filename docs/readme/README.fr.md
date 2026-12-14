@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Captures réelles Web / Bureau & iPhone / iPad / Apple Watch natifs (iOS 26 / watchOS 26 Liquid Glass) · Châssis clair/sombre adapté automatiquement au thème GitHub · Analyse 100 % locale</sub></p>
+  <p><sub>Captures réelles Web / Bureau & iPhone / iPhone Duo / iPad / iPod touch / Apple Watch natifs · Châssis clair/sombre adapté automatiquement au thème GitHub · Analyse 100 % locale</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@ L’app SwiftUI native réunit les 10 modules ludiques, les terminaux IA cloud m
   <p><sub>Haut : IA Cloud multi-protocoles · Time Machine · 24 Badges · Duel PK | Milieu : Bilan annuel · Catalogue · Roulette · Journal | Bas : Mixeur hiver · Radar 360° · Audition · Budget OMS</sub></p>
 </div>
 
+## Affichage pliable iPhone Duo (double volet paysage déplié)
+
+Adapté à l’écran déplié 7,8 pouces de l’iPhone Duo 2026 avec barre latérale paysage native, cartes panoramiques et mur complet de 24 badges métalliques.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>Gauche : Aperçu double volet iPhone Duo | Droite : Mur de 24 badges pleine largeur (Bleu glacier clair / Gris sidéral sombre)</sub></p>
+</div>
+
 ## Application native iPad (iPad Pro 13 pouces · Grand écran)
 
 Conçue pour le grand écran iPadOS et Split View : grilles panoramiques pour l’Aperçu, les graphiques de tendances, le mur de 24 badges et le catalogue de 1 777 modèles avec synchronisation iCloud.
@@ -201,6 +212,17 @@ Compagnon watchOS avec lecture HealthKit locale : durée du jour, répartition h
   <p><sub>De gauche à droite : Accueil & fête · Détail du jour · Tendances 7 j · Répartition casques (Titane naturel / Noir sidéral)</sub></p>
 </div>
 
+## Édition classique iPod touch (PodsStats Touch · iOS 15.0+)
+
+Cible SwiftUI dédiée et légère pour l’iPod touch (7e gén. · iOS 15.8), écran compact 4 pouces, détection jack 3,5 mm / Bluetooth, recherche sur 1 777 modèles et partage direct d’affiches.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>Gauche : Aperçu & sortie 3,5 mm / Bluetooth | Droite : Statistiques & catalogue 1 777 appareils (Argent clair / Gris sidéral sombre)</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">Choisir votre façon d’utiliser PodHours</h2>
@@ -211,6 +233,7 @@ Compagnon watchOS avec lecture HealthKit locale : durée du jour, répartition h
 | Plateforme | Paquet / Accès | Source de données et atouts |
 | --- | --- | --- |
 | **iPhone / iPad** | `.ipa` Release ou compilation source | Lecture directe HealthKit « Niveaux audio des écouteurs » et widgets ; l’`.ipa` Release est signé ad-hoc et doit être re-signé pour HealthKit |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` ou compilation source | Client natif léger dédié (`PodsStatsTouch`) pour iPod touch 7e gén. (écran 4″ et prise jack 3,5 mm / Bluetooth) |
 | **Apple Watch** | Inclus avec la version iOS | Synchronisation automatique du résumé du jour et sur 7 jours + complications |
 | **Mac** | `.dmg` `macos-arm64` / `macos-x86_64` | Fenêtre SwiftUI native (signature ad-hoc) ; analyse d’exports Santé et synthèses LLM locales |
 | **visionOS** | Compilation depuis les sources | Expérience fenêtrée spatiale native |

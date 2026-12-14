@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Живые скриншоты Web / Desktop и нативных iPhone / iPad / Apple Watch (iOS 26 / watchOS 26 Liquid Glass) · Автосмена корпуса под светлую/тёмную тему GitHub · 100% локально</sub></p>
+  <p><sub>Живые скриншоты Web / Desktop и нативных iPhone / iPhone Duo / iPad / iPod touch / Apple Watch · Автосмена корпуса под светлую/тёмную тему GitHub · 100% локально</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@
   <p><sub>Сверху: Облачный ИИ · Машина времени · 24 награды · Дуэль PK | Центр: Годовой отчёт · Каталог · Рулетка · Обновления | Снизу: Зимний микшер · 360° радар · Тест слуха · Бюджет ВОЗ</sub></p>
 </div>
 
+## Складной экран iPhone Duo (горизонтальный двухпанельный режим)
+
+Адаптировано под раскрытый 7,8-дюймовый экран iPhone Duo 2026: нативная боковая панель, широкие карточки обзора и полная стена из 24 металлических наград.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>Слева: двухпанельный обзор iPhone Duo | Справа: стена 24 наград (Ледяной синий светлый / Космический серый тёмный)</sub></p>
+</div>
+
 ## Нативное приложение для iPad (iPad Pro 13″ · Широкий экран)
 
 Оптимизировано для широкого экрана и Split View в iPadOS: многоколоночный Обзор, графики трендов, стена из 24 наград и каталог из 1 777 устройств с синхронизацией iCloud.
@@ -201,6 +212,17 @@
   <p><sub>Слева направо: Главная и праздник · Детали за сегодня · Тренды 7 дн. · Наушники (Натуральный титан / Космический чёрный)</sub></p>
 </div>
 
+## Классическая версия для iPod touch (PodsStats Touch · iOS 15.0+)
+
+Лёгкий нативный клиент для iPod touch (7-го поколения · iOS 15.8), 4-дюймового экрана, разъёма 3,5 мм / Bluetooth, каталога из 1 777 устройств и прямой отправки постеров.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>Слева: обзор и выход 3,5 мм / Bluetooth | Справа: статистика и поиск по 1 777 моделям (Серебристый / Космический серый)</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">Выберите удобный способ запуска</h2>
@@ -211,6 +233,7 @@
 | Платформа | Пакет / Вход | Источник данных и особенности |
 | --- | --- | --- |
 | **iPhone / iPad** | Release `.ipa` или сборка из исходников | Прямое чтение HealthKit «Уровень звука наушников» + виджеты (в Release ad-hoc-подпись, нужна переподпись для HealthKit) |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` или сборка из исходников | Выделенный лёгкий нативный клиент (`PodsStatsTouch`) для iPod touch 7-го пок. (экран 4″ и разъём 3,5 мм) |
 | **Apple Watch** | В комплекте с iOS-сборкой | Автосинхронизация сводок за сегодня и 7 дней + расширения циферблата |
 | **Mac** | `.dmg` `macos-arm64` / `macos-x86_64` | Нативное окно SwiftUI (ad-hoc-подпись); разбор выгрузок Здоровья и локальные сводки LLM |
 | **visionOS** | Сборка из исходников | Нативное пространственное окно |

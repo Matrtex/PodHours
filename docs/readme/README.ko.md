@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>웹 / 데스크톱 및 네이티브 iPhone / iPad / Apple Watch(iOS 26 / watchOS 26 Liquid Glass) 실기 스크린샷 · GitHub 라이트/다크 모드에 맞춰 기기 프레임 자동 전환 · 100% 로컬 분석</sub></p>
+  <p><sub>웹 / 데스크톱 및 네이티브 iPhone / iPhone Duo / iPad / iPod touch / Apple Watch 실기 스크린샷 · GitHub 라이트/다크 모드에 맞춰 기기 프레임 자동 전환 · 100% 로컬 분석</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@ SwiftUI 네이티브 앱에도 10대 재미 기능, 멀티 프로토콜 클라�
   <p><sub>상단: 클라우드 AI 설정 · 타임머신 · 24 배지 · 듀얼 PK | 중단: 연간 리포트 · 1,777 도감 · 오늘의 룰렛 · 업데이트 로그 | 하단: 겨울 믹서 · 360° 공간 · 청력 한계 · WHO 예산</sub></p>
 </div>
 
+## iPhone Duo 와이드 폴더블 대응 (펼침 가로 2단 레이아웃)
+
+2026년형 iPhone Duo 7.8인치 펼침 와이드 화면에 맞춰 네이티브 가로 사이드바, 넓은 요약 카드 및 24종 메탈릭 배지 월을 한 화면에 쾌적하게 구성했습니다.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>좌: iPhone Duo 펼침 가로 2단 개요 | 우: 와이드 24 배지 월 (글래시어 블루 라이트 / 스페이스 그레이 다크 프레임)</sub></p>
+</div>
+
 ## iPad 네이티브 앱 (iPad Pro 13-inch · 대화면 레이아웃)
 
 iPadOS 와이드스크린 및 멀티태스킹에 맞춰 오늘의 요약, 추세 차트, 24종 메탈릭 배지 월, 1,777 기기 도감을 넓은 그리드로 쾌적하게 표시합니다.
@@ -201,6 +212,17 @@ iPhone 동기화와 워치 단독 건강 읽기를 동시에 지원하며 오늘
   <p><sub>왼쪽부터: 홈 & 기념일 테마 · 오늘 상세 · 7일 추세 · 이어폰 분포 (내추럴 티타늄 / 스페이스 블랙)</sub></p>
 </div>
 
+## iPod touch 클래식 전용 버전 (PodsStats Touch · iOS 15.0+)
+
+iPod touch(7세대 · iOS 15.8) 4인치 320pt 화면과 3.5mm 유선/블루투스 오디오 라우팅을 위해 별도 제작된 경량 네이티브 클라이언트로 1,777 기기 검색과 포스터 바로 공유를 지원합니다.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>좌: iPod touch 오늘의 요약 & 3.5mm/블루투스 감지 | 우: 누적 통계 & 1,777 기기 검색 (클래식 실버 / 스페이스 그레이)</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">사용 환경에 맞게 시작하기</h2>
@@ -211,6 +233,7 @@ iPhone 동기화와 워치 단독 건강 읽기를 동시에 지원하며 오늘
 | 플랫폼 | 패키지 / 경로 | 데이터 방식 및 특징 |
 | --- | --- | --- |
 | **iPhone / iPad** | Release `.ipa` 또는 소스 빌드 | HealthKit '헤드폰 오디오 노출' 직접 연동·홈 위젯 지원(배포본 `.ipa`는 ad-hoc 서명이므로 재서명 필요) |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` 또는 소스 빌드 | 7세대 iPod touch 4인치 화면과 3.5mm 유선/블루투스 오디오를 위한 경량 네이티브 전용 빌드(`PodsStatsTouch`) |
 | **Apple Watch** | iOS 빌드에 포함 | 오늘 및 최근 7일 요약 자동 동기화·워치 페이스 컴플리케이션 지원 |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | 네이티브 SwiftUI 창(ad-hoc 서명)·내보내기 분석 및 로컬 모델 요약 지원 |
 | **visionOS** | 소스 코드 빌드 | 네이티브 공간 컴퓨팅 창 지원 |

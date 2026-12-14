@@ -45,7 +45,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
-  <p><sub>Live Web / Desktop & native iPhone / iPad / Apple Watch (iOS 26 / watchOS 26 Liquid Glass) captures · Auto-switches hardware finish with GitHub light/dark theme (MacBook Pro & iPad Silver/Space Gray, iPhone 18 Pro Max Glacier Blue/Space Gray, Watch Ultra 3 Titanium/Black) · 100% local parsing</sub></p>
+  <p><sub>Live Web / Desktop & native iPhone / iPhone Duo / iPad / iPod touch / Apple Watch captures · Auto-switches hardware finish with GitHub light/dark theme (Silver/Space Gray MacBook Pro, iPad & iPod touch; Glacier Blue/Space Gray iPhone 18 Pro Max & iPhone Duo; Natural Titanium/Space Black Watch Ultra 3) · 100% local parsing</sub></p>
 </div>
 
 ---
@@ -171,6 +171,17 @@ The native SwiftUI app brings full parity across all 10 interactive labs, custom
   <p><sub>Top: Multi-protocol Cloud AI · Time Machine · 24 Badges · Headphone PK | Middle: Annual Review · 1,777 Directory · Daily Roulette · Live Changelog | Bottom: Winter Soundscape · 360° Spatial Radar · Hearing Limit · WHO Budget</sub></p>
 </div>
 
+## iPhone Duo Wide-Foldable Layout (Unfolded Dual-Pane)
+
+Tailored for the 2026 iPhone Duo 7.8-inch unfolded wide canvas, pairing a native landscape sidebar with widescreen listening cards and the full 24-badge metallic wall at a glance.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-today-light.png"><img src="../images/screenshots/duo/duo-today-light.png" width="48%" alt="PodsStats iPhone Duo Unfolded Overview"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/duo/duo-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/duo/duo-stats-badges-light.png"><img src="../images/screenshots/duo/duo-stats-badges-light.png" width="48%" alt="PodsStats iPhone Duo 24 Achievement Badges"></picture>
+  <p><sub>Left: iPhone Duo unfolded dual-pane Overview | Right: Full-width 24-badge wall (Glacier Blue light / Space Gray dark titanium frame)</sub></p>
+</div>
+
 ## Native iPad App (iPad Pro 13-inch · Widescreen Layout)
 
 Tailored for iPadOS widescreen and Split View multitasking, showcasing Overview cards, multi-column trend charts, the 24-badge metallic wall, and the 1,777-model directory with full iCloud settings sync.
@@ -201,6 +212,17 @@ Native watchOS companion with standalone HealthKit readout, showing today’s du
   <p><sub>Left to right: Watch Home & Holiday Theme · Today Hourly Details · 7-Day Trends · Headphone Breakdown (Natural Titanium light / Space Black dark case)</sub></p>
 </div>
 
+## Classic iPod touch Edition (PodsStats Touch · iOS 15.0+)
+
+A dedicated lightweight SwiftUI target built for iPod touch (7th generation · iOS 15.8), 4-inch 320pt displays, 3.5mm wired & Bluetooth audio routing, 1,777-model directory search, and direct social poster sharing.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-overview-light.png"><img src="../images/screenshots/touch/touch-overview-light.png" width="28%" alt="PodsStats iPod touch Overview"></picture>
+  &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/touch/touch-stats-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/touch/touch-stats-light.png"><img src="../images/screenshots/touch/touch-stats-light.png" width="28%" alt="PodsStats iPod touch Stats & Directory"></picture>
+  <p><sub>Left: iPod touch Overview & 3.5mm/Bluetooth route probe | Right: Totals & 1,777-device catalog search (Classic Silver light / Space Gray dark body)</sub></p>
+</div>
+
 ---
 
 <h2 id="getting-started">Choose the way you want to run it</h2>
@@ -211,6 +233,7 @@ Native watchOS companion with standalone HealthKit readout, showing today’s du
 | Platform | Package / Entry | Data Source & Highlights |
 | --- | --- | --- |
 | **iPhone / iPad** | Release `.ipa` or source build | Reads HealthKit Headphone Audio Levels directly; home screen widgets; Release `.ipa` uses ad-hoc signing and must be re-signed for HealthKit access |
+| **iPod touch (iOS 15+)** | `-ipod-touch-ios15-arm64-adhoc.ipa` or source build | Dedicated lightweight native target (`PodsStatsTouch`) for 7th-gen iPod touch 4-inch displays, 3.5mm wired/Bluetooth audio & HealthKit / ZIP imports |
 | **Apple Watch** | Bundled with iOS build | Automatically syncs Today & 7-day summaries plus watch face complications |
 | **Mac** | `macos-arm64` / `macos-x86_64` `.dmg` | Native SwiftUI window (ad-hoc signed); analyzes Health exports and supports local LLM insights |
 | **visionOS** | Build from source | Native spatial SwiftUI window experience |
