@@ -22,9 +22,9 @@ concurrency:
 
 jobs:
   capture:
-    name: Build & Capture iPhone / iPad / Watch Screenshots
+    name: Build & Capture iPhone & iPad Screenshots
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -491,7 +491,7 @@ jobs:
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.screen -string "$screen"
             SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$UDID" "$BUNDLE"
-            sleep 4.5
+            sleep 3.5
             xcrun simctl io "$UDID" screenshot "ios-screenshots/$filename"
             echo "Captured ios-screenshots/$filename ($appearance / $theme)"
           }
@@ -568,7 +568,7 @@ jobs:
               xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
               xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" capture.screen -string "$screen"
               SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$IPAD_UDID" "$BUNDLE"
-              sleep 4.5
+              sleep 3.5
               xcrun simctl io "$IPAD_UDID" screenshot "ios-screenshots/${name}-${mode}.png"
               echo "Captured ios-screenshots/${name}-${mode}.png (iPad $mode / $theme)"
             done
@@ -582,13 +582,137 @@ jobs:
 
           ls -lh ios-screenshots
 
+      - name: Upload captured iPhone & iPad screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-screenshots
+          path: ios-screenshots/*.png
+          if-no-files-found: error
+
+      - name: Upload simulator build log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-build-log-${{ github.run_id }}
+          path: sim-build.log
+          if-no-files-found: ignore
+
+  capture_watch:
+    name: Build & Capture Apple Watch Screenshots
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode and pick Apple Watch Simulator
+        id: watch_sim
+        run: |
+          set -euo pipefail
+          for version in 27.2 26.6 26.3; do
+            developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
+            if [[ -d "$developer_dir" ]]; then
+              export DEVELOPER_DIR="$developer_dir"
+              echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          xcodebuild -version
+          WATCH_INFO=$(python3 - <<'PY'
+          import json, subprocess
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
+          data = json.loads(raw)
+          watches = []
+          for runtime, devs in data.get("devices", {}).items():
+              if "watchOS" not in runtime:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and "Apple Watch" in d.get("name", ""):
+                      watches.append((runtime, d["name"], d["udid"]))
+          preferred = [
+              "Apple Watch Ultra 3 (49mm)",
+              "Apple Watch Series 11 (46mm)",
+              "Apple Watch Ultra 2 (49mm)",
+              "Apple Watch Series 10 (46mm)",
+          ]
+          chosen = None
+          for p in preferred:
+              matches = [c for c in watches if c[1] == p]
+              if matches:
+                  chosen = sorted(matches, reverse=True)[0]
+                  break
+          if not chosen and watches:
+              chosen = sorted(watches, reverse=True)[0]
+          assert chosen, "No available Apple Watch Simulator found"
+          print(f"{chosen[2]}|{chosen[1]}")
+          PY
+          )
+          IFS='|' read -r WATCH_UDID WATCH_NAME <<< "$WATCH_INFO"
+          echo "Selected Watch: $WATCH_NAME ($WATCH_UDID)"
+          echo "watch_udid=$WATCH_UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Patch Apple Watch deterministic capture routing & generate project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          wapp = Path("apple/PodsStatsWatch/PodsStatsWatchApp.swift")
+          w_txt = wapp.read_text(encoding="utf-8")
+          old_wroot = "                    let merged = sync.summary ?? watchHealth.localSnapshot"
+          new_wroot = "\n".join([
+              "                    let seedSnap: ListeningSnapshot? = {",
+              "                        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,",
+              '                              let data = try? Data(contentsOf: docs.appendingPathComponent("WatchSeed.json")) else { return nil }',
+              "                        return try? JSONDecoder().decode(ListeningSnapshot.self, from: data)",
+              "                    }()",
+              "                    let merged = sync.summary ?? watchHealth.localSnapshot ?? seedSnap",
+          ])
+          assert old_wroot in w_txt, "Expected Watch merged declaration not found"
+          w_txt = w_txt.replace(old_wroot, new_wroot, 1)
+
+          old_nav = "        NavigationStack {\n            List {"
+          new_nav = "\n".join([
+              "        NavigationStack {",
+              '            switch UserDefaults.standard.string(forKey: "capture.watchScreen") {',
+              '            case "today":',
+              "                WatchTodayPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)",
+              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
+              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
+              '            case "week":',
+              "                WatchWeekPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)",
+              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
+              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
+              '            case "devices":',
+              "                WatchDevicesPage(snapshot: snapshot, language: language, highlight: highlightTint)",
+              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
+              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
+              '            case "tools":',
+              "                HeadphoneChecksView()",
+              "            default:",
+              "            List {",
+          ])
+          assert old_nav in w_txt, "Expected Watch NavigationStack List not found"
+          w_txt = w_txt.replace(old_nav, new_nav, 1)
+          old_close = "                    .ignoresSafeArea()\n                }\n            }\n        }\n        .tint(primaryTint)"
+          new_close = "                    .ignoresSafeArea()\n                }\n            }\n            }\n        }\n        .tint(primaryTint)"
+          assert old_close in w_txt, "Expected Watch NavigationStack closing block not found"
+          w_txt = w_txt.replace(old_close, new_close, 1)
+          wapp.write_text(w_txt, encoding="utf-8")
+          print("Applied Watch Simulator capture patch.")
+          PY
+          bash tools/prepare_project.sh
+
       - name: Build & capture Apple Watch (watchOS Simulator) screenshots
-        if: steps.sim.outputs.watch_udid != ''
         run: |
           set -eo pipefail
           HOST_ARCH="$(uname -m)"
-          WATCH_UDID="${{ steps.sim.outputs.watch_udid }}"
+          WATCH_UDID="${{ steps.watch_sim.outputs.watch_udid }}"
           WATCH_BUNDLE="com.erdong97.podsstats.watch"
+          mkdir -p watch-screenshots
 
           xcodebuild -project PodsStats.xcodeproj \
             -scheme PodsStatsWatch \
@@ -600,19 +724,29 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_IDENTITY="" \
-            build 2>&1 | tee -a sim-build.log
+            build 2>&1 | tee watch-sim-build.log
 
           WATCH_APP="$(find build/WatchSimDD/Build/Products/Debug-watchsimulator -maxdepth 1 -name '*.app' | head -n 1)"
           test -d "$WATCH_APP"
+          echo "Booting Apple Watch Simulator $WATCH_UDID ..."
           xcrun simctl boot "$WATCH_UDID" || true
-          for i in $(seq 1 40); do
+          for i in $(seq 1 60); do
             if xcrun simctl list devices booted | grep -q "$WATCH_UDID"; then
+              echo "Watch simulator reached Booted state after ${i} checks"
               break
             fi
-            sleep 2
+            sleep 3
           done
-          sleep 6
-          xcrun simctl install "$WATCH_UDID" "$WATCH_APP"
+          sleep 10
+          echo "Installing $WATCH_APP (with retries)..."
+          for attempt in $(seq 1 12); do
+            if xcrun simctl install "$WATCH_UDID" "$WATCH_APP"; then
+              echo "Installed watch app on attempt $attempt"
+              break
+            fi
+            echo "Install attempt $attempt failed, waiting 5s..."
+            sleep 5
+          done
           WATCH_DATA="$(xcrun simctl get_app_container "$WATCH_UDID" "$WATCH_BUNDLE" data)"
           mkdir -p "$WATCH_DATA/Documents"
 
@@ -694,8 +828,8 @@ jobs:
               xcrun simctl spawn "$WATCH_UDID" defaults write "$WATCH_BUNDLE" capture.watchScreen -string "$screen"
               SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$WATCH_UDID" "$WATCH_BUNDLE"
               sleep 4.0
-              xcrun simctl io "$WATCH_UDID" screenshot "ios-screenshots/${name}-${mode}.png"
-              echo "Captured ios-screenshots/${name}-${mode}.png (Watch $mode / $theme_mode)"
+              xcrun simctl io "$WATCH_UDID" screenshot "watch-screenshots/${name}-${mode}.png"
+              echo "Captured watch-screenshots/${name}-${mode}.png (Watch $mode / $theme_mode)"
             done
           }
 
@@ -704,19 +838,19 @@ jobs:
           capture_watch_pair "watch-week"    "week"
           capture_watch_pair "watch-devices" "devices"
           xcrun simctl shutdown "$WATCH_UDID" || true
-          ls -lh ios-screenshots
+          ls -lh watch-screenshots
 
-      - name: Upload captured iOS screenshots
+      - name: Upload captured Apple Watch screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-simulator-screenshots
-          path: ios-screenshots/*.png
+          name: watch-simulator-screenshots
+          path: watch-screenshots/*.png
           if-no-files-found: error
 
-      - name: Upload simulator build log on failure
+      - name: Upload watch simulator build log on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-simulator-build-log-${{ github.run_id }}
-          path: sim-build.log
+          name: watch-simulator-build-log-${{ github.run_id }}
+          path: watch-sim-build.log
           if-no-files-found: ignore
