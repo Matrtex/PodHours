@@ -51,7 +51,12 @@ async function api(path, options) {
     response = await fetch(`${fallbackApiOrigin}${path}`, buildFetchOptions(options, fallbackApiOrigin));
     if (response.ok) lockedApiOrigin = fallbackApiOrigin;
   }
-  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || 'request_failed');
+  if (!response.ok) {
+    const errPayload = await response.json().catch(() => null);
+    const errMsg =
+      typeof errPayload?.error === 'string' ? errPayload.error : errPayload?.error?.message || 'request_failed';
+    throw new Error(errMsg);
+  }
   return response.json();
 }
 
@@ -167,7 +172,11 @@ function renderBoard() {
       );
       return;
     }
-    status.replaceChildren(document.createTextNode(`${t('暂时无法加载榜单。')} `), retry);
+    const msg =
+      !primaryApiOrigin && fallbackApiOrigin
+        ? t('榜单后端服务暂未就绪（请确认 API 域名反代已指向 PodHours 服务）。')
+        : t('暂时无法加载榜单。');
+    status.replaceChildren(document.createTextNode(`${msg} `), retry);
     return;
   }
   const { period, entries } = boardData;

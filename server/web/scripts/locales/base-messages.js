@@ -516,6 +516,7 @@ PodHours Windows 桌面版（支持 64 位 & 32 位）|PodHours Desktop for Wind
 下载 64 位便携版 (x64 .exe)|Download 64-bit Portable (.exe)|下載 64 位元免安裝版 (x64 .exe)|تنزيل النسخة المحمولة 64 بت (.exe)
 下载 32 位安装包 (x86 .exe)|Download 32-bit Installer (.exe)|下載 32 位元安裝檔 (x86 .exe)|تنزيل مثبّت 32 بت (.exe)
 下载 32 位便携版 (x86 .exe)|Download 32-bit Portable (.exe)|下載 32 位元免安裝版 (x86 .exe)|تنزيل النسخة المحمولة 32 بت (.exe)
+榜单后端服务暂未就绪（请确认 API 域名反代已指向 PodHours 服务）。|Leaderboard backend unavailable (ensure your API subdomain proxies to PodHours server).|榜單後端服務尚未就緒（請確認 API 網域反向代理已指向 PodHours 服務）。|خادم لوحة الصدارة غير متصل حاليًا (تأكّد من توجيه نطاق API إلى خادم PodHours).
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];

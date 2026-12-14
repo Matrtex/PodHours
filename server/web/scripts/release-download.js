@@ -7,7 +7,7 @@ const RELEASES_BASE = `https://github.com/${REPO_SLUG}/releases`;
 
 export function isMajorVersion(version) {
   const parts = String(version || '').split('.');
-  return parts.length < 3 || parts[2] === '0';
+  return parts.length >= 2 && parts[1] === '0' && (parts.length < 3 || parts[2] === '0');
 }
 
 export function formatStage(publishedAt) {

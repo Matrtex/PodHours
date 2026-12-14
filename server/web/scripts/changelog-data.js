@@ -2,7 +2,7 @@
 export const changelogData = [
   {
     version: '3.3.0',
-    major: true,
+    major: false,
     stage: '2026-12',
     titles: {
       'zh-CN': '全仓分门别类重构与规范门禁、全平台隐私声明、iOS 概览标签升级与全端原生进化',
@@ -13,7 +13,8 @@ export const changelogData = [
       fr: 'Réorganisation du dépôt, politique de confidentialité multiplateforme, onglet Aperçu & améliorations natives',
       de: 'Repository-Neuordnung & Regel-Gate, plattformübergreifender Datenschutz, Übersicht-Tab & Native-Feinschliff',
       es: 'Reorganización del repositorio, política de privacidad multiplataforma, pestaña Resumen y mejoras nativas',
-      'pt-BR': 'Reorganização do repositório, política de privacidade multiplataforma, aba Visão geral e melhorias nativas',
+      'pt-BR':
+        'Reorganização do repositório, política de privacidade multiplataforma, aba Visão geral e melhorias nativas',
       ru: 'Реорганизация репозитория, политика конфиденциальности на всех платформах, вкладка «Обзор» и нативные улучшения',
       ar: 'إعادة تنظيم المستودع، سياسة الخصوصية لكل المنصات، تبويب نظرة عامة وتحسينات أصلية شاملة',
     },
@@ -37,7 +38,7 @@ export const changelogData = [
   },
   {
     version: '3.2.0',
-    major: true,
+    major: false,
     stage: '2026-12',
     titles: {
       'zh-CN': '全端本机 AI（含 Windows NPU / WebNN / WebGPU）、鸿蒙原生端与全厂商健康导入',
@@ -72,7 +73,7 @@ export const changelogData = [
   },
   {
     version: '3.1.0',
-    major: true,
+    major: false,
     stage: '2026-12',
     titles: {
       'zh-CN': '全球 15 大节日自动切换、圣诞树重制与非商用协议升级',
@@ -244,7 +245,7 @@ export const changelogData = [
   },
   {
     version: '2.12.0',
-    major: true,
+    major: false,
     stage: '2026-12',
     titles: {
       'zh-CN': '全端信息架构重构、按需榜单请求与后台异步统计',
@@ -311,7 +312,7 @@ export const changelogData = [
   },
   {
     version: '2.11.0',
-    major: true,
+    major: false,
     stage: '2026-12',
     titles: {
       'zh-CN': 'Apple Liquid Glass 全面换装、14 套配色与全站搜索下拉框',
@@ -343,7 +344,7 @@ export const changelogData = [
   },
   {
     version: '2.10.0',
-    major: true,
+    major: false,
     stage: '2026-11',
     titles: {
       'zh-CN': '全端可选应用锁（生物识别 + 4 位独立 PIN 码）',
@@ -375,7 +376,7 @@ export const changelogData = [
   },
   {
     version: '2.9.0',
-    major: true,
+    major: false,
     stage: '2026-10',
     titles: {
       'zh-CN': '逐日聆听日历、全端耳机工具箱与权限管理中心',
@@ -407,7 +408,7 @@ export const changelogData = [
   },
   {
     version: '2.8.0',
-    major: true,
+    major: false,
     stage: '2026-09',
     titles: {
       'zh-CN': '健康指标关联分析、公开排行榜与 Siri 快捷指令',
@@ -439,7 +440,7 @@ export const changelogData = [
   },
   {
     version: '2.7.0',
-    major: true,
+    major: false,
     stage: '2026-08',
     titles: {
       'zh-CN': '灵动岛实时活动、Wear OS 手表伴侣与双屏适配',

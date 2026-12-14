@@ -33,21 +33,21 @@ enum BuiltInReleaseCatalog {
             Seed(
                 version: "3.3.0",
                 stage: "2026-12",
-                isMajor: true,
+                isMajor: false,
                 title: title330[lang] ?? title330["en"]!,
                 bullets: bullets330[lang] ?? bullets330["en"]!
             ),
             Seed(
                 version: "3.2.0",
                 stage: "2026-12",
-                isMajor: true,
+                isMajor: false,
                 title: title320[lang] ?? title320["en"]!,
                 bullets: bullets320[lang] ?? bullets320["en"]!
             ),
             Seed(
                 version: "3.1.0",
                 stage: "2026-12",
-                isMajor: true,
+                isMajor: false,
                 title: title310[lang] ?? title310["en"]!,
                 bullets: bullets310[lang] ?? bullets310["en"]!
             ),
@@ -61,7 +61,7 @@ enum BuiltInReleaseCatalog {
             Seed(
                 version: "2.12.0",
                 stage: "2026-12",
-                isMajor: true,
+                isMajor: false,
                 title: title2120[lang] ?? title2120["en"]!,
                 bullets: bullets2120[lang] ?? bullets2120["en"]!
             ),
@@ -75,35 +75,35 @@ enum BuiltInReleaseCatalog {
             Seed(
                 version: "2.11.0",
                 stage: "2026-12",
-                isMajor: true,
+                isMajor: false,
                 title: title2110[lang] ?? title2110["en"]!,
                 bullets: bullets2110[lang] ?? bullets2110["en"]!
             ),
             Seed(
                 version: "2.10.0",
                 stage: "2026-11",
-                isMajor: true,
+                isMajor: false,
                 title: title2100[lang] ?? title2100["en"]!,
                 bullets: bullets2100[lang] ?? bullets2100["en"]!
             ),
             Seed(
                 version: "2.9.0",
                 stage: "2026-10",
-                isMajor: true,
+                isMajor: false,
                 title: title290[lang] ?? title290["en"]!,
                 bullets: bullets290[lang] ?? bullets290["en"]!
             ),
             Seed(
                 version: "2.8.0",
                 stage: "2026-09",
-                isMajor: true,
+                isMajor: false,
                 title: title280[lang] ?? title280["en"]!,
                 bullets: bullets280[lang] ?? bullets280["en"]!
             ),
             Seed(
                 version: "2.7.0",
                 stage: "2026-08",
-                isMajor: true,
+                isMajor: false,
                 title: title270[lang] ?? title270["en"]!,
                 bullets: bullets270[lang] ?? bullets270["en"]!
             ),

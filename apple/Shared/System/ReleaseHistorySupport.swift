@@ -315,7 +315,7 @@ final class AppReleaseHistory: ObservableObject {
                 id: online.tag,
                 version: online.version,
                 stage: seed?.stage ?? "GitHub",
-                isMajor: seed?.isMajor ?? Self.looksLikeMajorVersion(online.version),
+                isMajor: Self.looksLikeMajorVersion(online.version),
                 title: title,
                 bullets: parsedBullets.isEmpty ? (seed?.bullets ?? []) : parsedBullets,
                 published: online.published,
@@ -331,7 +331,7 @@ final class AppReleaseHistory: ObservableObject {
                 id: "v\(seed.version)",
                 version: seed.version,
                 stage: seed.stage,
-                isMajor: seed.isMajor,
+                isMajor: Self.looksLikeMajorVersion(seed.version),
                 title: seed.title,
                 bullets: seed.bullets,
                 published: nil,
@@ -395,6 +395,6 @@ final class AppReleaseHistory: ObservableObject {
 
     private static func looksLikeMajorVersion(_ version: String) -> Bool {
         let parts = version.split(separator: ".")
-        return parts.count < 3 || parts[2] == "0"
+        return parts.count >= 2 && parts[1] == "0" && (parts.count < 3 || parts[2] == "0")
     }
 }
