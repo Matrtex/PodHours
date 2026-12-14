@@ -78,7 +78,7 @@ final class PosterShareSheet {
         ScrollView scroll = new ScrollView(activity);
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(theme.bg);
+        root.setBackgroundColor(theme.background);
         int pad = NativeUi.dp(activity, 18);
         root.setPadding(pad, NativeUi.dp(activity, 16), pad, NativeUi.dp(activity, 16));
 
@@ -175,7 +175,7 @@ final class PosterShareSheet {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(theme.surfaceStrong);
         bg.setCornerRadius(NativeUi.dp(activity, 14));
-        int strokeColor = installed ? withAlpha(target.brandColor, 185) : withAlpha(theme.textMuted, 70);
+        int strokeColor = installed ? withAlpha(target.brandColor, 185) : withAlpha(theme.muted, 70);
         bg.setStroke(NativeUi.dp(activity, 1), strokeColor);
         btn.setBackground(bg);
 

@@ -142,7 +142,7 @@ enum PosterSocialDispatcher {
                 [item],
                 options: [.expirationDate: Date().addingTimeInterval(300)]
             )
-            UIApplication.shared.open(url)
+            _ = await UIApplication.shared.open(url)
             return nil
         }
 
@@ -158,7 +158,7 @@ enum PosterSocialDispatcher {
 
         // 3. 已安装对应 App 时优先直跳目标平台
         if platform.isInstalled, let url = platform.appLaunchURL(caption: caption) {
-            UIApplication.shared.open(url)
+            _ = await UIApplication.shared.open(url)
             return savedToPhotos
                 ? L10n.format("高清海报已复制到剪贴板并存入相册，正在打开 %@。", platform.title)
                 : L10n.format("高清海报已复制到剪贴板，正在打开 %@，可直接粘贴发送。", platform.title)
@@ -166,7 +166,7 @@ enum PosterSocialDispatcher {
 
         // 4. 支持网页发帖的平台（微博 / X / Telegram）回退到网页发布页
         if let webURL = platform.webFallbackURL(caption: caption) {
-            UIApplication.shared.open(webURL)
+            _ = await UIApplication.shared.open(webURL)
             return L10n.format("高清海报已复制到剪贴板，已在浏览器打开 %@。", platform.title)
         }
 
