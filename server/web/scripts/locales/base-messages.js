@@ -532,6 +532,14 @@ QQ / 空间|QQ / QZone|QQ / 空間|QQ / QZone
 复制配文失败，请手动分享。|Failed to copy caption.|複製配文失敗，請手動分享。|تعذّر نسخ النص.
 已呼起系统分享，请选择对应平台发送高清海报。|System share sheet opened — choose your target app.|已開啟系統分享，請選擇目標平台發送高清海報。|تم فتح نافذة مشاركة النظام، اختر المنصة المطلوبة.
 系统分享暂不可用，可以下载图片或直接选择下方平台。|System share is unavailable. Download or choose a platform below.|系統分享暫不可用，請下載圖片或選擇下方平台。|مشاركة النظام غير متاحة، نزّل الصورة أو اختر منصة أدناه.
+iPod touch (iOS 15+)|iPod touch (iOS 15+)|iPod touch (iOS 15+)|iPod touch (iOS 15+)
+PodsStats iOS / iPadOS / iPod touch 原生版|PodsStats for iOS, iPadOS & iPod touch|PodsStats iOS / iPadOS / iPod touch 原生版|PodsStats لنظام iOS و iPadOS و iPod touch
+基于 SwiftUI 与 HealthKit 构建的 Apple 生态原生客户端，支持 iPhone / iPhone Duo / iPad 全屏自适应，另提供 iPod touch（iOS 15+ · 4 英寸小屏与 3.5mm 有线耳机）独立轻量安装包。|Native SwiftUI & HealthKit app for iPhone, iPhone Duo, and fullscreen iPad, plus a dedicated lightweight iOS 15+ build for iPod touch (4-inch display & 3.5mm headphone jack).|基於 SwiftUI 與 HealthKit 打造的 Apple 原生用戶端，完整支援 iPhone / iPhone Duo / iPad 全螢幕自適應，並提供 iPod touch（iOS 15+）獨立輕量安裝包。|تطبيق SwiftUI أصلي لأجهزة iPhone و iPhone Duo و iPad بملء الشاشة، بالإضافة إلى إصدار خفيف مخصّص لـ iPod touch (iOS 15+).
+适用系统：iOS / iPadOS 16.0+ · iPod touch 专版支持 iOS 15.0+|Requires iOS / iPadOS 16.0+ · iPod touch edition supports iOS 15.0+|適用系統：iOS / iPadOS 16.0+ · iPod touch 專版支援 iOS 15.0+|يتطلب iOS / iPadOS 16.0+ · نسخة iPod touch تدعم iOS 15.0+
+下载 iOS / iPadOS IPA (arm64)|Download iOS / iPadOS IPA (arm64)|下載 iOS / iPadOS IPA (arm64)|تنزيل حزمة iOS / iPadOS (arm64)
+AdHoc 安装包 · 支持 iPhone / iPhone Duo / iPad|Ad-hoc IPA · iPhone / iPhone Duo / iPad|AdHoc 安裝包 · 支援 iPhone / iPhone Duo / iPad|حزمة AdHoc لأجهزة iPhone و iPhone Duo و iPad
+下载 iPod touch 专版 (iOS 15+ .ipa)|Download iPod touch Edition (iOS 15+ .ipa)|下載 iPod touch 專版 (iOS 15+ .ipa)|تنزيل إصدار iPod touch (iOS 15+)
+适配 iPod touch 第 7 代 4 英寸小屏与 3.5mm 有线耳机|Optimized for 4-inch iPod touch (7th gen) & 3.5mm wired headphones|適配 iPod touch 第 7 代 4 吋小螢幕與 3.5mm 有線耳機|مخصّص لشاشة iPod touch مقاس 4 بوصات ومنفذ 3.5mm
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];

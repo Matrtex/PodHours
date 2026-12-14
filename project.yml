@@ -81,6 +81,7 @@ targets:
         NSBluetoothAlwaysUsageDescription: "用于在您打开设备页或检测耳机时读取支持标准蓝牙电池协议的耳机实时电量，不会在后台扫描或上传位置。"
         ITSAppUsesNonExemptEncryption: NO
         CADisableMinimumFrameDurationOnPhone: true
+        UIRequiresFullScreen: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -419,3 +420,70 @@ targets:
       build:
         targets:
           PodsStatsVision: all
+  PodsStatsTouch:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: apple/PodsStatsTouch
+      - path: apple/PodsStats/App/L10n.swift
+      - path: apple/PodsStats/Models/Stats.swift
+      - path: apple/PodsStats/Services/HealthExport.swift
+      - path: apple/PodsStats/Services/HealthKitReader.swift
+      - path: apple/Shared/Audio/AudioOutputReader.swift
+      - path: apple/Shared/Catalog/HeadphoneDirectory.swift
+      - path: server/web/data/headphone-models.txt
+        buildPhase: resources
+      - path: server/web/data/headphone-aliases.txt
+        buildPhase: resources
+      - *devicePhotoManifest
+      - *deviceSpecManifest
+      - *devicePhotoFolder
+      - *localizedUI
+      - path: apple/PodsStats/Resources/Assets.xcassets
+      - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: ZIPFoundation
+    info:
+      path: apple/PodsStatsTouch/Info.plist
+      properties:
+        CFBundleDisplayName: PodsStats Touch
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: "3.4.0"
+        CFBundleVersion: "20"
+        ITSAppUsesNonExemptEncryption: NO
+        UIRequiresFullScreen: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        NSHealthShareUsageDescription: "在 iPod touch 本机只读读取耳机音频暴露记录，生成聆听报告与海报。"
+        NSPhotoLibraryAddUsageDescription: "用于将您保存的聆听报告海报添加到照片。"
+        LSApplicationQueriesSchemes:
+          - weixin
+          - wechat
+          - mqq
+          - weibo
+          - sinaweibo
+          - xhsdiscover
+          - snssdk1128
+          - instagram-stories
+          - twitter
+          - tg
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    entitlements:
+      path: apple/PodsStatsTouch/PodsStatsTouch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.touch
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_OPTIMIZATION: space
+        SWIFT_VERSION: "5.0"
+      configs: *releaseAppSizeConfigs
+    scheme:
+      build:
+        targets:
+          PodsStatsTouch: all

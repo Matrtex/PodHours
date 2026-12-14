@@ -88,7 +88,7 @@ struct DevicesView: View {
 
     var body: some View {
         NavigationStack {
-            ListeningPage(onRefresh: onRefresh, wallpaper: .devices, maximumWidth: 1120) {
+            ListeningPage(onRefresh: onRefresh, wallpaper: .devices) {
                 ListeningHeading(title: L10n.text("设备")) {
                     HStack(spacing: 8) {
                         Button { sheet = .addCustom } label: {

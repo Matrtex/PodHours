@@ -351,11 +351,7 @@ struct ListeningAchievementWallView: View {
             if category != .all && badge.category != category { return false }
             return true
         }
-        let cols = [
-            GridItem(.flexible(), spacing: 10),
-            GridItem(.flexible(), spacing: 10),
-            GridItem(.flexible(), spacing: 10),
-        ]
+        let cols = [GridItem(.adaptive(minimum: 108), spacing: 10)]
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {

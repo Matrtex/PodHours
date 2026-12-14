@@ -147,7 +147,11 @@ export function detectClientEnvironment() {
       : { platformId: 'android', ruleKey: 'android-64', bitness: '64', labelKey: 'Android 64 位' };
   }
 
-  if (/iPhone|iPad|iPod/i.test(ua)) {
+  if (/iPod/i.test(ua)) {
+    return { platformId: 'ios', ruleKey: 'ipod-touch', bitness: '64', labelKey: 'iPod touch (iOS 15+)' };
+  }
+
+  if (/iPhone|iPad/i.test(ua)) {
     return { platformId: 'ios', ruleKey: 'ios', bitness: '64', labelKey: 'iPhone / iPad (iOS)' };
   }
 
@@ -207,6 +211,10 @@ const PLATFORM_ASSET_RULES = {
   ios: {
     patterns: [/-ios-arm64-adhoc\.ipa$/i, /\.ipa$/i],
     fallback: (ver) => `PodHours-${ver}-ios-arm64-adhoc.ipa`,
+  },
+  'ipod-touch': {
+    patterns: [/-ipod-touch-ios15-arm64-adhoc\.ipa$/i, /-ios-arm64-adhoc\.ipa$/i, /\.ipa$/i],
+    fallback: (ver) => `PodHours-${ver}-ipod-touch-ios15-arm64-adhoc.ipa`,
   },
 };
 

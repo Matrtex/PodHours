@@ -54,7 +54,7 @@ extension EnvironmentValues {
 struct ListeningPage<Content: View>: View {
     var onRefresh: (() async -> Void)? = nil
     var wallpaper: WallpaperPage? = nil
-    var maximumWidth: CGFloat = 860
+    var maximumWidth: CGFloat = .infinity
     var loadingMessage: String? = nil
     var usesStandaloneBackdrop = false
     @ViewBuilder let content: () -> Content
@@ -67,7 +67,7 @@ struct ListeningPage<Content: View>: View {
 
     private var scroller: some View {
         GeometryReader { viewport in
-            let horizontalPadding: CGFloat = horizontalSize == .regular ? 32 : 18
+            let horizontalPadding: CGFloat = horizontalSize == .regular ? 24 : 18
             let resolved = DisplayInsetsPreferences.resolveContentPadding(
                 baseHorizontal: horizontalPadding,
                 baseTop: 14,
@@ -79,7 +79,8 @@ struct ListeningPage<Content: View>: View {
                 side: manualInsetSide,
                 corner: manualInsetCorner
             )
-            let pageWidth = min(viewport.size.width, horizontalSize == .regular ? maximumWidth : 640)
+            // iPad / 折叠屏阔屏默认全幅展开铺满视口，避免在大屏两侧留下大块空白区域。
+            let pageWidth = maximumWidth.isFinite ? min(viewport.size.width, maximumWidth) : viewport.size.width
             let baseScroll = ScrollView {
                 if let loadingMessage {
                     ProgressView(loadingMessage)

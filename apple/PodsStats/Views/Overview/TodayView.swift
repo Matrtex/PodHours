@@ -19,6 +19,7 @@ struct TodayView: View {
     @AppStorage("preferences.dailyHidden") private var hidden = ""
     @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @EnvironmentObject private var preferences: Preferences
 
     private var combined: DeviceStats? { library?.combined }
@@ -394,7 +395,8 @@ struct TodayView: View {
                 GlowTrendChart(points: hourlyPoints, tint: highlight, highlight: accent, height: 84)
             }
 
-            let gridCols = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2)
+            let colCount = typeSize.isAccessibilitySize ? 1 : (horizontalSize == .regular ? 4 : 2)
+            let gridCols = Array(repeating: GridItem(.flexible(), spacing: 10), count: colCount)
             LazyVGrid(columns: gridCols, spacing: 10) {
                 miniMetricTile(symbol: "headphones", title: L10n.text("使用次数"),
                                value: daily.sessionCount.formatted(.number.locale(L10n.locale)),

@@ -12,6 +12,26 @@ on:
           - macos-26
           - macos-15
           - macos-15-intel
+      include_iphone:
+        description: "Capture standard iPhone screenshots / 是否抓取直板 iPhone 截图"
+        required: false
+        type: boolean
+        default: false
+      include_ipad:
+        description: "Capture fullscreen iPad Pro screenshots / 是否抓取全屏 iPad Pro 截图"
+        required: false
+        type: boolean
+        default: true
+      include_duo:
+        description: "Capture iPhone Duo foldable screenshots / 是否抓取 iPhone Duo 阔折叠截图"
+        required: false
+        type: boolean
+        default: true
+      include_touch:
+        description: "Capture iPod touch (iOS 15+) screenshots / 是否抓取 iPod touch 专版截图"
+        required: false
+        type: boolean
+        default: true
       include_watch:
         description: "Also recapture Apple Watch screenshots / 是否同时重抓 Apple Watch 截图"
         required: false
@@ -37,16 +57,28 @@ jobs:
           - device: iphone
             label: iPhone
             artifact: iphone-simulator-screenshots
+            enabled: ${{ inputs.include_iphone }}
           - device: ipad
             label: iPad Pro
             artifact: ipad-simulator-screenshots
+            enabled: ${{ inputs.include_ipad }}
+          - device: duo
+            label: iPhone Duo
+            artifact: duo-simulator-screenshots
+            enabled: ${{ inputs.include_duo }}
     steps:
+      - name: Skip disabled capture target
+        if: matrix.enabled == false
+        run: echo "Skipping ${{ matrix.label }} capture (disabled by workflow input)."
+
       - name: Checkout repository
+        if: matrix.enabled != false
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Select Xcode and inspect Simulator runtimes
+        if: matrix.enabled != false
         run: |
           for version in 27.2 26.6 26.3; do
             developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
@@ -60,6 +92,7 @@ jobs:
           xcrun --sdk iphonesimulator --show-sdk-version
 
       - name: Pick and boot ${{ matrix.label }} Simulator
+        if: matrix.enabled != false
         id: sim
         run: |
           set -euo pipefail
@@ -80,14 +113,15 @@ jobs:
                   name = d.get("name", "")
                   if target == "iphone" and "iPhone" in name:
                       pool.append((runtime, name, d["udid"]))
-                  elif target == "ipad" and "iPad" in name:
+                  elif target in ("ipad", "duo") and "iPad" in name:
                       pool.append((runtime, name, d["udid"]))
 
-          preferred = (
-              ["iPhone 17 Pro Max", "iPhone 17 Pro", "iPhone 16 Pro Max", "iPhone 15 Pro Max"]
-              if target == "iphone"
-              else ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Air 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"]
-          )
+          if target == "iphone":
+              preferred = ["iPhone 17 Pro Max", "iPhone 17 Pro", "iPhone 16 Pro Max", "iPhone 15 Pro Max"]
+          elif target == "duo":
+              preferred = ["iPad mini (A17 Pro)", "iPad mini (6th generation)", "iPad Pro 11-inch (M5)"]
+          else:
+              preferred = ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Air 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"]
           chosen = None
           for p in preferred:
               matches = [c for c in pool if c[1] == p]
@@ -111,8 +145,10 @@ jobs:
             --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
 
       - name: Apply ephemeral Simulator capture patches in runner workspace
+        if: matrix.enabled != false
         run: |
-          python3 - <<'PY'
+          TARGET_DEVICE="${{ matrix.device }}" python3 - <<'PY'
+          import os
           from pathlib import Path
 
           # 1. Remove watchOS embed dependency so no watchOS Simulator runtime is required
@@ -120,7 +156,24 @@ jobs:
           proj_txt = proj.read_text(encoding="utf-8")
           old_dep = "      - target: PodsStatsWatch\n        embed: true\n"
           assert old_dep in proj_txt, "Expected PodsStatsWatch embed block not found in project.yml"
-          proj.write_text(proj_txt.replace(old_dep, "", 1), encoding="utf-8")
+          proj_txt = proj_txt.replace(old_dep, "", 1)
+          # iPhone Duo 阔折叠展开态为横向 4:3/1.4:1 阔屏，临时锁定横屏启动以真实呈现展开宽屏排版
+          if os.environ.get("TARGET_DEVICE") == "duo":
+              old_ori = "\n".join([
+                  "        UISupportedInterfaceOrientations~ipad:",
+                  "          - UIInterfaceOrientationPortrait",
+                  "          - UIInterfaceOrientationPortraitUpsideDown",
+                  "          - UIInterfaceOrientationLandscapeLeft",
+                  "          - UIInterfaceOrientationLandscapeRight",
+              ])
+              new_ori = "\n".join([
+                  "        UIInterfaceOrientation~ipad: UIInterfaceOrientationLandscapeRight",
+                  "        UISupportedInterfaceOrientations~ipad:",
+                  "          - UIInterfaceOrientationLandscapeRight",
+              ])
+              assert old_ori in proj_txt, "Expected iPad orientation block not found"
+              proj_txt = proj_txt.replace(old_ori, new_ori, 1)
+          proj.write_text(proj_txt, encoding="utf-8")
 
           # 2. Deterministic tab & screen routing + bypass interrupted-read confirmation dialog during automated capture
           cv = Path("apple/PodsStats/App/ContentView.swift")
@@ -274,9 +327,11 @@ jobs:
           PY
 
       - name: Generate Xcode project
+        if: matrix.enabled != false
         run: bash tools/prepare_project.sh
 
       - name: Build PodsStats for ${{ matrix.label }} Simulator
+        if: matrix.enabled != false
         run: |
           set -o pipefail
           HOST_ARCH="$(uname -m)"
@@ -294,6 +349,7 @@ jobs:
             build 2>&1 | tee sim-build.log
 
       - name: Install app, seed realistic Apple Health import, and capture screenshots
+        if: matrix.enabled != false
         run: |
           set -euo pipefail
           UDID="${{ steps.sim.outputs.udid }}"
@@ -515,8 +571,12 @@ jobs:
             capture_pair "ios-lab-hearing"      "lavender" "plum"      "devices" "hearing"
             capture_pair "ios-lab-who"          "frost"    "ocean"     "devices" "who"
             capture_pair "ios-settings-cloudai" "frost"    "christmas" "profile" "cloudai"
+          elif [[ "$DEVICE" == "duo" ]]; then
+            # 2026 款 iPhone Duo 阔折叠屏展开态横屏双模截图
+            capture_pair "duo-today"         "frost" "christmas" "today" ""
+            capture_pair "duo-stats-badges"  "frost" "ocean"     "stats" "badges"
           else
-            # iPad Pro 13-inch (M5) 原生多窗口与大屏适配截图
+            # iPad Pro 13-inch (M5) 全屏铺满多栏适配截图
             capture_pair "ipad-today"             "frost"  "christmas" "today"   ""
             capture_pair "ipad-stats-overview"    "light"  "christmas" "stats"   ""
             capture_pair "ipad-stats-badges"      "frost"  "ocean"     "stats"   "badges"
@@ -525,8 +585,10 @@ jobs:
 
           xcrun simctl shutdown "$UDID" || true
           ls -lh captured-screenshots
+          sips -g pixelWidth -g pixelHeight captured-screenshots/*.png || true
 
       - name: Upload captured ${{ matrix.label }} screenshots
+        if: matrix.enabled != false
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
@@ -534,12 +596,153 @@ jobs:
           if-no-files-found: error
 
       - name: Upload simulator build log on failure
-        if: failure()
+        if: failure() && matrix.enabled != false
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.device }}-simulator-build-log-${{ github.run_id }}
           path: sim-build.log
           if-no-files-found: ignore
+
+  capture_touch:
+    name: Build & Capture iPod touch (iOS 15+) Screenshots
+    if: ${{ inputs.include_touch }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode and pick compact iOS Simulator for iPod touch app
+        id: touch_sim
+        run: |
+          set -euo pipefail
+          for version in 27.2 26.6 26.3; do
+            developer_dir="/Applications/Xcode_${version}.app/Contents/Developer"
+            if [[ -d "$developer_dir" ]]; then
+              export DEVELOPER_DIR="$developer_dir"
+              echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          xcodebuild -version
+          PICKED=$(python3 - <<'PY'
+          import json, subprocess
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
+          data = json.loads(raw)
+          pool = []
+          for runtime, devs in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in devs:
+                  if d.get("isAvailable") and ("iPod" in d.get("name", "") or "iPhone" in d.get("name", "")):
+                      pool.append((runtime, d["name"], d["udid"]))
+
+          preferred_classic = ["iPod touch (7th generation)", "iPhone SE (3rd generation)", "iPhone SE (2nd generation)"]
+          chosen = None
+          for p in preferred_classic:
+              matches = [c for c in pool if c[1] == p]
+              if matches:
+                  chosen = sorted(matches, reverse=True)[0]
+                  break
+
+          # 若镜像未预创建 16:9 经典物理 Home 键机型，则尝试现场按 DeviceType 创建一台 iPhone SE 3 / iPod touch
+          if not chosen:
+              runtimes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "available", "-j"], text=True)).get("runtimes", [])
+              ios_runtimes = [r["identifier"] for r in runtimes if r.get("isAvailable") and "iOS" in r.get("identifier", "")]
+              dtypes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devicetypes", "-j"], text=True)).get("devicetypes", [])
+              if ios_runtimes:
+                  rt = sorted(ios_runtimes, reverse=True)[0]
+                  for want in ("iPod touch (7th generation)", "iPhone SE (3rd generation)", "iPhone SE (2nd generation)"):
+                      match_dt = [dt["identifier"] for dt in dtypes if dt.get("name") == want]
+                      if match_dt:
+                          try:
+                              udid = subprocess.check_output(
+                                  ["xcrun", "simctl", "create", f"PodsStats {want}", match_dt[0], rt],
+                                  text=True,
+                              ).strip()
+                              if udid:
+                                  chosen = (rt, want, udid)
+                                  break
+                          except Exception:
+                              pass
+
+          if not chosen:
+              for p in ("iPhone 17e", "iPhone 16e", "iPhone 17", "iPhone 16"):
+                  matches = [c for c in pool if c[1] == p]
+                  if matches:
+                      chosen = sorted(matches, reverse=True)[0]
+                      break
+          if not chosen and pool:
+              chosen = sorted(pool, reverse=True)[0]
+          assert chosen, "No available compact iOS Simulator found"
+          print(f"{chosen[2]}|{chosen[1]}")
+          PY
+          )
+          IFS='|' read -r TOUCH_UDID TOUCH_NAME <<< "$PICKED"
+          echo "Selected Touch Simulator: $TOUCH_NAME ($TOUCH_UDID)"
+          echo "udid=$TOUCH_UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$TOUCH_UDID" || true
+          xcrun simctl bootstatus "$TOUCH_UDID" -b
+          xcrun simctl status_bar "$TOUCH_UDID" override \
+            --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState charged --batteryLevel 100 || true
+
+      - name: Build PodsStatsTouch for Simulator
+        run: |
+          set -eo pipefail
+          bash tools/prepare_project.sh
+          HOST_ARCH="$(uname -m)"
+          xcodebuild -project PodsStats.xcodeproj \
+            -scheme PodsStatsTouch \
+            -configuration Debug \
+            -destination "id=${{ steps.touch_sim.outputs.udid }}" \
+            -derivedDataPath build/TouchSimDD \
+            ARCHS="$HOST_ARCH" ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
+            build 2>&1 | tee touch-sim-build.log
+
+      - name: Capture iPod touch light & dark screenshots
+        run: |
+          set -euo pipefail
+          UDID="${{ steps.touch_sim.outputs.udid }}"
+          BUNDLE="com.erdong97.podsstats.touch"
+          APP="build/TouchSimDD/Build/Products/Debug-iphonesimulator/PodsStatsTouch.app"
+          test -d "$APP"
+          mkdir -p touch-screenshots
+          xcrun simctl install "$UDID" "$APP"
+
+          capture_touch() {
+            local name="$1"
+            local tab="$2"
+            for mode in light dark; do
+              local theme="经典银白"
+              [[ "$mode" == dark ]] && theme="深空灰"
+              xcrun simctl terminate "$UDID" "$BUNDLE" || true
+              xcrun simctl ui "$UDID" appearance "$mode"
+              xcrun simctl spawn "$UDID" defaults write "$BUNDLE" touch.forceSample -bool true
+              xcrun simctl spawn "$UDID" defaults write "$BUNDLE" touch.theme -string "$theme"
+              xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.touchTab -int "$tab"
+              SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$UDID" "$BUNDLE"
+              sleep 5.0
+              xcrun simctl io "$UDID" screenshot "touch-screenshots/${name}-${mode}.png"
+              echo "Captured touch-screenshots/${name}-${mode}.png ($mode / $theme)"
+            done
+          }
+
+          capture_touch "touch-overview" 0
+          capture_touch "touch-stats"    1
+          xcrun simctl shutdown "$UDID" || true
+          ls -lh touch-screenshots
+          sips -g pixelWidth -g pixelHeight touch-screenshots/*.png || true
+
+      - name: Upload captured iPod touch screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: touch-simulator-screenshots
+          path: touch-screenshots/*.png
+          if-no-files-found: error
 
   capture_watch:
     name: Build & Capture Apple Watch Screenshots

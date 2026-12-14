@@ -133,12 +133,18 @@ jobs:
       - name: Generate Xcode project
         run: bash tools/prepare_project.sh
 
-      - name: Compile iOS target without packaging
+      - name: Compile iOS & iPod touch targets without packaging
         run: |
           xcodebuild -project PodsStats.xcodeproj -scheme PodsStats \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DD \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
+            build
+          xcodebuild -project PodsStats.xcodeproj -scheme PodsStatsTouch \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/TouchDD \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
             build
 

@@ -303,19 +303,27 @@ export function installDownloads() {
         createLinkBtn(t('更多包体（AAB / 校验码）'), 'GitHub Release', tagUrl, false)
       );
     } else if (activePlatform === 'ios') {
-      heading = t('PodsStats iOS / iPadOS 原生版');
+      const preferTouch = detectedEnv.ruleKey === 'ipod-touch';
+      heading = t('PodsStats iOS / iPadOS / iPod touch 原生版');
       desc = t(
-        '基于 SwiftUI 与 HealthKit 构建的 Apple 生态原生客户端，支持实时蓝牙耳机续航、灵动岛/小组件、本机离线 AI 与全局护耳趋势。'
+        '基于 SwiftUI 与 HealthKit 构建的 Apple 生态原生客户端，支持 iPhone / iPhone Duo / iPad 全屏自适应，另提供 iPod touch（iOS 15+ · 4 英寸小屏与 3.5mm 有线耳机）独立轻量安装包。'
       );
-      req = `${t('适用系统：iOS 16.0 / iPadOS 16.0 及以上')} · v${ver}`;
+      req = `${t('适用系统：iOS / iPadOS 16.0+ · iPod touch 专版支持 iOS 15.0+')} · v${ver}`;
       showQrSide = true;
       actions.append(
         createAssetBtn(
-          t('下载 iOS IPA (arm64)'),
-          t('AdHoc 安装包 · 可用 AltStore / Sideloadly 签名安装'),
+          t('下载 iOS / iPadOS IPA (arm64)'),
+          t('AdHoc 安装包 · 支持 iPhone / iPhone Duo / iPad'),
           '-ios-arm64-adhoc.ipa',
           'PodHours-{ver}-ios-arm64-adhoc.ipa',
-          true
+          !preferTouch
+        ),
+        createAssetBtn(
+          t('下载 iPod touch 专版 (iOS 15+ .ipa)'),
+          t('适配 iPod touch 第 7 代 4 英寸小屏与 3.5mm 有线耳机'),
+          '-ipod-touch-ios15-arm64-adhoc.ipa',
+          'PodHours-{ver}-ipod-touch-ios15-arm64-adhoc.ipa',
+          preferTouch
         ),
         createLinkBtn(t('GitHub Release 与签名指南'), 'Xcode / AltStore', tagUrl, false),
         createLinkBtn('SHA256SUMS.txt', t('校验文件完整性'), shaUrl, false)

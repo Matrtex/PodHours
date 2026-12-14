@@ -67,7 +67,7 @@ struct DeviceDetailView: View {
     @State private var showingManualSession = false
 
     var body: some View {
-        ListeningPage(maximumWidth: 1120) {
+        ListeningPage {
             let share = total > 0 ? device.totalSeconds / total * 100 : 0
             DurationPanel(title: L10n.text("累计聆听"), seconds: device.totalSeconds,
                           symbol: Fmt.symbol(for: preferences.model(for: device) ?? device.displayName),
