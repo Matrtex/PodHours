@@ -1,6 +1,6 @@
 <import src="/templates/nav.axml"/>
 <template is="nav" data="{{ins: ins, title: '音频设备目录', back: true}}"/>
-<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+<view class="page" style="{{glassStyle}}padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
   <view class="page-inner">
     <view class="card">
       <input class="input" placeholder="搜索型号、品牌或编号（如 AirPods / XM6）" value="{{query}}" onInput="onSearch"/>

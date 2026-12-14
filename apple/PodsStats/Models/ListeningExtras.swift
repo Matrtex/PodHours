@@ -5,14 +5,16 @@ import SwiftUI
 import UIKit
 
 enum DailySection: String, CaseIterable, Identifiable {
-    case overview, timeline, week, devices, places, mood
+    case liveWearing, overview, ring, timeline, week, devices, places, mood
 
     var id: Self { self }
     var title: String {
         switch self {
+        case .liveWearing: return L10n.text("正在佩戴")
         case .overview: return L10n.text("今日概览")
+        case .ring: return L10n.text("今日时长圆环")
         case .timeline: return L10n.text("24 小时分布")
-        case .week: return L10n.text("近 7 天")
+        case .week: return L10n.text("本周预览")
         case .devices: return L10n.text("当日设备")
         case .places: return L10n.text("聆听地图")
         case .mood: return L10n.text("今日心情")
@@ -31,20 +33,28 @@ struct DailyLayoutView: View {
 
     var body: some View {
         List {
-            ForEach(DailySection.ordered(order)) { section in
-                Toggle(section.title, isOn: Binding(
-                    get: { !hidden.split(separator: ",").contains(Substring(section.rawValue)) },
-                    set: { enabled in
-                        var items = Set(hidden.split(separator: ",").map(String.init))
-                        if enabled { items.remove(section.rawValue) } else { items.insert(section.rawValue) }
-                        hidden = items.sorted().joined(separator: ",")
-                    }
-                ))
+            Section {
+                ForEach(DailySection.ordered(order)) { section in
+                    Toggle(section.title, isOn: Binding(
+                        get: { !hidden.split(separator: ",").contains(Substring(section.rawValue)) },
+                        set: { enabled in
+                            var items = Set(hidden.split(separator: ",").map(String.init))
+                            if enabled { items.remove(section.rawValue) } else { items.insert(section.rawValue) }
+                            hidden = items.sorted().joined(separator: ",")
+                        }
+                    ))
+                }
+                .onMove { from, to in
+                    var items = DailySection.ordered(order)
+                    items.move(fromOffsets: from, toOffset: to)
+                    order = items.map(\.rawValue).joined(separator: ",")
+                }
             }
-            .onMove { from, to in
-                var items = DailySection.ordered(order)
-                items.move(fromOffsets: from, toOffset: to)
-                order = items.map(\.rawValue).joined(separator: ",")
+            Section {
+                Button(L10n.text("恢复默认布局"), role: .destructive) {
+                    order = ""
+                    hidden = ""
+                }
             }
         }
         .navigationTitle(L10n.text("整理概览"))

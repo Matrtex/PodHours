@@ -33,6 +33,12 @@ const HOLIDAY_THEMES = [
   ['eid', 'eid mubarak fitr adha crescent star 开斋节 古尔邦节 星月夜', '开斋 · 星月夜'],
 ];
 
+const GLASS_PRESETS = [
+  ['solid', 15, '凝实', false],
+  ['balanced', 55, '均衡', true],
+  ['clear', 88, '通透', false],
+];
+
 const INSET_PRESETS = [
   ['standard', '标准', true],
   ['cutout', '挖孔加宽', false],
@@ -167,7 +173,7 @@ export default function ThemeMenus() {
               <span>冬季特效</span>
             </span>
             <button type="button" id="winter-all-toggle" className="winter-all-btn">
-              全部开启
+              全部关闭
             </button>
           </summary>
           <div className="winter-toggles" id="winter-toggles-panel">
@@ -176,7 +182,7 @@ export default function ThemeMenus() {
               id="winter-snowfall-toggle"
               className="winter-toggle"
               data-winter-part="snowfall"
-              aria-pressed="false"
+              aria-pressed="true"
             >
               <svg
                 aria-hidden="true"
@@ -197,7 +203,7 @@ export default function ThemeMenus() {
               id="winter-frost-toggle"
               className="winter-toggle"
               data-winter-part="frost"
-              aria-pressed="false"
+              aria-pressed="true"
             >
               <svg
                 aria-hidden="true"
@@ -219,7 +225,7 @@ export default function ThemeMenus() {
               id="winter-snowcap-toggle"
               className="winter-toggle"
               data-winter-part="snowcap"
-              aria-pressed="false"
+              aria-pressed="true"
             >
               <svg
                 aria-hidden="true"
@@ -236,6 +242,55 @@ export default function ThemeMenus() {
               <span>顶部积雪</span>
               <em className="winter-switch-dot" aria-hidden="true" />
             </button>
+          </div>
+        </details>
+
+        <details className="winter-collapse" id="glass-opacity-collapse">
+          <summary className="winter-section-head" aria-expanded="false" aria-controls="glass-opacity-panel">
+            <span className="winter-section-title">
+              {CHEVRON_ICON}
+              <span>液态玻璃通透度</span>
+            </span>
+            <span id="glass-opacity-badge" className="display-insets-badge">
+              55%
+            </span>
+          </summary>
+          <div className="display-insets-panel" id="glass-opacity-panel">
+            <div className="display-preset-row glass-preset-row" role="group" aria-label="液态玻璃通透预设">
+              {GLASS_PRESETS.map(([key, pct, label, pressed]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="display-preset-btn"
+                  data-glass-preset={key}
+                  data-glass-pct={pct}
+                  aria-pressed={String(pressed)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className="display-slider-row">
+              <span className="display-slider-head">
+                <span>通透程度</span>
+                <output id="glass-opacity-val">55%</output>
+              </span>
+              <input
+                id="glass-opacity-range"
+                className="display-slider-input"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                defaultValue="55"
+              />
+            </label>
+            <div className="display-actions-row">
+              <span className="muted glass-opacity-hint">向左凝实护眼 · 向右晶莹通透</span>
+              <button type="button" id="glass-opacity-reset" className="winter-all-btn">
+                恢复默认
+              </button>
+            </div>
           </div>
         </details>
 

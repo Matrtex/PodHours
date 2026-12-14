@@ -19,13 +19,18 @@ const STYLESHEETS = [
   'workbench.css',
   'report.css',
   'catalog-leaderboard.css',
+  'downloads.css',
   'report-fun.css',
+  'badge-medals.css',
   'holidays.css',
   'holiday-decorations.css',
   'winter-theme.css',
   'modals-diagnostics.css',
   'headphone-tools.css',
   'workspace-lock.css',
+  'ai-chat.css',
+  'liquid-ui.css',
+  'liquid-controls.css',
 ];
 
 const JSON_LD = JSON.stringify({
@@ -71,6 +76,7 @@ function buildDocument(markup) {
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script data-cfasync="false" src="/assets/scripts/theme-boot.js"></script>
 ${cssLinks}
   <link rel="modulepreload" href="/assets/scripts/react-vendor.js">
   <link rel="modulepreload" href="/assets/scripts/appearance.js">

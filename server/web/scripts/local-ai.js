@@ -3,6 +3,9 @@
 import { formatDuration, formatNumber, locale, localeEvent, t } from './locale.js';
 import { logDiag } from './diagnostics.js';
 import { computeNeuralScores, extractFeatureVector, probeAllLocalAI, runBuiltInLLM } from './local-ai-engines.js';
+import { isCloudAIReady, requestCloudAI } from './cloud-ai.js';
+import { installAIChatPanel } from './ai-chat-ui.js';
+import { showGlassToast } from './liquid-ui.js';
 
 export { probeAllLocalAI };
 
@@ -128,6 +131,7 @@ export function installLocalAI() {
   let busy = false;
   let lastText = '';
 
+  const chatPanel = installAIChatPanel();
   const savedPref = localStorage.getItem(PREF_KEY) || 'auto';
   if (prefSelect) prefSelect.value = savedPref;
 
@@ -182,6 +186,7 @@ export function installLocalAI() {
   async function runGeneration() {
     if (!currentReport || busy) return;
     busy = true;
+    panel.dataset.aiBusy = 'true';
     if (generateBtn) generateBtn.disabled = true;
     if (statusEl) {
       statusEl.hidden = false;
@@ -198,12 +203,39 @@ export function installLocalAI() {
       renderScores(neural.scores);
 
       const { systemPrompt, userPrompt } = buildPrompts(currentReport, meta, neural.scores);
+      chatPanel.setContext({ meta, scores: neural.scores, summaryText: userPrompt });
       let finalText = '';
       let engineDesc = neural.backend;
       let totalMs = neural.elapsedMs;
+      let usedCloud = false;
+
+      // 若用户选择了「云端自定义 AI」并已配置有效终结点，优先调用云端自定义终结点进行流式智能分析
+      const cloudConfig = chatPanel.getConfig();
+      if (pref === 'cloud' && isCloudAIReady(cloudConfig)) {
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = t('正在连接自定义云端 AI 终结点分析…');
+        }
+        const cloudRes = await requestCloudAI({
+          config: cloudConfig,
+          systemPrompt,
+          messages: [{ role: 'user', content: userPrompt }],
+          maxTokens: 760,
+          onDelta: (partial) => {
+            if (outputEl) {
+              outputEl.textContent = partial;
+              outputEl.hidden = false;
+            }
+          },
+        });
+        finalText = cloudRes.text;
+        engineDesc = `${cloudConfig.protocol.toUpperCase()} · ${cloudRes.model}`;
+        totalMs = cloudRes.elapsedMs;
+        usedCloud = true;
+      }
 
       // 第二步：若桌面端检测到本地大模型（Windows NPU Foundry Local / Ollama / LM Studio / GGUF），优先调用
-      if (typeof window.PodHoursLocalAI?.generate === 'function' && pref !== 'cpu') {
+      if (!finalText && typeof window.PodHoursLocalAI?.generate === 'function' && pref !== 'cpu' && pref !== 'cloud') {
         const desktopRes = await window.PodHoursLocalAI.generate({
           systemPrompt,
           userPrompt,
@@ -245,10 +277,15 @@ export function installLocalAI() {
         outputEl.hidden = false;
       }
       if (metaEl) {
-        metaEl.textContent = t('推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理', {
-          engine: engineDesc,
-          ms: formatNumber(totalMs),
-        });
+        metaEl.textContent = usedCloud
+          ? t('推理后端：{engine} · 耗时 {ms} ms · 自定义云端终结点（仅发送汇总统计）', {
+              engine: engineDesc,
+              ms: formatNumber(totalMs),
+            })
+          : t('推理后端：{engine} · 耗时 {ms} ms · 纯本机离线处理', {
+              engine: engineDesc,
+              ms: formatNumber(totalMs),
+            });
         metaEl.hidden = false;
       }
       if (copyBtn) copyBtn.hidden = false;
@@ -262,6 +299,7 @@ export function installLocalAI() {
       logDiag('local-ai', 'inference failed', { message: String(error?.message || error) });
     } finally {
       busy = false;
+      panel.dataset.aiBusy = 'false';
       if (generateBtn) generateBtn.disabled = false;
     }
   }
@@ -287,9 +325,11 @@ export function installLocalAI() {
     if (!lastText) return;
     try {
       await navigator.clipboard.writeText(lastText);
+      const copiedMsg = t('已复制 AI 解读');
+      showGlassToast(copiedMsg);
       if (statusEl) {
         statusEl.hidden = false;
-        statusEl.textContent = t('已复制 AI 解读');
+        statusEl.textContent = copiedMsg;
       }
     } catch {
       // 忽略剪贴板权限拒绝
@@ -318,7 +358,19 @@ export function installLocalAI() {
       if (scoresEl) scoresEl.hidden = true;
       if (copyBtn) copyBtn.hidden = true;
       if (statusEl) statusEl.hidden = true;
-      if (report) void ensureProbe();
+      if (report) {
+        const { vector, meta } = extractFeatureVector(report);
+        const quickScores = [
+          Math.max(35, Math.min(100, Math.round(100 - Math.max(0, meta.avgDb - 65) * 1.8 - meta.ge80Percent * 0.45))),
+          Math.max(40, Math.min(100, 58 + Math.min(35, meta.streakDays * 2))),
+          Math.max(45, Math.min(100, Math.round(52 + Math.min(48, meta.dailyHours * 18)))),
+        ];
+        const { userPrompt } = buildPrompts(report, meta, quickScores);
+        chatPanel.setContext({ meta, scores: quickScores, summaryText: userPrompt });
+        void ensureProbe();
+      } else {
+        chatPanel.setContext(null);
+      }
     },
   };
 }

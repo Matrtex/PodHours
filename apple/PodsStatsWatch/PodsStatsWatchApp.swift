@@ -1,3 +1,5 @@
+// Apple Watch 伴侣端主入口：融合配对 iPhone 摘要与手表本地只读健康数据。
+
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -6,6 +8,7 @@ import UIKit
 @main
 struct PodsStatsWatchApp: App {
     @StateObject private var sync = WatchSummarySync.shared
+    @StateObject private var watchHealth = WatchHealthReader.shared
     @StateObject private var appLock = AppLock()
     @StateObject private var releaseHistory = AppReleaseHistory()
 
@@ -13,8 +16,11 @@ struct PodsStatsWatchApp: App {
         WindowGroup {
             AppLockGate(lock: appLock) {
                 TimelineView(.everyMinute) { context in
-                    WatchListeningView(snapshot: sync.summary, now: context.date, requestStatus: sync.requestStatus,
-                                       onRequest: { sync.requestSummary() }, releaseHistory: releaseHistory)
+                    let merged = sync.summary ?? watchHealth.localSnapshot
+                    WatchListeningView(snapshot: merged, now: context.date, requestStatus: sync.requestStatus,
+                                       onRequest: { sync.requestSummary() },
+                                       watchHealth: watchHealth,
+                                       releaseHistory: releaseHistory)
                 }
             }
         }
@@ -176,6 +182,7 @@ private struct WatchListeningView: View {
     let now: Date
     let requestStatus: WatchSummarySync.RequestStatus
     let onRequest: () -> Void
+    @ObservedObject var watchHealth: WatchHealthReader
     @ObservedObject var releaseHistory: AppReleaseHistory
     @AppStorage("watch.themeMode") private var watchThemeMode = "follow"
     @AppStorage(ReleaseHistoryDefaults.autoCheckUpdatesKey) private var autoCheckUpdates = true
@@ -243,6 +250,32 @@ private struct WatchListeningView: View {
                 } else {
                     Label(text.refresh, systemImage: "iphone")
                         .font(.footnote)
+                }
+                Section {
+                    NavigationLink {
+                        WatchTodayPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)
+                    } label: {
+                        Label(localized("今日详情"), systemImage: "sun.max")
+                    }
+                    NavigationLink {
+                        WatchWeekPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)
+                    } label: {
+                        Label(localized("近 7 天（4 视图）"), systemImage: "chart.bar.xaxis")
+                    }
+                    NavigationLink {
+                        WatchDevicesPage(snapshot: snapshot, language: language, highlight: highlightTint)
+                    } label: {
+                        Label(localized("耳机（7/30/全部）"), systemImage: "headphones")
+                    }
+                    Button {
+                        Task { await watchHealth.refresh(language: language) }
+                    } label: {
+                        Label(localized(watchHealth.isReading ? "正在读取健康…" : "读取手表健康记录"), systemImage: "heart.text.square")
+                    }
+                    .disabled(watchHealth.isReading)
+                    if let msg = watchHealth.statusMessage {
+                        Text(msg).font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
                 syncControls
                 if let snapshot, let headphones = snapshot.headphones, !headphones.isEmpty {

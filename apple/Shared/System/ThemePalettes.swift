@@ -276,14 +276,44 @@ enum ThemeChoice: String, CaseIterable, Identifiable {
         return Color.adaptive(light: p.lightBg, dark: p.darkBg)
     }
 
+    /// 进程内按自然日缓存自动节日匹配结果，避免每帧色彩访问反复创建农历与伊历 Calendar。
+    private enum ThemeCache {
+        static let lock = NSLock()
+        static var nextMidnight: TimeInterval = -.infinity
+        static var cachedAutoFestival: ThemeChoice?
+    }
+
     static var autoHolidayEnabled: Bool {
         UserDefaults.standard.object(forKey: autoHolidayKey) as? Bool ?? true
+    }
+
+    private static func cachedAutomaticFestival() -> ThemeChoice? {
+        let now = CFAbsoluteTimeGetCurrent()
+        ThemeCache.lock.lock()
+        if now < ThemeCache.nextMidnight {
+            let cached = ThemeCache.cachedAutoFestival
+            ThemeCache.lock.unlock()
+            return cached
+        }
+        ThemeCache.lock.unlock()
+
+        let currentDate = Date(timeIntervalSinceReferenceDate: now)
+        let cal = Calendar.autoupdatingCurrent
+        let start = cal.startOfDay(for: currentDate)
+        let next = cal.date(byAdding: .day, value: 1, to: start)?.timeIntervalSinceReferenceDate ?? (now + 3600)
+        let fest = automaticFestival(on: currentDate)
+
+        ThemeCache.lock.lock()
+        ThemeCache.nextMidnight = next
+        ThemeCache.cachedAutoFestival = fest
+        ThemeCache.lock.unlock()
+        return fest
     }
 
     /// 结合自动节日开关解析今日实际生效的主题配色。
     var resolvedEffective: ThemeChoice {
         guard self == .system else { return self }
-        if Self.autoHolidayEnabled, let fest = Self.automaticFestival() {
+        if Self.autoHolidayEnabled, let fest = Self.cachedAutomaticFestival() {
             return fest
         }
         return .system

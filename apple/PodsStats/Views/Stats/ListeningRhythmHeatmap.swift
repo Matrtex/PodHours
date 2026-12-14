@@ -93,10 +93,25 @@ struct ListeningRhythmHeatmap: View {
     }
 
     private func formattedDuration(_ seconds: Double) -> String {
+        Self.formatter(for: L10n.locale, seconds: seconds).string(from: seconds) ?? "—"
+    }
+
+    // 按区域与秒级精度线程安全复用格式化器，避免每次重绘为数十个热力格重复创建 DateComponentsFormatter。
+    private static let formatterCache = NSCache<NSString, DateComponentsFormatter>()
+
+    private static func formatter(for locale: Locale, seconds: Double) -> DateComponentsFormatter {
+        let isHourMinute = seconds >= 60
+        let key = "\(locale.identifier)|\(isHourMinute ? "hm" : "s")" as NSString
+        if let existing = formatterCache.object(forKey: key) {
+            return existing
+        }
+        var cal = Calendar(identifier: .gregorian)
+        cal.locale = locale
         let formatter = DateComponentsFormatter()
-        formatter.calendar = calendar
-        formatter.allowedUnits = seconds >= 60 ? [.hour, .minute] : [.second]
+        formatter.calendar = cal
+        formatter.allowedUnits = isHourMinute ? [.hour, .minute] : [.second]
         formatter.unitsStyle = .abbreviated
-        return formatter.string(from: seconds) ?? "—"
+        formatterCache.setObject(formatter, forKey: key)
+        return formatter
     }
 }

@@ -383,6 +383,52 @@ CPU 省电|CPU power saver|CPU 省電|توفير طاقة CPU
 已复制 AI 解读|AI insight copied!|已複製 AI 解讀|تم نسخ التحليل!
 前往主站榜单|Open live leaderboard|前往主站榜單|فتح لوحة الصدارة المباشرة
 静态站点未直连榜单后端，请前往主站查看或参与榜单。|Live leaderboard backend isn’t connected from this static mirror; view or join on the main site.|靜態站點未直連榜單後端，請前往主站查看或參與榜單。|لا يتصل هذا الموقع الثابت بخادم لوحة الصدارة مباشرة؛ اعرض اللوحة أو شارك عبر الموقع الرئيسي.
+全部分类|All series|全部分類|كل الفئات
+里程碑|Milestones|里程碑|المحطات
+全勤|Streaks|全勤|المواظبة
+护耳|Hearing|護耳|حماية السمع
+节律|Rhythm|節律|الإيقاع
+装备|Gear|裝備|السماعات
+探索|Explore|探索|الاستكشاف
+香槟耀金|Champagne Gold|香檳耀金|ذهبي شمبانيا
+翡翠极光|Emerald Aurora|翡翠極光|زمردي متوهج
+深海钴蓝|Deep Cobalt|深海鈷藍|أزرق كوبالت
+日落绯红|Sunset Crimson|日落緋紅|قرمزي الغروب
+极光紫晶|Aurora Amethyst|極光紫晶|جمشت الشفق
+熔岩琥珀|Molten Amber|熔岩琥珀|كهرمان مصهور
+冰川钛青|Glacier Titanium|冰川鈦青|تيتانيوم جليدي
+玫瑰铜金|Rose Bronze|玫瑰銅金|برونز وردي
+黑曜铂金|Obsidian Platinum|黑曜鉑金|بلاتينيوم أسود
+薄荷银翠|Mint Silver|薄荷銀翠|فضي نعناعي
+拉丝钛钢|Brushed Titanium|拉絲鈦鋼|تيتانيوم مصقول
+初声启程|First Spark|初聲啟程|الشرارة الأولى
+累计有效聆听时长突破 10 小时，开启你的声音档案|Reach 10+ total listening hours to begin your sound archive|累計有效聆聽時長突破 10 小時，開啟你的聲音檔案|تجاوز ١٠ ساعات استماع لبدء أرشيفك الصوتي
+五百小时大师|500-Hour Master|五百小時大師|أستاذ الـ ٥٠٠ ساعة
+累计有效聆听时长突破 500 小时|Reach 500+ total listening hours|累計有效聆聽時長突破 500 小時|تجاوز ٥٠٠ ساعة استماع إجمالًا
+七日律动|7-Day Rhythm|七日律動|إيقاع ٧ أيام
+最长连续打卡聆听达到 7 天及以上|Reach a listening streak of 7+ consecutive days|最長連續打卡聆聽達到 7 天及以上|الوصول إلى سلسلة استماع لمدة ٧ أيام متتالية
+满月长情|30-Day Devotion|滿月長情|التزام ٣٠ يومًا
+最长连续打卡聆听达到 30 天及以上|Reach a listening streak of 30+ consecutive days|最長連續打卡聆聽達到 30 天及以上|الوصول إلى سلسلة استماع لمدة ٣٠ يومًا متتالية
+百日相伴|100 Active Days|百日相伴|١٠٠ يوم نشط
+报告中累计活跃聆听天数达到 100 天|Accumulate 100+ active listening days in your report|報告中累計活躍聆聽天數達到 100 天|تحقيق ١٠٠ يوم استماع نشط فأكثر في تقريرك
+轻声禅意|Whisper Zen|輕聲禪意|سكينة الصوت الهادئ
+平均音量保持在 65 dB 以下且实测累计超过 5 小时|Maintain an average volume under 65 dB across 5+ measured hours|平均音量保持在 65 dB 以下且實測累計超過 5 小時|الحفاظ على متوسط أقل من 65 dB لأكثر من ٥ ساعات مقاسة
+WHO 安全模范|WHO Safe Role Model|WHO 安全模範|قدوة السلامة من WHO
+基于 WHO 80 dB / 40h 模型的平均周暴露负荷低于 50%|Keep weekly sound exposure below 50% of the WHO 80 dB / 40h budget|基於 WHO 80 dB / 40h 模型的平均週暴露負荷低於 50%|إبقاء التعرض الأسبوعي أقل من ٥٠٪ من معيار WHO
+通勤节奏师|Commute Groove|通勤節奏師|إيقاع التنقل
+早晚通勤时段（07:00–09:00 与 17:00–19:00）累计达到 15 小时|Listen 15+ hours during morning & evening commute hours (07–09 & 17–19)|早晚通勤時段（07:00–09:00 與 17:00–19:00）累計達到 15 小時|الاستماع ١٥ ساعة فأكثر في أوقات الذروة الصباحية والمسائية
+本命主力机|Signature Pair|本命主力機|السماعة المفضلة
+单一主力耳机占总聆听时长 75% 以上且累计超过 10 小时|One primary headphone accounts for 75%+ of 10+ total hours|單一主力耳機佔總聆聽時長 75% 以上且累計超過 10 小時|استخدام سماعة واحدة بنسبة ٧٥٪+ لأكثر من ١٠ ساعات
+耳机收藏家|Headphone Collector|耳機收藏家|جامع السماعات
+报告中累计体验 5 款及以上不同的音频设备|Experience 5 or more different audio devices in your report|報告中累計體驗 5 款及以上不同的音訊裝置|تجربة ٥ أجهزة صوتية مختلفة فأكثر في تقريرك
+百次佩戴|Century Sessions|百次配戴|١٠٠ جلسة استماع
+累计有效佩戴次数达到 100 次及以上|Complete 100 or more valid listening sessions|累計有效配戴次數達到 100 次及以上|إكمال ١٠٠ جلسة استماع صالحة فأكثر
+深潜沉浸者|Deep Diver|深潛沉浸者|غواص الانغماس العميق
+单次连续佩戴突破 5 小时，或单日累计聆听突破 8 小时|Complete a 5+ hour single session or 8+ hours in a single day|單次連續配戴突破 5 小時，或單日累計聆聽突破 8 小時|جلسة متواصلة ٥ ساعات فأكثر أو ٨ ساعات في يوم واحد
+点击翻转奖章查看背面刻字|Tap medal to flip and inspect back engraving|點擊翻轉獎章查看背面刻字|اضغط لقلب الشارة ومعاينة النقش الخلفي
+点击左侧奖章可 3D 翻转查看背面金属刻字|Click the medal on the left to flip it in 3D and inspect the back engraving|點擊左側獎章可 3D 翻轉查看背面金屬刻字|انقر على الشارة يسارًا لقلبها ثلاثي الأبعاد ومعاينة النقش الخلفي
+已点亮珍藏|Award Earned|已點亮珍藏|شارة مكتسبة
+继续聆听解锁|Keep Listening|繼續聆聽解鎖|واصل الاستماع للفتح
 `.trim().split('\n');
 
 export const funMessages = new Map(

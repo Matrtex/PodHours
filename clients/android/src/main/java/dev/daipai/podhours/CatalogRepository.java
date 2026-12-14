@@ -89,7 +89,9 @@ final class CatalogRepository {
     }
 
     private final Context context;
-    private final List<Device> devices = new ArrayList<>();
+    private final List<Device> devices = new ArrayList<>(1850);
+    private Set<String> cachedFavorites;
+    private Map<String, CabinetEntry> cachedCabinet;
     // 受控内存 LruCache（上限 8 MB），缓存已解码的透明 WebP 实物图，翻阅设备详情瞬开无反复磁盘解码
     private final LruCache<String, Bitmap> photoCache = new LruCache<String, Bitmap>(
             (int) Math.min(8192L, Math.max(2048L, Runtime.getRuntime().maxMemory() / 16384L))) {
@@ -114,26 +116,34 @@ final class CatalogRepository {
         JSONObject catSpec = specsRoot != null ? specsRoot.optJSONObject("categories") : null;
         JSONObject brandFormPhotos = specsRoot != null ? specsRoot.optJSONObject("brandFormPhotos") : null;
 
-        Set<String> seen = new HashSet<>();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(am.open("headphone-models.txt"), StandardCharsets.UTF_8))) {
+        Set<String> seen = new HashSet<>(2048);
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(am.open("headphone-models.txt"), StandardCharsets.UTF_8), 16384)) {
             String line;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
                 if (line.isEmpty() || line.startsWith("#")) continue;
-                String[] parts = line.split("\\|");
-                if (parts.length != 3) continue;
-                String brand = parts[0].trim();
-                String cat = parts[1].trim();
-                if (!CATEGORIES.containsKey(cat)) continue;
-                for (String rawName : parts[2].split("/")) {
-                    String name = rawName.trim();
+                int sep1 = line.indexOf('|');
+                if (sep1 <= 0) continue;
+                int sep2 = line.indexOf('|', sep1 + 1);
+                if (sep2 <= sep1 + 1 || line.indexOf('|', sep2 + 1) >= 0) continue;
+                String brand = line.substring(0, sep1).trim();
+                String cat = line.substring(sep1 + 1, sep2).trim();
+                String catLabel = CATEGORIES.get(cat);
+                if (catLabel == null) continue;
+                int start = sep2 + 1;
+                int len = line.length();
+                while (start <= len) {
+                    int slash = line.indexOf('/', start);
+                    int end = slash < 0 ? len : slash;
+                    String name = line.substring(start, end).trim();
+                    start = slash < 0 ? len + 1 : slash + 1;
                     if (name.isEmpty() || !seen.add(brand + "|" + cat + "|" + name)) continue;
                     JSONObject spec = modelsSpec != null ? modelsSpec.optJSONObject(name) : null;
                     String release = spec != null ? spec.optString("release", "") : "";
                     String zh = spec != null ? spec.optString("zh", "") : "";
                     String photo = resolvePhoto(brand, cat, name, photosRoot, brandFormPhotos, catSpec);
-                    devices.add(new Device(brand, cat, CATEGORIES.get(cat), name,
-                            aliasMap.containsKey(name) ? aliasMap.get(name) : "", release, zh, photo));
+                    String alias = aliasMap.get(name);
+                    devices.add(new Device(brand, cat, catLabel, name, alias != null ? alias : "", release, zh, photo));
                 }
             }
         } catch (Exception ignored) { }
@@ -177,36 +187,42 @@ final class CatalogRepository {
         }
     }
 
-    Set<String> favorites() {
-        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        Set<String> raw = sp.getStringSet(KEY_FAVS, Collections.emptySet());
-        return new HashSet<>(raw);
+    synchronized Set<String> favorites() {
+        if (cachedFavorites == null) {
+            SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            cachedFavorites = new HashSet<>(sp.getStringSet(KEY_FAVS, Collections.emptySet()));
+        }
+        return new HashSet<>(cachedFavorites);
     }
 
-    boolean toggleFavorite(String name) {
-        Set<String> set = favorites();
-        boolean added = !set.remove(name);
-        if (added) set.add(name);
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_FAVS, set).apply();
+    synchronized boolean toggleFavorite(String name) {
+        if (cachedFavorites == null) favorites();
+        boolean added = !cachedFavorites.remove(name);
+        if (added) cachedFavorites.add(name);
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putStringSet(KEY_FAVS, new HashSet<>(cachedFavorites)).apply();
         return added;
     }
 
-    Map<String, CabinetEntry> cabinetAll() {
+    synchronized Map<String, CabinetEntry> cabinetAll() {
+        if (cachedCabinet != null) return cachedCabinet;
         Map<String, CabinetEntry> map = new HashMap<>();
         String raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_CABINET, "");
-        if (raw == null || raw.isEmpty()) return map;
-        try {
-            JSONObject obj = new JSONObject(raw);
-            java.util.Iterator<String> it = obj.keys();
-            while (it.hasNext()) {
-                String k = it.next();
-                JSONObject item = obj.optJSONObject(k);
-                if (item != null) {
-                    map.put(k, new CabinetEntry(item.optString("tag", ""), item.optString("note", "")));
+        if (raw != null && !raw.isEmpty()) {
+            try {
+                JSONObject obj = new JSONObject(raw);
+                java.util.Iterator<String> it = obj.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    JSONObject item = obj.optJSONObject(k);
+                    if (item != null) {
+                        map.put(k, new CabinetEntry(item.optString("tag", ""), item.optString("note", "")));
+                    }
                 }
-            }
-        } catch (Exception ignored) { }
-        return map;
+            } catch (Exception ignored) { }
+        }
+        cachedCabinet = map;
+        return cachedCabinet;
     }
 
     Set<String> cabinetNames() {
@@ -218,7 +234,7 @@ final class CatalogRepository {
         return e != null ? e : new CabinetEntry("", "");
     }
 
-    void saveCabinetEntry(String name, String tag, String note) {
+    synchronized void saveCabinetEntry(String name, String tag, String note) {
         Map<String, CabinetEntry> all = cabinetAll();
         String cleanTag = tag == null ? "" : tag.trim();
         String cleanNote = note == null ? "" : note.trim();

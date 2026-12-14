@@ -112,7 +112,7 @@ public final class LiteActivity extends Activity {
 
     private void buildShell() {
         rootOverlay = new FrameLayout(this);
-        rootOverlay.setBackgroundColor(theme.background);
+        rootOverlay.setBackground(NativeTheme.ambientBackdrop(theme));
 
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
@@ -357,6 +357,39 @@ public final class LiteActivity extends Activity {
             NativeTheme.saveTheme(this, theme.dark ? "light" : "dark");
             recreate();
         }), 8);
+        int curGlass = NativeTheme.savedGlassTransparency(this);
+        TextView glassTv = subTv("液态玻璃通透度：" + curGlass + "%");
+        glassTv.setPadding(0, dp(12), 0, dp(6));
+        hzCard.addView(glassTv);
+        LinearLayout glassRow = new LinearLayout(this);
+        glassRow.setOrientation(LinearLayout.HORIZONTAL);
+        int[] glassVals = { 15, 55, 88 };
+        String[] glassNames = { "凝实", "均衡", "通透" };
+        for (int i = 0; i < glassVals.length; i++) {
+            int val = glassVals[i];
+            Button b = pillBtn(glassNames[i], Math.abs(curGlass - val) <= 4, () -> {
+                NativeTheme.saveGlassTransparency(this, val);
+                recreate();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(36), 1f);
+            if (i > 0) lp.leftMargin = dp(6);
+            b.setLayoutParams(lp);
+            glassRow.addView(b);
+        }
+        hzCard.addView(glassRow);
+        SeekBar glassBar = new SeekBar(this);
+        glassBar.setMax(100);
+        glassBar.setProgress(curGlass);
+        glassBar.setPadding(0, dp(8), 0, dp(4));
+        glassBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean u) {
+                glassTv.setText("液态玻璃通透度：" + p + "%");
+                if (u) NativeTheme.saveGlassTransparency(LiteActivity.this, p);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { recreate(); }
+        });
+        hzCard.addView(glassBar);
         root.addView(hzCard);
 
         LinearLayout updCard = card();
@@ -397,12 +430,8 @@ public final class LiteActivity extends Activity {
                     AlertDialog.Builder dlg = new AlertDialog.Builder(this)
                             .setTitle("发现新版本 v" + res.latest.version)
                             .setMessage("当前 v" + installed + " → 最新 v" + res.latest.version + "\n\n" + res.latest.bullets)
-                            .setPositiveButton("前往下载", (d, w) -> {
-                                try {
-                                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
-                                            ReleaseHistoryClient.RELEASES_PAGE + "/tag/v" + res.latest.version)));
-                                } catch (ActivityNotFoundException ignored) { }
-                            });
+                            .setPositiveButton("前往下载", (d, w) ->
+                                    ReleaseHistoryClient.downloadOrOpenRelease(this, worker, res.latest, true));
                     if (!userInitiated) {
                         dlg.setNegativeButton("忽略此版本", (d, w) -> ReleaseHistoryClient.dismissVersion(this, res.latest.version));
                     } else {

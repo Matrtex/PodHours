@@ -35,21 +35,37 @@ jobs:
           cache: npm
           cache-dependency-path: clients/desktop/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npm run package:${{ matrix.target }}
+      - name: Package Windows 64-bit & 32-bit
+        if: matrix.target == 'win'
+        run: |
+          npm run package:win
+          npm run package:win32
+      - name: Package Linux
+        if: matrix.target == 'linux'
+        run: npm run package:linux
       - name: Verify package names
         id: packages
         shell: pwsh
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          $prefix = "PodHours-${version}-${{ matrix.platform }}-x86_64"
-          $kinds = if ('${{ matrix.platform }}' -eq 'windows') { @('portable', 'installer') } else { @('portable') }
-          foreach ($kind in $kinds) {
-            $stem = "$prefix-$kind"
-            $package = "dist/$stem.${{ matrix.extension }}"
+          if ('${{ matrix.platform }}' -eq 'windows') {
+            $pairs = @(
+              @{ key = 'portable'; stem = "PodHours-${version}-windows-x86_64-portable" },
+              @{ key = 'installer'; stem = "PodHours-${version}-windows-x86_64-installer" },
+              @{ key = 'portable_x86'; stem = "PodHours-${version}-windows-x86-portable" },
+              @{ key = 'installer_x86'; stem = "PodHours-${version}-windows-x86-installer" }
+            )
+          } else {
+            $pairs = @(
+              @{ key = 'portable'; stem = "PodHours-${version}-linux-x86_64-portable" }
+            )
+          }
+          foreach ($item in $pairs) {
+            $package = "dist/$($item.stem).${{ matrix.extension }}"
             if (!(Test-Path -LiteralPath $package -PathType Leaf)) {
               throw "Missing package $package"
             }
-            "$kind=$stem" >> $env:GITHUB_OUTPUT
+            "$($item.key)=$($item.stem)" >> $env:GITHUB_OUTPUT
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -61,4 +77,16 @@ jobs:
         with:
           name: ${{ steps.packages.outputs.installer }}
           path: clients/desktop/dist/${{ steps.packages.outputs.installer }}.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.target == 'win'
+        with:
+          name: ${{ steps.packages.outputs.portable_x86 }}
+          path: clients/desktop/dist/${{ steps.packages.outputs.portable_x86 }}.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.target == 'win'
+        with:
+          name: ${{ steps.packages.outputs.installer_x86 }}
+          path: clients/desktop/dist/${{ steps.packages.outputs.installer_x86 }}.exe
           if-no-files-found: error

@@ -276,8 +276,13 @@ private struct PlatformWorkspace: View {
             get: { updateOutcome != nil },
             set: { if !$0 { updateOutcome = nil } }
         )) {
-            if case .updateAvailable(_, _, _, let page, _) = updateOutcome {
-                Button(L10n.text("前往下载")) { openURL(page) }
+            if case .updateAvailable(let version, _, _, let page, _) = updateOutcome {
+                Button(L10n.text("前往下载")) {
+                    Task {
+                        let target = await releaseHistory.resolveDownloadURL(forVersion: version, fallbackPage: page)
+                        openURL(target)
+                    }
+                }
             }
             Button(L10n.text("关闭"), role: .cancel) { updateOutcome = nil }
         } message: {
@@ -309,6 +314,7 @@ private struct PlatformWorkspace: View {
 private struct PlatformAppearanceControl: View {
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
     @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
+    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
@@ -354,6 +360,29 @@ private struct PlatformAppearanceControl: View {
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.text("主题"))
             .accessibilityValue(effectiveTheme.title)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(L10n.text("液态玻璃通透度")).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Text("\(Int((cardTransparency * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $cardTransparency, in: 0...1, step: 0.05)
+                HStack(spacing: 6) {
+                    ForEach([("凝实", 0.15), ("均衡", 0.35), ("通透", 0.85)], id: \.0) { label, value in
+                        Button(L10n.text(label)) {
+                            cardTransparency = value
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .tint(abs(cardTransparency - value) < 0.03 ? Color.accentColor : nil)
+                    }
+                }
+            }
 
             Divider()
 

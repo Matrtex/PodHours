@@ -161,7 +161,8 @@ final class MainActivityDialogs {
                 title = seed.title;
             }
             String bullets = !item.bullets.isEmpty() ? item.bullets : (seed != null ? seed.bullets : "");
-            merged.add(new ReleaseHistoryClient.Entry(item.version, item.stage, title, bullets));
+            merged.add(new ReleaseHistoryClient.Entry(
+                    item.version, item.stage, title, bullets, item.releaseUrl, item.mainApkUrl, item.liteApkUrl));
         }
         for (ReleaseHistoryClient.Entry seed : bundled) {
             if (seen.add(seed.version)) merged.add(seed);
@@ -252,7 +253,8 @@ final class MainActivityDialogs {
                     AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                             .setTitle("发现新版本 v" + result.latest.version)
                             .setMessage(msg.toString())
-                            .setPositiveButton("前往下载", (d, w) -> openExternalUri(ReleaseHistoryClient.RELEASES_PAGE + "/tag/v" + result.latest.version))
+                            .setPositiveButton("前往下载", (d, w) -> ReleaseHistoryClient.downloadOrOpenRelease(
+                                    activity, releaseExecutor, result.latest, false))
                             .setNeutralButton("更新日志", (d, w) -> showChangelog(theme, scheme));
                     if (!userInitiated) {
                         builder.setNegativeButton("忽略此版本", (d, w) -> ReleaseHistoryClient.dismissVersion(activity, result.latest.version));

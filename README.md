@@ -62,22 +62,22 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-compare-light.png"><img src="docs/images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-ai-light.png"><img src="docs/images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
-  <p><sub>上：总览曲线与热力日历 · 24 小时节律与音量分布 ｜ 下：双耳机对决台 PK · 本机 NPU/GPU/CPU 端侧 AI 解读</sub></p>
+  <p><sub>上：总览曲线与热力日历 · 24 小时节律与音量分布 ｜ 下：双耳机对决台 PK · 本机 NPU/GPU/CPU 与多协议云端 AI 对话分析</sub></p>
 </div>
 
 ## 把聆听时长变成生活刻度、全彩勋章与分享海报
 
-将累计分钟数换算成黑胶专辑、跨洋航线与现场音乐会，解锁 12 枚全彩聆听成就勋章，支持热力日历单日明细下钻、多比例聆听人格分享海报以及自愿公开的周 / 月 / 年时长排行榜。
+将累计分钟数换算成黑胶专辑、跨洋航线与现场音乐会，解锁 24 枚 Apple Watch 质感全彩聆听成就勋章，支持热力日历单日明细下钻、多比例聆听人格分享海报以及自愿公开的周 / 月 / 年时长排行榜。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-fun-light.png"><img src="docs/images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-fun-light.png"><img src="docs/images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/poster-share-light.png"><img src="docs/images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/leaderboard-light.png"><img src="docs/images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-sessions-light.png"><img src="docs/images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>上：聆听时光机与 12 枚成就勋章墙 · 多比例聆听人格分享海报 ｜ 下：周 / 月 / 年公开榜单 · 热力日历单日佩戴下钻</sub></p>
+  <p><sub>上：聆听时光机与 24 枚 Watch 质感成就勋章墙 · 多比例聆听人格分享海报 ｜ 下：周 / 月 / 年公开榜单 · 热力日历单日佩戴下钻</sub></p>
 </div>
 
 ## 十三套液态玻璃外观，与全球十五大节日自动皮肤
@@ -137,19 +137,19 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/feature-changelog-light.png"><img src="docs/images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/feature-feedback-light.png"><img src="docs/images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
-  <p><sub>上：按 5 个标签页勾选保护的应用锁 · 异形屏/大 R 角微调与安全框预览 ｜ 下：在线更新日志与自动检查更新 · 脱敏环境 GitHub 意见反馈</sub></p>
+  <p><sub>上：按 5 个标签页勾选保护的应用锁 · 液态玻璃通透度调节与异形屏安全框预览 ｜ 下：在线更新日志与自动检查更新 · 脱敏环境 GitHub 意见反馈</sub></p>
 </div>
 
 ## iPhone 原生客户端（PodsStats · iOS 26 液态玻璃）
 
-原生 SwiftUI 客户端完整同步全部 10 大趣味玩法与检查更新能力：覆盖 LED 点阵时钟、全球节日主题、星尘粒子设备舞台、聆听时光机、12 枚全彩成就勋章、双耳机 PK、年度报告、1,777 设备库、今天戴哪副抽签、听音实验室 4 大件、120 Hz ProMotion 帧率控制与在线更新日志。
+原生 SwiftUI 客户端完整同步全部 10 大趣味玩法与检查更新能力：覆盖 LED 点阵时钟、全球节日主题、星尘粒子设备舞台、聆听时光机、24 枚 Apple Watch 质感全彩成就勋章、双耳机 PK、年度报告、1,777 设备库、今天戴哪副抽签、听音实验室 4 大件、液态玻璃通透度调节、120 Hz ProMotion 帧率控制与在线更新日志。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-today-festival-light.png"><img src="docs/images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-fun-light.png"><img src="docs/images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-badges-light.png"><img src="docs/images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-badges-light.png"><img src="docs/images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-pk-light.png"><img src="docs/images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-lab-hearing-light.png"><img src="docs/images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-lab-who-light.png"><img src="docs/images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>上：节日主题 · 聆听时光机 · 12 枚成就勋章 · 双耳机 PK ｜ 中：年度报告 · 1,777 设备目录 · 今天戴哪副 · 在线更新日志 ｜ 下：冬日音景混音 · 360° 空间声场 · 高频听力极限 · WHO 安全预算</sub></p>
+  <p><sub>上：节日主题 · 聆听时光机 · 24 枚成就勋章 · 双耳机 PK ｜ 中：年度报告 · 1,777 设备目录 · 今天戴哪副 · 在线更新日志 ｜ 下：冬日音景混音 · 360° 空间声场 · 高频听力极限 · WHO 安全预算</sub></p>
 </div>
 
 ---
@@ -186,8 +186,8 @@
 | **visionOS** | 源码编译 | 原生空间窗口体验 |
 | **Windows** | `-installer.exe` / `-portable.exe` | Electron 桌面端，支持导出包解析、系统公开音频检测及浏览器实验室全功能 |
 | **Linux** | `-linux-x86_64-portable.AppImage` | Electron 免安装便携镜像，即点即用 |
-| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | 支持全厂商健康导出包（ZIP/XML/JSON/CSV）、本机耳机聆听持久化记录与 Android 14+ Health Connect 摘要；手表由配对手机推送报告摘要 |
-| **HarmonyOS NEXT（鸿蒙）** | [harmonyos/](harmonyos/README.md) 源码构建 `.hap` | 原生 Stage 模型 ArkTS 工程，基于 `@kit.ArkWeb`、`@kit.AudioKit` 本机耳机记录与 `@kit.HealthServiceKit` 健康服务桥接 |
+| **Android / Wear OS** | `android` / `android-lite` / `wearos` `-universal-release.apk` & `.aab` | 支持全厂商健康导出包（ZIP/XML/JSON/CSV）、本机耳机聆听持久化记录与 Android 14+ Health Connect 摘要；手表由配对手机推送报告摘要；同步提供 Google Play `.aab` |
+| **HarmonyOS NEXT（鸿蒙）** | [clients/harmonyos/](clients/harmonyos/README.md) 源码构建 `.hap` | 原生 Stage 模型 ArkTS 工程，基于 `@kit.ArkWeb`、`@kit.AudioKit` 本机耳机记录与 `@kit.HealthServiceKit` 健康服务桥接 |
 
 <details>
   <summary>查看 Apple 原生端（PodsStats）独有能力与各端功能对照</summary>

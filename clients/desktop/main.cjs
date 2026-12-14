@@ -165,6 +165,34 @@ async function workspaceResponse(request) {
   }
 }
 
+function isTrustedGitHubUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === 'github.com' || host.endsWith('.githubusercontent.com');
+  } catch {
+    return false;
+  }
+}
+
+async function probeGitHubDirectDownload(assetUrl) {
+  if (!isTrustedGitHubUrl(assetUrl)) return false;
+  try {
+    const res = await net.fetch(assetUrl, {
+      method: 'GET',
+      headers: { Range: 'bytes=0-0', 'User-Agent': 'PodHours-Desktop/3.3.0' },
+      credentials: 'omit',
+      redirect: 'follow',
+      signal: AbortSignal.timeout(4500),
+    });
+    void res.body?.cancel?.().catch(() => {});
+    return res.ok && isTrustedGitHubUrl(res.url || assetUrl);
+  } catch {
+    return false;
+  }
+}
+
 function openExternal(url) {
   if (new URL(url).protocol === 'https:') void shell.openExternal(url).catch(console.error);
 }
@@ -323,9 +351,90 @@ app
       selectedModelPath = '';
       return { cleared: true };
     });
+    // 桌面端自定义云端 AI 终结点代理：保持渲染进程 CSP 铁壁的同时绕过跨域限制，仅放行 https 与本地/局域网 http
+    ipcMain.handle('podhours-ai:cloud-request', async (_event, payload) => {
+      try {
+        const rawUrl = String(payload?.url || '').trim();
+        const parsed = new URL(rawUrl);
+        const host = parsed.hostname.toLowerCase();
+        const allowedHttp =
+          parsed.protocol === 'http:' &&
+          (host === 'localhost' ||
+            host === '127.0.0.1' ||
+            host === '::1' ||
+            host.startsWith('192.168.') ||
+            host.startsWith('10.') ||
+            host.endsWith('.local'));
+        if (parsed.protocol !== 'https:' && !allowedHttp) {
+          return { ok: false, error: '仅允许连接 HTTPS 终结点或本机/局域网 HTTP 网关。' };
+        }
+        const rawBody = String(payload?.body || '');
+        if (rawBody.length > 262144) {
+          return { ok: false, error: '请求体过大，已拒绝发送。' };
+        }
+        const safeHeaders = { 'Content-Type': 'application/json' };
+        const allowedHeaderKeys = new Set([
+          'authorization',
+          'x-api-key',
+          'api-key',
+          'anthropic-version',
+          'x-goog-api-key',
+          'content-type',
+        ]);
+        for (const [k, v] of Object.entries(payload?.headers || {})) {
+          if (allowedHeaderKeys.has(k.toLowerCase()) && typeof v === 'string') {
+            safeHeaders[k] = v.slice(0, 1024);
+          }
+        }
+        const upstream = await net.fetch(parsed.toString(), {
+          method: 'POST',
+          headers: safeHeaders,
+          body: rawBody,
+          credentials: 'omit',
+          signal: AbortSignal.timeout(60000),
+        });
+        const text = await upstream.text();
+        if (text.length > 2 * 1024 * 1024) {
+          return { ok: false, error: '云端响应超出体积上限。' };
+        }
+        if (!upstream.ok) {
+          return { ok: false, error: `HTTP ${upstream.status}: ${text.slice(0, 160)}` };
+        }
+        return { ok: true, json: JSON.parse(text) };
+      } catch (err) {
+        return { ok: false, error: String(err?.message || '云端终结点连接失败') };
+      }
+    });
     ipcMain.handle('podhours-display:probe', (event) => {
       const win = BrowserWindow.fromWebContents(event.sender);
       return computeDesktopDisplayInsets(win);
+    });
+    // 桌面端智能更新下载：先探测能否直连 GitHub 下载安装包，可达则直连落盘，否则跳转 Release 页面。
+    ipcMain.handle('podhours-update:download', async (event, payload) => {
+      const fallbackRelease = 'https://github.com/Matrtex/PodHours-PodsStats/releases';
+      const rawRelease = String(payload?.releaseUrl || '').trim();
+      const releaseUrl = isTrustedGitHubUrl(rawRelease) ? rawRelease : fallbackRelease;
+      const assetUrl = String(payload?.assetUrl || '').trim();
+      const win = BrowserWindow.fromWebContents(event.sender) || BrowserWindow.getAllWindows()[0];
+
+      if (assetUrl && win && !win.isDestroyed() && (await probeGitHubDirectDownload(assetUrl))) {
+        const downloadsDir = app.getPath('downloads');
+        const fallbackName = path.basename(new URL(assetUrl).pathname) || 'PodHours-update';
+        session.defaultSession.once('will-download', (_e, item) => {
+          const safeName = path.basename(item.getFilename() || fallbackName);
+          const savePath = path.join(downloadsDir, safeName);
+          item.setSavePath(savePath);
+          item.once('done', (_doneEvent, state) => {
+            if (state === 'completed') shell.showItemInFolder(savePath);
+            else openExternal(releaseUrl);
+          });
+        });
+        win.webContents.downloadURL(assetUrl);
+        return { ok: true, mode: 'direct', fileName: fallbackName };
+      }
+
+      openExternal(releaseUrl);
+      return { ok: true, mode: 'release', url: releaseUrl };
     });
 
     openWorkspace();

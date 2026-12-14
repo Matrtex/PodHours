@@ -130,6 +130,7 @@ targets:
         path: apple/PodsStats/Resources
         includes: ["*.lproj/Localizable.strings"]
       - path: apple/Shared/Insights/ListeningSnapshot.swift
+      - path: apple/Shared/Insights/ListeningWidgetExtras.swift
       - path: apple/Shared/Insights/ListeningWidgetPresentation.swift
       - path: apple/Shared/Insights/ListeningActivityAttributes.swift
       - *christmasTreeAsset
@@ -176,6 +177,7 @@ targets:
       - path: apple/Shared/Insights/ListeningActivityAttributes.swift
       - path: apple/Shared/Insights/ListeningMilestones.swift
       - path: apple/Shared/Insights/ListeningSnapshot.swift
+      - path: apple/Shared/Insights/ListeningWidgetExtras.swift
       - path: apple/Shared/Insights/ListeningWidgetPresentation.swift
       - path: apple/Shared/Insights/WatchSummarySync.swift
       - path: apple/Shared/Security/AppLock.swift
@@ -199,9 +201,11 @@ targets:
         ITSAppUsesNonExemptEncryption: NO
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
+        NSHealthShareUsageDescription: "在 Apple Watch 本机只读读取耳机音频暴露记录，与配对 iPhone 聆听摘要互补展示。"
     entitlements:
       path: apple/PodsStatsWatch/PodsStatsWatch.entitlements
       properties:
+        com.apple.developer.healthkit: true
         com.apple.security.application-groups: [group.com.erdong97.podsstats]
     settings:
       base:
@@ -218,6 +222,7 @@ targets:
       - path: apple/PodsStats/App/L10n.swift
       - *localizedUI
       - path: apple/Shared/Insights/ListeningSnapshot.swift
+      - path: apple/Shared/Insights/ListeningWidgetExtras.swift
       - path: apple/Shared/Insights/ListeningWidgetPresentation.swift
       - *christmasTreeAsset
       - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
@@ -263,6 +268,8 @@ targets:
       - path: apple/Shared/System/DisplayInsetsSettings.swift
       - path: apple/Shared/System/WinterGlassEffects.swift
       - path: apple/Shared/System/FestivalSnowOrnaments.swift
+      - path: apple/Shared/Insights/CloudAIClient.swift
+      - path: apple/Shared/Insights/ListeningChatSection.swift
       - path: apple/Shared/Insights/ListeningAnalysisView.swift
       - path: apple/Shared/Insights/ListeningAnalysisOfflineModel.swift
       - path: apple/OfflineModel/PodsStatsOfflineModel.cpp
@@ -277,6 +284,7 @@ targets:
       - path: apple/Shared/Catalog/HeadphoneDirectory.swift
       - path: apple/Shared/Catalog/HeadphoneDirectoryView.swift
       - path: apple/Shared/Catalog/HeadphoneCatalogFunViews.swift
+      - path: apple/Shared/Insights/BadgeMedalArtwork.swift
       - path: apple/Shared/Insights/ListeningFunInsightsView.swift
       - path: server/web/data/headphone-models.txt
         buildPhase: resources
@@ -341,6 +349,8 @@ targets:
       - path: apple/Shared/System/DisplayInsetsSettings.swift
       - path: apple/Shared/System/WinterGlassEffects.swift
       - path: apple/Shared/System/FestivalSnowOrnaments.swift
+      - path: apple/Shared/Insights/CloudAIClient.swift
+      - path: apple/Shared/Insights/ListeningChatSection.swift
       - path: apple/Shared/Insights/ListeningAnalysisView.swift
       - path: apple/Shared/Insights/ListeningAnalysisOfflineModel.swift
       - path: apple/OfflineModel/PodsStatsOfflineModel.cpp
@@ -355,6 +365,7 @@ targets:
       - path: apple/Shared/Catalog/HeadphoneDirectory.swift
       - path: apple/Shared/Catalog/HeadphoneDirectoryView.swift
       - path: apple/Shared/Catalog/HeadphoneCatalogFunViews.swift
+      - path: apple/Shared/Insights/BadgeMedalArtwork.swift
       - path: apple/Shared/Insights/ListeningFunInsightsView.swift
       - path: server/web/data/headphone-models.txt
         buildPhase: resources

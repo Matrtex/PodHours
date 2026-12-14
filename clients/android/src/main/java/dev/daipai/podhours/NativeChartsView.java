@@ -23,6 +23,13 @@ final class NativeChartsView {
         private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path wavePath = new Path();
+        private final RectF barRect = new RectF();
+        private float[] barTops;
+        private float[] barCenters;
+        private float cachedBarW;
+        private float cachedBottomY;
+        private float cachedLabelY;
 
         TrendView(Context context, NativeTheme theme, List<ListeningModels.DayPoint> points) {
             super(context);
@@ -42,37 +49,53 @@ final class NativeChartsView {
         }
 
         @Override
-        protected void onDraw(Canvas canvas) {
-            if (points == null || points.isEmpty()) return;
-            int w = getWidth();
-            int h = getHeight();
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            if (points == null || points.isEmpty() || w <= 0 || h <= 0) return;
             int bottomPad = NativeTheme.dp(getContext(), 22);
             int topPad = NativeTheme.dp(getContext(), 10);
             int chartH = Math.max(10, h - bottomPad - topPad);
+            cachedBottomY = h - bottomPad;
+            cachedLabelY = h - NativeTheme.dp(getContext(), 4);
 
             int max = 1;
-            for (ListeningModels.DayPoint p : points) if (p.minutes > max) max = p.minutes;
-
+            for (int i = 0; i < points.size(); i++) {
+                int m = points.get(i).minutes;
+                if (m > max) max = m;
+            }
             float step = (float) w / points.size();
-            float barW = Math.max(4f, step * 0.48f);
-            barPaint.setShader(new LinearGradient(0, topPad, 0, h - bottomPad,
+            cachedBarW = Math.max(4f, step * 0.48f);
+            barPaint.setShader(new LinearGradient(0, topPad, 0, cachedBottomY,
                     theme.accent, (theme.accent & 0x00FFFFFF) | 0x33000000, Shader.TileMode.CLAMP));
 
-            Path wave = new Path();
-            for (int i = 0; i < points.size(); i++) {
-                ListeningModels.DayPoint pt = points.get(i);
-                float cx = step * i + step / 2f;
-                float ratio = (float) pt.minutes / max;
-                float topY = topPad + chartH * (1f - ratio);
-                RectF rect = new RectF(cx - barW / 2f, topY, cx + barW / 2f, h - bottomPad);
-                canvas.drawRoundRect(rect, barW / 2f, barW / 2f, barPaint);
-                if (i == 0) wave.moveTo(cx, topY);
-                else wave.lineTo(cx, topY);
-                if (i % 3 == 0 || i == points.size() - 1) {
-                    canvas.drawText(pt.label, cx, h - NativeTheme.dp(getContext(), 4), textPaint);
+            int count = points.size();
+            barTops = new float[count];
+            barCenters = new float[count];
+            wavePath.reset();
+            for (int i = 0; i < count; i++) {
+                float cx = step * i + step * 0.5f;
+                float topY = topPad + chartH * (1f - (float) points.get(i).minutes / max);
+                barCenters[i] = cx;
+                barTops[i] = topY;
+                if (i == 0) wavePath.moveTo(cx, topY);
+                else wavePath.lineTo(cx, topY);
+            }
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (points == null || points.isEmpty() || barTops == null) return;
+            float halfW = cachedBarW * 0.5f;
+            int count = points.size();
+            for (int i = 0; i < count; i++) {
+                float cx = barCenters[i];
+                barRect.set(cx - halfW, barTops[i], cx + halfW, cachedBottomY);
+                canvas.drawRoundRect(barRect, halfW, halfW, barPaint);
+                if (i % 3 == 0 || i == count - 1) {
+                    canvas.drawText(points.get(i).label, cx, cachedLabelY, textPaint);
                 }
             }
-            canvas.drawPath(wave, linePaint);
+            canvas.drawPath(wavePath, linePaint);
         }
     }
 
@@ -84,6 +107,9 @@ final class NativeChartsView {
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path polyPath = new Path();
+        private float cachedCx, cachedCy, cachedRadius, cachedOff, dp4, dp6;
+        private static final String[] MARKS = { "00:00", "06:00", "12:00", "18:00" };
 
         HourRadarView(Context context, NativeTheme theme, float[] hours) {
             super(context);
@@ -100,6 +126,8 @@ final class NativeChartsView {
             labelPaint.setColor(theme.muted);
             labelPaint.setTextSize(NativeTheme.dp(context, 11));
             labelPaint.setTextAlign(Paint.Align.CENTER);
+            dp4 = NativeTheme.dp(context, 4);
+            dp6 = NativeTheme.dp(context, 6);
         }
 
         @Override
@@ -108,34 +136,39 @@ final class NativeChartsView {
         }
 
         @Override
-        protected void onDraw(Canvas canvas) {
-            if (hours == null || hours.length < 24) return;
-            float cx = getWidth() / 2f;
-            float cy = getHeight() / 2f;
-            float radius = Math.min(cx, cy) - NativeTheme.dp(getContext(), 22);
-            for (int r = 1; r <= 3; r++) canvas.drawCircle(cx, cy, radius * r / 3f, ringPaint);
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            if (hours == null || hours.length < 24 || w <= 0 || h <= 0) return;
+            cachedCx = w * 0.5f;
+            cachedCy = h * 0.5f;
+            cachedRadius = Math.min(cachedCx, cachedCy) - NativeTheme.dp(getContext(), 22);
+            cachedOff = cachedRadius + NativeTheme.dp(getContext(), 14);
 
             float max = 1f;
             for (float v : hours) if (v > max) max = v;
-            Path poly = new Path();
-            for (int h = 0; h < 24; h++) {
-                double angle = Math.toRadians(h * 15.0 - 90.0);
-                float dist = radius * (0.18f + 0.82f * (hours[h] / max));
-                float x = cx + (float) (Math.cos(angle) * dist);
-                float y = cy + (float) (Math.sin(angle) * dist);
-                if (h == 0) poly.moveTo(x, y);
-                else poly.lineTo(x, y);
+            polyPath.reset();
+            for (int hr = 0; hr < 24; hr++) {
+                double angle = Math.toRadians(hr * 15.0 - 90.0);
+                float dist = cachedRadius * (0.18f + 0.82f * (hours[hr] / max));
+                float x = cachedCx + (float) (Math.cos(angle) * dist);
+                float y = cachedCy + (float) (Math.sin(angle) * dist);
+                if (hr == 0) polyPath.moveTo(x, y);
+                else polyPath.lineTo(x, y);
             }
-            poly.close();
-            canvas.drawPath(poly, fillPaint);
-            canvas.drawPath(poly, strokePaint);
+            polyPath.close();
+        }
 
-            String[] marks = { "00:00", "06:00", "12:00", "18:00" };
-            float off = radius + NativeTheme.dp(getContext(), 14);
-            canvas.drawText(marks[0], cx, cy - off + NativeTheme.dp(getContext(), 4), labelPaint);
-            canvas.drawText(marks[1], cx + off + NativeTheme.dp(getContext(), 6), cy + NativeTheme.dp(getContext(), 4), labelPaint);
-            canvas.drawText(marks[2], cx, cy + off + NativeTheme.dp(getContext(), 6), labelPaint);
-            canvas.drawText(marks[3], cx - off - NativeTheme.dp(getContext(), 6), cy + NativeTheme.dp(getContext(), 4), labelPaint);
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (hours == null || hours.length < 24 || cachedRadius <= 0f) return;
+            for (int r = 1; r <= 3; r++) canvas.drawCircle(cachedCx, cachedCy, cachedRadius * r / 3f, ringPaint);
+            canvas.drawPath(polyPath, fillPaint);
+            canvas.drawPath(polyPath, strokePaint);
+
+            canvas.drawText(MARKS[0], cachedCx, cachedCy - cachedOff + dp4, labelPaint);
+            canvas.drawText(MARKS[1], cachedCx + cachedOff + dp6, cachedCy + dp4, labelPaint);
+            canvas.drawText(MARKS[2], cachedCx, cachedCy + cachedOff + dp6, labelPaint);
+            canvas.drawText(MARKS[3], cachedCx - cachedOff - dp6, cachedCy + dp4, labelPaint);
         }
     }
 

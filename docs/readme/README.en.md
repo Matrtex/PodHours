@@ -70,14 +70,14 @@ Supports Apple Health plus Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor,
 Convert total hours into vinyl albums, transoceanic flights, and live concerts, unlock 12 color achievement badges, drill down into daily calendar sessions, export multi-ratio persona posters, or opt into weekly/monthly/yearly leaderboards.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>Top: Listening Time Machine & 12 badges · Multi-ratio persona share poster | Bottom: Opt-in public leaderboard · Calendar single-day session drill-down</sub></p>
+  <p><sub>Top: Listening Time Machine & 24 badges · Multi-ratio persona share poster | Bottom: Opt-in public leaderboard · Calendar single-day session drill-down</sub></p>
 </div>
 
 ## Thirteen Liquid Glass themes & 15 global auto-triggered holiday skins
@@ -142,14 +142,14 @@ Crafted down to every detail: lock only the tabs you choose; adapt to notches, p
 
 ## Native iPhone App (PodsStats · iOS 26 Liquid Glass)
 
-The native SwiftUI app brings full feature parity across all 10 interactive experiences and update checks: LED dot-matrix clock, global festival themes, particle-halo device stage, Time Machine, 12 badges, Headphone PK, Annual Review, 1,777-model directory, Roulette, all 4 Listening Lab tools, 120 Hz ProMotion controls, and online release notes.
+The native SwiftUI app brings full feature parity across all 10 interactive experiences and update checks: LED dot-matrix clock, global festival themes, particle-halo device stage, Time Machine, 24 badges, Headphone PK, Annual Review, 1,777-model directory, Roulette, all 4 Listening Lab tools, 120 Hz ProMotion controls, and online release notes.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@ The native SwiftUI app brings full feature parity across all 10 interactive expe
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>Top: Festival theme · Time Machine · 12 Badges · Headphone PK | Middle: Annual Review · 1,777 Directory · Daily Roulette · Live Changelog | Bottom: Winter Soundscape · 360° Spatial Radar · Hearing Limit · WHO Budget</sub></p>
+  <p><sub>Top: Festival theme · Time Machine · 24 Badges · Headphone PK | Middle: Annual Review · 1,777 Directory · Daily Roulette · Live Changelog | Bottom: Winter Soundscape · 360° Spatial Radar · Hearing Limit · WHO Budget</sub></p>
 </div>
 
 ---
@@ -186,8 +186,8 @@ The native SwiftUI app brings full feature parity across all 10 interactive expe
 | **visionOS** | Build from source | Native spatial SwiftUI window experience |
 | **Windows** | `-installer.exe` / `-portable.exe` | Electron desktop app with local export parsing, OS audio output detection & full listening lab |
 | **Linux** | `-linux-x86_64-portable.AppImage` | Portable Electron AppImage ready to launch |
-| **Android / Wear OS** | `android` / `wearos` `-universal-release.apk` | Multi-vendor export parser (ZIP/XML/JSON/CSV), persisted local headphone tracking & Android 14+ Health Connect summaries; watch receives synced reports |
-| **HarmonyOS NEXT** | Build `.hap` from [harmonyos/](../../harmonyos/README.md) | Native Stage-model ArkTS client using `@kit.ArkWeb`, `@kit.AudioKit` local headphone tracking & `@kit.HealthServiceKit` bridge |
+| **Android / Wear OS** | `android` / `android-lite` / `wearos` `-universal-release.apk` & `.aab` | Multi-vendor export parser (ZIP/XML/JSON/CSV), persisted local headphone tracking & Android 14+ Health Connect summaries; watch receives synced reports; ships both APK and Google Play `.aab` |
+| **HarmonyOS NEXT** | Build `.hap` from [clients/harmonyos/](../../clients/harmonyos/README.md) | Native Stage-model ArkTS client using `@kit.ArkWeb`, `@kit.AudioKit` local headphone tracking & `@kit.HealthServiceKit` bridge |
 
 <details>
   <summary>Native Apple client (PodsStats) highlights & cross-platform guide</summary>

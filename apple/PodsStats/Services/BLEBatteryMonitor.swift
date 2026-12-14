@@ -14,6 +14,8 @@ final class AudioRouteBatteryMonitor: NSObject, ObservableObject {
     @Published private(set) var activeDeviceName: String?
     @Published private(set) var activePortSummary: String = ""
     @Published private(set) var isBluetoothAudio = false
+    /// 当前外接耳机接入时刻，用于「正在佩戴」卡片实时计时。
+    @Published private(set) var activeSessionStartedAt: Date?
     /// 若与当前输出路由匹配的蓝牙设备支持标准 GATT 0x180F Battery Service，存储真实电量百分比 (0...100)；未匹配或私有协议设备保持为 nil。
     @Published private(set) var standardBatteryPercent: Int?
 
@@ -63,6 +65,12 @@ final class AudioRouteBatteryMonitor: NSObject, ObservableObject {
         activeDeviceName = nextName
         isBluetoothAudio = nextBluetooth
         activePortSummary = nextSummary
+
+        if nextName == nil {
+            activeSessionStartedAt = nil
+        } else if previousName != nextName || activeSessionStartedAt == nil {
+            activeSessionStartedAt = Date()
+        }
 
         // 切换输出设备或退出蓝牙音频时立即清空旧读数并断开先前的 GATT 连接，杜绝残留上一副设备的电量。
         if previousName != nextName || previousBluetooth != nextBluetooth || !nextBluetooth {
@@ -194,6 +202,9 @@ extension AudioRouteBatteryMonitor: CBCentralManagerDelegate, CBPeripheralDelega
                 return
             }
             self.standardBatteryPercent = percent
+            if let deviceName = self.activeDeviceName {
+                DevicePortfolioStore.shared.recordBattery(deviceName: deviceName, percent: percent)
+            }
             DiagnosticsLogger.shared.record(.info, category: "AudioBLE", "读取标准 BLE 耳机电量：\(percent)%")
             self.central?.cancelPeripheralConnection(peripheral)
         }

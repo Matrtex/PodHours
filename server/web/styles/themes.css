@@ -17,8 +17,42 @@
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-highlight: rgba(255, 255, 255, 0.22);
   --glass-shadow: 0 12px 30px rgba(0, 6, 18, 0.24), 0 2px 4px rgba(0, 6, 18, 0.13);
+  --glass-rim-top: rgba(255, 255, 255, 0.32);
+  --glass-rim-bottom: rgba(255, 255, 255, 0.08);
+  --glass-outer-ring: rgba(255, 255, 255, 0.08);
+  --glass-refract-shadow:
+    inset 0 1px 0 0 var(--glass-rim-top), inset 0 -1px 0 0 var(--glass-rim-bottom), 0 0 0 0.5px var(--glass-outer-ring),
+    var(--glass-shadow);
+  --spring-snappy: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --spring-lens: cubic-bezier(0.32, 1.16, 0.42, 1);
+  --spring-dialog: linear(
+    0,
+    0.094,
+    0.303,
+    0.54,
+    0.752,
+    0.914,
+    1.02,
+    1.076,
+    1.094,
+    1.089,
+    1.071,
+    1.049,
+    1.028,
+    1.012,
+    1.001,
+    0.996,
+    0.995,
+    0.996,
+    0.998,
+    0.999,
+    1
+  );
   --panel: #161b22;
   --panel-raised: rgba(255, 255, 255, 0.09);
+  --surface: var(--panel);
+  --surface-subtle: var(--glass-bg-subtle);
+  --border: var(--line);
   --line: rgba(255, 255, 255, 0.15);
   --line-soft: rgba(255, 255, 255, 0.085);
   --text: #f7f8fb;
@@ -27,7 +61,9 @@
   --accent: #7ce8d3;
   --accent-hover: #a7f4e5;
   --accent-soft: rgba(124, 232, 211, 0.16);
+  --accent-ink: var(--accent);
   --ink: #07201c;
+  --on-accent: var(--ink);
   --alert: #ff9c8a;
   --calendar-border: rgba(255, 255, 255, 0.08);
   --calendar-0: rgba(255, 255, 255, 0.045);
@@ -35,6 +71,8 @@
   --calendar-2: rgba(124, 232, 211, 0.45);
   --calendar-3: rgba(124, 232, 211, 0.72);
   --radius: 16px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
   --radius-panel: 24px;
   --radius-pill: 9999px;
   --control-size: 40px;
@@ -69,6 +107,51 @@
   --safe-corner: var(--manual-corner-pad, 0px);
 }
 
+/* 切换主题/深浅模式当帧冻结局部过渡，防止文字与背景切换步调不一致导致短暂残影 */
+:root[data-theme-switching="true"] *,
+:root[data-theme-switching="true"] *::before,
+:root[data-theme-switching="true"] *::after {
+  transition-duration: 0ms !important;
+}
+
+/* 浅色系统零 JS 兜底：避免极端情况下脚本尚未就绪时首帧短暂闪黑 */
+@media (prefers-color-scheme: light) {
+  :root:not([data-scheme]) {
+    color-scheme: light;
+    --background: #f4f8fb;
+    --ambient-1: rgba(47, 208, 183, 0.19);
+    --ambient-2: rgba(92, 122, 247, 0.14);
+    --ambient-3: rgba(168, 214, 250, 0.21);
+    --glass-bg: rgba(255, 255, 255, 0.68);
+    --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+    --menu-glass-bg: rgba(252, 254, 255, 0.97);
+    --glass-bg-subtle: rgba(15, 32, 34, 0.045);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 12px 34px rgba(24, 44, 56, 0.08), 0 1px 4px rgba(24, 44, 56, 0.05);
+    --glass-rim-top: rgba(255, 255, 255, 0.98);
+    --glass-rim-bottom: rgba(16, 36, 46, 0.05);
+    --glass-outer-ring: rgba(16, 36, 46, 0.075);
+    --panel: #ffffff;
+    --panel-raised: rgba(12, 40, 38, 0.065);
+    --line: rgba(18, 42, 44, 0.14);
+    --line-soft: rgba(18, 42, 44, 0.08);
+    --text: #101f22;
+    --muted: rgba(16, 31, 34, 0.66);
+    --faint: rgba(16, 31, 34, 0.46);
+    --accent: #087a69;
+    --accent-hover: #066154;
+    --accent-soft: rgba(8, 122, 105, 0.12);
+    --ink: #ffffff;
+    --alert: #b82b24;
+    --calendar-border: rgba(14, 46, 44, 0.09);
+    --calendar-0: rgba(14, 46, 44, 0.05);
+    --calendar-1: rgba(8, 122, 105, 0.22);
+    --calendar-2: rgba(8, 122, 105, 0.44);
+    --calendar-3: rgba(8, 122, 105, 0.72);
+  }
+}
+
 /* 浅色系玻璃主题基座（由 data-scheme="light" 统一触发，再叠加各配色变量） */
 :root[data-scheme="light"] {
   color-scheme: light;
@@ -83,6 +166,9 @@
   --glass-border: rgba(255, 255, 255, 0.85);
   --glass-highlight: rgba(255, 255, 255, 0.95);
   --glass-shadow: 0 12px 34px rgba(24, 44, 56, 0.08), 0 1px 4px rgba(24, 44, 56, 0.05);
+  --glass-rim-top: rgba(255, 255, 255, 0.98);
+  --glass-rim-bottom: rgba(16, 36, 46, 0.05);
+  --glass-outer-ring: rgba(16, 36, 46, 0.075);
   --panel: #ffffff;
   --panel-raised: rgba(12, 40, 38, 0.065);
   --line: rgba(18, 42, 44, 0.14);

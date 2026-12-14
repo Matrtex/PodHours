@@ -406,6 +406,116 @@ macOS 全屏安全区|macOS Full-Screen Insets|macOS 全螢幕安全區|هوام
 系统权限与数据控制权|Permissions & Your Data Control|系統權限與資料控制權|الأذونات والتحكم في بياناتك
 蓝牙/音频输出检测仅在前台识别设备与电量；应用锁 PIN 加盐哈希仅存于本机存储；您可随时点击「清除本次导入」或清空站点存储彻底删除全部本机数据。各项听力测验与 WHO 参考仅作日常护耳提示，不构成医疗诊断。|Bluetooth/audio output detection runs only in foreground; salted App Lock PIN hashes stay in local storage; click "Clear import" or clear site storage anytime to erase all local data. Listening checks and WHO budgets are for everyday ear-care reference only and not medical advice.|藍牙/音訊輸出偵測僅於前景辨識裝置與電量；應用程式鎖 PIN 加鹽雜湊僅存於本機儲存；隨時可點選「清除本次匯入」或清空網站資料徹底刪除。聽力測驗與 WHO 參考僅作護耳提醒，不構成醫療診斷。|فحص البلوتوث ومخرجات الصوت يعمل في الواجهة فقط، ورمز القفل يُحفظ محليًا. يمكنك مسح جميع البيانات المحلية في أي وقت. اختبارات السمع وميزانية WHO للإرشاد فقط وليست نصيحة طبية.
 查看完整隐私声明|Read Full Privacy Policy|查看完整隱私聲明|قراءة سياسة الخصوصية الكاملة
+AI 智能与对话式分析|AI Insights & Conversational Analysis|AI 智慧與對話式分析|التحليل الذكي والمحادثة بالذكاء الاصطناعي
+自定义终结点：未启用|Custom endpoint: Off|自訂端點：未啟用|نقطة النهاية المخصّصة: متوقفة
+云端已就绪 · {model}|Cloud ready · {model}|雲端已就緒 · {model}|السحابة جاهزة · {model}
+本机自动择优（NPU → GPU → CPU）|On-device auto (NPU → GPU → CPU)|本機自動擇優（NPU → GPU → CPU）|تلقائي محلي (NPU → GPU → CPU)
+云端自定义 AI 终结点|Custom Cloud AI Endpoint|雲端自訂 AI 端點|نقطة نهاية ذكاء اصطناعي مخصّصة
+本机 NPU 优先|On-device NPU first|本機 NPU 優先|أولوية NPU المحلي
+本机 GPU 优先|On-device GPU first|本機 GPU 優先|أولوية GPU المحلي
+本机 CPU 省电|On-device CPU saver|本機 CPU 省電|وضع توفير CPU المحلي
+自定义云端 AI|Custom Cloud AI|自訂雲端 AI|ذكاء سحابي مخصّص
+生成 AI 解读|Generate AI Insights|產生 AI 解讀|توليد تحليل الذكاء الاصطناعي
+默认仅在本机调用 NPU / GPU / CPU 离线推理。主动启用自定义云端 AI 终结点后，仅发送当前报告脱敏统计摘要至你指定的接口，绝不上传原始健康记录。|Runs offline on your local NPU / GPU / CPU by default. When you enable a custom cloud AI endpoint, only anonymized summary metrics are sent to your chosen endpoint—never raw health records.|預設僅在本機呼叫 NPU / GPU / CPU 離線推論。主動啟用自訂雲端 AI 端點後，僅傳送目前報告脫敏統計摘要至指定介面，絕不上傳原始健康紀錄。|يعمل محليًا عبر NPU / GPU / CPU افتراضيًا. عند تفعيل نقطة نهاية مخصّصة، تُرسل الملخصات المجهولة فقط دون أي سجلات صحية خام.
+启用自定义云端 AI 终结点|Enable Custom Cloud AI Endpoint|啟用自訂雲端 AI 端點|تفعيل نقطة النهاية السحابية المخصّصة
+API Key 仅保存在当前浏览器本机存储，可随时清除|API key is stored only in local browser storage and can be cleared anytime|API Key 僅儲存在目前瀏覽器本機儲存，可隨時清除|يُحفظ مفتاح API محليًا في المتصفح ويمكن مسحه في أي وقت
+快捷预设常见终结点（也可点选「完全自定义」手动填写）|Quick endpoint presets (or click "Custom" to enter manually)|快捷預設常見端點（亦可點選「完全自訂」手動填寫）|إعدادات مسبقة سريعة (أو اختر «مخصّص بالكامل»)
+完全自定义|Custom|完全自訂|مخصّص بالكامل
+AI 接口协议|AI API Protocol|AI 介面協定|بروتوكول واجهة AI
+模型名称 / 部署名|Model / Deployment Name|模型名稱 / 部署名|اسم النموذج / النشر
+自定义终结点 URL（支持 Base URL 或完整接口路径）|Custom Endpoint URL (Base URL or full path)|自訂端點 URL（支援 Base URL 或完整路徑）|عنوان نقطة النهاية المخصّصة (Base URL أو المسار الكامل)
+API Key（本地 Ollama / 无鉴权网关可留空）|API Key (optional for local Ollama or open gateways)|API Key（本機 Ollama / 無驗證閘道可留空）|مفتاح API (اختياري لبوابات Ollama المحلية)
+保存终结点配置|Save Endpoint|儲存端點設定|حفظ الإعدادات
+测试连接|Test Connection|測試連線|اختبار الاتصال
+清除配置与密钥|Clear Config & Key|清除設定與金鑰|مسح الإعدادات والمفتاح
+对话式聆听分析|Conversational Listening Analysis|對話式聆聽分析|تحليل استماع تفاعلي بالمحادثة
+云端 AI（需先配置终结点）|Cloud AI (configure endpoint first)|雲端 AI（需先設定端點）|ذكاء سحابي (أعدّ نقطة النهاية أولًا)
+云端 AI（{model}）|Cloud AI ({model})|雲端 AI（{model}）|ذكاء سحابي ({model})
+本机离线问答|On-Device Offline Q&A|本機離線問答|أسئلة وأجوبة محلية دون إنترنت
+清空对话|Clear Chat|清空對話|مسح المحادثة
+停止|Stop|停止|إيقاف
+发送|Send|傳送|إرسال
+复制|Copy|複製|نسخ
+已复制|Copied|已複製|تم النسخ
+围绕这份聆听报告继续提问，例如：我的听力安全吗？给我一份护耳计划…|Ask anything about this listening report, e.g. Is my hearing safe? Give me an ear-care plan…|圍繞這份聆聽報告繼續提問，例如：我的聽力安全嗎？給我一份護耳計畫…|اسأل أي شيء حول تقرير الاستماع، مثل: هل سمعي آمن؟
+我的听力负荷安全吗？|Is my hearing load safe?|我的聽力負荷安全嗎？|هل حمل السمع لديّ آمن؟
+如何改善夜间听歌习惯？|How can I improve late-night listening?|如何改善夜間聽歌習慣？|كيف أحسّن عادات الاستماع الليلي؟
+主力耳机佩戴是否过久？|Am I wearing my main headphones too long?|主力耳機佩戴是否過久？|هل أرتدي سماعاتي الرئيسية لفترة طويلة؟
+给我一份护耳行动建议|Give me an actionable ear-care plan|給我一份護耳行動建議|أعطني خطة عملية للعناية بالسمع
+正在连接自定义云端 AI 终结点分析…|Connecting to custom cloud AI endpoint…|正在連線自訂雲端 AI 端點分析…|جارٍ الاتصال بنقطة النهاية السحابية…
+推理后端：{engine} · 耗时 {ms} ms · 自定义云端终结点（仅发送汇总统计）|Engine: {engine} · {ms} ms · Custom cloud endpoint (summary metrics only)|推論後端：{engine} · 耗時 {ms} ms · 自訂雲端端點（僅傳送彙總統計）|المحرك: {engine} · {ms} مللي ثانية · نقطة نهاية مخصّصة (ملخصات فقط)
+云端 AI · {model} · {ms} ms|Cloud AI · {model} · {ms} ms|雲端 AI · {model} · {ms} ms|ذكاء سحابي · {model} · {ms} مللي ثانية
+已填入 {name} 预设，请补充 API Key 后保存或测试连接。|Loaded {name} preset. Enter your API key, then save or test.|已填入 {name} 預設，請補充 API Key 後儲存或測試連線。|تم تطبيق إعداد {name}. أدخل مفتاح API ثم احفظ أو اختبر.
+已切换为自定义模式：请自选协议并输入任意自定义终结点地址与模型名称。|Switched to custom mode: choose any protocol and enter your endpoint URL and model.|已切換為自訂模式：請自選協定並輸入任意自訂端點位址與模型名稱。|تم التبديل للوضع المخصّص: اختر البروتوكول وأدخل العنوان والنموذج.
+已保存自定义终结点，现在可使用云端智能分析与对话式分析。|Custom endpoint saved. Cloud insights and chat are now ready.|已儲存自訂端點，現在可使用雲端智慧分析與對話式分析。|تم حفظ نقطة النهاية المخصّصة وجاهزة الآن للتحليل والمحادثة.
+配置已保存（需勾选启用并填写有效 URL 与模型名后生效）。|Saved (enable and provide a valid URL & model to activate).|設定已儲存（需勾選啟用並填寫有效 URL 與模型名後生效）。|تم الحفظ (فعّل الخيار وأدخل عنوانًا ونموذجًا صالحين).
+正在测试自定义终结点连接…|Testing custom endpoint connection…|正在測試自訂端點連線…|جارٍ اختبار الاتصال بنقطة النهاية…
+连接成功 · {model} · 耗时 {ms} ms|Connected · {model} · {ms} ms|連線成功 · {model} · 耗時 {ms} ms|تم الاتصال · {model} · {ms} مللي ثانية
+连接测试失败|Connection test failed|連線測試失敗|فشل اختبار الاتصال
+已清除自定义终结点与 API Key。|Cleared custom endpoint and API key.|已清除自訂端點與 API Key。|تم مسح نقطة النهاية ومفتاح API.
+正在思考…|Thinking…|正在思考…|جارٍ التفكير…
+已停止生成|Generation stopped|已停止產生|تم إيقاف التوليد
+对话请求失败，请检查云端终结点配置。|Chat request failed. Check your endpoint configuration.|對話請求失敗，請檢查雲端端點設定。|فشل طلب المحادثة. تحقّق من إعدادات نقطة النهاية.
+请输入有效的 HTTPS 终结点地址（或本机 http://127.0.0.1 地址）。|Enter a valid HTTPS endpoint URL (or local http://127.0.0.1).|請輸入有效的 HTTPS 端點位址（或本機 http://127.0.0.1 位址）。|أدخل عنوان HTTPS صالحًا (أو http://127.0.0.1 محلي).
+请先填写云端 AI 模型名称。|Please enter a cloud AI model name first.|請先填寫雲端 AI 模型名稱。|يرجى إدخال اسم النموذج أولًا.
+云端 AI 请求失败，请检查终结点与网络。|Cloud AI request failed. Check your endpoint and network.|雲端 AI 請求失敗，請檢查端點與網路。|فشل طلب الذكاء السحابي. تحقّق من الاتصال ونقطة النهاية.
+云端 AI 返回了空内容，请检查模型名称与接口协议。|Cloud AI returned an empty response. Check your model and protocol.|雲端 AI 回傳了空內容，請檢查模型名稱與介面協定。|أعاد الذكاء السحابي ردًا فارغًا. تحقّق من النموذج والبروتوكول.
+无法连接自定义终结点（请检查地址、网络或目标服务是否允许浏览器 CORS 跨域）。|Unable to reach custom endpoint (check URL, network, or browser CORS policy).|無法連線自訂端點（請檢查位址、網路或目標服務是否允許瀏覽器 CORS 跨域）。|تعذّر الوصول لنقطة النهاية (تحقّق من العنوان أو الشبكة أو سياسة CORS).
+终结点返回了非 JSON 响应，请检查 URL 是否正确。|Endpoint returned non-JSON data. Please check the URL.|端點回傳了非 JSON 回應，請檢查 URL 是否正確。|أعادت نقطة النهاية استجابة غير صالحة (ليست JSON).
+通义千问|Qwen (DashScope)|通義千問|Qwen (DashScope)
+智谱 GLM|Zhipu GLM|智譜 GLM|Zhipu GLM
+硅基流动|SiliconFlow|矽基流動|SiliconFlow
+火山方舟 · 豆包|Volcengine Ark (Doubao)|火山方舟 · 豆包|Volcengine Doubao
+腾讯混元|Tencent Hunyuan|騰訊混元|Tencent Hunyuan
+Ollama (原生)|Ollama (Native)|Ollama (原生)|Ollama (أصلي)
+LM Studio (本机)|LM Studio (Local)|LM Studio (本機)|LM Studio (محلي)
+液态玻璃通透度|Liquid Glass Opacity|液態玻璃通透度|شفافية الزجاج السائل
+液态玻璃通透预设|Liquid glass opacity presets|液態玻璃通透預設|إعدادات مسبقة لشفافية الزجاج السائل
+凝实|Frosted|凝實|كثيف
+均衡|Balanced|均衡|متوازن
+通透|Crystal|通透|شفاف
+通透程度|Opacity level|通透程度|مستوى الشفافية
+向左凝实护眼 · 向右晶莹通透|Left: solid & eye-friendly · Right: crystal clear|向左凝實護眼 · 向右晶瑩通透|يسار: أكثر صلابة · يمين: أكثر شفافية
+下载安装包|Download Installer|下載安裝檔|تنزيل حزمة التثبيت
+下载新版本|Download Update|下載新版本|تنزيل التحديث
+正在探测 GitHub 直连…|Checking direct GitHub download…|正在偵測 GitHub 直連…|جارٍ فحص التنزيل المباشر من GitHub…
+已开始直连 GitHub 下载安装包|Started direct GitHub installer download|已開始直連 GitHub 下載安裝檔|بدأ التنزيل المباشر لحزمة التثبيت من GitHub
+未能直连 GitHub 下载，已跳转 Release 页面|Direct GitHub download unavailable, opened Release page|未能直連 GitHub 下載，已跳轉 Release 頁面|تعذّر التنزيل المباشر، تم فتح صفحة الإصدارات
+发现新版本 v{latest}（当前 v{current}），可点击上方「下载新版本」自动直连下载或前往 Release。|New version v{latest} available (current v{current}). Click "Download Update" above for direct download or Release page.|發現新版本 v{latest}（目前 v{current}），可點擊上方「下載新版本」自動直連下載或前往 Release。|يتوفر إصدار جديد v{latest} (الحالي v{current}). انقر على «تنزيل التحديث» أعلاه للتنزيل المباشر أو فتح صفحة الإصدارات.
+下载|Downloads|下載|التنزيلات
+下载中心|Download Center|下載中心|مركز التنزيلات
+PodHours / PodsStats 下载中心|PodHours / PodsStats Download Center|PodHours / PodsStats 下載中心|مركز تنزيلات PodHours / PodsStats
+全端原生开源免费（仅限非商用），原始健康数据绝不离开本机。优先探测 GitHub 直连下载，不可达时自动跳转 Release 页面。|Free & open-source native apps across platforms (non-commercial only). Health data never leaves your device. Probes direct GitHub downloads first with automatic Release fallback.|全端原生開源免費（僅限非商用），原始健康資料絕不離開本機。優先偵測 GitHub 直連下載，無法直連時自動跳轉 Release 頁面。|تطبيقات أصلية ومجانية ومفتوحة المصدر عبر المنصات (للاستخدام غير التجاري فقط). لا تغادر بياناتك الصحية جهازك مطلقًا.
+更多更新日志 ›|More Changelog ›|更多更新日誌 ›|المزيد من سجل التحديثات ›
+全部 Releases|All Releases|全部 Releases|كافة الإصدارات
+下载 Android 版（原生 64 位 & 32 位）|Download Android (Native 64-bit & 32-bit)|下載 Android 版（原生 64 位元 & 32 位元）|تنزيل Android (دعم أصلي 64 و32 بت)
+下载 64 位安装包 (arm64-v8a)|Download 64-bit APK (arm64-v8a)|下載 64 位元安裝檔 (arm64-v8a)|تنزيل حزمة 64 بت (arm64-v8a)
+下载 32 位安装包 (armeabi-v7a)|Download 32-bit APK (armeabi-v7a)|下載 32 位元安裝檔 (armeabi-v7a)|تنزيل حزمة 32 بت (armeabi-v7a)
+下载 64 位安装包|Download 64-bit APK|下載 64 位元安裝檔|تنزيل حزمة 64 بت
+下载 32 位安装包|Download 32-bit APK|下載 32 位元安裝檔|تنزيل حزمة 32 بت
+下载通用全架构版|Download Universal APK|下載通用全架構版|تنزيل النسخة الشاملة
+下载通用全架构版 (32 / 64 位)|Download Universal APK (32 / 64-bit)|下載通用全架構版 (32 / 64 位元)|تنزيل النسخة الشاملة (32 / 64 بت)
+下载 Lite 轻应用版|Download Lite App APK|下載 Lite 輕應用版|تنزيل نسخة Lite الخفيفة
+GitHub 开源仓库|GitHub Source Repository|GitHub 開源倉庫|مستودع GitHub المصدري
+GitHub Releases 发行版|GitHub Releases|GitHub Releases 發行版|إصدارات GitHub Releases
+GitHub Wiki 使用手册|GitHub Wiki Guide|GitHub Wiki 使用手冊|دليل GitHub Wiki
+问题反馈与讨论|Issues & Feedback|問題回饋與討論|المشكلات والملاحظات
+前往 GitHub ↗|Open on GitHub ↗|前往 GitHub ↗|افتح على GitHub ↗
+扫描二维码下载|Scan QR to Download|掃描 QR Code 下載|امسح الرمز للتنزيل
+当前设备|Current Device|目前裝置|الجهاز الحالي
+已自动匹配当前设备|Matched Your Device|已自動配對目前裝置|تمت مطابقة جهازك الحالي
+下载当前平台客户端|Download App for Your Device|下載對應平台用戶端|تنزيل التطبيق لجهازك
+全部平台与 GitHub ›|All Platforms & GitHub ›|全部平台與 GitHub ›|كافة المنصات و GitHub ›
+查看全平台客户端|View All Clients|檢視全平台用戶端|عرض كافة الإصدارات
+Windows 64 位|Windows 64-bit|Windows 64 位元|Windows 64 بت
+Windows 32 位|Windows 32-bit|Windows 32 位元|Windows 32 بت
+Android 64 位|Android 64-bit|Android 64 位元|Android 64 بت
+Android 32 位|Android 32-bit|Android 32 位元|Android 32 بت
+PodHours Windows 桌面版（支持 64 位 & 32 位）|PodHours Desktop for Windows (64-bit & 32-bit)|PodHours Windows 桌面版（支援 64 位元 & 32 位元）|PodHours لنظام Windows (64 و32 بت)
+下载 64 位安装包 (x64 .exe)|Download 64-bit Installer (.exe)|下載 64 位元安裝檔 (x64 .exe)|تنزيل مثبّت 64 بت (.exe)
+下载 64 位便携版 (x64 .exe)|Download 64-bit Portable (.exe)|下載 64 位元免安裝版 (x64 .exe)|تنزيل النسخة المحمولة 64 بت (.exe)
+下载 32 位安装包 (x86 .exe)|Download 32-bit Installer (.exe)|下載 32 位元安裝檔 (x86 .exe)|تنزيل مثبّت 32 بت (.exe)
+下载 32 位便携版 (x86 .exe)|Download 32-bit Portable (.exe)|下載 32 位元免安裝版 (x86 .exe)|تنزيل النسخة المحمولة 32 بت (.exe)
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];

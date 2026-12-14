@@ -46,6 +46,18 @@ private struct ServerReleaseEnvelope: Decodable {
 }
 
 struct AppRelease: Decodable, Identifiable {
+    struct Asset: Decodable, Hashable {
+        let name: String
+        let browserDownloadURL: URL
+        let size: Int?
+
+        enum CodingKeys: String, CodingKey {
+            case name
+            case browserDownloadURL = "browser_download_url"
+            case size
+        }
+    }
+
     let tag: String
     let name: String?
     let notes: String?
@@ -53,10 +65,42 @@ struct AppRelease: Decodable, Identifiable {
     let htmlURL: URL?
     let draft: Bool
     let prerelease: Bool
+    let assets: [Asset]?
 
     var id: String { tag }
     var version: String { tag.hasPrefix("v") || tag.hasPrefix("V") ? String(tag.dropFirst()) : tag }
     var page: URL { htmlURL ?? ReleaseHistoryDefaults.releasesPage.appendingPathComponent("tag").appendingPathComponent(tag) }
+
+    /// 按当前运行平台与芯片架构挑选最匹配的 GitHub 安装包资产链接，供直连下载探测使用。
+    var preferredAssetURL: URL? {
+        #if os(macOS)
+            #if arch(arm64)
+                let suffixes = ["-macos-arm64-installer.dmg", "-macos-x86_64-installer.dmg", ".dmg"]
+                let fallbackFile = "PodHours-\(version)-macos-arm64-installer.dmg"
+            #else
+                let suffixes = ["-macos-x86_64-installer.dmg", ".dmg"]
+                let fallbackFile = "PodHours-\(version)-macos-x86_64-installer.dmg"
+            #endif
+        #elseif os(iOS)
+            let suffixes = ["-ios-arm64-adhoc.ipa", ".ipa"]
+            let fallbackFile = "PodHours-\(version)-ios-arm64-adhoc.ipa"
+        #else
+            let suffixes: [String] = []
+            let fallbackFile = ""
+        #endif
+        guard !suffixes.isEmpty else { return nil }
+        let items = (assets ?? []).filter { AppReleaseHistory.isTrustedGitHubHost($0.browserDownloadURL.host) }
+        for suffix in suffixes {
+            if let hit = items.first(where: { $0.name.lowercased().hasSuffix(suffix) }) {
+                return hit.browserDownloadURL
+            }
+        }
+        guard !fallbackFile.isEmpty else { return nil }
+        return ReleaseHistoryDefaults.releasesPage
+            .appendingPathComponent("download")
+            .appendingPathComponent(tag)
+            .appendingPathComponent(fallbackFile)
+    }
 
     enum CodingKeys: String, CodingKey {
         case tag = "tag_name"
@@ -64,7 +108,7 @@ struct AppRelease: Decodable, Identifiable {
         case notes = "body"
         case published = "published_at"
         case htmlURL = "html_url"
-        case draft, prerelease
+        case draft, prerelease, assets
     }
 }
 
@@ -79,6 +123,7 @@ struct ChangelogItem: Identifiable {
     let isCurrent: Bool
     let isBundledFallback: Bool
     let page: URL
+    let assetURL: URL?
 }
 
 @MainActor
@@ -104,6 +149,46 @@ final class AppReleaseHistory: ObservableObject {
     func refreshIfAutoEnabled() async {
         guard ReleaseHistoryDefaults.isAutoCheckUpdatesEnabled else { return }
         await refresh(force: false)
+    }
+
+    /// 先限时探测能否直连 GitHub 下载对应安装包，不可达时自动回退 Release 页面。
+    func resolveDownloadURL(for release: AppRelease) async -> URL {
+        await resolveDownloadURL(assetURL: release.preferredAssetURL, fallbackPage: release.page)
+    }
+
+    func resolveDownloadURL(forVersion version: String, fallbackPage: URL) async -> URL {
+        if let matched = releases.first(where: { $0.version == version }) {
+            return await resolveDownloadURL(for: matched)
+        }
+        return fallbackPage
+    }
+
+    func resolveDownloadURL(assetURL: URL?, fallbackPage: URL) async -> URL {
+        guard let assetURL, Self.isTrustedGitHubHost(assetURL.host) else {
+            return fallbackPage
+        }
+        return await Self.probeDirectAssetReachable(assetURL) ? assetURL : fallbackPage
+    }
+
+    nonisolated static func isTrustedGitHubHost(_ host: String?) -> Bool {
+        guard let host = host?.lowercased(), !host.isEmpty else { return false }
+        return host == "github.com" || host.hasSuffix(".github.com") || host.hasSuffix(".githubusercontent.com")
+    }
+
+    private nonisolated static func probeDirectAssetReachable(_ url: URL) async -> Bool {
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.timeoutInterval = 4.5
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+            let (_, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return false }
+            guard (200...299).contains(http.statusCode) else { return false }
+            return isTrustedGitHubHost(http.url?.host ?? url.host)
+        } catch {
+            return false
+        }
     }
 
     /// 用户主动触发检查更新：强制联网校验并给出清晰结果摘要。
@@ -236,7 +321,8 @@ final class AppReleaseHistory: ObservableObject {
                 published: online.published,
                 isCurrent: online.version == installed,
                 isBundledFallback: false,
-                page: online.page
+                page: online.page,
+                assetURL: online.preferredAssetURL
             ))
         }
 
@@ -251,7 +337,8 @@ final class AppReleaseHistory: ObservableObject {
                 published: nil,
                 isCurrent: seed.version == installed,
                 isBundledFallback: true,
-                page: ReleaseHistoryDefaults.releasesPage.appendingPathComponent("tag/v\(seed.version)")
+                page: ReleaseHistoryDefaults.releasesPage.appendingPathComponent("tag/v\(seed.version)"),
+                assetURL: nil
             ))
         }
 

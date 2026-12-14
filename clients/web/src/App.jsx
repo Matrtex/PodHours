@@ -6,6 +6,7 @@ import ReportView from './components/ReportView';
 import CatalogView from './components/CatalogView';
 import ToolsView from './components/ToolsView';
 import LeaderboardView from './components/LeaderboardView';
+import DownloadsView from './components/DownloadsView';
 import CatalogDialogs from './components/CatalogDialogs';
 import ReportUtilityDialogs from './components/ReportUtilityDialogs';
 import SiteFooter, { APP_VERSION } from './components/SiteFooter';
@@ -31,6 +32,7 @@ export default function App({ assetBase = '/assets' }) {
         <CatalogView />
         <ToolsView />
         <LeaderboardView />
+        <DownloadsView assetBase={assetBase} />
       </main>
       <CatalogDialogs />
       <ReportUtilityDialogs />

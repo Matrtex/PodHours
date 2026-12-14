@@ -173,8 +173,9 @@ struct StarHaloRing: View {
     @ObservedObject private var diagnostics = DiagnosticsLogger.shared
 
     var body: some View {
-        let paused = !animated || reduceMotion || minimalEffects || scenePhase != .active || diagnostics.shouldPauseDecorativeMotion
-        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: paused)) { context in
+        // 24 小时雷达时钟为静态分布图，无需开启周期定时器；仅粒子星环开启动画。
+        let paused = hourly != nil || !animated || reduceMotion || minimalEffects || scenePhase != .active || diagnostics.shouldPauseDecorativeMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 10.0, paused: paused)) { context in
             let phase = paused ? 0.0 : context.date.timeIntervalSinceReferenceDate
             Canvas { graphics, canvasSize in
                 let minDim = min(canvasSize.width, canvasSize.height)
@@ -185,6 +186,9 @@ struct StarHaloRing: View {
                     let radarBaseR = minDim * 0.31
                     let tierStep = minDim * 0.068
                     let peak = max(1.0, hourly.values.max() ?? 1.0)
+                    var dimDots = Path()
+                    var tintDots = Path()
+                    var highlightDots = Path()
                     for hour in 0..<24 {
                         let frac = hourly[hour, default: 0] / peak
                         let angle = (Double(hour) / 24.0) * Double.pi * 2.0 - Double.pi / 2.0
@@ -196,19 +200,31 @@ struct StarHaloRing: View {
                             let lit = frac >= (Double(tier) / Double(dots))
                             let dotSize: CGFloat = lit ? (3.2 + CGFloat(frac) * 2.0) : 2.1
                             let rect = CGRect(x: px - dotSize / 2, y: py - dotSize / 2, width: dotSize, height: dotSize)
-                            let color = lit ? (tier == 2 ? highlight : tint).opacity(0.38 + 0.62 * frac) : Color.secondary.opacity(0.22)
-                            graphics.fill(Path(ellipseIn: rect), with: .color(color))
+                            if !lit {
+                                dimDots.addEllipse(in: rect)
+                            } else if tier == 2 {
+                                highlightDots.addEllipse(in: rect)
+                            } else {
+                                tintDots.addEllipse(in: rect)
+                            }
                         }
                     }
+                    graphics.fill(dimDots, with: .color(Color.secondary.opacity(0.22)))
+                    graphics.fill(tintDots, with: .color(tint.opacity(0.72)))
+                    graphics.fill(highlightDots, with: .color(highlight.opacity(0.85)))
                 } else {
-                    // 三层星辰粒子星环（按画布尺寸比例排布，小尺寸不越界且无离屏裁切）
+                    // 三层星辰粒子星环（合并成 4 个颜色批次提交，显著减少 Draw Call 开销）
                     let ringBaseR = minDim * 0.30
                     let wobbleAmp = minDim * 0.011
                     let rings: [(count: Int, rOffset: CGFloat, speed: Double, dotScale: CGFloat)] = [
-                        (30, 0, 0.24, 0.019),
-                        (24, minDim * 0.072, -0.16, 0.015),
-                        (16, minDim * 0.142, 0.11, 0.011),
+                        (26, 0, 0.24, 0.019),
+                        (20, minDim * 0.072, -0.16, 0.015),
+                        (14, minDim * 0.142, 0.11, 0.011),
                     ]
+                    var tintSoft = Path()
+                    var tintBright = Path()
+                    var highlightSoft = Path()
+                    var highlightBright = Path()
                     for (rIdx, ring) in rings.enumerated() {
                         let dSize = max(1.8, minDim * ring.dotScale)
                         for idx in 0..<ring.count {
@@ -216,12 +232,22 @@ struct StarHaloRing: View {
                             let radius = ringBaseR + ring.rOffset + CGFloat(sin(phase * 1.6 + Double(idx))) * wobbleAmp
                             let px = center.x + CGFloat(cos(angle)) * radius
                             let py = center.y + CGFloat(sin(angle)) * radius
-                            let twinkle = 0.42 + 0.58 * sin(phase * 2.4 + Double(idx) * 1.3 + Double(rIdx))
+                            let twinkle = sin(phase * 2.4 + Double(idx) * 1.3 + Double(rIdx))
                             let rect = CGRect(x: px - dSize / 2, y: py - dSize / 2, width: dSize, height: dSize)
-                            let color = (idx % 3 == 0 ? highlight : tint).opacity(0.26 + 0.74 * twinkle)
-                            graphics.fill(Path(ellipseIn: rect), with: .color(color))
+                            let isHighlight = idx % 3 == 0
+                            if isHighlight {
+                                if twinkle >= 0 { highlightBright.addEllipse(in: rect) }
+                                else { highlightSoft.addEllipse(in: rect) }
+                            } else {
+                                if twinkle >= 0 { tintBright.addEllipse(in: rect) }
+                                else { tintSoft.addEllipse(in: rect) }
+                            }
                         }
                     }
+                    graphics.fill(tintSoft, with: .color(tint.opacity(0.36)))
+                    graphics.fill(tintBright, with: .color(tint.opacity(0.86)))
+                    graphics.fill(highlightSoft, with: .color(highlight.opacity(0.40)))
+                    graphics.fill(highlightBright, with: .color(highlight.opacity(0.92)))
                 }
             }
         }

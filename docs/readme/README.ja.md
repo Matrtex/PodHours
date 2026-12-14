@@ -70,14 +70,14 @@ Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエ
 累計時間をアナログ盤や国際線フライトに換算し、12 種類のフルカラー実績バッジを解除。日別履歴ドリルダウン、複数比率のペルソナ共有ポスター、任意参加の週・月・年ランキングを備えています。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>上：リスニングタイムマシン＆12 バッジ・複数比率シェアポスター ｜ 下：公開ランキング・カレンダー日別明細</sub></p>
+  <p><sub>上：リスニングタイムマシン＆24 バッジ・複数比率シェアポスター ｜ 下：公開ランキング・カレンダー日別明細</sub></p>
 </div>
 
 ## 13 種の Liquid Glass テーマと世界 15 大イベント自動スキン
@@ -142,14 +142,14 @@ Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエ
 
 ## iPhone ネイティブアプリ（PodsStats · iOS 26 Liquid Glass）
 
-SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェックを完全搭載。LED ドット時計、祝祭テーマ、星環ステージ、タイムマシン、12 バッジ、イヤホン PK、年次レポート、図鑑＆抽選、サウンドラボ 4 種、120 Hz 制御をネイティブ体験で。
+SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェックを完全搭載。LED ドット時計、祝祭テーマ、星環ステージ、タイムマシン、24 バッジ、イヤホン PK、年次レポート、図鑑＆抽選、サウンドラボ 4 種、120 Hz 制御をネイティブ体験で。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@ SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェッ
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>上：祝祭テーマ・タイムマシン・12 バッジ・イヤホン PK ｜ 中：年次レポート・1,777 図鑑・今日の一本・更新履歴 ｜ 下：冬音景ミキサー・360° 空間・聴力限界・WHO 予算</sub></p>
+  <p><sub>上：祝祭テーマ・タイムマシン・24 バッジ・イヤホン PK ｜ 中：年次レポート・1,777 図鑑・今日の一本・更新履歴 ｜ 下：冬音景ミキサー・360° 空間・聴力限界・WHO 予算</sub></p>
 </div>
 
 ---

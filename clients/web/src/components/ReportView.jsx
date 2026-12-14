@@ -223,18 +223,31 @@ export default function ReportView() {
             >
               <div className="local-ai-head">
                 <div className="local-ai-title-wrap">
-                  <h3 id="local-ai-title">本机 AI 聆听解读</h3>
+                  <h3 id="local-ai-title">AI 智能与对话式分析</h3>
                   <span id="local-ai-hw-badge" className="vendor-guide-badge">
                     正在探测本机算力…
                   </span>
+                  <span id="cloud-ai-endpoint-badge" className="cloud-ai-endpoint-badge" data-ready="false">
+                    自定义终结点：未启用
+                  </span>
                 </div>
                 <div className="local-ai-controls">
-                  <select id="local-ai-pref" aria-label="AI 加速设备偏好" defaultValue="auto">
-                    <option value="auto">自动择优（NPU → GPU → CPU）</option>
-                    <option value="npu">NPU 优先</option>
-                    <option value="gpu">GPU 优先</option>
-                    <option value="cpu">CPU 省电</option>
+                  <select id="local-ai-pref" aria-label="AI 加速与推理引擎偏好" defaultValue="auto">
+                    <option value="auto">本机自动择优（NPU → GPU → CPU）</option>
+                    <option value="cloud">云端自定义 AI 终结点</option>
+                    <option value="npu">本机 NPU 优先</option>
+                    <option value="gpu">本机 GPU 优先</option>
+                    <option value="cpu">本机 CPU 省电</option>
                   </select>
+                  <button
+                    id="cloud-ai-config-toggle"
+                    type="button"
+                    className="button button-secondary button-small"
+                    aria-expanded="false"
+                    aria-controls="cloud-ai-config-box"
+                  >
+                    自定义云端 AI
+                  </button>
                   <button
                     id="local-ai-pick-model"
                     type="button"
@@ -244,7 +257,7 @@ export default function ReportView() {
                     导入本地模型
                   </button>
                   <button id="local-ai-generate" type="button" className="button button-primary button-small">
-                    生成本机 AI 解读
+                    生成 AI 解读
                   </button>
                   <button id="local-ai-copy" type="button" className="button button-quiet button-small" hidden>
                     复制解读
@@ -252,13 +265,102 @@ export default function ReportView() {
                 </div>
               </div>
               <p className="muted local-ai-privacy">
-                仅在当前设备调用 NPU / GPU / CPU 本地推理（桌面端支持 Windows NPU Foundry Local、Ollama 与
-                GGUF），绝不上传原始健康记录。
+                默认仅在本机调用 NPU / GPU / CPU 离线推理。主动启用自定义云端 AI
+                终结点后，仅发送当前报告脱敏统计摘要至你指定的接口，绝不上传原始健康记录。
               </p>
+
+              <div id="cloud-ai-config-box" className="cloud-ai-config-box" hidden>
+                <div className="cloud-ai-enable-row">
+                  <label className="cloud-ai-switch" htmlFor="cloud-ai-enabled">
+                    <input id="cloud-ai-enabled" type="checkbox" />
+                    <span>启用自定义云端 AI 终结点</span>
+                  </label>
+                  <span className="muted">API Key 仅保存在当前浏览器本机存储，可随时清除</span>
+                </div>
+                <div className="cloud-ai-presets-block">
+                  <span className="cloud-ai-presets-label">快捷预设常见终结点（也可点选「完全自定义」手动填写）</span>
+                  <div id="cloud-ai-presets" className="cloud-ai-presets" />
+                </div>
+                <div className="cloud-ai-grid">
+                  <div className="cloud-ai-field">
+                    <label htmlFor="cloud-ai-protocol">AI 接口协议</label>
+                    <select id="cloud-ai-protocol" defaultValue="openai">
+                      <option value="openai">OpenAI Chat 兼容 (/v1/chat/completions)</option>
+                      <option value="openai_responses">OpenAI Responses API (/v1/responses)</option>
+                      <option value="anthropic">Anthropic Messages (/v1/messages)</option>
+                      <option value="gemini">Google Gemini (generateContent)</option>
+                      <option value="azure_openai">Azure OpenAI (api-key)</option>
+                      <option value="ollama">Ollama 原生 (/api/chat)</option>
+                    </select>
+                  </div>
+                  <div className="cloud-ai-field">
+                    <label htmlFor="cloud-ai-model">模型名称 / 部署名</label>
+                    <input id="cloud-ai-model" type="text" placeholder="gpt-4o-mini" autoComplete="off" />
+                  </div>
+                  <div className="cloud-ai-field cloud-ai-field-full">
+                    <label htmlFor="cloud-ai-base-url">自定义终结点 URL（支持 Base URL 或完整接口路径）</label>
+                    <input
+                      id="cloud-ai-base-url"
+                      type="url"
+                      placeholder="https://api.openai.com/v1"
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="cloud-ai-field cloud-ai-field-full">
+                    <label htmlFor="cloud-ai-api-key">API Key（本地 Ollama / 无鉴权网关可留空）</label>
+                    <input id="cloud-ai-api-key" type="password" placeholder="sk-..." autoComplete="off" />
+                  </div>
+                </div>
+                <div className="cloud-ai-actions">
+                  <button id="cloud-ai-save" type="button" className="button button-primary button-small">
+                    保存终结点配置
+                  </button>
+                  <button id="cloud-ai-test" type="button" className="button button-secondary button-small">
+                    测试连接
+                  </button>
+                  <button id="cloud-ai-clear" type="button" className="button button-quiet button-small">
+                    清除配置与密钥
+                  </button>
+                </div>
+                <p id="cloud-ai-config-status" className="status-message cloud-ai-config-status" role="status" hidden />
+              </div>
+
               <p id="local-ai-status" className="status-message" role="status" hidden />
               <div id="local-ai-scores" className="ai-scores-grid" hidden />
               <div id="local-ai-output" className="local-ai-output" hidden />
               <p id="local-ai-engine-meta" className="muted local-ai-engine-meta" hidden />
+
+              <div id="ai-chat-section" className="ai-chat-section" hidden>
+                <div className="ai-chat-head">
+                  <h4>对话式聆听分析</h4>
+                  <div className="ai-chat-controls">
+                    <select id="ai-chat-engine" aria-label="对话推理引擎" defaultValue="local">
+                      <option value="cloud">云端 AI（需先配置终结点）</option>
+                      <option value="local">本机离线问答</option>
+                    </select>
+                    <button id="ai-chat-clear" type="button" className="button button-quiet button-small">
+                      清空对话
+                    </button>
+                  </div>
+                </div>
+                <div id="ai-chat-quick" className="ai-chat-quick" />
+                <div id="ai-chat-messages" className="ai-chat-messages" aria-live="polite" hidden />
+                <p id="ai-chat-status" className="status-message ai-chat-status" role="status" hidden />
+                <div className="ai-chat-composer">
+                  <textarea
+                    id="ai-chat-input"
+                    rows={1}
+                    placeholder="围绕这份聆听报告继续提问，例如：我的听力安全吗？给我一份护耳计划…"
+                    aria-label="输入聆听分析问题"
+                  />
+                  <button id="ai-chat-stop" type="button" className="button button-secondary button-small" hidden>
+                    停止
+                  </button>
+                  <button id="ai-chat-send" type="button" className="button button-primary button-small">
+                    发送
+                  </button>
+                </div>
+              </div>
             </section>
           </div>
         </div>
@@ -363,8 +465,15 @@ export default function ReportView() {
                   </button>
                 </div>
               </div>
+              <div id="badges-categories" className="badge-categories-bar" role="group" aria-label="勋章分类筛选" />
+              <div
+                id="badge-selected-detail"
+                className="badge-selected-detail"
+                role="region"
+                aria-live="polite"
+                hidden
+              />
               <div id="badges-grid" className="badges-grid" />
-              <p id="badge-selected-detail" className="badge-selected-detail" role="status" hidden />
             </section>
           </div>
         </div>

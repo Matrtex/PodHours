@@ -67,17 +67,17 @@ Compatible Apple Santé, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor et
 
 ## Transformez vos heures en repères concrets, badges & affiches
 
-Convertissez votre temps d’écoute en vinyles, vols long-courriers et concerts, débloquez 12 badges colorés, explorez le détail journalier, générez des affiches multi-formats et rejoignez les classements optionnels.
+Convertissez votre temps d’écoute en vinyles, vols long-courriers et concerts, débloquez 24 badges colorés, explorez le détail journalier, générez des affiches multi-formats et rejoignez les classements optionnels.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>Haut : Machine à remonter le temps & 12 badges · Affiche partageable | Bas : Classement public · Détail journalier du calendrier</sub></p>
+  <p><sub>Haut : Machine à remonter le temps & 24 badges · Affiche partageable | Bas : Classement public · Détail journalier du calendrier</sub></p>
 </div>
 
 ## Treize thèmes Liquid Glass et 15 fêtes mondiales automatiques
@@ -142,14 +142,14 @@ Choisissez exactement les onglets protégés par code, ajustez les marges d’en
 
 ## Application native iPhone (PodsStats · iOS 26 Liquid Glass)
 
-L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérification des mises à jour : horloge matricielle LED, thèmes festifs, scène à particules, Time Machine, 12 badges, duel PK, bilan annuel, catalogue, roulette, 4 outils labo et ProMotion 120 Hz.
+L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérification des mises à jour : horloge matricielle LED, thèmes festifs, scène à particules, Time Machine, 24 badges, duel PK, bilan annuel, catalogue, roulette, 4 outils labo et ProMotion 120 Hz.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@ L’app SwiftUI native réunit les 10 fonctionnalités ludiques et la vérificat
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>Haut : Thème festif · Time Machine · 12 Badges · Duel PK | Milieu : Bilan annuel · Catalogue · Roulette · Journal en ligne | Bas : Mixeur hiver · Radar 360° · Audition · Budget OMS</sub></p>
+  <p><sub>Haut : Thème festif · Time Machine · 24 Badges · Duel PK | Milieu : Bilan annuel · Catalogue · Roulette · Journal en ligne | Bas : Mixeur hiver · Radar 360° · Audition · Budget OMS</sub></p>
 </div>
 
 ---

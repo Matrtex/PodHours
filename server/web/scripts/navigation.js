@@ -31,7 +31,7 @@ export const viewEvent = 'podhours:viewchange';
 
 const rawBasePath = document.querySelector('meta[name="podhours-base-path"]')?.getAttribute('content') || '';
 const basePath = rawBasePath.trim().replace(/\/+$/, '');
-const viewIds = ['import', 'report', 'catalog', 'tools', 'leaderboard'];
+const viewIds = ['import', 'report', 'catalog', 'tools', 'leaderboard', 'downloads'];
 const validViewSet = new Set(viewIds);
 const routePaths = {
   import: '/',
@@ -39,6 +39,7 @@ const routePaths = {
   catalog: '/catalog',
   tools: '/tools',
   leaderboard: '/leaderboard',
+  downloads: '/downloads',
 };
 
 function stripBase(pathname) {
@@ -210,8 +211,7 @@ window.addEventListener(localeEvent, () => requestAnimationFrame(updateNavIndica
 window.addEventListener('popstate', () => syncActiveView({ historyMode: 'none', scrollTop: true, emit: true }));
 window.addEventListener('hashchange', () => syncActiveView({ historyMode: 'replace', scrollTop: true, emit: true }));
 if (inAndroidApp) {
-  for (const link of document.querySelectorAll('a[href="/leaderboard"], a[href="#leaderboard"], .download-link'))
-    link.hidden = true;
+  for (const link of document.querySelectorAll('a[href="/leaderboard"], a[href="#leaderboard"]')) link.hidden = true;
 }
 document.querySelector('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();

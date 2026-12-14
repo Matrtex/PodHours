@@ -4,16 +4,33 @@ import SwiftUI
 
 struct AvailableReleaseBanner: View {
     @EnvironmentObject private var history: AppReleaseHistory
+    @Environment(\.openURL) private var openURL
     @AppStorage("preferences.dismissedRelease") private var dismissed = ""
+    @State private var resolvingDownload = false
 
     var body: some View {
         if let available = history.available, available.tag != dismissed {
             HStack(alignment: .center, spacing: 8) {
-                Link(destination: available.page) {
-                    Label(L10n.format("新版本 %@ 可用", available.version), systemImage: "arrow.down.circle")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                Button {
+                    guard !resolvingDownload else { return }
+                    resolvingDownload = true
+                    Task {
+                        let target = await history.resolveDownloadURL(for: available)
+                        resolvingDownload = false
+                        openURL(target)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        if resolvingDownload {
+                            ProgressView().controlSize(.small)
+                        }
+                        Label(L10n.format("新版本 %@ 可用", available.version), systemImage: "arrow.down.circle")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
+                .buttonStyle(.plain)
+                .disabled(resolvingDownload)
                 Button {
                     dismissed = available.tag
                 } label: {
@@ -30,9 +47,11 @@ struct AvailableReleaseBanner: View {
 struct AppReleaseHistoryView: View {
     @EnvironmentObject private var history: AppReleaseHistory
     @EnvironmentObject private var preferences: Preferences
+    @Environment(\.openURL) private var openURL
     @State private var query = ""
     @State private var majorOnly = false
     @State private var copiedId: String?
+    @State private var resolvingId: String?
 
     private var items: [ChangelogItem] {
         history.mergedEntries(language: preferences.resolvedLanguage, majorOnly: majorOnly, query: query)
@@ -206,6 +225,22 @@ struct AppReleaseHistoryView: View {
                 .foregroundStyle(copiedId == entry.id ? ListeningTheme.mint : ListeningTheme.secondary)
 
                 Spacer(minLength: 8)
+
+                if let assetURL = entry.assetURL {
+                    Button {
+                        guard resolvingId == nil else { return }
+                        resolvingId = entry.id
+                        Task {
+                            let target = await history.resolveDownloadURL(assetURL: assetURL, fallbackPage: entry.page)
+                            resolvingId = nil
+                            openURL(target)
+                        }
+                    } label: {
+                        Label(L10n.text("前往下载"), systemImage: "arrow.down.circle")
+                            .font(.caption.weight(.medium))
+                    }
+                    .disabled(resolvingId != nil)
+                }
 
                 Link(destination: entry.page) {
                     Label(L10n.text("在 GitHub 查看版本记录"), systemImage: "arrow.up.right")

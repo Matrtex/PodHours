@@ -20,6 +20,8 @@ public final class NativeTheme {
     private static final String KEY_THEME = "theme_choice";
     private static final String KEY_AUTO_HOLIDAY = "auto_holiday";
     private static final String KEY_REFRESH_HZ = "refresh_hz";
+    private static final String KEY_GLASS_TRANSPARENCY = "glass_transparency";
+    public static final int DEFAULT_GLASS_TRANSPARENCY = 55;
 
     public static final String[][] THEME_OPTIONS = {
             { "system", "跟随系统" },
@@ -94,6 +96,46 @@ public final class NativeTheme {
         prefs(context).edit().putInt(KEY_REFRESH_HZ, hz).apply();
     }
 
+    /** 液态玻璃通透度（0 = 凝实，55 = 均衡默认，100 = 晶莹通透）。 */
+    public static int savedGlassTransparency(Context context) {
+        int val = prefs(context).getInt(KEY_GLASS_TRANSPARENCY, DEFAULT_GLASS_TRANSPARENCY);
+        return Math.max(0, Math.min(100, val));
+    }
+
+    public static void saveGlassTransparency(Context context, int pct) {
+        int clamped = Math.max(0, Math.min(100, pct));
+        prefs(context).edit().putInt(KEY_GLASS_TRANSPARENCY, clamped).apply();
+    }
+
+    private static int withAlpha(int argb, int alpha) {
+        return (Math.max(0, Math.min(255, alpha)) << 24) | (argb & 0x00FFFFFF);
+    }
+
+    private static int blendChannel(int solidAlpha, int baseAlpha, int clearAlpha, int pct) {
+        if (pct <= DEFAULT_GLASS_TRANSPARENCY) {
+            float t = pct / (float) DEFAULT_GLASS_TRANSPARENCY;
+            return Math.round(solidAlpha + (baseAlpha - solidAlpha) * t);
+        }
+        float t = (pct - DEFAULT_GLASS_TRANSPARENCY) / (float) (100 - DEFAULT_GLASS_TRANSPARENCY);
+        return Math.round(baseAlpha + (clearAlpha - baseAlpha) * t);
+    }
+
+    /** 依据主底色与强调色合成柔和氛围底色，使通透玻璃卡片呈现分层光感。 */
+    public static GradientDrawable ambientBackdrop(NativeTheme t) {
+        int rBg = Color.red(t.background);
+        int gBg = Color.green(t.background);
+        int bBg = Color.blue(t.background);
+        int rAc = Color.red(t.accent);
+        int gAc = Color.green(t.accent);
+        int bAc = Color.blue(t.accent);
+        float mix = t.dark ? 0.16f : 0.12f;
+        int glow = Color.rgb(
+                Math.round(rBg + (rAc - rBg) * mix),
+                Math.round(gBg + (gAc - gBg) * mix),
+                Math.round(bBg + (bAc - bBg) * mix));
+        return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] { glow, t.background, t.background });
+    }
+
     public static void applyRefreshRate(Activity activity) {
         if (Build.VERSION.SDK_INT < 23) return;
         Window window = activity.getWindow();
@@ -149,7 +191,22 @@ public final class NativeTheme {
         }
         boolean sysDark = (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        boolean dark = "dark".equals(choice) || (!"light".equals(choice) && ("system".equals(choice) ? sysDark : true));
+        NativeTheme base = resolveBase(choice, sysDark);
+        int pct = savedGlassTransparency(context);
+        if (pct == DEFAULT_GLASS_TRANSPARENCY) return base;
+        int surfaceA = blendChannel(base.dark ? 0xF8 : 0xFC, Color.alpha(base.surface), base.dark ? 0x90 : 0xB0, pct);
+        int strongA = blendChannel(base.dark ? 0xFA : 0xFE, Color.alpha(base.surfaceStrong), base.dark ? 0xA6 : 0xC4, pct);
+        int navA = blendChannel(base.dark ? 0xFA : 0xFD, Color.alpha(base.navBar), base.dark ? 0xC4 : 0xD6, pct);
+        int strokeA = blendChannel(Color.alpha(base.stroke), Color.alpha(base.stroke), Math.min(255, Color.alpha(base.stroke) + 34), pct);
+        return new NativeTheme(base.id, base.dark, base.background,
+                withAlpha(base.surface, surfaceA),
+                withAlpha(base.surfaceStrong, strongA),
+                withAlpha(base.stroke, strokeA),
+                base.text, base.muted, base.accent, base.accentInk,
+                withAlpha(base.navBar, navA));
+    }
+
+    private static NativeTheme resolveBase(String choice, boolean sysDark) {
 
         if ("light".equals(choice) || ("system".equals(choice) && !sysDark)) {
             return new NativeTheme("light", false,

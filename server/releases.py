@@ -38,6 +38,31 @@ def _github_token() -> str:
     return (os.environ.get("PODHOURS_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
 
 
+def _normalize_assets(raw_assets: object) -> list[dict[str, object]]:
+    if not isinstance(raw_assets, list):
+        return []
+    assets: list[dict[str, object]] = []
+    for asset in raw_assets:
+        if not isinstance(asset, dict):
+            continue
+        name = str(asset.get("name") or "").strip()
+        download_url = str(asset.get("browser_download_url") or "").strip()
+        if not name or not download_url.startswith("https://github.com/"):
+            continue
+        try:
+            size = int(asset.get("size") or 0)
+        except (TypeError, ValueError):
+            size = 0
+        assets.append(
+            {
+                "name": name,
+                "browser_download_url": download_url,
+                "size": max(0, size),
+            }
+        )
+    return assets
+
+
 def _normalize_releases(raw_items: object, repo: str) -> list[dict[str, object]]:
     if not isinstance(raw_items, list):
         return []
@@ -61,6 +86,7 @@ def _normalize_releases(raw_items: object, repo: str) -> list[dict[str, object]]
                 "body": body,
                 "published_at": published_at,
                 "html_url": html_url,
+                "assets": _normalize_assets(item.get("assets")),
                 "draft": False,
                 "prerelease": False,
             }

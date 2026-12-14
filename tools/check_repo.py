@@ -205,6 +205,7 @@ def check_pages_export() -> None:
             "catalog/index.html",
             "tools/index.html",
             "leaderboard/index.html",
+            "downloads/index.html",
             "assets/scripts/react-app.js",
             "assets/scripts/react-vendor.js",
             "assets/scripts/app.js",

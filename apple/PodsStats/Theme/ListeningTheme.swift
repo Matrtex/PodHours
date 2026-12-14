@@ -98,8 +98,8 @@ struct ListeningPage<Content: View>: View {
                 }
             }
             if #available(iOS 18, *) {
-                baseScroll.onScrollPhaseChange { _, phase in
-                    if phase.isScrolling {
+                baseScroll.onScrollPhaseChange { oldPhase, phase in
+                    if phase.isScrolling && !oldPhase.isScrolling {
                         DisplayFrameRateController.shared.boostInteraction(duration: 1.4)
                     }
                 }
@@ -151,6 +151,7 @@ struct ListeningBackdrop: View {
     @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
+    @AppStorage("preferences.auroraFlowPages") private var auroraFlowPages = ""
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
@@ -166,11 +167,21 @@ struct ListeningBackdrop: View {
     var body: some View {
         let _ = (themeRaw, autoHolidayTheme)
         let imageData = selectedPhoto
-        let isAurora = ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue
+        let hasAuroraFlow = page.map { auroraFlowPages.split(separator: ",").contains(Substring($0.rawValue)) } ?? false
+        let isAurora = ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue || hasAuroraFlow
         let isClassic = uiStyleRaw == UIStyleMode.classic.rawValue
         GeometryReader { geometry in
             ZStack {
                 ListeningTheme.background
+                if hasAuroraFlow && !minimalEffects {
+                    LinearGradient(
+                        colors: colorScheme == .dark
+                            ? [Color(red: 0.05, green: 0.14, blue: 0.26), Color(red: 0.12, green: 0.07, blue: 0.24), Color(red: 0.04, green: 0.16, blue: 0.18)]
+                            : [Color(red: 0.85, green: 0.94, blue: 0.99), Color(red: 0.91, green: 0.89, blue: 0.99), Color(red: 0.84, green: 0.97, blue: 0.94)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                }
                 if !isClassic && !minimalEffects {
                     AmbientGlassBackdrop(aurora: isAurora && imageData == nil)
                 }
@@ -274,6 +285,8 @@ private struct ListeningPanelModifier: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
+    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
+    @AppStorage("preferences.cardTintStrength") private var cardTintStrength = 0.45
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -282,6 +295,9 @@ private struct ListeningPanelModifier: ViewModifier {
         let lowGpu = reduceTransparency || highContrast || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
         let specularTop = highContrast ? ListeningTheme.text.opacity(0.65) : Color.white.opacity(isDark ? 0.22 : 0.85)
         let specularBottom = highContrast ? ListeningTheme.text.opacity(0.45) : ListeningTheme.border.opacity(isDark ? 0.35 : 0.45)
+        let clampedTrans = max(0, min(1, cardTransparency))
+        let clampedTint = max(0, min(1, cardTintStrength))
+        let dynamicAlpha = (isDark ? 0.96 : 0.98) - clampedTrans * (isDark ? 0.62 : 0.50)
 
         content
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -289,15 +305,19 @@ private struct ListeningPanelModifier: ViewModifier {
             .background {
                 // 滚动卡片改用预合成半透高光材质并把阴影绑定在纯几何底层，彻底避免实时穿透模糊和离屏光栅化掉帧。
                 shape
-                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.98 : 0.99) : (isDark ? 0.80 : 0.88)))
-                    .shadow(color: Color.black.opacity(lowGpu ? 0.05 : (isDark ? 0.20 : 0.05)), radius: lowGpu ? 4 : 9, y: 3)
+                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.98 : 0.99) : dynamicAlpha))
+                    .shadow(color: Color.black.opacity(lowGpu ? 0.04 : (isDark ? 0.16 : 0.045)), radius: lowGpu ? 3 : 6, y: 2)
                     .overlay {
                         if !lowGpu {
                             shape.fill(
                                 LinearGradient(
-                                    colors: [Color.white.opacity(isDark ? 0.09 : 0.45), .clear],
+                                    colors: [
+                                        Color.white.opacity(isDark ? 0.07 : 0.36),
+                                        .clear,
+                                        ListeningTheme.accent.opacity(clampedTint * (isDark ? 0.11 : 0.07))
+                                    ],
                                     startPoint: .topLeading,
-                                    endPoint: .center
+                                    endPoint: .bottomTrailing
                                 )
                             )
                         }
@@ -327,6 +347,8 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
     @AppStorage("preferences.theme") private var themeRaw = ThemeChoice.system.rawValue
     @AppStorage(ThemeChoice.autoHolidayKey) private var autoHoliday = true
+    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
+    @AppStorage("preferences.cardTintStrength") private var cardTintStrength = 0.45
 
     func body(content: Content) -> some View {
         let _ = autoHoliday
@@ -337,6 +359,9 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
         let highContrast = contrast == .increased
         let lowGpu = reduceTransparency || highContrast || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
         let isAurora = !minimalEffects && (ListeningTheme.aurora || uiStyleRaw == UIStyleMode.aurora.rawValue)
+        let clampedTrans = max(0, min(1, cardTransparency))
+        let tintScale = 0.45 + max(0, min(1, cardTintStrength)) * 1.15
+        let dynamicAlpha = (isDark ? 0.94 : 0.97) - clampedTrans * (isDark ? 0.60 : 0.48)
         let specularTop = highContrast
             ? ListeningTheme.text.opacity(0.68)
             : (isFest ? Color(hex: effective.palette.darkAccent).opacity(0.48) : Color.white.opacity(isDark ? 0.34 : 0.92))
@@ -346,13 +371,15 @@ private struct ListeningSummaryPanelModifier: ViewModifier {
             .padding(20)
             .background {
                 shape
-                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.96 : 0.98) : (isDark ? 0.74 : 0.84)))
-                    .shadow(color: tint.opacity(lowGpu ? 0.04 : (isDark ? 0.14 : 0.08)), radius: lowGpu ? 4 : 11, y: 4)
+                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.96 : 0.98) : dynamicAlpha))
+                    .shadow(color: tint.opacity(lowGpu ? 0.03 : (isDark ? 0.12 : 0.07)), radius: lowGpu ? 3 : 8, y: 3)
                     .overlay {
-                        shape.fill(LinearGradient(colors: [tint.opacity(isAurora ? 0.22 : (isDark ? 0.13 : 0.08)), .clear],
-                                                  startPoint: .topLeading, endPoint: .bottom))
-                        shape.fill(RadialGradient(colors: [highlight.opacity(isAurora ? 0.28 : (isDark ? 0.19 : 0.12)), .clear],
-                                                  center: .topTrailing, startRadius: 8, endRadius: 240))
+                        if !lowGpu {
+                            shape.fill(LinearGradient(colors: [tint.opacity((isAurora ? 0.22 : (isDark ? 0.13 : 0.08)) * tintScale), .clear],
+                                                      startPoint: .topLeading, endPoint: .bottom))
+                            shape.fill(RadialGradient(colors: [highlight.opacity((isAurora ? 0.28 : (isDark ? 0.19 : 0.12)) * tintScale), .clear],
+                                                      center: .topTrailing, startRadius: 8, endRadius: 240))
+                        }
                     }
             }
             .overlay {
@@ -402,11 +429,14 @@ private struct ListeningTintedTileModifier: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @AppStorage("preferences.minimalEffects") private var minimalEffects = false
     @AppStorage("preferences.uiStyle") private var uiStyleRaw = UIStyleMode.standard.rawValue
+    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let isDark = colorScheme == .dark
         let lowGpu = reduceTransparency || minimalEffects || uiStyleRaw == UIStyleMode.classic.rawValue
+        let clampedTrans = max(0, min(1, cardTransparency))
+        let tileAlpha = (isDark ? 0.92 : 0.95) - clampedTrans * (isDark ? 0.56 : 0.44)
         let specularTop = Color.white.opacity(isDark ? 0.24 : 0.88)
 
         content
@@ -414,7 +444,7 @@ private struct ListeningTintedTileModifier: ViewModifier {
             .padding(padding)
             .background {
                 shape
-                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.94 : 0.97) : (isDark ? 0.62 : 0.74)))
+                    .fill(ListeningTheme.surface.opacity(lowGpu ? (isDark ? 0.94 : 0.97) : tileAlpha))
                     .overlay {
                         shape.fill(
                             LinearGradient(

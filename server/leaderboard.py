@@ -44,7 +44,7 @@ SEO_FILES = {
     "/sitemap.xml": (WEB_ROOT / "sitemap.xml", "application/xml"),
     "/sw.js": (WEB_ROOT / "sw.js", "text/javascript"),
 }
-WEB_PAGES = {"/", "/import", "/report", "/catalog", "/tools", "/leaderboard"}
+WEB_PAGES = {"/", "/import", "/report", "/catalog", "/tools", "/leaderboard", "/downloads"}
 
 
 def compute_asset_tag():
@@ -71,7 +71,8 @@ ALLOWED_CORS_ORIGINS = DEFAULT_CORS_ORIGINS | {
 }
 WEB_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
-    "font-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://api.github.com; "
+    "font-src 'self'; worker-src 'self'; manifest-src 'self'; "
+    "connect-src 'self' https: http://localhost:* http://127.0.0.1:*; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 TOKEN = re.compile(r"[A-Za-z0-9-]{64,88}", re.ASCII)

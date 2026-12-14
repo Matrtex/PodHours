@@ -161,6 +161,26 @@ final class Preferences: ObservableObject {
     @Published var dailyLimit = UserDefaults.standard.integer(forKey: "preferences.dailyLimit") {
         didSet { UserDefaults.standard.set(dailyLimit, forKey: "preferences.dailyLimit") }
     }
+    /// 卡片玻璃透明度（0.0 = 实心质感，1.0 = 通透玻璃，默认 0.35）。
+    @Published var cardTransparency: Double = (UserDefaults.standard.object(forKey: "preferences.cardTransparency") as? Double) ?? 0.35 {
+        didSet { UserDefaults.standard.set(cardTransparency, forKey: "preferences.cardTransparency") }
+    }
+    /// 卡片主题染色强度（0.0 = 极淡中性，1.0 = 浓郁透染，默认 0.45）。
+    @Published var cardTintStrength: Double = (UserDefaults.standard.object(forKey: "preferences.cardTintStrength") as? Double) ?? 0.45 {
+        didSet { UserDefaults.standard.set(cardTintStrength, forKey: "preferences.cardTintStrength") }
+    }
+    /// 「极光流彩」背景已启用的页面集合（逗号分隔：today,report,devices）。
+    @Published var auroraFlowPages: String = UserDefaults.standard.string(forKey: "preferences.auroraFlowPages") ?? "" {
+        didSet { UserDefaults.standard.set(auroraFlowPages, forKey: "preferences.auroraFlowPages") }
+    }
+    /// 统计页是否显示降噪与环境音量评估卡片。
+    @Published var showNoiseReductionCard: Bool = (UserDefaults.standard.object(forKey: "preferences.showNoiseReductionCard") as? Bool) ?? true {
+        didSet { UserDefaults.standard.set(showNoiseReductionCard, forKey: "preferences.showNoiseReductionCard") }
+    }
+    /// 概览页「正在佩戴」卡片在未检测到外接耳机时是否自动隐藏。
+    @Published var autoHideLiveWearing: Bool = (UserDefaults.standard.object(forKey: "preferences.autoHideLiveWearing") as? Bool) ?? false {
+        didSet { UserDefaults.standard.set(autoHideLiveWearing, forKey: "preferences.autoHideLiveWearing") }
+    }
     @Published private(set) var customDevices: [CustomDisplayDevice] = {
         guard let data = UserDefaults.standard.data(forKey: "preferences.customDisplayDevices"),
               let list = try? JSONDecoder().decode([CustomDisplayDevice].self, from: data) else { return [] }

@@ -7,6 +7,7 @@ struct SettingsView: View {
     @EnvironmentObject private var releaseHistory: AppReleaseHistory
     @Environment(\.openURL) private var openURL
     @ObservedObject private var logger = DiagnosticsLogger.shared
+    @ObservedObject private var cloudAI = CloudAISettingsStore.shared
     @Binding var requestingPermissions: Bool
     @Binding var showDataSource: Bool
     let source: ReportSource
@@ -41,6 +42,13 @@ struct SettingsView: View {
                 }
                 ListeningSettingsDivider()
                 navigationRow("应用锁", symbol: "lock.shield", tint: ListeningTheme.mint) { AppLockSettings() }
+                ListeningSettingsDivider()
+                navigationRow("自定义云端 AI", symbol: "sparkles", tint: ListeningTheme.rose,
+                              detail: cloudAI.config.isReady
+                                ? cloudAI.config.trimmedModel
+                                : L10n.text("仅本机离线")) {
+                    CloudAISettingsView()
+                }
                 ListeningSettingsDivider()
                 navigationRow("设置备份", symbol: "icloud", tint: ListeningTheme.blue) { SettingsBackupView() }
             }
@@ -79,6 +87,38 @@ struct SettingsView: View {
                     selection: $preferences.appearanceMode,
                     options: AppearanceMode.allCases
                 ) { $0.title }
+                ListeningSettingsDivider()
+                ListeningSettingsRow {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(L10n.text("液态玻璃通透度"))
+                                .foregroundStyle(ListeningTheme.text)
+                            Spacer()
+                            Text("\(Int((preferences.cardTransparency * 100).rounded()))%")
+                                .font(.caption.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(ListeningTheme.accent)
+                        }
+                        Slider(value: $preferences.cardTransparency, in: 0...1, step: 0.05)
+                            .tint(ListeningTheme.accent)
+                        HStack(spacing: 8) {
+                            ForEach([("凝实", 0.15), ("均衡", 0.35), ("通透", 0.85)], id: \.0) { label, value in
+                                let selected = abs(preferences.cardTransparency - value) < 0.03
+                                Button(L10n.text(label)) {
+                                    preferences.cardTransparency = value
+                                }
+                                .buttonStyle(.plain)
+                                .font(.caption.weight(selected ? .semibold : .medium))
+                                .foregroundStyle(selected ? .white : ListeningTheme.text)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(
+                                    selected ? AnyShapeStyle(ListeningTheme.accent) : AnyShapeStyle(ListeningTheme.surface.opacity(0.65)),
+                                    in: Capsule()
+                                )
+                            }
+                        }
+                    }
+                }
                 ListeningSettingsDivider()
                 ListeningGlassMenuPicker(
                     title: L10n.text("界面风格"),
@@ -135,6 +175,16 @@ struct SettingsView: View {
                     isOn: $preferences.usesMatrixClock
                 )
                 ListeningSettingsDivider()
+                ListeningSettingsToggle(
+                    title: L10n.text("统计页显示降噪评估卡片"),
+                    isOn: $preferences.showNoiseReductionCard
+                )
+                ListeningSettingsDivider()
+                ListeningSettingsToggle(
+                    title: L10n.text("未佩戴耳机时自动隐藏实时卡片"),
+                    isOn: $preferences.autoHideLiveWearing
+                )
+                ListeningSettingsDivider()
                 navigationRow("异形屏与边距", symbol: "rectangle.dashed", tint: ListeningTheme.blue, detail: displayInsetsSummary) {
                     DisplayInsetsSettingsView()
                 }
@@ -145,6 +195,8 @@ struct SettingsView: View {
                 navigationRow("背景与图标（134 款）", symbol: "photo.on.rectangle", tint: ListeningTheme.rose) { AppearanceOptions() }
                 ListeningSettingsDivider()
                 navigationRow("整理概览", symbol: "rectangle.3.group", tint: ListeningTheme.amber) { DailyLayoutView() }
+                ListeningSettingsDivider()
+                navigationRow("整理统计卡片", symbol: "chart.bar.doc.horizontal", tint: ListeningTheme.blue) { StatsLayoutView() }
                 ListeningSettingsDivider()
                 navigationRow("小组件预览", symbol: "rectangle.grid.1x2", tint: ListeningTheme.mint) { WidgetPreviewView() }
             }
@@ -227,8 +279,13 @@ struct SettingsView: View {
             get: { updateOutcome != nil },
             set: { if !$0 { updateOutcome = nil } }
         )) {
-            if case .updateAvailable(_, _, _, let page, _) = updateOutcome {
-                Button(L10n.text("前往下载")) { openURL(page) }
+            if case .updateAvailable(let version, _, _, let page, _) = updateOutcome {
+                Button(L10n.text("前往下载")) {
+                    Task {
+                        let target = await releaseHistory.resolveDownloadURL(forVersion: version, fallbackPage: page)
+                        openURL(target)
+                    }
+                }
             }
             Button(L10n.text("好"), role: .cancel) { updateOutcome = nil }
         } message: {

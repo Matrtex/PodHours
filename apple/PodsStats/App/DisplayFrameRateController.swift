@@ -39,6 +39,8 @@ final class DisplayFrameRateController: ObservableObject {
 
     private var displayLink: CADisplayLink?
     private var sleepTask: Task<Void, Never>?
+    private var sleepDeadline: CFTimeInterval = 0
+    private var cachedMaxHardwareHz: Int = 60
 
     static var deviceMaxHz: Int {
         let sceneScreen = UIApplication.shared.connectedScenes
@@ -48,6 +50,7 @@ final class DisplayFrameRateController: ObservableObject {
     }
 
     private init() {
+        cachedMaxHardwareHz = Self.deviceMaxHz
         let storedEnabled = UserDefaults.standard.object(forKey: "preferences.highRefreshRateEnabled") as? Bool ?? true
         let storedRate = DisplayFrameRate(rawValue: UserDefaults.standard.integer(forKey: "preferences.preferredRefreshRate")) ?? .auto
         apply(enabled: storedEnabled, selection: storedRate, recordLog: false)
@@ -56,7 +59,8 @@ final class DisplayFrameRateController: ObservableObject {
     func apply(enabled: Bool, selection: DisplayFrameRate, recordLog: Bool = true) {
         self.enabled = enabled
         self.selection = selection
-        let maxHardware = Self.deviceMaxHz
+        cachedMaxHardwareHz = Self.deviceMaxHz
+        let maxHardware = cachedMaxHardwareHz
         let desired = enabled
             ? (selection == .auto ? maxHardware : min(maxHardware, max(60, selection.rawValue)))
             : 60
@@ -77,22 +81,38 @@ final class DisplayFrameRateController: ObservableObject {
         return 1.0 / Double(ceiling)
     }
 
-    /// 交互滚动或动效瞬间激活高刷驱动窗口，空闲 1.5s 后自动休眠避免空转耗电。
+    /// 交互滚动或动效瞬间激活高刷驱动窗口，空闲后自动休眠且在连续滑动期间节流避免每帧分配 Task。
     func boostInteraction(duration: TimeInterval = 1.5) {
+        let now = CFAbsoluteTimeGetCurrent()
+        let nextDeadline = now + duration
+        if let link = displayLink, !link.isPaused, sleepTask != nil, nextDeadline <= sleepDeadline + 0.45 {
+            sleepDeadline = nextDeadline
+            return
+        }
+        sleepDeadline = nextDeadline
         ensureDisplayLink()
-        updateDisplayLinkRange()
-        displayLink?.isPaused = false
-        sleepTask?.cancel()
-        sleepTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(duration))
-            guard !Task.isCancelled else { return }
-            self?.displayLink?.isPaused = true
+        if displayLink?.isPaused != false {
+            updateDisplayLinkRange()
+            displayLink?.isPaused = false
+        }
+        if sleepTask == nil {
+            sleepTask = Task { @MainActor [weak self] in
+                while let self, !Task.isCancelled {
+                    let remaining = self.sleepDeadline - CFAbsoluteTimeGetCurrent()
+                    if remaining <= 0.02 { break }
+                    try? await Task.sleep(for: .seconds(remaining))
+                }
+                guard let self, !Task.isCancelled else { return }
+                self.displayLink?.isPaused = true
+                self.sleepTask = nil
+            }
         }
     }
 
     func suspendForBackground() {
         sleepTask?.cancel()
         sleepTask = nil
+        sleepDeadline = 0
         displayLink?.isPaused = true
     }
 
@@ -106,7 +126,7 @@ final class DisplayFrameRateController: ObservableObject {
 
     private func updateDisplayLinkRange() {
         guard let link = displayLink else { return }
-        let maxHardware = Float(Self.deviceMaxHz)
+        let maxHardware = Float(cachedMaxHardwareHz)
         let target = Float(effectiveMaxHz)
         if !enabled {
             link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)

@@ -317,7 +317,7 @@ struct StatsEngine {
         result.sessionTotalSeconds = effective.reduce(0) { $0 + $1.duration }
         result.longestSession = library.longestSession?.duration ?? 0
         result.measuredSeconds = measured
-        result.avgDb = 10 * log10(energy / measured)
+        result.avgDb = measured > 0 ? 10 * log10(energy / measured) : 0
         result.activeDayCount = days.count
         let span = calendar.dateComponents([.day], from: dayDate(days.first!)!, to: dayDate(days.last!)!).day ?? 0
         result.dailyAvgSeconds = result.totalSeconds / Double(span + 1)

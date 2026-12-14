@@ -7,16 +7,13 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.TimeZone;
 
 /**
  * Android 原生「报告趣味玩法」模块（与 Web 端 report-fun.js / report-achievements.js 1:1 同步）：
@@ -67,9 +64,9 @@ final class ReportFunSection {
                 { "🌍 " + daysStr, "昼夜不眠全天候连播天数" },
         }));
 
-        List<Badge> badges = computeBadges(ctx, report);
+        List<ReportBadgeCatalog.Badge> badges = ReportBadgeCatalog.compute(ctx, report);
         int unlocked = 0;
-        for (Badge b : badges) if (b.unlocked) unlocked++;
+        for (ReportBadgeCatalog.Badge b : badges) if (b.unlocked) unlocked++;
         String quote = hours >= 100
                 ? String.format(Locale.CHINA, "✦ 累计听了 %d 张专辑，相当于绕飞跨洋航线 %.1f 趟", albums, flights)
                 : String.format(Locale.CHINA, "✦ 已循环约 %d 张黑胶专辑 · 解锁 %d 枚聆听勋章", albums, unlocked);
@@ -80,11 +77,11 @@ final class ReportFunSection {
         return card;
     }
 
-    /** 2. 12 枚完整成就勋章墙（支持全部/已解锁/待解锁筛选 + 进度条 + 点击详情）。 */
+    /** 2. 24 枚 Apple Watch 精工金属成就勋章墙（状态+系列筛选、3 列精工奖章与放大检视台）。 */
     static LinearLayout buildAchievementsCard(Context ctx, NativeTheme theme, ListeningModels.Report report) {
-        final List<Badge> all = computeBadges(ctx, report);
+        final List<ReportBadgeCatalog.Badge> all = ReportBadgeCatalog.compute(ctx, report);
         int unlocked = 0;
-        for (Badge b : all) if (b.unlocked) unlocked++;
+        for (ReportBadgeCatalog.Badge b : all) if (b.unlocked) unlocked++;
 
         LinearLayout card = NativeUi.card(ctx, theme);
         card.addView(NativeUi.heading(ctx, theme, "聆听成就勋章（" + unlocked + " / " + all.size() + "）", 16));
@@ -95,85 +92,143 @@ final class ReportFunSection {
         flp.topMargin = NativeUi.dp(ctx, 10);
         filterRow.setLayoutParams(flp);
 
+        HorizontalScrollView catScroll = new HorizontalScrollView(ctx);
+        catScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = NativeUi.dp(ctx, 8);
+        catScroll.setLayoutParams(clp);
+        LinearLayout catRow = new LinearLayout(ctx);
+        catRow.setOrientation(LinearLayout.HORIZONTAL);
+        catScroll.addView(catRow);
+
+        LinearLayout showcaseBox = new LinearLayout(ctx);
+        showcaseBox.setOrientation(LinearLayout.HORIZONTAL);
+        showcaseBox.setGravity(Gravity.CENTER_VERTICAL);
+        int sp = NativeUi.dp(ctx, 12);
+        showcaseBox.setPadding(sp, sp, sp, sp);
+        showcaseBox.setVisibility(View.GONE);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dlp.topMargin = NativeUi.dp(ctx, 10);
+        showcaseBox.setLayoutParams(dlp);
+
         LinearLayout gridHost = new LinearLayout(ctx);
         gridHost.setOrientation(LinearLayout.VERTICAL);
 
-        TextView detailTv = NativeUi.muted(ctx, theme, "", 13);
-        detailTv.setTextColor(theme.accent);
-        detailTv.setPadding(NativeUi.dp(ctx, 12), NativeUi.dp(ctx, 10), NativeUi.dp(ctx, 12), NativeUi.dp(ctx, 10));
-        detailTv.setBackground(NativeTheme.pillDrawable(ctx, theme.surfaceStrong, theme.stroke));
-        detailTv.setVisibility(View.GONE);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        dlp.topMargin = NativeUi.dp(ctx, 10);
-        detailTv.setLayoutParams(dlp);
-
         final String[] mode = { "all" };
+        final String[] catKey = { "all" };
         final String[] selectedId = { null };
         final Button[] filterBtns = new Button[3];
+        final Button[] catBtns = new Button[ReportBadgeCatalog.CATEGORIES.length];
         final String[][] tabs = { { "all", "全部徽章" }, { "unlocked", "已解锁" }, { "locked", "待解锁" } };
 
         final Runnable[] renderGrid = new Runnable[1];
         renderGrid[0] = () -> {
             gridHost.removeAllViews();
-            List<Badge> visible = new ArrayList<>();
-            for (Badge b : all) {
+            List<ReportBadgeCatalog.Badge> visible = new ArrayList<>();
+            ReportBadgeCatalog.Badge selectedBadge = null;
+            for (ReportBadgeCatalog.Badge b : all) {
+                if (b.id.equals(selectedId[0])) selectedBadge = b;
                 if ("unlocked".equals(mode[0]) && !b.unlocked) continue;
                 if ("locked".equals(mode[0]) && b.unlocked) continue;
+                if (!"all".equals(catKey[0]) && !catKey[0].equals(b.category)) continue;
                 visible.add(b);
             }
+
+            if (selectedBadge != null) {
+                showcaseBox.removeAllViews();
+                int accent = BadgeMedalView.accentForPalette(selectedBadge.palette);
+                GradientDrawable sbg = new GradientDrawable();
+                sbg.setCornerRadius(NativeUi.dp(ctx, 18));
+                sbg.setColor(theme.surfaceStrong);
+                sbg.setStroke(NativeUi.dp(ctx, 1), accent);
+                showcaseBox.setBackground(sbg);
+
+                BadgeMedalView bigMedal = new BadgeMedalView(ctx, selectedBadge.shapeKind, selectedBadge.palette,
+                        selectedBadge.glyph, selectedBadge.stamp, selectedBadge.progress, selectedBadge.unlocked);
+                int bigSide = NativeUi.dp(ctx, 84);
+                LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(bigSide, bigSide);
+                mlp.rightMargin = NativeUi.dp(ctx, 12);
+                bigMedal.setLayoutParams(mlp);
+                showcaseBox.addView(bigMedal);
+
+                LinearLayout info = new LinearLayout(ctx);
+                info.setOrientation(LinearLayout.VERTICAL);
+                info.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                String statusTag = BadgeMedalView.finishTitleForPalette(selectedBadge.palette)
+                        + " · " + (selectedBadge.unlocked ? "已解锁" : "待解锁");
+                TextView tagTv = NativeUi.muted(ctx, theme, statusTag, 11);
+                tagTv.setTextColor(accent);
+                TextView nameTv = NativeUi.heading(ctx, theme, selectedBadge.name, 15);
+                TextView descTv = NativeUi.muted(ctx, theme, selectedBadge.desc + "（" + selectedBadge.detail + "）", 12);
+                descTv.setPadding(0, NativeUi.dp(ctx, 3), 0, NativeUi.dp(ctx, 6));
+                info.addView(tagTv);
+                info.addView(nameTv);
+                info.addView(descTv);
+                info.addView(progressBar(ctx, theme, selectedBadge.progress, accent));
+                showcaseBox.addView(info);
+                showcaseBox.setVisibility(View.VISIBLE);
+            } else {
+                showcaseBox.setVisibility(View.GONE);
+            }
+
             if (visible.isEmpty()) {
                 TextView empty = NativeUi.muted(ctx, theme, "当前筛选下没有徽章。", 13);
                 empty.setPadding(0, NativeUi.dp(ctx, 12), 0, NativeUi.dp(ctx, 4));
                 gridHost.addView(empty);
-                detailTv.setVisibility(View.GONE);
                 return;
             }
-            for (int i = 0; i < visible.size(); i += 2) {
+            int cols = 3;
+            for (int i = 0; i < visible.size(); i += cols) {
                 LinearLayout row = new LinearLayout(ctx);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 rlp.topMargin = NativeUi.dp(ctx, 8);
                 row.setLayoutParams(rlp);
-                for (int j = i; j < Math.min(i + 2, visible.size()); j++) {
-                    Badge b = visible.get(j);
+                for (int j = i; j < i + cols; j++) {
+                    if (j >= visible.size()) {
+                        View spacer = new View(ctx);
+                        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, 1, 1f);
+                        slp.leftMargin = NativeUi.dp(ctx, 7);
+                        spacer.setLayoutParams(slp);
+                        row.addView(spacer);
+                        continue;
+                    }
+                    ReportBadgeCatalog.Badge b = visible.get(j);
                     boolean sel = b.id.equals(selectedId[0]);
+                    int accent = BadgeMedalView.accentForPalette(b.palette);
                     LinearLayout tile = new LinearLayout(ctx);
                     tile.setOrientation(LinearLayout.VERTICAL);
+                    tile.setGravity(Gravity.CENTER_HORIZONTAL);
                     GradientDrawable bg = new GradientDrawable();
-                    bg.setCornerRadius(NativeUi.dp(ctx, 14));
+                    bg.setCornerRadius(NativeUi.dp(ctx, 16));
                     bg.setColor(b.unlocked ? theme.surfaceStrong : theme.surface);
-                    bg.setStroke(NativeUi.dp(ctx, sel ? 2 : 1), sel ? theme.accent : (b.unlocked ? theme.accent : theme.stroke));
+                    bg.setStroke(NativeUi.dp(ctx, sel ? 2 : 1), sel ? accent : (b.unlocked ? ((accent & 0x00FFFFFF) | 0x66000000) : theme.stroke));
                     tile.setBackground(bg);
-                    int p = NativeUi.dp(ctx, 11);
+                    int p = NativeUi.dp(ctx, 9);
                     tile.setPadding(p, p, p, p);
                     LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                    if (j > i) tlp.leftMargin = NativeUi.dp(ctx, 8);
+                    if (j > i) tlp.leftMargin = NativeUi.dp(ctx, 7);
                     tile.setLayoutParams(tlp);
 
-                    TextView title = NativeUi.heading(ctx, theme, b.icon + " " + b.name, 13);
+                    BadgeMedalView medal = new BadgeMedalView(ctx, b.shapeKind, b.palette, b.glyph, b.stamp, b.progress, b.unlocked);
+                    int mSide = NativeUi.dp(ctx, 56);
+                    medal.setLayoutParams(new LinearLayout.LayoutParams(mSide, mSide));
+                    TextView title = NativeUi.heading(ctx, theme, b.name, 11);
+                    title.setGravity(Gravity.CENTER);
+                    title.setSingleLine(true);
                     title.setTextColor(b.unlocked ? theme.text : theme.muted);
-                    TextView det = NativeUi.muted(ctx, theme, b.detail, 11);
-                    det.setPadding(0, NativeUi.dp(ctx, 2), 0, NativeUi.dp(ctx, 6));
+                    title.setPadding(0, NativeUi.dp(ctx, 5), 0, NativeUi.dp(ctx, 1));
+                    TextView det = NativeUi.muted(ctx, theme, b.detail, 10);
+                    det.setGravity(Gravity.CENTER);
+                    det.setSingleLine(true);
+                    tile.addView(medal);
                     tile.addView(title);
                     tile.addView(det);
-                    tile.addView(progressBar(ctx, theme, b.progress, b.unlocked ? theme.accent : theme.muted));
                     tile.setOnClickListener(v -> {
-                        if (b.id.equals(selectedId[0])) {
-                            selectedId[0] = null;
-                            detailTv.setVisibility(View.GONE);
-                        } else {
-                            selectedId[0] = b.id;
-                            detailTv.setText(b.icon + " " + b.name + " · " + b.desc + "（" + b.detail + "）");
-                            detailTv.setVisibility(View.VISIBLE);
-                        }
+                        selectedId[0] = b.id.equals(selectedId[0]) ? null : b.id;
                         renderGrid[0].run();
                     });
                     row.addView(tile);
-                }
-                if (i + 1 == visible.size()) {
-                    View spacer = new View(ctx);
-                    spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-                    row.addView(spacer);
                 }
                 gridHost.addView(row);
             }
@@ -200,9 +255,34 @@ final class ReportFunSection {
             filterRow.addView(btn);
         }
 
+        for (int i = 0; i < ReportBadgeCatalog.CATEGORIES.length; i++) {
+            final int idx = i;
+            final String key = ReportBadgeCatalog.CATEGORIES[i][0];
+            Button cBtn = NativeUi.pillButton(ctx, theme, ReportBadgeCatalog.CATEGORIES[i][1], key.equals(catKey[0]), () -> {
+                catKey[0] = key;
+                for (int k = 0; k < catBtns.length; k++) {
+                    boolean active = k == idx;
+                    catBtns[k].setTextColor(active ? theme.accentInk : theme.text);
+                    catBtns[k].setBackground(NativeTheme.pillDrawable(ctx,
+                            active ? theme.accent : theme.surface,
+                            active ? Color.TRANSPARENT : theme.stroke));
+                }
+                renderGrid[0].run();
+            });
+            cBtn.setTextSize(11);
+            int padH = NativeUi.dp(ctx, 11);
+            cBtn.setPadding(padH, 0, padH, 0);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, NativeUi.dp(ctx, 30));
+            if (i > 0) cl.leftMargin = NativeUi.dp(ctx, 6);
+            cBtn.setLayoutParams(cl);
+            catBtns[i] = cBtn;
+            catRow.addView(cBtn);
+        }
+
         card.addView(filterRow);
+        card.addView(catScroll);
+        card.addView(showcaseBox);
         card.addView(gridHost);
-        card.addView(detailTv);
         renderGrid[0].run();
         return card;
     }
@@ -371,73 +451,6 @@ final class ReportFunSection {
         return track;
     }
 
-    private static final class Badge {
-        final String id, icon, name, desc, detail;
-        final float progress;
-        final boolean unlocked;
-        Badge(String id, String icon, String name, String desc, float progress, String detail, boolean unlocked) {
-            this.id = id; this.icon = icon; this.name = name; this.desc = desc;
-            this.progress = progress; this.detail = detail; this.unlocked = unlocked;
-        }
-    }
-
-    private static List<Badge> computeBadges(Context ctx, ListeningModels.Report report) {
-        double totalHours = report.totalSeconds / 3600.0;
-        double nightHours = (report.hourMinutes[22] + report.hourMinutes[23] + report.hourMinutes[0]
-                + report.hourMinutes[1] + report.hourMinutes[2] + report.hourMinutes[3]
-                + report.hourMinutes[4] + report.hourMinutes[5]) / 60.0;
-        double morningHours = (report.hourMinutes[6] + report.hourMinutes[7]
-                + report.hourMinutes[8] + report.hourMinutes[9]) / 60.0;
-
-        double longestMin = 0, weekendMin = 0, totalMin = 0, loudMin = 0;
-        Calendar c = Calendar.getInstance();
-        for (ListeningModels.Session s : report.rawSessions) {
-            double min = Math.max(0.0, (s.endMs - s.startMs) / 60000.0);
-            totalMin += min;
-            if (min > longestMin) longestMin = min;
-            if (s.db >= 80.0) loudMin += min;
-            c.setTimeInMillis(s.startMs);
-            int dow = c.get(Calendar.DAY_OF_WEEK);
-            if (dow == Calendar.SATURDAY || dow == Calendar.SUNDAY) weekendMin += min;
-        }
-        double weekdayMin = Math.max(1.0, totalMin - weekendMin);
-        boolean weekendBoost = (weekendMin / 2.0) > (weekdayMin / 5.0) * 1.15 && report.activeDays >= 7;
-        double longestHours = longestMin / 60.0;
-        double loudHours = loudMin / 60.0;
-        int devCount = report.devices.size();
-        boolean quietGuard = report.avgDb > 0 && report.avgDb < 72.0 && report.highDbPct < 5 && totalHours >= 5.0;
-        boolean hasLab = isLabUsed(ctx);
-        boolean hasWinter = NativeTheme.autoHolidayEnabled(ctx) || "christmas".equals(NativeTheme.savedTheme(ctx));
-
-        List<Badge> out = new ArrayList<>(12);
-        out.add(new Badge("night-owl", "🌙", "深夜电台主", "在 22:00 至凌晨 05:00 累计聆听达到 10 小时",
-                (float) Math.min(1.0, nightHours / 10.0), String.format(Locale.US, "%.1f / 10 h", nightHours), nightHours >= 10));
-        out.add(new Badge("ear-guardian", "🛡️", "护耳卫士", "平均音量低于 72 dB 且 ≥80 dB 高音量占比不到 5%",
-                quietGuard ? 1f : (float) Math.min(0.92, totalHours / 5.0 * 0.5 + (report.avgDb < 75 ? 0.42 : 0.1)),
-                String.format(Locale.US, "%.1f dB", report.avgDb), quietGuard));
-        out.add(new Badge("multi-rig", "🎧", "多修玩家", "报告中至少累计使用 3 款不同的耳机或音频设备",
-                (float) Math.min(1.0, devCount / 3.0), devCount + " / 3", devCount >= 3));
-        out.add(new Badge("streak-14", "📆", "全勤听友", "最长连续打卡聆听达到 14 天及以上",
-                (float) Math.min(1.0, report.bestStreak / 14.0), report.bestStreak + " / 14", report.bestStreak >= 14));
-        out.add(new Badge("club-100", "🏔️", "百小时俱乐部", "累计有效聆听时长突破 100 小时",
-                (float) Math.min(1.0, totalHours / 100.0), Math.round(totalHours) + " / 100 h", totalHours >= 100));
-        out.add(new Badge("hall-1000", "👑", "千小时殿堂", "累计有效聆听时长突破 1,000 小时",
-                (float) Math.min(1.0, totalHours / 1000.0), Math.round(totalHours) + " / 1,000 h", totalHours >= 1000));
-        out.add(new Badge("marathon", "⚡", "马拉松听众", "单次连续佩戴聆听最长达到 3 小时",
-                (float) Math.min(1.0, longestHours / 3.0), String.format(Locale.US, "%.1f / 3 h", longestHours), longestHours >= 3));
-        out.add(new Badge("weekend-hifi", "☕", "周末发烧友", "周末日均聆听时长比工作日高出 15% 以上",
-                weekendBoost ? 1f : 0.45f, weekendBoost ? "已达成" : "差一点", weekendBoost));
-        out.add(new Badge("early-bird", "🎵", "清晨醒耳派", "在早间 06:00 至 09:00 累计聆听达到 5 小时",
-                (float) Math.min(1.0, morningHours / 5.0), String.format(Locale.US, "%.1f / 5 h", morningHours), morningHours >= 5));
-        out.add(new Badge("bass-thunder", "🔥", "澎湃声浪", "累计 ≥80 dB 高音量播放达到 5 小时（记得适时降音量哦）",
-                (float) Math.min(1.0, loudHours / 5.0), String.format(Locale.US, "%.1f / 5 h", loudHours), loudHours >= 5));
-        out.add(new Badge("care-master", "✨", "设备管家", "在耳机工具体验一次听音实验或除尘扫频",
-                hasLab ? 1f : 0f, hasLab ? "已完成" : "待体验", hasLab));
-        out.add(new Badge("winter-warm", "❄️", "冬夜暖耳", "开启节日或冬日氛围主题细读聆听报告",
-                hasWinter ? 1f : 0f, hasWinter ? "氛围满格" : "去外观开启", hasWinter));
-        return out;
-    }
-
     private static final class DeviceMetrics {
         double minutes, avgDb, longestMin;
         int highPct, activeDays, nightPct;
@@ -446,23 +459,30 @@ final class ReportFunSection {
     private static DeviceMetrics computeDeviceMetrics(List<ListeningModels.Session> sessions, String deviceName) {
         DeviceMetrics m = new DeviceMetrics();
         double energy = 0, highMin = 0, nightMin = 0;
-        Set<String> days = new HashSet<>();
-        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        Calendar cal = Calendar.getInstance();
-        for (ListeningModels.Session s : sessions) {
+        long lastDay = Long.MIN_VALUE;
+        int activeDays = 0;
+        TimeZone tz = TimeZone.getDefault();
+        boolean hasDst = tz.useDaylightTime();
+        int rawOff = tz.getRawOffset();
+        for (int i = 0; i < sessions.size(); i++) {
+            ListeningModels.Session s = sessions.get(i);
             if (!deviceName.equals(s.device)) continue;
-            double min = Math.max(0.0, (s.endMs - s.startMs) / 60000.0);
-            if (min <= 0) continue;
+            double min = (s.endMs - s.startMs) / 60000.0;
+            if (min <= 0.0) continue;
             m.minutes += min;
             energy += min * Math.pow(10.0, s.db / 10.0);
             if (s.db >= 80.0) highMin += min;
             if (min > m.longestMin) m.longestMin = min;
-            days.add(fmt.format(new Date(s.startMs)));
-            cal.setTimeInMillis(s.startMs);
-            int h = cal.get(Calendar.HOUR_OF_DAY);
+            long localMs = FastDateMath.toLocalMillis(s.startMs, tz, hasDst, rawOff);
+            long day = FastDateMath.floorDiv(localMs, FastDateMath.DAY_MS);
+            if (day != lastDay) {
+                activeDays++;
+                lastDay = day;
+            }
+            int h = (int) ((localMs - day * FastDateMath.DAY_MS) / 3_600_000L);
             if (h >= 22 || h <= 5) nightMin += min;
         }
-        m.activeDays = days.size();
+        m.activeDays = activeDays;
         m.avgDb = m.minutes > 0 ? Math.round((10.0 * Math.log10(energy / m.minutes)) * 10.0) / 10.0 : 0.0;
         m.highPct = m.minutes > 0 ? (int) Math.round((highMin / m.minutes) * 100.0) : 0;
         m.nightPct = m.minutes > 0 ? (int) Math.round((nightMin / m.minutes) * 100.0) : 0;

@@ -34,6 +34,8 @@ html[data-winter-frost="true"]
     .leaderboard-table,
     .summary-metrics,
     .join-panel,
+    .downloads-detail-card,
+    .downloads-github-card,
     .poster-dialog
   ) {
   background-image: url("../images/winter-frost.svg");
@@ -65,6 +67,8 @@ html[data-scheme="light"][data-winter-frost="true"]
     .leaderboard-table,
     .summary-metrics,
     .join-panel,
+    .downloads-detail-card,
+    .downloads-github-card,
     .poster-dialog
   ) {
   background-image:
@@ -102,7 +106,7 @@ html[data-scheme="light"][data-winter-frost="true"] :is(.select-field, .snow-inp
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-html[data-winter-frost="true"] .import-hero {
+html[data-winter-frost="true"] :is(.import-hero, .downloads-hero) {
   --frost: url("../images/winter-frost.svg");
   border-color: color-mix(in srgb, #e2effc 28%, var(--glass-border));
   box-shadow:
@@ -122,6 +126,9 @@ html[data-winter-snowcap="true"]
     .leaderboard-table,
     .summary-metrics,
     .join-panel,
+    .downloads-hero,
+    .downloads-detail-card,
+    .downloads-github-card,
     .site-nav,
     .brand-mark,
     .download-link,
@@ -147,117 +154,191 @@ html[data-winter-snowcap="true"]
     .leaderboard-table,
     .summary-metrics,
     .join-panel,
+    .downloads-hero,
+    .downloads-detail-card,
+    .downloads-github-card,
     .site-nav,
     .poster-dialog,
     .device-dialog,
     .diag-dialog
   )::after {
+  --snow-scale: 1;
   content: "";
   position: absolute;
-  inset-block-start: auto;
-  inset-block-end: calc(100% - 0.5px);
-  inset-inline: 16px;
-  block-size: 16px;
+  inset-block-start: calc(-16px * var(--snow-scale) - 1px);
+  inset-block-end: auto;
+  inset-inline: -1px;
+  block-size: calc(28px * var(--snow-scale));
   pointer-events: none;
   z-index: 6;
-  background: url("../images/winter-snowcap.svg") center bottom / 100% 100% no-repeat;
+  background-repeat: no-repeat;
+  background-image: url("../images/winter-snowcap.svg");
+  background-position: left top;
+  background-size: calc(244px * var(--snow-scale)) calc(28px * var(--snow-scale));
   filter: drop-shadow(0 -1px 3px rgba(170, 214, 255, 0.2));
 }
 
-/* 外层 Card 各自采用不同构图与留白，相邻区域绝不出现同款 */
+/* 外层 Card 各自采用贴合左右圆角弧线的差异化定宽雪帽（禁止全宽拉伸导致圆弧失真悬浮） */
 html[data-winter-snowcap="true"] .import-hero::after {
-  inset-inline: 18px;
-  block-size: 19px;
-  background-image: url("../images/winter-snowcap.svg");
+  background-image: url("../images/winter-snowcap.svg"), url("../images/winter-snowcap-center.svg");
+  background-position:
+    left top,
+    56% top;
+  background-size:
+    calc(244px * var(--snow-scale)) calc(28px * var(--snow-scale)),
+    min(calc(220px * var(--snow-scale)), calc(100% - 2 * var(--radius-panel) - 12px)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .summary-metrics::after {
-  inset-inline: 18px;
-  block-size: 17px;
   background-image: url("../images/winter-snowcap-drift-right.svg");
+  background-position: right top;
+  background-size: calc(216px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .filter-bar::after {
-  inset-inline: 16px;
-  block-size: 16px;
   background-image: url("../images/winter-snowcap-drift-left.svg");
+  background-position: left top;
+  background-size: calc(212px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .leaderboard-table::after {
-  inset-inline: 16px;
-  block-size: 16px;
   background-image: url("../images/winter-snowcap-center.svg");
+  background-position: 48% top;
+  background-size: min(calc(220px * var(--snow-scale)), calc(100% - 2 * var(--radius-panel) - 12px))
+    calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .catalog-filters::after {
-  inset-inline: 18px;
-  block-size: 16px;
-  background-image: url("../images/winter-snowcap-center.svg");
+  background-image: url("../images/winter-snowcap-gentle.svg"), url("../images/winter-snowcap-center.svg");
+  background-position:
+    left top,
+    58% top;
+  background-size:
+    calc(132px * var(--snow-scale)) calc(28px * var(--snow-scale)),
+    min(calc(220px * var(--snow-scale)), calc(100% - 2 * var(--radius-panel) - 12px)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .tool-panels::after {
-  inset-inline: 18px;
-  block-size: 17px;
   background-image: url("../images/winter-snowcap-drift-right.svg");
+  background-position: right top;
+  background-size: calc(216px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .tool-devices::after {
-  inset-inline: 14px;
-  block-size: 14px;
-  background-image: url("../images/winter-snowcap-gentle.svg");
+  background-image: url("../images/winter-snowcap-gentle.svg"), url("../images/winter-snowcap-corner-tuft.svg");
+  background-position:
+    left top,
+    right top;
+  background-size:
+    calc(132px * var(--snow-scale)) calc(28px * var(--snow-scale)),
+    calc(124px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .join-panel::after {
-  inset-inline: 14px;
-  block-size: 15px;
   background-image: url("../images/winter-snowcap-drift-left.svg");
+  background-position: left top;
+  background-size: calc(212px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .leaderboard-insights::after {
-  inset-inline: 16px;
-  block-size: 14px;
-  background-image: url("../images/winter-snowcap-gentle.svg");
+  background-image: url("../images/winter-snowcap-gentle.svg"), url("../images/winter-snowcap-corner-tuft.svg");
+  background-position:
+    left top,
+    right top;
+  background-size:
+    calc(132px * var(--snow-scale)) calc(28px * var(--snow-scale)),
+    calc(124px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
-/* 悬浮弹窗外缘顶部雪冠（各弹层分别错开造型） */
+/* 悬浮弹窗外缘顶部雪冠（各弹层分别错开造型且紧贴外圆弧） */
 html[data-winter-snowcap="true"] .poster-dialog::after {
-  inset-inline: 22px;
-  block-size: 16px;
   background-image: url("../images/winter-snowcap-drift-right.svg");
+  background-position: right top;
+  background-size: calc(216px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .device-dialog::after {
-  inset-inline: 22px;
-  block-size: 15px;
   background-image: url("../images/winter-snowcap-center.svg");
+  background-position: 50% top;
+  background-size: min(calc(220px * var(--snow-scale)), calc(100% - 2 * var(--radius-panel) - 12px))
+    calc(28px * var(--snow-scale));
 }
 
 html[data-winter-snowcap="true"] .diag-dialog::after {
-  inset-inline: 22px;
-  block-size: 14px;
-  background-image: url("../images/winter-snowcap-gentle.svg");
+  background-image: url("../images/winter-snowcap-gentle.svg"), url("../images/winter-snowcap-corner-tuft.svg");
+  background-position:
+    left top,
+    right top;
+  background-size:
+    calc(132px * var(--snow-scale)) calc(28px * var(--snow-scale)),
+    calc(124px * var(--snow-scale)) calc(28px * var(--snow-scale));
 }
 
-/* 顶栏导航胶囊仅左右肩轻点缀小雪簇 */
+/* 顶栏导航胶囊（高 44px，半圆弧半径 22px）按 22/24 等比贴合左右半圆肩部 */
 html[data-winter-snowcap="true"] .site-nav::after {
-  inset-inline: 16px;
-  block-size: 11px;
-  background-image: url("../images/winter-snowcap-corner-tuft.svg");
+  --snow-scale: 0.916667;
+  background-image: url("../images/winter-snowcap-gentle.svg"), url("../images/winter-snowcap-corner-tuft.svg");
+  background-position:
+    left top,
+    right top;
+  background-size:
+    calc(132px * var(--snow-scale)) calc(28px * var(--snow-scale)),
+    calc(124px * var(--snow-scale)) calc(28px * var(--snow-scale));
+}
+
+/* 移动端卡片圆角缩至 20px 时同步等比缩放圆弧雪帽（20/24），导航栏 24px 保持 1:1 */
+@media (max-width: 720px) {
+  html[data-winter-snowcap="true"]
+    :where(
+      .import-hero,
+      .filter-bar,
+      .catalog-filters,
+      .tool-panels,
+      .tool-devices,
+      .leaderboard-insights,
+      .leaderboard-table,
+      .summary-metrics,
+      .join-panel,
+      .poster-dialog,
+      .device-dialog,
+      .diag-dialog
+    )::after {
+    --snow-scale: 0.833333;
+  }
+
+  html[data-winter-snowcap="true"] .site-nav::after {
+    --snow-scale: 1;
+  }
+
+  /* 窄屏单卡仅保留单侧圆弧主雪，避免多团挤碰 */
+  html[data-winter-snowcap="true"] .import-hero::after {
+    background-image: url("../images/winter-snowcap.svg");
+    background-position: left top;
+    background-size: calc(244px * var(--snow-scale)) calc(28px * var(--snow-scale));
+  }
+
+  html[data-winter-snowcap="true"] .catalog-filters::after {
+    background-image: url("../images/winter-snowcap-center.svg");
+    background-position: 54% top;
+    background-size: min(calc(220px * var(--snow-scale)), calc(100% - 2 * var(--radius-panel) - 12px))
+      calc(28px * var(--snow-scale));
+  }
 }
 
 html[data-winter-snowcap="true"] .brand-mark::after {
   content: "";
   position: absolute;
   inset-inline: 0;
-  inset-block-end: calc(100% - 7.5px);
-  block-size: 13px;
+  inset-block-start: -5px;
+  inset-block-end: auto;
+  block-size: 14px;
   pointer-events: none;
   z-index: 6;
-  background: url("../images/winter-snowcap-logo.svg") center bottom / 100% 100% no-repeat;
+  background: url("../images/winter-snowcap-logo.svg") center top / 28px 14px no-repeat;
   filter: drop-shadow(0 -1px 2px rgba(170, 214, 255, 0.2));
 }
 
-/* 顶栏 4 颗圆形按钮：利用 :where 零权重让每颗独立按钮样式百分百生效且各不相同 */
+/* 顶栏圆形按钮：相对 border-box 等比定位（40px 与移动端 42px 始终保持严格正圆外弧贴合） */
 html[data-winter-snowcap="true"]
   :where(
     .download-link,
@@ -268,14 +349,18 @@ html[data-winter-snowcap="true"]
   )::after {
   content: "";
   position: absolute;
-  inset-block-start: auto;
-  inset-block-end: calc(100% - 7.5px);
-  inset-inline: 0;
-  block-size: 12px;
+  inset-block-start: calc(var(--control-size) * -0.1375 - 1px);
+  inset-block-end: auto;
+  inset-inline: -1px;
+  block-size: calc(var(--control-size) * 0.4);
   pointer-events: none;
   z-index: 6;
-  background: url("../images/winter-snowcap-round.svg") center bottom / 100% 100% no-repeat;
+  background: url("../images/winter-snowcap-round.svg") center top / 100% 100% no-repeat;
   filter: drop-shadow(0 -1px 2px rgba(170, 214, 255, 0.2));
+}
+
+html[data-winter-snowcap="true"] #pwa-install-btn::after {
+  background-image: url("../images/winter-snowcap-round-c.svg");
 }
 
 html[data-winter-snowcap="true"] .language-indicator::after {
@@ -302,6 +387,9 @@ html[data-festival="true"][data-winter-snowcap="true"]
     .leaderboard-table,
     .summary-metrics,
     .join-panel,
+    .downloads-hero,
+    .downloads-detail-card,
+    .downloads-github-card,
     .site-nav,
     .brand-mark,
     .download-link,
@@ -328,6 +416,9 @@ html[data-scheme="light"][data-winter-snowcap="true"]
     .leaderboard-table,
     .summary-metrics,
     .join-panel,
+    .downloads-hero,
+    .downloads-detail-card,
+    .downloads-github-card,
     .site-nav,
     .brand-mark,
     .download-link,

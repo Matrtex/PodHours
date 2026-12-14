@@ -23,6 +23,7 @@ struct PlatformReportView: View {
     @AppStorage(DisplayInsetsPreferences.bottomKey) private var manualInsetBottom = 0.0
     @AppStorage(DisplayInsetsPreferences.sideKey) private var manualInsetSide = 0.0
     @AppStorage(DisplayInsetsPreferences.cornerKey) private var manualInsetCorner = 0.0
+    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -293,8 +294,15 @@ struct PlatformReportView: View {
                         if reduceTransparency {
                             shape.fill(metric.color.opacity(0.12))
                         } else {
+                            let trans = max(0, min(1, cardTransparency))
+                            let materialAlpha = trans > 0.35 ? max(0.38, 1.0 - (trans - 0.35) * 0.9) : 1.0
+                            let solidMix = trans < 0.35 ? ((0.35 - trans) / 0.35) * 0.65 : 0.0
                             shape.fill(.ultraThinMaterial)
+                                .opacity(materialAlpha)
                                 .overlay {
+                                    if solidMix > 0 {
+                                        shape.fill((colorScheme == .dark ? Color(white: 0.11) : Color.white).opacity(solidMix))
+                                    }
                                     shape.fill(
                                         LinearGradient(colors: [metric.color.opacity(0.16), .clear],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -441,9 +449,13 @@ private struct PlatformGlassCard: ViewModifier {
     let colorScheme: ColorScheme
     var frosted = false
     var snowVariant: WinterSnowCapVariant = .plushMound
+    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let trans = max(0, min(1, cardTransparency))
+        let materialAlpha = trans > 0.35 ? max(0.38, 1.0 - (trans - 0.35) * 0.9) : 1.0
+        let solidMix = trans < 0.35 ? ((0.35 - trans) / 0.35) * 0.65 : 0.0
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
@@ -452,6 +464,12 @@ private struct PlatformGlassCard: ViewModifier {
                     shape.fill(Color.secondary.opacity(0.08))
                 } else {
                     shape.fill(.ultraThinMaterial)
+                        .opacity(materialAlpha)
+                        .overlay {
+                            if solidMix > 0 {
+                                shape.fill((colorScheme == .dark ? Color(white: 0.11) : Color.white).opacity(solidMix))
+                            }
+                        }
                 }
             }
             .overlay {

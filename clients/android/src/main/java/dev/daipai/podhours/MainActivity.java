@@ -135,7 +135,7 @@ public final class MainActivity extends Activity {
 
     private void buildShell() {
         rootOverlay = new FrameLayout(this);
-        rootOverlay.setBackgroundColor(theme.background);
+        rootOverlay.setBackground(NativeTheme.ambientBackdrop(theme));
 
         shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);

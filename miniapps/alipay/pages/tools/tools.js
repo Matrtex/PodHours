@@ -143,5 +143,22 @@ Page(
       this.syncPrefs(insets.DEFAULTS, true);
       platform.toast('已恢复系统自动安全区');
     },
+    // 调整并持久化液态玻璃通透度
+    onGlassChange: function (e) {
+      var next = insets.saveGlassOpacity(e && e.detail ? e.detail.value : insets.DEFAULT_GLASS);
+      this.setData({
+        glassPct: next,
+        glassStyle: insets.glassVarsStyle(next),
+      });
+    },
+    setGlassPreset: function (e) {
+      var raw = e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.pct : insets.DEFAULT_GLASS;
+      var next = insets.saveGlassOpacity(raw);
+      this.setData({
+        glassPct: next,
+        glassStyle: insets.glassVarsStyle(next),
+      });
+      platform.toast('液态玻璃通透度 ' + next + '%');
+    },
   })
 );

@@ -109,7 +109,8 @@ struct ContentView: View {
         let combined = data?.combined
         let rawDevices = data?.stats.devices ?? []
         let devices = data?.devices ?? []
-        let anchor = source == .imported ? (data?.observedAt ?? currentDay) : max(currentDay, Date())
+        // 使用稳定的自然日锚点，避免 ContentView 重绘时因毫秒级 Date() 变化触发所有标签页整树重算。
+        let anchor = source == .imported ? (data?.observedAt ?? currentDay) : currentDay
         listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
             .id("\(preferences.theme.rawValue)|\(preferences.autoHolidayTheme)|\(preferences.theme.resolvedEffective.rawValue)|\(preferences.language)|\(preferences.resolvedLanguage)|\(preferences.uiStyle.rawValue)")
             .focusedSceneValue(\.listeningTab, $tab)
@@ -205,6 +206,9 @@ struct ContentView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
                 if scenePhase == .active { _ = handleDayBoundaryIfNeeded() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: ManualSessionStore.didChangeNotification)) { _ in
+                if source == .health { Task { await load() } }
             }
     }
 
@@ -342,7 +346,9 @@ struct ContentView: View {
             let days = healthHistoryDays
             do {
                 let readStart = ContinuousClock.now
-                let (rows, coverageStart) = try await reader.fetchWithCoverage(days: days)
+                let (healthRows, coverageStart) = try await reader.fetchWithCoverage(days: days)
+                let manualRows = ManualSessionStore.snapshotSamples()
+                let rows = manualRows.isEmpty ? healthRows : (healthRows + manualRows)
                 let readMs = Int(readStart.duration(to: .now).components.seconds * 1000)
                     + Int(readStart.duration(to: .now).components.attoseconds / 1_000_000_000_000_000)
                 guard source == .health, !Task.isCancelled else { return }

@@ -7,13 +7,16 @@ contextBridge.exposeInMainWorld('PodHoursLocalAI', {
   platform: process.platform,
   probe: () => ipcRenderer.invoke('podhours-ai:probe'),
   generate: (payload) => ipcRenderer.invoke('podhours-ai:generate', payload),
+  cloudRequest: (payload) => ipcRenderer.invoke('podhours-ai:cloud-request', payload),
   pickModel: () => ipcRenderer.invoke('podhours-ai:pick-model'),
   clearModel: () => ipcRenderer.invoke('podhours-ai:clear-model'),
 });
 
 contextBridge.exposeInMainWorld('podHoursDesktop', {
   platform: process.platform,
+  arch: process.arch,
   probeDisplayInsets: () => ipcRenderer.invoke('podhours-display:probe'),
+  downloadUpdate: (payload) => ipcRenderer.invoke('podhours-update:download', payload),
   onDisplayInsets: (listener) => {
     if (typeof listener !== 'function') return () => {};
     const wrapped = (_event, payload) => listener(payload);

@@ -88,6 +88,7 @@ struct PlatformReleaseHistoryView: View {
     @State private var query = ""
     @State private var majorOnly = false
     @State private var copiedId: String?
+    @State private var resolvingId: String?
 
     private var entries: [ChangelogItem] {
         history.mergedEntries(language: language, majorOnly: majorOnly, query: query)
@@ -114,11 +115,20 @@ struct PlatformReleaseHistoryView: View {
                     }
                     Spacer()
                     if let available = history.available {
-                        Link(destination: available.page) {
+                        Button {
+                            guard resolvingId == nil else { return }
+                            resolvingId = available.id
+                            Task {
+                                let target = await history.resolveDownloadURL(for: available)
+                                resolvingId = nil
+                                openURL(target)
+                            }
+                        } label: {
                             Label(L10n.format("新版本 %@ 可用", available.version), systemImage: "arrow.down.circle")
                                 .font(.caption.weight(.semibold))
                         }
                         .buttonStyle(.bordered)
+                        .disabled(resolvingId != nil)
                     }
                     Button {
                         Task { await history.refresh(force: true) }
@@ -247,6 +257,21 @@ struct PlatformReleaseHistoryView: View {
                 }
                 .buttonStyle(.borderless)
                 Spacer()
+                if let assetURL = entry.assetURL {
+                    Button {
+                        guard resolvingId == nil else { return }
+                        resolvingId = entry.id
+                        Task {
+                            let target = await history.resolveDownloadURL(assetURL: assetURL, fallbackPage: entry.page)
+                            resolvingId = nil
+                            openURL(target)
+                        }
+                    } label: {
+                        Label(L10n.text("前往下载"), systemImage: "arrow.down.circle")
+                            .font(.caption)
+                    }
+                    .disabled(resolvingId != nil)
+                }
                 Link(destination: entry.page) {
                     Label(L10n.text("在 GitHub 查看版本记录"), systemImage: "arrow.up.right")
                         .font(.caption)

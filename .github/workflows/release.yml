@@ -15,6 +15,11 @@ on:
         required: false
         type: boolean
         default: false
+      build_aab:
+        description: "Build Android App Bundles (.aab) alongside APKs / 发布时同时生成 Android .aab 文件"
+        required: false
+        type: boolean
+        default: true
       ipa_runner:
         description: "macOS runner for iOS IPA build / iOS 打包 Runner"
         required: false
@@ -101,11 +106,12 @@ jobs:
     uses: ./.github/workflows/build-native-platforms.yml
 
   android:
-    name: Build Android & Wear OS
+    name: Build Android & Wear OS (APK & AAB)
     needs: prepare
     uses: ./.github/workflows/build-android.yml
     with:
       variant: release
+      build_aab: ${{ github.event_name != 'workflow_dispatch' || inputs.build_aab }}
     secrets: inherit
 
   desktop:

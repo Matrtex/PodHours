@@ -40,15 +40,16 @@ export default function SiteFooter({ assetBase = '/assets' }) {
                 <li>
                   <a href="/leaderboard">排行榜</a>
                 </li>
+                <li>
+                  <a href="/downloads">下载中心</a>
+                </li>
               </ul>
             </div>
             <div className="footer-col">
               <h3>多端与开源</h3>
               <ul className="footer-links">
                 <li>
-                  <a href="https://github.com/Matrtex/PodHours/releases" target="_blank" rel="noopener noreferrer">
-                    下载应用
-                  </a>
+                  <a href="/downloads">下载应用</a>
                 </li>
                 <li>
                   <button id="open-changelog" type="button" className="footer-link-btn">
@@ -56,12 +57,16 @@ export default function SiteFooter({ assetBase = '/assets' }) {
                   </button>
                 </li>
                 <li>
-                  <a href="https://github.com/Matrtex/PodHours" target="_blank" rel="noopener noreferrer">
+                  <a href="https://github.com/Matrtex/PodHours-PodsStats" target="_blank" rel="noopener noreferrer">
                     GitHub 源码
                   </a>
                 </li>
                 <li>
-                  <a href="https://github.com/Matrtex/PodHours/issues" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://github.com/Matrtex/PodHours-PodsStats/issues"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     问题反馈
                   </a>
                 </li>

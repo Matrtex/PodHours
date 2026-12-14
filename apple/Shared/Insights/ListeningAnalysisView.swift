@@ -92,6 +92,7 @@ private struct ListeningAnalysisView: View {
     let summary: ListeningAnalysisSummary
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var cloudStore = CloudAISettingsStore.shared
     @State private var status: ListeningAnalysisModel.Status = .checking
     @State private var phase: Phase = .idle
     @State private var hasOfflineModel = false
@@ -99,14 +100,16 @@ private struct ListeningAnalysisView: View {
     @State private var confirmRemoval = false
     @State private var importingModel: URL?
     @State private var modelFileError: String?
+    @State private var showingCloudSettings = false
 
-    private enum Provider {
-        case apple, qwen
+    private enum Provider: Equatable {
+        case apple, qwen, cloud(String)
 
         var title: String {
             switch self {
             case .apple: return "Apple Intelligence"
             case .qwen: return "Qwen2.5-0.5B-Instruct"
+            case .cloud(let label): return label
             }
         }
     }
@@ -146,6 +149,20 @@ private struct ListeningAnalysisView: View {
                                 .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
                                 .allowsHitTesting(false)
                         }
+                    ListeningChatSection(
+                        aggregates: summary.modelInput,
+                        canUseAppleAI: status == .ready,
+                        hasOfflineQwen: hasOfflineModel,
+                        onOpenCloudSettings: { showingCloudSettings = true }
+                    )
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                            .allowsHitTesting(false)
+                    }
                 }
                 .frame(maxWidth: 560, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,7 +173,27 @@ private struct ListeningAnalysisView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.text("关闭")) { dismiss() }
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingCloudSettings = true
+                    } label: {
+                        Label(L10n.text("云端终结点"), systemImage: "network")
+                    }
+                }
             }
+        }
+        .sheet(isPresented: $showingCloudSettings) {
+            NavigationStack {
+                CloudAISettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(L10n.text("完成")) { showingCloudSettings = false }
+                        }
+                    }
+            }
+            #if os(macOS)
+            .frame(minWidth: 420, idealWidth: 500, minHeight: 420, idealHeight: 520)
+            #endif
         }
         #if os(macOS)
         .frame(minWidth: 400, idealWidth: 540, minHeight: 280, idealHeight: 420)
@@ -173,21 +210,30 @@ private struct ListeningAnalysisView: View {
             guard case .working(let id, let provider) = phase, attempt == id else { return }
             do {
                 let text: String
+                var resolvedProvider = provider
                 switch provider {
                 case .apple:
                     text = try await ListeningAnalysisModel.generate(summary.modelInput, locale: L10n.locale)
                 case .qwen:
                     text = try await ListeningOfflineModel.shared.generate(summary.modelInput, locale: L10n.locale)
+                case .cloud:
+                    let reply = try await CloudAIClient.generateInsight(
+                        config: cloudStore.config,
+                        aggregates: summary.modelInput,
+                        locale: L10n.locale
+                    )
+                    text = reply.text
+                    resolvedProvider = .cloud("\(cloudStore.config.apiProtocol.title) · \(reply.model) · \(reply.elapsedMs) ms")
                 }
                 guard !Task.isCancelled, phase.attempt == id else { return }
-                phase = .finished(text, provider)
+                phase = .finished(text, resolvedProvider)
             } catch {
                 guard !Task.isCancelled, phase.attempt == id else { return }
                 checkAvailability()
                 if provider == .apple && status != .ready {
                     phase = .idle
                 } else {
-                    phase = .failed((error as? ListeningOfflineModelError)?.localizedDescription
+                    phase = .failed((error as? LocalizedError)?.errorDescription
                                     ?? L10n.text("分析生成失败，请重试。"))
                 }
             }
@@ -274,9 +320,19 @@ private struct ListeningAnalysisView: View {
 
     private var modelAnalysis: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(L10n.text("本地 AI 分析"), systemImage: "sparkles")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Label(L10n.text("AI 智能分析"), systemImage: "sparkles")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(L10n.text(cloudStore.config.isReady ? "已连接云端" : "配置云端 AI")) {
+                    showingCloudSettings = true
+                }
+                .font(.caption.weight(.semibold))
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .buttonBorderShape(.capsule)
+            }
             switch phase {
             case .idle: EmptyView()
             case .working:
@@ -293,6 +349,13 @@ private struct ListeningAnalysisView: View {
                     .foregroundStyle(.secondary)
             }
             if phase.attempt == nil {
+                if cloudStore.config.isReady {
+                    Button(L10n.format("用云端 AI（%@）生成深度解读", cloudStore.config.trimmedModel)) {
+                        start(.cloud(cloudStore.config.trimmedModel))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                }
                 if importingModel != nil {
                     ProgressView(L10n.text("正在校验并导入 Qwen 模型…"))
                 } else if hasOfflineModel {
@@ -414,6 +477,31 @@ enum ListeningAnalysisModel {
             let response = try await session.respond(
                 to: Prompt { aggregates },
                 options: GenerationOptions(temperature: 0.2, maximumResponseTokens: 320)
+            )
+            try Task.checkCancellation()
+            let text = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { throw GenerationFailure.emptyResponse }
+            return text
+        }
+        #endif
+        throw GenerationFailure.unavailable
+    }
+
+    static func chat(_ conversationPrompt: String, locale: Locale) async throws -> String {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
+            guard status(for: locale) == .ready else { throw GenerationFailure.unavailable }
+            try Task.checkCancellation()
+            let language = Locale(identifier: "en_US").localizedString(forIdentifier: locale.identifier) ?? locale.identifier
+            let session = LanguageModelSession(model: SystemLanguageModel.default) {
+                """
+                You are PodHours on-device listening analyst. Reply in \(language) concisely using only the provided aggregates.
+                Do not invent numbers or give medical diagnoses.
+                """
+            }
+            let response = try await session.respond(
+                to: Prompt { conversationPrompt },
+                options: GenerationOptions(temperature: 0.35, maximumResponseTokens: 420)
             )
             try Task.checkCancellation()
             let text = response.content.trimmingCharacters(in: .whitespacesAndNewlines)

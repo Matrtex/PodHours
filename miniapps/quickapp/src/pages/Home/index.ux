@@ -5,13 +5,13 @@
       <text class="badge">快应用轻版</text>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="hero">耳机聆听报告</text>
       <text class="sub">免安装即点即用：查看 180 天示例报告、检索 1,777 款音频设备与实时榜单。</text>
       <text class="privacy">原始健康数据仅在本机处理，绝不上传</text>
     </div>
 
-    <div class="card" if="{{report}}">
+    <div class="card" if="{{report}}" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="title">当前报告 · 180 天示例</text>
       <div class="grid">
         <div class="metric"><text class="val">{{report.totalLabel}}</text><text class="lbl">累计聆听</text></div>
@@ -27,13 +27,13 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="title">快速开始</text>
       <div class="btn btn-primary" onclick="loadSample"><text class="btn-dark">加载 180 天示例报告</text></div>
       <div class="btn" onclick="openWeb('/import')"><text class="btn-light">打开完整网页工作台（解析大 ZIP）</text></div>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="title">核心功能</text>
       <div class="btn" onclick="go('pages/Catalog')"><text class="btn-light">音频设备目录（1,777 款）</text></div>
       <div class="btn" onclick="go('pages/Tools')"><text class="btn-light">护耳工具与异形屏适配</text></div>
@@ -48,14 +48,19 @@ import router from '@system.router';
 import prompt from '@system.prompt';
 import { generateSampleListeningData } from '../../common/sample-data';
 import { summarizeListening } from '../../common/report';
-import { loadInsets, measureInsets } from '../../common/insets';
+import { loadInsets, measureInsets, loadGlassOpacity, glassCardBg, glassCardBorder } from '../../common/insets';
 
 export default {
   private: {
+    cardBg: glassCardBg(55),
+    cardBorder: glassCardBorder(55),
     ins: { top: 64, bottom: 32, side: 0, corner: 0 },
     report: null,
   },
   async onShow() {
+    const glassPct = await loadGlassOpacity();
+    this.cardBg = glassCardBg(glassPct);
+    this.cardBorder = glassCardBorder(glassPct);
     const prefs = await loadInsets();
     this.ins = await measureInsets(prefs);
     if (this.$app.$def.data.report) this.report = this.$app.$def.data.report;
@@ -84,7 +89,7 @@ export default {
 </script>
 
 <style>
-.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.page { flex-direction: column; background: linear-gradient(150deg, #0f1d2c 0%, #0b0f14 55%, #141828 100%); min-height: 100%; }
 .header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 .brand { font-size: 40px; font-weight: bold; color: #eef2f6; }
 .badge { padding: 8px 20px; border-radius: 99px; font-size: 22px; color: #7ce8d3; background-color: rgba(124, 232, 211, 0.14); }

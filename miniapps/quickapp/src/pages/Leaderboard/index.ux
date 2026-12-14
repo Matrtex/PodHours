@@ -5,7 +5,7 @@
       <text class="heading">聆听排行榜</text>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <div class="tabs">
         <text class="{{period === 'week' ? 'tab tab-active' : 'tab'}}" onclick="setPeriod('week')">本周</text>
         <text class="{{period === 'month' ? 'tab tab-active' : 'tab'}}" onclick="setPeriod('month')">本月</text>
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="empty" if="{{loading}}">正在加载榜单…</text>
       <text class="empty" if="{{!loading && error}}">{{error}}</text>
       <div class="row" for="{{entries}}">
@@ -33,10 +33,12 @@
 import router from '@system.router';
 import { fetchBoard, fetchInsights } from '../../common/api';
 import { formatMinutes } from '../../common/report';
-import { loadInsets, measureInsets } from '../../common/insets';
+import { loadInsets, measureInsets, loadGlassOpacity, glassCardBg, glassCardBorder } from '../../common/insets';
 
 export default {
   private: {
+    cardBg: glassCardBg(55),
+    cardBorder: glassCardBorder(55),
     ins: { top: 64, bottom: 32, side: 0, corner: 0 },
     period: 'week',
     loading: true,
@@ -44,6 +46,11 @@ export default {
     participants: 0,
     avgLabel: '—',
     entries: [],
+  },
+  async onShow() {
+    const glassPct = await loadGlassOpacity();
+    this.cardBg = glassCardBg(glassPct);
+    this.cardBorder = glassCardBorder(glassPct);
   },
   async onInit() {
     this.ins = await measureInsets(await loadInsets());
@@ -78,7 +85,7 @@ export default {
 </script>
 
 <style>
-.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.page { flex-direction: column; background: linear-gradient(150deg, #0f1d2c 0%, #0b0f14 55%, #141828 100%); min-height: 100%; }
 .topbar { flex-direction: row; align-items: center; margin-bottom: 24px; }
 .back { font-size: 30px; color: #7ce8d3; margin-right: 20px; }
 .heading { font-size: 36px; font-weight: bold; color: #eef2f6; }

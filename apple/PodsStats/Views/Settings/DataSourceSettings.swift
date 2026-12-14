@@ -1,3 +1,5 @@
+// 数据来源切换、健康记录范围、收听间隔空档与导出包导入设置页。
+
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -63,7 +65,7 @@ struct DataSourceSettings: View {
                 ListeningGlassMenuPicker(
                     title: L10n.text("计入聆听空档"),
                     selection: $countedGap,
-                    options: [0, 30, 60, 120, 180]
+                    options: [0, 30, 60, 120, 180, 300]
                 ) { seconds in
                     seconds == 0 ? L10n.text("关闭") : L10n.format("%lld 秒", Int64(seconds))
                 }

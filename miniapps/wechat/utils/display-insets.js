@@ -2,6 +2,8 @@
 var platform = require('./platform');
 
 var KEY = 'podhours-insets-v1';
+var GLASS_KEY = 'podhours-glass-v1';
+var DEFAULT_GLASS = 55;
 var DEFAULTS = { mode: 'auto', top: 0, bottom: 0, side: 0, corner: 0 };
 var PRESETS = {
   standard: { top: 0, bottom: 0, side: 0, corner: 0 },
@@ -55,12 +57,47 @@ function measure(prefs) {
   };
 }
 
+// 读取与保存液态玻璃通透度（0 凝实 ~ 100 通透）
+function loadGlassOpacity() {
+  var raw = platform.getStorage(GLASS_KEY, DEFAULT_GLASS);
+  var num = Number(raw);
+  if (isNaN(num)) num = DEFAULT_GLASS;
+  return Math.round(clamp(num, 0, 100));
+}
+
+function saveGlassOpacity(pct) {
+  var next = Math.round(clamp(Number(pct), 0, 100));
+  platform.setStorage(GLASS_KEY, next);
+  return next;
+}
+
+function glassVarsStyle(pct) {
+  var next = Math.round(clamp(Number(pct), 0, 100));
+  var ratio = next / 100;
+  var panelAlpha = (0.96 - ratio * 0.4).toFixed(2);
+  var lineAlpha = (0.08 + ratio * 0.14).toFixed(2);
+  return '--panel:rgba(21,27,35,' + panelAlpha + ');--line:rgba(255,255,255,' + lineAlpha + ');';
+}
+
 // 页面混入：注入 ins 数据并在每次显示时重新测量（横竖屏 / 手动调整后立即生效）
 function withInsets(options) {
   var onShow = options.onShow;
-  options.data = Object.assign({ ins: measure(loadInsets()) }, options.data || {});
+  var initialGlass = loadGlassOpacity();
+  options.data = Object.assign(
+    {
+      ins: measure(loadInsets()),
+      glassPct: initialGlass,
+      glassStyle: glassVarsStyle(initialGlass),
+    },
+    options.data || {}
+  );
   options.onShow = function () {
-    this.setData({ ins: measure(loadInsets()) });
+    var nextGlass = loadGlassOpacity();
+    this.setData({
+      ins: measure(loadInsets()),
+      glassPct: nextGlass,
+      glassStyle: glassVarsStyle(nextGlass),
+    });
     if (onShow) onShow.call(this);
   };
   if (!options.goBack)
@@ -73,8 +110,12 @@ function withInsets(options) {
 module.exports = {
   DEFAULTS: DEFAULTS,
   PRESETS: PRESETS,
+  DEFAULT_GLASS: DEFAULT_GLASS,
   loadInsets: loadInsets,
   saveInsets: saveInsets,
+  loadGlassOpacity: loadGlassOpacity,
+  saveGlassOpacity: saveGlassOpacity,
+  glassVarsStyle: glassVarsStyle,
   measure: measure,
   withInsets: withInsets,
   clamp: clamp,

@@ -67,17 +67,17 @@
 
 ## 把聆聽時長變成生活刻度、全彩勳章與分享海報
 
-將累計分鐘數換算成黑膠專輯、跨洋航線與現場音樂會，解鎖 12 枚全彩聆聽成就勳章，支援熱力日曆單日明細下鑽、多比例聆聽人格海報與自願公開的週 / 月 / 年排行榜。
+將累計分鐘數換算成黑膠專輯、跨洋航線與現場音樂會，解鎖 24 枚全彩聆聽成就勳章，支援熱力日曆單日明細下鑽、多比例聆聽人格海報與自願公開的週 / 月 / 年排行榜。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>上：聆聽時光機與 12 枚成就勳章牆 · 多比例聆聽人格海報 ｜ 下：週 / 月 / 年公開榜單 · 熱力日曆單日配戴下鑽</sub></p>
+  <p><sub>上：聆聽時光機與 24 枚成就勳章牆 · 多比例聆聽人格海報 ｜ 下：週 / 月 / 年公開榜單 · 熱力日曆單日配戴下鑽</sub></p>
 </div>
 
 ## 十三套液態玻璃外觀，與全球十五大節日自動皮膚
@@ -142,14 +142,14 @@
 
 ## iPhone 原生用戶端（PodsStats · iOS 26 液態玻璃）
 
-原生 SwiftUI 用戶端完整同步全部 10 大趣味玩法與檢查更新功能：涵蓋 LED 點陣時鐘、全球節日主題、星塵粒子舞台、聆聽時光機、12 枚全彩勳章、雙耳機 PK、年度報告、1,777 裝置庫、今天戴哪副、聽音實驗室 4 大件、120 Hz ProMotion 與線上更新日誌。
+原生 SwiftUI 用戶端完整同步全部 10 大趣味玩法與檢查更新功能：涵蓋 LED 點陣時鐘、全球節日主題、星塵粒子舞台、聆聽時光機、24 枚全彩勳章、雙耳機 PK、年度報告、1,777 裝置庫、今天戴哪副、聽音實驗室 4 大件、120 Hz ProMotion 與線上更新日誌。
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>上：節日主題 · 聆聽時光機 · 12 枚成就勳章 · 雙耳機 PK ｜ 中：年度報告 · 1,777 裝置目錄 · 今天戴哪副 · 線上更新日誌 ｜ 下：冬日音景混音 · 360° 空間聲場 · 高頻聽力極限 · WHO 安全預算</sub></p>
+  <p><sub>上：節日主題 · 聆聽時光機 · 24 枚成就勳章 · 雙耳機 PK ｜ 中：年度報告 · 1,777 裝置目錄 · 今天戴哪副 · 線上更新日誌 ｜ 下：冬日音景混音 · 360° 空間聲場 · 高頻聽力極限 · WHO 安全預算</sub></p>
 </div>
 
 ---

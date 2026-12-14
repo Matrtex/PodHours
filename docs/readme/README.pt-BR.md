@@ -67,17 +67,17 @@ Compatível com Apple Saúde, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Hon
 
 ## Transforme horas ouvindo em marcos reais, medalhas e pôsteres
 
-Converta seu tempo em discos de vinil, voos e shows, desbloqueie 12 medalhas coloridas, veja sessões por dia no calendário, exporte pôsteres em vários formatos e participe do ranking opcional.
+Converta seu tempo em discos de vinil, voos e shows, desbloqueie 24 medalhas coloridas, veja sessões por dia no calendário, exporte pôsteres em vários formatos e participe do ranking opcional.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>Topo: Máquina do Tempo e 12 medalhas · Pôster compartilhável | Base: Ranking público · Detalhes diários no calendário</sub></p>
+  <p><sub>Topo: Máquina do Tempo e 24 medalhas · Pôster compartilhável | Base: Ranking público · Detalhes diários no calendário</sub></p>
 </div>
 
 ## Treze temas Liquid Glass e 15 datas comemorativas automáticas
@@ -142,14 +142,14 @@ Proteja apenas as abas desejadas, ajuste margens para notch e cantos curvos com 
 
 ## App nativo para iPhone (PodsStats · iOS 26 Liquid Glass)
 
-O app SwiftUI nativo traz todos os 10 recursos interativos e checagem de atualizações: relógio LED matricial, temas festivos, palco de partículas, Máquina do Tempo, 12 medalhas, duelo PK, resumo anual, catálogo, roleta, 4 ferramentas do lab e ProMotion 120 Hz.
+O app SwiftUI nativo traz todos os 10 recursos interativos e checagem de atualizações: relógio LED matricial, temas festivos, palco de partículas, Máquina do Tempo, 24 medalhas, duelo PK, resumo anual, catálogo, roleta, 4 ferramentas do lab e ProMotion 120 Hz.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>

@@ -7,7 +7,11 @@ import UIKit
 #endif
 
 enum WidgetMetric: String, CaseIterable {
-    case today, week, total, hours
+    case today, week, total, hours, timelineRing, timelineBars, timelineList, monthOverview, featuredDevice, avgVolume
+
+    static let iosPreviewCases: [WidgetMetric] = [
+        .today, .week, .total, .hours, .timelineRing, .timelineBars, .timelineList, .monthOverview, .featuredDevice
+    ]
 
     func title(language: String) -> String {
         let text = ListeningWidgetCopy(language: language)
@@ -16,6 +20,12 @@ enum WidgetMetric: String, CaseIterable {
         case .week: return text.week
         case .total: return text.total
         case .hours: return text.hours
+        case .timelineRing: return text.timelineRing
+        case .timelineBars: return text.timelineBars
+        case .timelineList: return text.timelineList
+        case .monthOverview: return text.monthOverview
+        case .featuredDevice: return text.featuredDevice
+        case .avgVolume: return text.avgVolume
         }
     }
 }
@@ -48,21 +58,36 @@ struct ListeningWidgetPresentation: View {
     private var duration: Double? {
         guard let summary else { return nil }
         #if os(watchOS)
-        guard summary.includesToday(date) else { return nil }
+        guard summary.includesToday(date) || metric == .total || metric == .avgVolume || metric == .featuredDevice else { return nil }
         #endif
         switch metric {
-        case .today, .hours: return summary.includesToday(date) ? summary.todaySeconds : 0
+        case .today, .hours, .timelineRing, .timelineBars, .timelineList:
+            return summary.includesToday(date) ? summary.todaySeconds : 0
         case .week:
             let recent = days
             return recent.isEmpty ? nil : recent.reduce(0, +)
         case .total: return summary.totalSeconds
+        case .monthOverview: return summary.monthSeconds ?? 0
+        case .featuredDevice:
+            let list = summary.headphones ?? []
+            let preferredID = ListeningSnapshot.loadFeaturedHeadphoneID()
+            let dev = list.first { $0.id == preferredID } ?? list.max { $0.totalSeconds < $1.totalSeconds }
+            return dev?.totalSeconds ?? 0
+        case .avgVolume: return summary.avgDb
         }
     }
 
     private var series: [Double] {
         switch metric {
         case .today, .week, .total: return days
-        case .hours: return summary?.includesToday(date) == true ? summary?.hourlySeconds ?? [] : []
+        case .hours, .timelineRing, .timelineBars, .timelineList:
+            return summary?.includesToday(date) == true ? summary?.hourlySeconds ?? [] : []
+        case .monthOverview:
+            return summary?.monthDailySeconds ?? []
+        case .featuredDevice:
+            return days
+        case .avgVolume:
+            return summary?.dailyAvgDb ?? []
         }
     }
 
@@ -79,16 +104,42 @@ struct ListeningWidgetPresentation: View {
     }
 
     @ViewBuilder private var content: some View {
+        let accent: Color = isChristmas ? Color(red: 0.97, green: 0.79, blue: 0.43) : .teal
         if family == .accessoryInline {
-            Label("\(title) \(durationText)", systemImage: "headphones")
+            Label("\(title) \(primaryValueText)", systemImage: metricSymbol)
         } else if family == .accessoryCircular {
             circularAccessory
         } else if family == .accessoryRectangular {
             rectangularAccessory
         } else {
+            #if os(watchOS)
+            if family == .accessoryCorner {
+                cornerAccessory
+            } else {
+                standardCardContent(accent: accent)
+            }
+            #else
+            standardCardContent(accent: accent)
+            #endif
+        }
+    }
+
+    @ViewBuilder private func standardCardContent(accent: Color) -> some View {
+        switch metric {
+        case .timelineRing:
+            WidgetTimelineRingContent(title: title, durationText: durationText, hourly: series, family: family, accent: accent)
+        case .timelineList:
+            WidgetTimelineListContent(title: title, durationText: durationText, hourly: series, accent: accent,
+                                      emptyText: L10n.text("暂无时段记录", language: languageCode))
+        case .monthOverview:
+            WidgetMonthOverviewContent(title: title, summary: summary, language: languageCode, accent: accent)
+        case .featuredDevice:
+            WidgetFeaturedDeviceContent(title: title, summary: summary, date: date, family: family,
+                                        language: languageCode, accent: accent)
+        default:
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 4) {
-                    Label(title, systemImage: "headphones").font(.caption.weight(.semibold)).lineLimit(2)
+                    Label(title, systemImage: metricSymbol).font(.caption.weight(.semibold)).lineLimit(2)
                         .minimumScaleFactor(0.75)
                     if isChristmas {
                         Spacer(minLength: 2)
@@ -96,8 +147,8 @@ struct ListeningWidgetPresentation: View {
                             .accessibilityHidden(true)
                     }
                 }
-                Text(durationText).font(.title2.weight(.bold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.55)
-                trend(height: 15)
+                Text(primaryValueText).font(.title2.weight(.bold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.55)
+                trend(height: metric == .timelineBars ? 26 : 15)
                 #if os(iOS)
                 if family == .systemMedium, metric == .today, dayOffset == 0, let summary {
                     Label("\(summary.sessions)", systemImage: "play.circle").font(.caption)
@@ -107,6 +158,38 @@ struct ListeningWidgetPresentation: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+
+    private var metricSymbol: String {
+        switch metric {
+        case .avgVolume: return "speaker.wave.2"
+        case .featuredDevice: return "star.fill"
+        case .monthOverview: return "calendar"
+        default: return "headphones"
+        }
+    }
+
+    private var primaryValueText: String {
+        if metric == .avgVolume {
+            guard let db = summary?.avgDb, db > 0 else { return "—" }
+            return "\(Int(db.rounded())) dB"
+        }
+        return durationText
+    }
+
+    #if os(watchOS)
+    private var cornerAccessory: some View {
+        Text(primaryValueText)
+            .font(.headline.monospacedDigit())
+            .widgetCurvesContent()
+            .widgetLabel {
+                if let battery = watchBatteryLevelPercent(), metric == .today {
+                    Text("\(title) · \(battery)%")
+                } else {
+                    Text(title)
+                }
+            }
+    }
+    #endif
 
     @ViewBuilder private func trend(height: CGFloat) -> some View {
         if !series.isEmpty {
@@ -128,18 +211,18 @@ struct ListeningWidgetPresentation: View {
     private var circularAccessory: some View {
         ViewThatFits {
             VStack(spacing: 1) {
-                Image(systemName: "headphones")
-                Text(durationText)
+                Image(systemName: metricSymbol)
+                Text(primaryValueText)
             }
             .fixedSize()
-            if let duration, duration >= 3600 {
+            if metric != .avgVolume, let duration, duration >= 3600 {
                 let minutes = Int(duration / 60)
                 VStack(spacing: 0) {
                     Text("\(minutes / 60)h")
                     Text("\(minutes % 60)m")
                 }
             }
-            Text(durationText)
+            Text(primaryValueText)
         }
         .font(.caption2.weight(.semibold).monospacedDigit())
         .lineLimit(1)
@@ -148,7 +231,7 @@ struct ListeningWidgetPresentation: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { AccessoryWidgetBackground() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title) \(durationText)")
+        .accessibilityLabel("\(title) \(primaryValueText)")
     }
 
     private var rectangularAccessory: some View {
@@ -182,8 +265,16 @@ struct ListeningWidgetPresentation: View {
 
     private func accessorySummary<Detail: View>(@ViewBuilder detail: () -> Detail) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption2.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75)
-            Text(durationText).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.65)
+            HStack(spacing: 4) {
+                Text(title).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                #if os(watchOS)
+                if metric == .today, let battery = watchBatteryLevelPercent() {
+                    Spacer(minLength: 2)
+                    Text("\(battery)%").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                #endif
+            }
+            Text(primaryValueText).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.65)
             detail()
         }
     }

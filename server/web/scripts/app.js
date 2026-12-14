@@ -2,6 +2,7 @@
 
 import { element, find } from './elements.js';
 import { enhanceControls } from './form-controls.js';
+import { installLiquidUI } from './liquid-ui.js';
 import { navigateTo, setReportAvailable, viewEvent } from './navigation.js';
 import { installLeaderboard, setRankingSource } from './leaderboard.js';
 import { listeningPersona, openReportPoster } from './report-poster.js';
@@ -26,6 +27,7 @@ import { clearReportFun, installReportFun, receiveDeviceCompare, renderReportFun
 import { installDiagnosticsUI, logDiag, setDiagMetric } from './diagnostics.js';
 import { installFeedbackUI } from './feedback.js';
 import { installChangelogUI } from './changelog.js';
+import { installDownloads, installHomePlatformBar } from './downloads.js';
 import { installLocalAI } from './local-ai.js';
 import { installPWA } from './pwa-install.js';
 import {
@@ -513,10 +515,13 @@ for (const btn of document.querySelectorAll('[data-trend-style]')) {
 }
 installLanguage();
 enhanceControls(document);
+installLiquidUI();
 installWorkspaceLock();
 installDiagnosticsUI();
 installFeedbackUI();
 installChangelogUI();
+installHomePlatformBar();
+installDownloads();
 installLeaderboard();
 installCatalog();
 installHeadphoneTools();

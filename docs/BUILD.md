@@ -63,10 +63,10 @@ swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o build/statscheck
 桌面端是包了网页工作台的 Electron 壳，在根目录装好依赖（Node 22）即可跑或打包：
 
 ```bash
-npm --prefix desktop ci
-npm --prefix desktop start          # 本地调试运行
-npm --prefix desktop run package:win    # 打 Windows 安装版 + 便携版 EXE
-npm --prefix desktop run package:linux  # 打 Linux AppImage
+npm --prefix clients/desktop ci
+npm --prefix clients/desktop start          # 本地调试运行
+npm --prefix clients/desktop run package:win    # 打 Windows 安装版 + 便携版 EXE
+npm --prefix clients/desktop run package:linux  # 打 Linux AppImage
 ```
 
 打包产物全在 `clients/desktop/dist/` 下。
@@ -75,28 +75,31 @@ npm --prefix desktop run package:linux  # 打 Linux AppImage
 需要 JDK 17、Android SDK 36 和 Gradle 8.13。**注意：在 Windows 下构建 Android，整个仓库必须放在纯英文路径里（比如 `D:\workspace\podhours-local`），不然 Android Gradle 插件会报错拒绝构建。**
 
 ```bash
-cd android
+cd clients/android
+# 生成调试 APK
 gradle :assembleDebug :lite:assembleDebug :wear:assembleDebug
+# 生成 Android App Bundle (.aab，用于 Google Play / 应用商店分发)
+gradle :bundleRelease :lite:bundleRelease :wear:bundleRelease
 ```
 
-调试包会生成在 `clients/android/build/outputs/apk/debug/`（100% 纯原生 Java View / RecyclerView / Canvas，零 WebView，仅同步 1,777 款设备目录文本与 53 张透明图）、`android/lite/build/outputs/apk/debug/`（零 WebView 纯原生极简轻应用，零三方重依赖、启用 R8 与资源缩减）和 `android/wear/build/outputs/apk/debug/`。要同步传摘要给手表时，手机和手表端必须由同一套签名证书签署（正式发版在 GitHub Secret 里用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 与 `PODHOURS_ANDROID_KEYSTORE_PASSWORD`）。Android 14+ 设备会自动启用系统内置 `HealthConnectManager` 只读步数、睡眠与静息心率摘要，并结合 `PlaybackMeter` 持久化保存本机耳机佩戴记录。
+调试 APK 会生成在 `clients/android/build/outputs/apk/debug/`（100% 纯原生 Java View / RecyclerView / Canvas，零 WebView，仅同步 1,777 款设备目录文本与 53 张透明图）、`clients/android/lite/build/outputs/apk/debug/`（零 WebView 纯原生极简轻应用，零三方重依赖、启用 R8 与资源缩减）和 `clients/android/wear/build/outputs/apk/debug/`；对应的 `.aab` 产物位于各模块 `build/outputs/bundle/<variant>/`（GitHub Actions 正式发布默认同时产出并签名校验 `.apk` 与 `.aab`）。要同步传摘要给手表时，手机和手表端必须由同一套签名证书签署（正式发版在 GitHub Secret 里用 `PODHOURS_ANDROID_KEYSTORE_BASE64` 与 `PODHOURS_ANDROID_KEYSTORE_PASSWORD`）。Android 14+ 设备会自动启用系统内置 `HealthConnectManager` 只读步数、睡眠与静息心率摘要，并结合 `PlaybackMeter` 持久化保存本机耳机佩戴记录。
 
 ### 4. HarmonyOS NEXT（鸿蒙原生 App 与元服务）
 需要 **DevEco Studio 5.0+**（HarmonyOS SDK API 12+）与 Node.js：
 
 ```bash
-node harmonyos/scripts/sync-web-assets.mjs
+node clients/harmonyos/scripts/sync-web-assets.mjs
 ```
 
-执行完静态资源同步后，用 DevEco Studio 打开 [harmonyos/](../harmonyos/) 目录配置签名即可编译完整 `.hap`；若需构建免安装原子化轻服务与 2×2 / 2×4 桌面万能卡片，请直接用 DevEco Studio 打开 [harmonyos-atomic/](../harmonyos-atomic/)（`bundleType: "atomicService"`）。详细权限与 AGC `Health Service Kit` 签名说明见 [harmonyos/README.md](../harmonyos/README.md)。
+执行完静态资源同步后，用 DevEco Studio 打开 [clients/harmonyos/](../clients/harmonyos/) 目录配置签名即可编译完整 `.hap`；若需构建免安装原子化轻服务与 2×2 / 2×4 桌面万能卡片，请直接用 DevEco Studio 打开 [miniapps/harmonyos-atomic/](../miniapps/harmonyos-atomic/)（`bundleType: "atomicService"`）。详细权限与 AGC `Health Service Kit` 签名说明见 [clients/harmonyos/README.md](../clients/harmonyos/README.md)。
 
 ### 5. React 19 前端、小程序（微信 / 支付宝 / 抖音）、快应用与 Web PWA 轻应用
-网页端界面源码位于 [web/](../web/)（React 19 + Vite JSX 组件树，保留原有 13 份 CSS 零样式改动），开发与构建命令：
+网页端界面源码位于 [clients/web/](../clients/web/)（React 19 + Vite JSX 组件树，保留原有 13 份 CSS 零样式改动），开发与构建命令：
 
 ```bash
-npm --prefix web ci
-npm --prefix web run dev     # 本地热更新开发（代理 /api 与 /assets 到 127.0.0.1:8765）
-npm --prefix web run build   # 构建并预渲染到 server/web/，供 Web / Electron / Android / 鸿蒙复用
+npm --prefix clients/web ci
+npm --prefix clients/web run dev     # 本地热更新开发（代理 /api 与 /assets 到 127.0.0.1:8765）
+npm --prefix clients/web run build   # 构建并预渲染到 server/web/，供 Web / Electron / Android / 鸿蒙复用
 ```
 
 所有轻量客户端均通过脚本从 `server/web/` 单一数据源同步 1,777 款设备目录与示例生成器：

@@ -1,10 +1,10 @@
-name: Capture iOS Screenshots
+name: Capture Apple Screenshots
 
 on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "macOS Runner（默认 Apple Silicon）/ macOS runner for iOS Simulator"
+        description: "macOS Runner（默认 Apple Silicon）/ macOS runner for Simulators"
         required: false
         type: choice
         default: macos-26
@@ -22,9 +22,9 @@ concurrency:
 
 jobs:
   capture:
-    name: Build Simulator App & Capture iPhone Screenshots
+    name: Build & Capture iPhone / iPad / Watch Screenshots
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,62 +46,62 @@ jobs:
           xcrun simctl list runtimes
           xcrun simctl list devices available
 
-      - name: Pick and boot latest iPhone Pro Simulator
+      - name: Pick and boot iPhone, iPad & Apple Watch Simulators
         id: sim
         run: |
           set -euo pipefail
-          SIM_UDID=$(python3 - <<'PY'
+          UDIDS=$(python3 - <<'PY'
           import json, subprocess
 
           raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
           data = json.loads(raw)
-          candidates = []
+          iphones, ipads, watches = [], [], []
           for runtime, devs in data.get("devices", {}).items():
-              if "iOS" not in runtime:
-                  continue
               for d in devs:
-                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
-                      candidates.append((runtime, d["name"], d["udid"]))
+                  if not d.get("isAvailable"):
+                      continue
+                  name = d.get("name", "")
+                  if "iOS" in runtime and "iPhone" in name:
+                      iphones.append((runtime, name, d["udid"]))
+                  elif "iOS" in runtime and "iPad" in name:
+                      ipads.append((runtime, name, d["udid"]))
+                  elif "watchOS" in runtime and "Apple Watch" in name:
+                      watches.append((runtime, name, d["udid"]))
 
-          preferred = [
-              "iPhone 17 Pro Max",
-              "iPhone 17 Pro",
-              "iPhone 16 Pro Max",
-              "iPhone 16 Pro",
-              "iPhone 15 Pro Max",
-              "iPhone 15 Pro",
-          ]
-          chosen = None
-          for name in preferred:
-              matches = [c for c in candidates if c[1] == name]
-              if matches:
-                  chosen = sorted(matches, reverse=True)[0]
-                  break
-          if not chosen and candidates:
-              chosen = sorted(candidates, reverse=True)[0]
-          assert chosen, "No available iOS Simulator iPhone device found"
-          print(f"{chosen[2]}|{chosen[1]}|{chosen[0]}")
+          def pick(pool, preferred):
+              for p in preferred:
+                  matches = [c for c in pool if c[1] == p]
+                  if matches:
+                      return sorted(matches, reverse=True)[0]
+              return sorted(pool, reverse=True)[0] if pool else None
+
+          iphone = pick(iphones, ["iPhone 17 Pro Max", "iPhone 17 Pro", "iPhone 16 Pro Max", "iPhone 15 Pro Max"])
+          ipad = pick(ipads, ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Air 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"])
+          watch = pick(watches, ["Apple Watch Ultra 3 (49mm)", "Apple Watch Series 11 (46mm)", "Apple Watch Ultra 2 (49mm)", "Apple Watch Series 10 (46mm)"])
+          assert iphone, "No available iPhone Simulator found"
+          assert ipad, "No available iPad Simulator found"
+          print(f"{iphone[2]}|{iphone[1]}|{ipad[2]}|{ipad[1]}|{watch[2] if watch else ''}|{watch[1] if watch else ''}")
           PY
           )
-          UDID="${SIM_UDID%%|*}"
-          REST="${SIM_UDID#*|}"
-          NAME="${REST%%|*}"
-          RUNTIME="${REST#*|}"
-          echo "Selected Simulator: $NAME ($UDID) on $RUNTIME"
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          IFS='|' read -r IPHONE_UDID IPHONE_NAME IPAD_UDID IPAD_NAME WATCH_UDID WATCH_NAME <<< "$UDIDS"
+          echo "Selected iPhone: $IPHONE_NAME ($IPHONE_UDID)"
+          echo "Selected iPad:   $IPAD_NAME ($IPAD_UDID)"
+          echo "Selected Watch:  ${WATCH_NAME:-NONE} (${WATCH_UDID:-NONE})"
+          echo "udid=$IPHONE_UDID" >> "$GITHUB_OUTPUT"
+          echo "ipad_udid=$IPAD_UDID" >> "$GITHUB_OUTPUT"
+          echo "watch_udid=$WATCH_UDID" >> "$GITHUB_OUTPUT"
 
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl status_bar "$UDID" override \
-            --time "9:41" \
-            --dataNetwork wifi \
-            --wifiMode active \
-            --wifiBars 3 \
-            --cellularMode active \
-            --cellularBars 4 \
-            --batteryState charged \
-            --batteryLevel 100
+          for u in "$IPHONE_UDID" "$IPAD_UDID"; do
+            xcrun simctl boot "$u" || true
+            xcrun simctl bootstatus "$u" -b
+            xcrun simctl status_bar "$u" override \
+              --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+          done
+          if [[ -n "$WATCH_UDID" ]]; then
+            xcrun simctl boot "$WATCH_UDID" || true
+            xcrun simctl bootstatus "$WATCH_UDID" -b
+          fi
 
       - name: Apply ephemeral Simulator capture patches in runner workspace
         run: |
@@ -227,6 +227,10 @@ jobs:
               "            NavigationStack {",
               "                AppReleaseHistoryView()",
               "            }",
+              '        case "cloudai":',
+              "            NavigationStack {",
+              "                CloudAISettingsView()",
+              "            }",
               "        default:",
               "            listeningTabs(combined: combined, devices: devices, rawDevices: [], anchor: anchor)",
               "        }",
@@ -291,7 +295,51 @@ jobs:
               ])
               assert old_lock in lock_txt, "Expected read() guard not found in AppLock.swift"
               lock.write_text(lock_txt.replace(old_lock, new_lock, 1), encoding="utf-8")
-          print("Applied runner-local project, initial-tab & HealthKit seed patches.")
+
+          # 6. Allow deterministic Apple Watch screen routing and fallback seed snapshot on watchOS Simulator
+          wapp = Path("apple/PodsStatsWatch/PodsStatsWatchApp.swift")
+          w_txt = wapp.read_text(encoding="utf-8")
+          old_wroot = "                    let merged = sync.summary ?? watchHealth.localSnapshot"
+          new_wroot = "\n".join([
+              "                    let seedSnap: ListeningSnapshot? = {",
+              "                        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,",
+              '                              let data = try? Data(contentsOf: docs.appendingPathComponent("WatchSeed.json")) else { return nil }',
+              "                        return try? JSONDecoder().decode(ListeningSnapshot.self, from: data)",
+              "                    }()",
+              "                    let merged = sync.summary ?? watchHealth.localSnapshot ?? seedSnap",
+          ])
+          assert old_wroot in w_txt, "Expected Watch merged declaration not found"
+          w_txt = w_txt.replace(old_wroot, new_wroot, 1)
+
+          old_nav = "        NavigationStack {\n            List {"
+          new_nav = "\n".join([
+              "        NavigationStack {",
+              '            switch UserDefaults.standard.string(forKey: "capture.watchScreen") {',
+              '            case "today":',
+              "                WatchTodayPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)",
+              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
+              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
+              '            case "week":',
+              "                WatchWeekPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)",
+              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
+              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
+              '            case "devices":',
+              "                WatchDevicesPage(snapshot: snapshot, language: language, highlight: highlightTint)",
+              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
+              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
+              '            case "tools":',
+              "                HeadphoneChecksView()",
+              "            default:",
+              "            List {",
+          ])
+          assert old_nav in w_txt, "Expected Watch NavigationStack List not found"
+          w_txt = w_txt.replace(old_nav, new_nav, 1)
+          old_close = "                    .ignoresSafeArea()\n                }\n            }\n        }\n        .tint(primaryTint)"
+          new_close = "                    .ignoresSafeArea()\n                }\n            }\n            }\n        }\n        .tint(primaryTint)"
+          assert old_close in w_txt, "Expected Watch NavigationStack closing block not found"
+          w_txt = w_txt.replace(old_close, new_close, 1)
+          wapp.write_text(w_txt, encoding="utf-8")
+          print("Applied runner-local project, initial-tab, Watch & HealthKit seed patches.")
           PY
 
       - name: Generate Xcode project
@@ -431,6 +479,7 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.source -string "health"
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.dailyLimit -int 300
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.autoHolidayTheme -bool false
+          xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.cardTransparency -float 0.45
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.nickname -string "PodsStats"
 
           capture_shot() {
@@ -481,12 +530,167 @@ jobs:
           capture_pair "ios-catalog-roulette"   "sakura" "indigo"    "devices" "roulette"
           capture_pair "ios-settings-changelog" "mint"   "dark"      "profile" "changelog"
 
-          # 画廊组 3：听音实验室 4 大件（冬日音景 5 轨混音、360° 空间声场、高频听力极限、WHO 安全预算）
+          # 画廊组 3：听音实验室 4 大件 + 云端多协议 AI 终结点
           capture_pair "ios-lab-soundscape"   "mint"     "forest"    "devices" "soundscape"
           capture_pair "ios-lab-spatial"      "light"    "amber"     "devices" "spatial"
           capture_pair "ios-lab-hearing"      "lavender" "plum"      "devices" "hearing"
           capture_pair "ios-lab-who"          "frost"    "ocean"     "devices" "who"
+          capture_pair "ios-settings-cloudai" "frost"    "christmas" "profile" "cloudai"
 
+          # iPad Pro 13-inch (M5) 原生多窗口与大屏适配截图（复用同一个 iPhone/iPad 通用 App）
+          IPAD_UDID="${{ steps.sim.outputs.ipad_udid }}"
+          xcrun simctl install "$IPAD_UDID" "$APP"
+          IPAD_DATA="$(xcrun simctl get_app_container "$IPAD_UDID" "$BUNDLE" data)"
+          mkdir -p "$IPAD_DATA/Library/Application Support/HealthImports"
+          cp "$APP_DATA/Library/Application Support/HealthImports/Latest.json" "$IPAD_DATA/Library/Application Support/HealthImports/Latest.json"
+          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.source -string "health"
+          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.dailyLimit -int 300
+          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.autoHolidayTheme -bool false
+          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.cardTransparency -float 0.45
+          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.nickname -string "PodsStats"
+
+          capture_ipad_pair() {
+            local name="$1"
+            local light_theme="$2"
+            local dark_theme="$3"
+            local route="$4"
+            local screen="$5"
+            for mode in light dark; do
+              local theme="$light_theme"
+              [[ "$mode" == dark ]] && theme="$dark_theme"
+              xcrun simctl terminate "$IPAD_UDID" "$BUNDLE" || true
+              xcrun simctl ui "$IPAD_UDID" appearance "$mode"
+              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.language -string "zh-Hans"
+              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.theme -string "$theme"
+              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
+              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" capture.screen -string "$screen"
+              SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$IPAD_UDID" "$BUNDLE"
+              sleep 4.5
+              xcrun simctl io "$IPAD_UDID" screenshot "ios-screenshots/${name}-${mode}.png"
+              echo "Captured ios-screenshots/${name}-${mode}.png (iPad $mode / $theme)"
+            done
+          }
+
+          capture_ipad_pair "ipad-today"             "frost"  "christmas" "today"   ""
+          capture_ipad_pair "ipad-stats-overview"    "light"  "christmas" "stats"   ""
+          capture_ipad_pair "ipad-stats-badges"      "frost"  "ocean"     "stats"   "badges"
+          capture_ipad_pair "ipad-catalog-directory" "mint"   "aurora"    "devices" "directory"
+
+          ls -lh ios-screenshots
+
+      - name: Build & capture Apple Watch (watchOS Simulator) screenshots
+        if: steps.sim.outputs.watch_udid != ''
+        run: |
+          set -eo pipefail
+          HOST_ARCH="$(uname -m)"
+          WATCH_UDID="${{ steps.sim.outputs.watch_udid }}"
+          WATCH_BUNDLE="com.erdong97.podsstats.watch"
+
+          xcodebuild -project PodsStats.xcodeproj \
+            -scheme PodsStatsWatch \
+            -configuration Debug \
+            -destination "id=$WATCH_UDID" \
+            -derivedDataPath build/WatchSimDD \
+            ARCHS="$HOST_ARCH" \
+            ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            build 2>&1 | tee -a sim-build.log
+
+          WATCH_APP="$(find build/WatchSimDD/Build/Products/Debug-watchsimulator -maxdepth 1 -name '*.app' | head -n 1)"
+          test -d "$WATCH_APP"
+          xcrun simctl install "$WATCH_UDID" "$WATCH_APP"
+          WATCH_DATA="$(xcrun simctl get_app_container "$WATCH_UDID" "$WATCH_BUNDLE" data)"
+          mkdir -p "$WATCH_DATA/Documents"
+
+          cat <<'SWIFT' > /tmp/seed_watch.swift
+          import Foundation
+
+          struct Headphone: Codable {
+              let id: String
+              let name: String
+              let todaySeconds: Double
+              let totalSeconds: Double
+              var dailySeconds: [Double]? = nil
+              var monthSeconds: Double? = nil
+              var iconName: String? = nil
+              var accentHex: String? = nil
+          }
+
+          struct ListeningSnapshot: Codable {
+              let day: Date
+              let todaySeconds: Double
+              let dailySeconds: [Double]
+              let hourlySeconds: [Double]
+              let totalSeconds: Double
+              let sessions: Int
+              let language: String
+              var headphones: [Headphone]? = nil
+              var updatedAt: Date? = nil
+              var dailyGoalMinutes: Int? = nil
+              var themeRaw: String? = nil
+              var avgDb: Double? = nil
+              var dailyAvgDb: [Double]? = nil
+              var monthSeconds: Double? = nil
+              var monthActiveDays: Int? = nil
+              var monthDailySeconds: [Double]? = nil
+              var featuredHeadphoneID: String? = nil
+          }
+
+          let hourly: [Double] = [0, 0, 0, 0, 0, 0, 0, 420, 1380, 1920, 1560, 840, 620, 1440, 1860, 1080, 720, 960, 1500, 1140, 660, 0, 0, 0]
+          let daily7: [Double] = [9400, 11800, 10200, 14600, 8900, 13200, 16120]
+          let avgDb7: [Double] = [66.2, 68.4, 65.1, 70.3, 64.8, 67.5, 66.8]
+          let monthDays = (0..<30).map { Double(7200 + (($0 * 2317) % 8600)) }
+          let devices = [
+              Headphone(id: "app2", name: "AirPods Pro 2", todaySeconds: 8820, totalSeconds: 186400, dailySeconds: daily7, monthSeconds: 124200, iconName: "airpodspro", accentHex: "54D2B8"),
+              Headphone(id: "xm6", name: "Sony WH-1000XM6", todaySeconds: 4920, totalSeconds: 142800, dailySeconds: [4200, 3800, 5100, 6200, 3100, 4800, 4920], monthSeconds: 92400, iconName: "headphones", accentHex: "7AA2F7"),
+              Headphone(id: "apmax", name: "AirPods Max", todaySeconds: 2380, totalSeconds: 98400, dailySeconds: [1800, 2400, 1900, 2800, 2100, 3200, 2380], monthSeconds: 64200, iconName: "airpodsmax", accentHex: "BB9AF7")
+          ]
+          let snap = ListeningSnapshot(
+              day: Date(),
+              todaySeconds: 16120,
+              dailySeconds: daily7,
+              hourlySeconds: hourly,
+              totalSeconds: 427600,
+              sessions: 14,
+              language: "zh-Hans",
+              headphones: devices,
+              updatedAt: Date(),
+              dailyGoalMinutes: 240,
+              themeRaw: "christmas",
+              avgDb: 66.8,
+              dailyAvgDb: avgDb7,
+              monthSeconds: 280800,
+              monthActiveDays: 28,
+              monthDailySeconds: monthDays,
+              featuredHeadphoneID: "app2"
+          )
+          let outUrl = URL(fileURLWithPath: CommandLine.arguments[1])
+          try JSONEncoder().encode(snap).write(to: outUrl)
+          SWIFT
+          TZ=Asia/Shanghai swift /tmp/seed_watch.swift "$WATCH_DATA/Documents/WatchSeed.json"
+
+          capture_watch_pair() {
+            local name="$1"
+            local screen="$2"
+            for mode in light dark; do
+              local theme_mode="default"
+              [[ "$mode" == dark ]] && theme_mode="christmas"
+              xcrun simctl terminate "$WATCH_UDID" "$WATCH_BUNDLE" || true
+              xcrun simctl spawn "$WATCH_UDID" defaults write "$WATCH_BUNDLE" watch.themeMode -string "$theme_mode"
+              xcrun simctl spawn "$WATCH_UDID" defaults write "$WATCH_BUNDLE" capture.watchScreen -string "$screen"
+              SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$WATCH_UDID" "$WATCH_BUNDLE"
+              sleep 4.0
+              xcrun simctl io "$WATCH_UDID" screenshot "ios-screenshots/${name}-${mode}.png"
+              echo "Captured ios-screenshots/${name}-${mode}.png (Watch $mode / $theme_mode)"
+            done
+          }
+
+          capture_watch_pair "watch-home"    ""
+          capture_watch_pair "watch-today"   "today"
+          capture_watch_pair "watch-week"    "week"
+          capture_watch_pair "watch-devices" "devices"
           ls -lh ios-screenshots
 
       - name: Upload captured iOS screenshots

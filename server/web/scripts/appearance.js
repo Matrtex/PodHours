@@ -13,8 +13,10 @@ import { installDisplayInsets } from './display-insets.js';
 
 const themeKey = 'podhours.web.theme';
 const autoHolidayKey = 'podhours.web.autoHoliday';
+const resolvedHolidayKey = 'podhours.web.resolvedHoliday';
 const minimalKey = 'podhours.web.minimalEffects';
-const legacyWinterKey = 'podhours.web.winter';
+const glassOpacityKey = 'podhours.web.glassOpacity';
+const DEFAULT_GLASS_OPACITY = 55;
 const winterKeys = {
   snowfall: 'podhours.web.winter.snowfall',
   frost: 'podhours.web.winter.frost',
@@ -36,6 +38,13 @@ const winterButtons = {
 };
 const winterAllButton = document.getElementById('winter-all-toggle');
 const minimalToggleButton = document.getElementById('minimal-effects-toggle');
+const glassCollapse = document.getElementById('glass-opacity-collapse');
+const glassCollapseSummary = glassCollapse?.querySelector('summary');
+const glassRange = document.getElementById('glass-opacity-range');
+const glassVal = document.getElementById('glass-opacity-val');
+const glassBadge = document.getElementById('glass-opacity-badge');
+const glassResetButton = document.getElementById('glass-opacity-reset');
+const glassPresetButtons = [...appearanceMenu.querySelectorAll('button[data-glass-preset]')];
 const winterCanvas = document.getElementById('winter-canvas');
 const themeSummary = appearanceMenu.querySelector('summary');
 const deviceScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -66,9 +75,7 @@ function writeStorage(key, value) {
 function readWinterFlag(key) {
   const stored = readStorage(key);
   if (stored === 'true' || stored === 'false') return stored === 'true';
-  const legacy = readStorage(legacyWinterKey);
-  if (legacy === 'true' || legacy === 'false') return legacy === 'true';
-  // 默认开启冬季三件套特效，用户可随时在调色盘面板关闭并记住选择。
+  // 默认开启冬季三件套特效，用户可在调色盘面板主动关闭并持久化。
   return true;
 }
 
@@ -84,6 +91,11 @@ const winterState = {
   snowcap: readWinterFlag(winterKeys.snowcap),
 };
 let minimalEffects = readStorage(minimalKey) === 'true';
+const storedGlass = Number(readStorage(glassOpacityKey));
+let glassOpacity =
+  readStorage(glassOpacityKey) !== null && Number.isFinite(storedGlass)
+    ? Math.max(0, Math.min(100, Math.round(storedGlass)))
+    : DEFAULT_GLASS_OPACITY;
 
 const sparkBursts = [];
 
@@ -131,14 +143,33 @@ function syncHolidayChip(todayFest) {
 }
 
 function applyTheme() {
-  const todayFest = detectHolidayTheme(new Date());
+  const prevScheme = root.dataset.scheme;
+  const prevTheme = root.dataset.theme;
+  const now = new Date();
+  const todayFest = detectHolidayTheme(now);
+  const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  writeStorage(resolvedHolidayKey, `${dayKey}|${todayFest || ''}`);
   const themeName = activeThemeName();
+  const nextScheme = lightThemes.has(themeName) ? 'light' : 'dark';
+  const isSchemeOrThemeChange = Boolean(prevTheme) && (prevScheme !== nextScheme || prevTheme !== themeName);
+  if (isSchemeOrThemeChange) {
+    root.dataset.themeSwitching = 'true';
+  }
   const isFest = isFestivalTheme(themeName);
   const nonWintryFest = isFest && !isWintryFestival(themeName);
   root.dataset.theme = themeName;
   root.dataset.festival = String(isFest);
   root.dataset.festivalNonwintry = String(nonWintryFest);
-  root.dataset.scheme = lightThemes.has(themeName) ? 'light' : 'dark';
+  root.dataset.scheme = nextScheme;
+  if (isSchemeOrThemeChange) {
+    // 强制在当前微任务提交跨主题样式并延后两帧恢复交互动效，避免按钮文字和背景各自过渡产生半秒色差。
+    void root.offsetWidth;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        delete root.dataset.themeSwitching;
+      });
+    });
+  }
   syncHolidayChip(todayFest);
   syncFestivalChrome(themeName, (mode) => {
     spawnFestivalBurst();
@@ -258,6 +289,33 @@ window.addEventListener('resize', () => {
   if (winterState.snowfall && reducedMotion.matches) winterRenderer.drawStatic();
 });
 
+function applyGlassOpacity(nextPct, persist = false) {
+  glassOpacity = Math.max(0, Math.min(100, Math.round(Number(nextPct) || 0)));
+  if (persist) writeStorage(glassOpacityKey, String(glassOpacity));
+
+  const solidMix = glassOpacity < 55 ? `${(((55 - glassOpacity) / 55) * 82).toFixed(1)}%` : '0%';
+  const keepMix = glassOpacity > 55 ? `${(100 - ((glassOpacity - 55) / 45) * 58).toFixed(1)}%` : '100%';
+  const menuKeepMix = glassOpacity > 55 ? `${(100 - ((glassOpacity - 55) / 45) * 6).toFixed(1)}%` : '100%';
+  const blurPx = `${Math.round(20 + (glassOpacity / 100) * 18)}px`;
+
+  root.style.setProperty('--glass-solid-pct', solidMix);
+  root.style.setProperty('--glass-keep-pct', keepMix);
+  root.style.setProperty('--menu-keep-pct', menuKeepMix);
+  root.style.setProperty('--glass-blur-px', blurPx);
+
+  const pctText = `${glassOpacity}%`;
+  if (glassRange) {
+    glassRange.value = String(glassOpacity);
+    glassRange.style.setProperty('--range-pct', pctText);
+  }
+  if (glassVal) glassVal.textContent = pctText;
+  if (glassBadge) glassBadge.textContent = pctText;
+  for (const btn of glassPresetButtons) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.glassPct) === glassOpacity));
+  }
+}
+
+applyGlassOpacity(glassOpacity, false);
 applyTheme();
 reducedMotion.addEventListener('change', syncWinterState);
 window.addEventListener(localeEvent, () => {
@@ -303,6 +361,33 @@ holidayCollapse?.addEventListener('toggle', () => {
 autoHolidayButton?.addEventListener('click', () => {
   autoHoliday = !autoHoliday;
   writeStorage(autoHolidayKey, String(autoHoliday));
+  function applyGlassOpacity(nextPct, persist = false) {
+    glassOpacity = Math.max(0, Math.min(100, Math.round(Number(nextPct) || 0)));
+    if (persist) writeStorage(glassOpacityKey, String(glassOpacity));
+
+    const solidMix = glassOpacity < 55 ? `${(((55 - glassOpacity) / 55) * 82).toFixed(1)}%` : '0%';
+    const keepMix = glassOpacity > 55 ? `${(100 - ((glassOpacity - 55) / 45) * 58).toFixed(1)}%` : '100%';
+    const menuKeepMix = glassOpacity > 55 ? `${(100 - ((glassOpacity - 55) / 45) * 26).toFixed(1)}%` : '100%';
+    const blurPx = `${Math.round(18 + (glassOpacity / 100) * 18)}px`;
+
+    root.style.setProperty('--glass-solid-pct', solidMix);
+    root.style.setProperty('--glass-keep-pct', keepMix);
+    root.style.setProperty('--menu-keep-pct', menuKeepMix);
+    root.style.setProperty('--glass-blur-px', blurPx);
+
+    const pctText = `${glassOpacity}%`;
+    if (glassRange) {
+      glassRange.value = String(glassOpacity);
+      glassRange.style.setProperty('--range-pct', pctText);
+    }
+    if (glassVal) glassVal.textContent = pctText;
+    if (glassBadge) glassBadge.textContent = pctText;
+    for (const btn of glassPresetButtons) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.glassPct) === glassOpacity));
+    }
+  }
+
+  applyGlassOpacity(glassOpacity, false);
   applyTheme();
   announceA11y(`${translate('按节日日期自动切换')} · ${translate(autoHoliday ? '已开启' : '已关闭')}`);
 });
@@ -323,6 +408,33 @@ appearanceMenu.addEventListener('toggle', () => {
 for (const choice of choices) {
   choice.addEventListener('click', () => {
     selectedTheme = choice.dataset.themeChoice;
+    function applyGlassOpacity(nextPct, persist = false) {
+      glassOpacity = Math.max(0, Math.min(100, Math.round(Number(nextPct) || 0)));
+      if (persist) writeStorage(glassOpacityKey, String(glassOpacity));
+
+      const solidMix = glassOpacity < 55 ? `${(((55 - glassOpacity) / 55) * 82).toFixed(1)}%` : '0%';
+      const keepMix = glassOpacity > 55 ? `${(100 - ((glassOpacity - 55) / 45) * 58).toFixed(1)}%` : '100%';
+      const menuKeepMix = glassOpacity > 55 ? `${(100 - ((glassOpacity - 55) / 45) * 26).toFixed(1)}%` : '100%';
+      const blurPx = `${Math.round(18 + (glassOpacity / 100) * 18)}px`;
+
+      root.style.setProperty('--glass-solid-pct', solidMix);
+      root.style.setProperty('--glass-keep-pct', keepMix);
+      root.style.setProperty('--menu-keep-pct', menuKeepMix);
+      root.style.setProperty('--glass-blur-px', blurPx);
+
+      const pctText = `${glassOpacity}%`;
+      if (glassRange) {
+        glassRange.value = String(glassOpacity);
+        glassRange.style.setProperty('--range-pct', pctText);
+      }
+      if (glassVal) glassVal.textContent = pctText;
+      if (glassBadge) glassBadge.textContent = pctText;
+      for (const btn of glassPresetButtons) {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.glassPct) === glassOpacity));
+      }
+    }
+
+    applyGlassOpacity(glassOpacity, false);
     applyTheme();
     writeStorage(themeKey, selectedTheme);
     if (winterState.snowfall && reducedMotion.matches) winterRenderer.drawStatic();
@@ -365,6 +477,26 @@ minimalToggleButton?.addEventListener('click', () => {
   announceA11y(minimalToggleButton.textContent.trim());
 });
 
+glassCollapse?.addEventListener('toggle', () => {
+  glassCollapseSummary?.setAttribute('aria-expanded', String(glassCollapse.open));
+});
+
+glassRange?.addEventListener('input', () => {
+  applyGlassOpacity(glassRange.value, true);
+});
+
+for (const btn of glassPresetButtons) {
+  btn.addEventListener('click', () => {
+    applyGlassOpacity(btn.dataset.glassPct, true);
+    announceA11y(`${translate('液态玻璃通透度')} · ${glassOpacity}%`);
+  });
+}
+
+glassResetButton?.addEventListener('click', () => {
+  applyGlassOpacity(DEFAULT_GLASS_OPACITY, true);
+  announceA11y(`${translate('液态玻璃通透度')} · ${DEFAULT_GLASS_OPACITY}%`);
+});
+
 appearanceMenu.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && appearanceMenu.open) {
     event.preventDefault();
@@ -385,3 +517,8 @@ document.addEventListener('pointerdown', closeMenuOutside);
 document.addEventListener('focusin', closeMenuOutside);
 
 installDisplayInsets({ announceA11y });
+
+window.PodHoursGlass = {
+  get: () => glassOpacity,
+  set: (value) => applyGlassOpacity(value, true),
+};

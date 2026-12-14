@@ -1,21 +1,32 @@
 package dev.daipai.podhours;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * 聆听记录数据模型、180 天示例生成器与纯原生统计报告计算引擎（含 WHO 负荷、趋势、24h 分布与成就）。
+ * 聆听记录数据模型、180 天示例生成器与纯原生零装箱统计报告计算引擎（无高频 SimpleDateFormat / Calendar / Math.pow）。
  */
 public final class ListeningModels {
-    private static final long DAY_MS = 86_400_000L;
+    private static final long DAY_MS = FastDateMath.DAY_MS;
+    // 声能查表：覆盖 0.0–180.0 dB（步进 0.1 dB），用 O(1) 数组查表替代十万次 Math.pow(10, db / 10)
+    private static final double[] DB_ENERGY_LUT = new double[1801];
+    static {
+        for (int i = 0; i < DB_ENERGY_LUT.length; i++) {
+            DB_ENERGY_LUT[i] = Math.pow(10.0, i / 100.0);
+        }
+    }
+
+    private static double dbToEnergy(double db) {
+        int idx = (int) Math.round(db * 10.0);
+        if (idx >= 0 && idx < DB_ENERGY_LUT.length) return DB_ENERGY_LUT[idx];
+        return Math.pow(10.0, db / 10.0);
+    }
 
     public static final class Session {
         public final long startMs;
@@ -129,17 +140,32 @@ public final class ListeningModels {
         }
 
         public String toCsv() {
-            StringBuilder sb = new StringBuilder("start,end,duration_min,db,device,source\n");
-            SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
-            for (Session s : rawSessions) {
+            TimeZone tz = TimeZone.getDefault();
+            boolean hasDst = tz.useDaylightTime();
+            int rawOff = tz.getRawOffset();
+            StringBuilder sb = new StringBuilder(Math.max(256, rawSessions.size() * 64));
+            sb.append("start,end,duration_min,db,device,source\n");
+            for (int i = 0; i < rawSessions.size(); i++) {
+                Session s = rawSessions.get(i);
                 double mins = Math.round(((s.endMs - s.startMs) / 60000.0) * 10.0) / 10.0;
-                sb.append(fmt.format(new Date(s.startMs))).append(',')
-                        .append(fmt.format(new Date(s.endMs))).append(',')
-                        .append(mins).append(',').append(s.db).append(',')
-                        .append('"').append(s.device.replace("\"", "\"\"")).append('"').append(',')
-                        .append('"').append(s.source.replace("\"", "\"\"")).append('"').append('\n');
+                FastDateMath.appendLocalDateTime(sb, FastDateMath.toLocalMillis(s.startMs, tz, hasDst, rawOff));
+                sb.append(',');
+                FastDateMath.appendLocalDateTime(sb, FastDateMath.toLocalMillis(s.endMs, tz, hasDst, rawOff));
+                sb.append(',').append(mins).append(',').append(s.db).append(",\"");
+                appendCsvEscaped(sb, s.device);
+                sb.append("\",\"");
+                appendCsvEscaped(sb, s.source);
+                sb.append("\"\n");
             }
             return sb.toString();
+        }
+
+        private static void appendCsvEscaped(StringBuilder sb, String text) {
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '"') sb.append("\"\"");
+                else sb.append(c);
+            }
         }
     }
 
@@ -156,40 +182,38 @@ public final class ListeningModels {
     }
 
     public static List<Session> generateSample() {
-        Calendar now = Calendar.getInstance();
-        now.set(Calendar.MINUTE, 0);
-        now.set(Calendar.SECOND, 0);
-        now.set(Calendar.MILLISECOND, 0);
-        long exportMs = now.getTimeInMillis();
+        TimeZone tz = TimeZone.getDefault();
+        boolean hasDst = tz.useDaylightTime();
+        int rawOff = tz.getRawOffset();
+        long nowLocal = FastDateMath.toLocalMillis(System.currentTimeMillis(), tz, hasDst, rawOff);
+        long todayEpoch = FastDateMath.floorDiv(nowLocal, DAY_MS);
+
         String[] names = { "AirPods Pro 3", "Sony WH-1000XM6", "AirPods Max (USB-C)", "HUAWEI FreeBuds Pro 4" };
         double[] baseDb = { 68.0, 74.0, 71.0, 66.0 };
 
-        List<Session> rows = new ArrayList<>(1200);
+        List<Session> rows = new ArrayList<>(640);
         long[] seed = { 20261213L };
         for (int offset = 179; offset >= 0; offset--) {
-            long dayCenter = exportMs - offset * DAY_MS;
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(dayCenter);
-            boolean weekend = c.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY
-                    || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY;
+            long epochDay = todayEpoch - offset;
+            int dow = FastDateMath.dayOfWeek(epochDay);
+            boolean weekend = (dow == 0 || dow == 6);
             if (offset > 28 && offset < 165 && nextRand(seed) < 0.14) continue;
-            c.set(Calendar.HOUR_OF_DAY, 0);
-            c.set(Calendar.MINUTE, 0);
-            long base = c.getTimeInMillis();
+            long dayLocalBase = epochDay * DAY_MS;
+            long baseUtc = dayLocalBase - (hasDst ? tz.getOffset(dayLocalBase - rawOff) : rawOff);
             if (!weekend) {
-                addSampleBlock(rows, base + (8 * 60 + (int) (nextRand(seed) * 25)) * 60_000L,
+                addSampleBlock(rows, baseUtc + (8 * 60 + (int) (nextRand(seed) * 25)) * 60_000L,
                         36 + (int) (nextRand(seed) * 24), names[0], baseDb[0] + 3.0, seed);
                 int devIdx = offset % 3 == 0 ? 2 : 1;
-                addSampleBlock(rows, base + (14 * 60 + (int) (nextRand(seed) * 45)) * 60_000L,
+                addSampleBlock(rows, baseUtc + (14 * 60 + (int) (nextRand(seed) * 45)) * 60_000L,
                         55 + (int) (nextRand(seed) * 50), names[devIdx], baseDb[devIdx] + 1.0, seed);
                 if (nextRand(seed) > 0.35) {
-                    addSampleBlock(rows, base + (22 * 60 + (int) (nextRand(seed) * 40)) * 60_000L,
+                    addSampleBlock(rows, baseUtc + (22 * 60 + (int) (nextRand(seed) * 40)) * 60_000L,
                             28 + (int) (nextRand(seed) * 32), names[3], baseDb[3] - 4.0, seed);
                 }
             } else {
-                addSampleBlock(rows, base + (10 * 60 + (int) (nextRand(seed) * 40)) * 60_000L,
+                addSampleBlock(rows, baseUtc + (10 * 60 + (int) (nextRand(seed) * 40)) * 60_000L,
                         75 + (int) (nextRand(seed) * 60), names[2], baseDb[2] + 1.5, seed);
-                addSampleBlock(rows, base + (19 * 60 + (int) (nextRand(seed) * 45)) * 60_000L,
+                addSampleBlock(rows, baseUtc + (19 * 60 + (int) (nextRand(seed) * 45)) * 60_000L,
                         70 + (int) (nextRand(seed) * 90), names[1], baseDb[1] - 1.0, seed);
             }
         }
@@ -207,51 +231,95 @@ public final class ListeningModels {
         out.add(new Session(startMs, end, db, dev, "Sample Data"));
     }
 
+    /** 可变双精度累加器，避免设备时长 Map 每次迭代反复装箱 Double 对象。 */
+    private static final class DoubleBox {
+        double value;
+    }
+
     public static Report buildReport(List<Session> input, String sourceLabel, boolean isSample) {
         List<Session> rows = new ArrayList<>(input);
         Collections.sort(rows, (a, b) -> Long.compare(a.startMs, b.startMs));
-        SimpleDateFormat dayFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        SimpleDateFormat mdFmt = new SimpleDateFormat("M/d", Locale.US);
 
-        long endRef = rows.isEmpty() ? System.currentTimeMillis() : rows.get(rows.size() - 1).endMs;
-        Map<String, Double> days = new LinkedHashMap<>();
-        Map<String, Double> devices = new LinkedHashMap<>();
+        TimeZone tz = TimeZone.getDefault();
+        boolean hasDst = tz.useDaylightTime();
+        int rawOff = tz.getRawOffset();
+        long nowMs = System.currentTimeMillis();
+        long endRef = rows.isEmpty() ? nowMs : rows.get(rows.size() - 1).endMs;
+        long endLocalDay = FastDateMath.floorDiv(FastDateMath.toLocalMillis(endRef, tz, hasDst, rawOff), DAY_MS);
+        long trendStartDay = endLocalDay - 13L;
+        double[] trendMins = new double[14];
+
+        // 预先算出 UTC 当前自然周/月/年精确毫秒边界，循环内仅做 3 次整数比较，彻底替代十万次 Calendar 调用
+        Calendar utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        int curYear = utcCal.get(Calendar.YEAR);
+        int curMonth = utcCal.get(Calendar.MONTH) + 1;
+        long yearStartMs = FastDateMath.daysFromCivil(curYear, 1, 1) * DAY_MS;
+        long yearEndMs = FastDateMath.daysFromCivil(curYear + 1, 1, 1) * DAY_MS;
+        long monthStartMs = FastDateMath.daysFromCivil(curYear, curMonth, 1) * DAY_MS;
+        long monthEndMs = (curMonth == 12 ? FastDateMath.daysFromCivil(curYear + 1, 1, 1)
+                : FastDateMath.daysFromCivil(curYear, curMonth + 1, 1)) * DAY_MS;
+        long todayUtcDay = FastDateMath.floorDiv(nowMs, DAY_MS);
+        int utcDow = FastDateMath.dayOfWeek(todayUtcDay); // 0=Sun..6=Sat
+        int daysFromMon = (utcDow == 0) ? 6 : (utcDow - 1);
+        long weekStartMs = (todayUtcDay - daysFromMon) * DAY_MS;
+        long weekEndMs = weekStartMs + 7L * DAY_MS;
+
+        Map<String, DoubleBox> devices = new HashMap<>(16);
         float[] hours = new float[24];
         double totalMin = 0, energy = 0, peak = 0, highMin = 0, nightMin = 0, weekDose = 0;
-
-        Calendar utcNow = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        int curYear = utcNow.get(Calendar.YEAR);
-        int curMonth = utcNow.get(Calendar.MONTH);
-        int curWeek = utcNow.get(Calendar.WEEK_OF_YEAR);
         double weekM = 0, monthM = 0, yearM = 0;
-        Calendar tmp = Calendar.getInstance();
-        Calendar utcTmp = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        long weekCutMs = endRef - 7L * DAY_MS;
 
-        for (Session s : rows) {
-            double min = Math.max(0.0, (s.endMs - s.startMs) / 60000.0);
-            if (min <= 0) continue;
+        // 利用已排序特性单遍 O(n) 统计活跃天数与连续打卡（零 HashMap / 零 Date / 零 SimpleDateFormat）
+        int activeDays = 0;
+        int bestStreak = 0;
+        int curRun = 0;
+        long lastDay = Long.MIN_VALUE;
+
+        for (int i = 0; i < rows.size(); i++) {
+            Session s = rows.get(i);
+            double min = (s.endMs - s.startMs) / 60000.0;
+            if (min <= 0.0) continue;
+
             totalMin += min;
-            energy += min * Math.pow(10.0, s.db / 10.0);
+            energy += min * dbToEnergy(s.db);
             if (s.db > peak) peak = s.db;
             if (s.db >= 80.0) highMin += min;
 
-            String dayKey = dayFmt.format(new Date(s.startMs));
-            Double dPrev = days.get(dayKey);
-            days.put(dayKey, (dPrev == null ? 0.0 : dPrev) + min);
-            Double devPrev = devices.get(s.device);
-            devices.put(s.device, (devPrev == null ? 0.0 : devPrev) + min);
+            DoubleBox devBox = devices.get(s.device);
+            if (devBox == null) {
+                devBox = new DoubleBox();
+                devices.put(s.device, devBox);
+            }
+            devBox.value += min;
 
-            tmp.setTimeInMillis(s.startMs);
-            int h = tmp.get(Calendar.HOUR_OF_DAY);
-            hours[h] += (float) min;
-            if (h >= 23 || h < 5) nightMin += min;
-            if (s.startMs >= endRef - 7 * DAY_MS) weekDose += (min / 60.0) / whoAllowedHours(s.db);
+            long localMs = FastDateMath.toLocalMillis(s.startMs, tz, hasDst, rawOff);
+            long day = FastDateMath.floorDiv(localMs, DAY_MS);
+            if (day != lastDay) {
+                activeDays++;
+                curRun = (lastDay != Long.MIN_VALUE && day == lastDay + 1L) ? (curRun + 1) : 1;
+                if (curRun > bestStreak) bestStreak = curRun;
+                lastDay = day;
+            }
+            if (day >= trendStartDay && day <= endLocalDay) {
+                trendMins[(int) (day - trendStartDay)] += min;
+            }
 
-            utcTmp.setTimeInMillis(s.startMs);
-            if (utcTmp.get(Calendar.YEAR) == curYear) {
+            int h = (int) ((localMs - day * DAY_MS) / 3_600_000L);
+            if (h >= 0 && h < 24) {
+                hours[h] += (float) min;
+                if (h >= 23 || h < 5) nightMin += min;
+            }
+
+            if (s.startMs >= weekCutMs) {
+                weekDose += (min / 60.0) / whoAllowedHours(s.db);
+            }
+            if (s.startMs >= yearStartMs && s.startMs < yearEndMs) {
                 yearM += min;
-                if (utcTmp.get(Calendar.MONTH) == curMonth) monthM += min;
-                if (utcTmp.get(Calendar.WEEK_OF_YEAR) == curWeek) weekM += min;
+                if (s.startMs >= monthStartMs && s.startMs < monthEndMs) monthM += min;
+            }
+            if (s.startMs >= weekStartMs && s.startMs < weekEndMs) {
+                weekM += min;
             }
         }
 
@@ -259,53 +327,43 @@ public final class ListeningModels {
         int highPct = totalMin > 0 ? (int) Math.round((highMin / totalMin) * 100.0) : 0;
         int whoPct = (int) Math.round(weekDose * 100.0);
 
-        List<DeviceStat> devList = new ArrayList<>();
-        for (Map.Entry<String, Double> e : devices.entrySet()) {
-            int pct = totalMin > 0 ? (int) Math.round((e.getValue() / totalMin) * 100.0) : 0;
-            devList.add(new DeviceStat(e.getKey(), e.getValue(), pct));
+        List<DeviceStat> devList = new ArrayList<>(devices.size());
+        for (Map.Entry<String, DoubleBox> e : devices.entrySet()) {
+            double v = e.getValue().value;
+            int pct = totalMin > 0 ? (int) Math.round((v / totalMin) * 100.0) : 0;
+            devList.add(new DeviceStat(e.getKey(), v, pct));
         }
         Collections.sort(devList, (a, b) -> Double.compare(b.minutes, a.minutes));
 
         List<DayPoint> trend14 = new ArrayList<>(14);
-        for (int i = 13; i >= 0; i--) {
-            Date dt = new Date(endRef - i * DAY_MS);
-            Double v = days.get(dayFmt.format(dt));
-            trend14.add(new DayPoint(mdFmt.format(dt), v == null ? 0 : (int) Math.round(v)));
-        }
-
-        List<String> sortedDays = new ArrayList<>(days.keySet());
-        Collections.sort(sortedDays);
-        int bestStreak = 0, run = 0;
-        long prevDay = -1;
-        for (String key : sortedDays) {
-            try {
-                long cur = dayFmt.parse(key).getTime();
-                run = (prevDay > 0 && Math.round((cur - prevDay) / (double) DAY_MS) == 1) ? run + 1 : 1;
-                bestStreak = Math.max(bestStreak, run);
-                prevDay = cur;
-            } catch (Exception ignored) { }
+        for (int i = 0; i < 14; i++) {
+            long d = trendStartDay + i;
+            trend14.add(new DayPoint(FastDateMath.formatMonthDay(d), (int) Math.round(trendMins[i])));
         }
 
         String persona = nightMin > totalMin * 0.25 ? "深夜声波漫游者"
                 : (avgDb <= 68 ? "轻声细腻护耳家" : (totalMin >= 18000 ? "重度沉浸发烧友" : "全天候节律聆听者"));
 
-        List<Achievement> ach = new ArrayList<>();
-        ach.add(new Achievement("初次聆听", "导入第一段音频记录", !rows.isEmpty()));
-        ach.add(new Achievement("百小时俱乐部", "累计聆听 100 小时", totalMin >= 6000));
-        ach.add(new Achievement("三百小时达人", "累计聆听 300 小时", totalMin >= 18000));
-        ach.add(new Achievement("七日连听", "连续 7 天保持聆听", bestStreak >= 7));
-        ach.add(new Achievement("月度坚持", "连续 30 天保持聆听", bestStreak >= 30));
-        ach.add(new Achievement("温柔耳朵", "平均声级不超过 70 dB", totalMin > 0 && avgDb <= 70));
-        ach.add(new Achievement("安全守护周", "近 7 天 WHO 负荷 < 100%", totalMin > 0 && whoPct < 100));
-        ach.add(new Achievement("夜猫子电台", "深夜累计聆听 10 小时", nightMin >= 600));
-        ach.add(new Achievement("多设备玩家", "使用过 3 款以上耳机", devices.size() >= 3));
-        ach.add(new Achievement("长时专注", "活跃天数达到 60 天", days.size() >= 60));
+        List<Achievement> ach = Arrays.asList(
+                new Achievement("初次聆听", "导入第一段音频记录", !rows.isEmpty()),
+                new Achievement("百小时俱乐部", "累计聆听 100 小时", totalMin >= 6000),
+                new Achievement("三百小时达人", "累计聆听 300 小时", totalMin >= 18000),
+                new Achievement("七日连听", "连续 7 天保持聆听", bestStreak >= 7),
+                new Achievement("月度坚持", "连续 30 天保持聆听", bestStreak >= 30),
+                new Achievement("温柔耳朵", "平均声级不超过 70 dB", totalMin > 0 && avgDb <= 70),
+                new Achievement("安全守护周", "近 7 天 WHO 负荷 < 100%", totalMin > 0 && whoPct < 100),
+                new Achievement("夜猫子电台", "深夜累计聆听 10 小时", nightMin >= 600),
+                new Achievement("多设备玩家", "使用过 3 款以上耳机", devices.size() >= 3),
+                new Achievement("长时专注", "活跃天数达到 60 天", activeDays >= 60)
+        );
 
-        String sDay = rows.isEmpty() ? dayFmt.format(new Date()) : dayFmt.format(new Date(rows.get(0).startMs));
-        String eDay = rows.isEmpty() ? sDay : dayFmt.format(new Date(endRef));
+        long startLocalDay = rows.isEmpty() ? endLocalDay
+                : FastDateMath.floorDiv(FastDateMath.toLocalMillis(rows.get(0).startMs, tz, hasDst, rawOff), DAY_MS);
+        String sDay = FastDateMath.formatIsoDay(startLocalDay);
+        String eDay = FastDateMath.formatIsoDay(endLocalDay);
         return new Report(sourceLabel, isSample, sDay, eDay, Math.round(totalMin * 60.0),
-                days.size(), rows.size(), avgDb, Math.round(peak * 10.0) / 10.0, highPct, whoPct,
-                run, bestStreak, (int) Math.round(weekM), (int) Math.round(monthM), (int) Math.round(yearM),
+                activeDays, rows.size(), avgDb, Math.round(peak * 10.0) / 10.0, highPct, whoPct,
+                curRun, bestStreak, (int) Math.round(weekM), (int) Math.round(monthM), (int) Math.round(yearM),
                 persona, devList, trend14, hours, ach, rows);
     }
 }

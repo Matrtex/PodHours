@@ -31,6 +31,7 @@ struct Index {
   @State extraBottom: number = 0;
   @State extraSide: number = 0;
   @State extraCorner: number = 0;
+  @State glassOpacity: number = 55;
 
   private insetsHelper: DisplayInsetsHelper = new DisplayInsetsHelper();
   private webController: webview.WebviewController = new webview.WebviewController();
@@ -74,6 +75,28 @@ struct Index {
     });
     try {
       this.webController.runJavaScript(`window.PodHoursDisplay?.setNativeInsets?.(${payload});`);
+      this.webController.runJavaScript(`window.PodHoursGlass?.set?.(${this.glassOpacity});`);
+    } catch (_e) {
+      // ArkWeb 尚未挂载时跳过
+    }
+  }
+
+  private cardBgColor(): string {
+    const ratio = Math.max(0, Math.min(100, this.glassOpacity)) / 100;
+    const alpha = Math.round((0.96 - ratio * 0.4) * 255).toString(16).padStart(2, '0').toUpperCase();
+    return `#${alpha}151B23`;
+  }
+
+  private cardBorderColor(): string {
+    const ratio = Math.max(0, Math.min(100, this.glassOpacity)) / 100;
+    const alpha = Math.round((0.08 + ratio * 0.14) * 255).toString(16).padStart(2, '0').toUpperCase();
+    return `#${alpha}FFFFFF`;
+  }
+
+  private applyGlassOpacity(nextPct: number): void {
+    this.glassOpacity = Math.round(Math.max(0, Math.min(100, nextPct)));
+    try {
+      this.webController.runJavaScript(`window.PodHoursGlass?.set?.(${this.glassOpacity});`);
     } catch (_e) {
       // ArkWeb 尚未挂载时跳过
     }
@@ -128,7 +151,7 @@ struct Index {
           Text('免安装即点即用 · 护耳安全预算、异形屏手调与 1,777 款音频设备工作台')
             .fontSize(13).fontColor('#8B95A5')
         }
-        .width('100%').padding(16).borderRadius(20).backgroundColor('#151B23').alignItems(HorizontalAlign.Start)
+        .width('100%').padding(16).borderRadius(20).backgroundColor(this.cardBgColor()).border({ width: 1, color: this.cardBorderColor() }).alignItems(HorizontalAlign.Start)
 
         Column({ space: 8 }) {
           Text('WHO 安全聆听预算').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#EEF2F6')
@@ -141,7 +164,7 @@ struct Index {
             .selectedColor('#7CE8D3')
             .onChange((val: number) => { this.db = Math.round(val); })
         }
-        .width('100%').padding(16).borderRadius(20).backgroundColor('#151B23').alignItems(HorizontalAlign.Start)
+        .width('100%').padding(16).borderRadius(20).backgroundColor(this.cardBgColor()).border({ width: 1, color: this.cardBorderColor() }).alignItems(HorizontalAlign.Start)
 
         Column({ space: 8 }) {
           Text('异形屏与屏幕边缘手调').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#EEF2F6')
@@ -157,7 +180,47 @@ struct Index {
           Slider({ value: this.extraCorner, min: 0, max: 32, step: 2 }).selectedColor('#7CE8D3')
             .onChange((v: number) => { this.extraCorner = Math.round(v); this.pushInsetsToWeb(); })
         }
-        .width('100%').padding(16).borderRadius(20).backgroundColor('#151B23').alignItems(HorizontalAlign.Start)
+        .width('100%').padding(16).borderRadius(20).backgroundColor(this.cardBgColor()).border({ width: 1, color: this.cardBorderColor() }).alignItems(HorizontalAlign.Start)
+
+        Column({ space: 8 }) {
+          Row() {
+            Text('液态玻璃通透度').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#EEF2F6')
+            Blank()
+            Text(`${this.glassOpacity}%`).fontSize(13).fontColor('#7CE8D3')
+          }
+          .width('100%')
+          Text('向左凝实护眼 · 向右晶莹通透，并实时同步到完整网页工作台。')
+            .fontSize(12).fontColor('#8B95A5')
+          Slider({
+            value: this.glassOpacity,
+            min: 0,
+            max: 100,
+            step: 1,
+            style: SliderStyle.OutSet,
+          })
+            .selectedColor('#7CE8D3')
+            .trackColor('#2A3340')
+            .onChange((val: number) => this.applyGlassOpacity(val))
+          Row({ space: 8 }) {
+            Button('凝实 15%').layoutWeight(1).height(34).fontSize(12)
+              .fontColor(this.glassOpacity <= 25 ? '#062A24' : '#EEF2F6')
+              .backgroundColor(this.glassOpacity <= 25 ? '#7CE8D3' : '#1D2530')
+              .borderRadius(17)
+              .onClick(() => this.applyGlassOpacity(15))
+            Button('均衡 55%').layoutWeight(1).height(34).fontSize(12)
+              .fontColor(this.glassOpacity > 25 && this.glassOpacity < 75 ? '#062A24' : '#EEF2F6')
+              .backgroundColor(this.glassOpacity > 25 && this.glassOpacity < 75 ? '#7CE8D3' : '#1D2530')
+              .borderRadius(17)
+              .onClick(() => this.applyGlassOpacity(55))
+            Button('通透 88%').layoutWeight(1).height(34).fontSize(12)
+              .fontColor(this.glassOpacity >= 75 ? '#062A24' : '#EEF2F6')
+              .backgroundColor(this.glassOpacity >= 75 ? '#7CE8D3' : '#1D2530')
+              .borderRadius(17)
+              .onClick(() => this.applyGlassOpacity(88))
+          }
+          .width('100%')
+        }
+        .width('100%').padding(16).borderRadius(20).backgroundColor(this.cardBgColor()).border({ width: 1, color: this.cardBorderColor() }).alignItems(HorizontalAlign.Start)
 
         Column({ space: 8 }) {
           Text('隐私声明与本地边界').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#EEF2F6')
@@ -174,7 +237,7 @@ struct Index {
               });
             })
         }
-        .width('100%').padding(16).borderRadius(20).backgroundColor('#151B23').alignItems(HorizontalAlign.Start)
+        .width('100%').padding(16).borderRadius(20).backgroundColor(this.cardBgColor()).border({ width: 1, color: this.cardBorderColor() }).alignItems(HorizontalAlign.Start)
       }
       .padding({
         top: this.sysInsets.top + this.extraTop + 12,
@@ -215,7 +278,7 @@ struct Index {
               Text(this.formatMin(item.minutes)).fontColor('#7CE8D3').fontSize(13)
             }
             .width('100%').padding({ top: 12, bottom: 12, left: 14, right: 14 })
-            .borderRadius(14).backgroundColor('#151B23')
+            .borderRadius(14).backgroundColor(this.cardBgColor()).border({ width: 1, color: this.cardBorderColor() })
           }, (item: BoardItem) => `${item.rank}-${item.nickname}`)
         }
       }
@@ -268,5 +331,6 @@ struct Index {
     .width('100%')
     .height('100%')
     .backgroundColor('#0B0F14')
+    .linearGradient({ angle: 145, colors: [['#0F1D2C', 0], ['#0B0F14', 0.55], ['#141828', 1]] })
   }
 }

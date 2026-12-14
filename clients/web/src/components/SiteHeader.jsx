@@ -51,6 +51,9 @@ export default function SiteHeader({ assetBase = '/assets' }) {
           <a href="/leaderboard" id="leaderboard-nav">
             排行榜
           </a>
+          <a href="/downloads" id="downloads-nav">
+            下载
+          </a>
         </nav>
         <div className="header-actions">
           <button
@@ -76,7 +79,7 @@ export default function SiteHeader({ assetBase = '/assets' }) {
           </button>
           <a
             className="button button-secondary button-small download-link icon-only"
-            href="https://github.com/Matrtex/PodHours/releases/latest"
+            href="/downloads"
             aria-label="下载应用"
             title="下载应用"
           >

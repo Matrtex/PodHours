@@ -1,0 +1,347 @@
+/* 液态玻璃交互组件体系：多层折光卡片、玻璃按钮、滑移透镜分段、玻璃滑块、玻璃开关/复选框、弹簧弹窗、手风琴与通知胶囊。 */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* 一、折射玻璃卡片与内层微卡：强化双层边缘镜面折光与空间层级（严守 --radius-panel 与 1px 边框以契合冬季顶雪，同时支持用户调节玻璃通透度） */
+.glass-panel:not(.import-hero) {
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--panel) var(--glass-solid-pct, 0%), var(--glass-bg)) var(--glass-keep-pct, 100%),
+    transparent
+  );
+  backdrop-filter: blur(var(--glass-blur-px, 28px)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 28px)) saturate(185%);
+}
+
+.site-header {
+  backdrop-filter: blur(var(--glass-blur-px, 26px)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 26px)) saturate(190%);
+}
+
+:is(.appearance-options, .language-options, .select-dropdown) {
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--panel) var(--glass-solid-pct, 0%), var(--menu-glass-bg)) var(--menu-keep-pct, 100%),
+    transparent
+  );
+  backdrop-filter: blur(calc(var(--glass-blur-px, 28px) + 8px)) saturate(190%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-px, 28px) + 8px)) saturate(190%);
+}
+
+.glass-panel {
+  box-shadow: var(--glass-refract-shadow);
+  transition:
+    border-color 240ms ease,
+    box-shadow 260ms ease,
+    transform 260ms var(--spring-snappy);
+}
+
+.glass-panel::before {
+  background: radial-gradient(
+    360px circle at var(--gx, 50%) var(--gy, 18%),
+    color-mix(in srgb, #ffffff 18%, transparent),
+    color-mix(in srgb, var(--accent) 7%, transparent) 42%,
+    transparent 72%
+  );
+  transition: opacity 280ms ease;
+}
+
+:root[data-scheme="light"] .glass-panel::before {
+  background: radial-gradient(
+    360px circle at var(--gx, 50%) var(--gy, 18%),
+    rgba(255, 255, 255, 0.72),
+    color-mix(in srgb, var(--accent) 8%, transparent) 44%,
+    transparent 74%
+  );
+}
+
+.catalog-card {
+  background-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--panel) var(--glass-solid-pct, 0%), var(--glass-bg)) var(--glass-keep-pct, 100%),
+    transparent
+  );
+  backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-px, 24px)) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-ring),
+    0 8px 22px rgba(0, 6, 18, 0.11);
+  transition:
+    transform 240ms var(--spring-snappy),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 240ms ease;
+}
+
+.catalog-card:hover {
+  transform: translateY(-2.5px);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    0 0 0 0.5px color-mix(in srgb, var(--accent) 36%, var(--glass-outer-ring)),
+    0 14px 30px color-mix(in srgb, var(--accent) 14%, rgba(0, 6, 18, 0.16));
+}
+
+.catalog-card:active {
+  transform: translateY(-0.5px) scale(0.988);
+}
+
+:is(
+  .insight-scope-card,
+  .records-list > div,
+  .diag-stat-box,
+  .who-stats-dl div,
+  .catalog-spec-item,
+  .license-card,
+  .care-subcard,
+  .care-steps-list,
+  .lab-slider-panel,
+  .soundscape-tracks,
+  .noise-options label
+) {
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in srgb, var(--glass-rim-top) 65%, transparent),
+    0 1px 2px rgba(0, 6, 18, 0.05);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 220ms var(--spring-snappy);
+}
+
+.insight-scope-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line-soft));
+  transform: translateY(-1px);
+}
+
+/* 二、液态玻璃按钮与顶栏圆形玻璃操作键：镜面顶缘亮线 + 底部折光收口 + 弹簧微胀按压 */
+.button {
+  position: relative;
+  transition:
+    transform 220ms var(--spring-snappy),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease,
+    filter 180ms ease;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.956);
+}
+
+.button-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, #ffffff) 0%,
+    var(--accent) 52%,
+    color-mix(in srgb, var(--accent) 90%, #000000) 100%
+  );
+  border-color: color-mix(in srgb, #ffffff 22%, var(--accent));
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.16),
+    0 5px 18px color-mix(in srgb, var(--accent) 36%, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.button-primary:hover:not(:disabled),
+.button-primary:focus-visible:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-hover) 92%, #ffffff) 0%,
+    var(--accent-hover) 58%,
+    var(--accent) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.54),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.14),
+    0 8px 24px color-mix(in srgb, var(--accent) 46%, transparent),
+    0 2px 5px rgba(0, 0, 0, 0.14);
+}
+
+.button-secondary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--glass-bg-elevated) 86%, #ffffff 14%) 0%,
+    var(--glass-bg) 100%
+  );
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-ring),
+    0 3px 10px rgba(0, 6, 18, 0.08);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    0 0 0 0.5px color-mix(in srgb, var(--accent) 32%, var(--glass-outer-ring)),
+    0 6px 16px color-mix(in srgb, var(--accent) 16%, rgba(0, 6, 18, 0.1));
+}
+
+.button-quiet {
+  background: color-mix(in srgb, var(--glass-bg-subtle) 84%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in srgb, var(--glass-rim-top) 60%, transparent),
+    0 1px 2px rgba(0, 6, 18, 0.05);
+}
+
+.button-quiet:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    0 4px 12px rgba(0, 6, 18, 0.08);
+}
+
+:is(
+  .appearance-menu > summary,
+  .language-indicator,
+  .header-actions .glass-icon-action,
+  .header-actions .download-link,
+  .workspace-lock-command
+) {
+  box-shadow:
+    inset 0 1px 0.5px 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-ring),
+    0 3px 10px rgba(0, 6, 18, 0.09);
+  transition:
+    transform 220ms var(--spring-snappy),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+:is(.appearance-menu > summary, .language-indicator):hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0.5px 0 var(--glass-rim-top),
+    0 0 0 0.5px color-mix(in srgb, var(--accent) 34%, var(--glass-outer-ring)),
+    0 6px 16px color-mix(in srgb, var(--accent) 16%, rgba(0, 6, 18, 0.12));
+}
+
+:is(.appearance-menu > summary, .language-indicator):active {
+  transform: scale(0.93);
+}
+
+/* 三、液态分段透镜滑块（覆盖顶部导航 .site-nav 与全站所有 .segmented 分段控制器） */
+.site-nav {
+  box-shadow:
+    inset 0 1px 2px rgba(0, 6, 18, 0.08),
+    inset 0 -1px 0 0 var(--glass-rim-top),
+    0 0 0 0.5px var(--glass-outer-ring);
+}
+
+.nav-indicator {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, #ffffff) 0%,
+    var(--accent) 56%,
+    color-mix(in srgb, var(--accent) 90%, #000000) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.46),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.14),
+    0 4px 16px color-mix(in srgb, var(--accent) 42%, transparent);
+  transition:
+    transform 360ms var(--spring-lens),
+    inline-size 360ms var(--spring-lens),
+    block-size 280ms var(--spring-lens),
+    opacity 180ms ease;
+}
+
+.segmented {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 6, 18, 0.09),
+    inset 0 -1px 0 0 color-mix(in srgb, var(--glass-rim-top) 75%, transparent),
+    0 0 0 0.5px var(--glass-outer-ring);
+}
+
+.segmented-lens {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-pill);
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, #ffffff) 0%,
+    var(--accent) 56%,
+    color-mix(in srgb, var(--accent) 90%, #000000) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.46),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px color-mix(in srgb, var(--accent) 36%, transparent);
+  transition:
+    transform 340ms var(--spring-lens),
+    inline-size 340ms var(--spring-lens),
+    block-size 260ms var(--spring-lens),
+    border-radius 240ms ease,
+    opacity 160ms ease;
+}
+
+.segmented-lens.is-ready {
+  opacity: 1;
+}
+
+.segmented-lens.is-instant {
+  transition: none !important;
+}
+
+.segmented button {
+  position: relative;
+  z-index: 1;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms var(--spring-snappy);
+}
+
+.segmented button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.segmented.has-lens button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 660;
+}
+
+/* 无障碍降级守卫 */
+@media (prefers-reduced-motion: reduce) {
+  .segmented-lens,
+  .nav-indicator {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel:not(.import-hero),
+  .site-header,
+  .catalog-card,
+  :is(.appearance-options, .language-options, .select-dropdown),
+  .button-secondary {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--panel);
+  }
+}

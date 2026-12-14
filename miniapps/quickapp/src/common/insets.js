@@ -2,6 +2,48 @@
 import device from '@system.device';
 import storage from '@system.storage';
 
+const GLASS_KEY = 'podhours-qa-glass-v1';
+export const DEFAULT_GLASS = 55;
+
+function clampGlass(val) {
+  const num = Number(val);
+  if (Number.isNaN(num)) return DEFAULT_GLASS;
+  return Math.max(0, Math.min(100, Math.round(num)));
+}
+
+export function loadGlassOpacity() {
+  return new Promise((resolve) => {
+    try {
+      storage.get({
+        key: GLASS_KEY,
+        default: String(DEFAULT_GLASS),
+        success: (raw) => resolve(clampGlass(raw)),
+        fail: () => resolve(DEFAULT_GLASS),
+      });
+    } catch {
+      resolve(DEFAULT_GLASS);
+    }
+  });
+}
+
+export function saveGlassOpacity(pct) {
+  const next = clampGlass(pct);
+  storage.set({ key: GLASS_KEY, value: String(next) });
+  return next;
+}
+
+export function glassCardBg(pct) {
+  const ratio = clampGlass(pct) / 100;
+  const alpha = (0.96 - ratio * 0.4).toFixed(2);
+  return `rgba(21, 27, 35, ${alpha})`;
+}
+
+export function glassCardBorder(pct) {
+  const ratio = clampGlass(pct) / 100;
+  const alpha = (0.08 + ratio * 0.14).toFixed(2);
+  return `rgba(255, 255, 255, ${alpha})`;
+}
+
 const KEY = 'podhours-qa-insets-v1';
 export const DEFAULTS = { mode: 'auto', top: 0, bottom: 0, side: 0, corner: 0 };
 export const PRESETS = {

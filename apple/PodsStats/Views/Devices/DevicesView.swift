@@ -11,23 +11,79 @@ struct DevicesView: View {
     let onRefresh: () async -> Void
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
+    @ObservedObject private var portfolio = DevicePortfolioStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
     @State private var sheet: DeviceSheet?
+    @State private var viewMode: DevicesViewMode = .list
+    @State private var showRetiredSection = false
+    @State private var scopeSnapshot: ScopeSnapshot?
+
+    private let engine = StatsEngine()
+
+    private struct ScopeRequest: Equatable {
+        let revision: UUID?
+        let rangeDays: Int?
+        let anchor: Date
+        let sort: DeviceSort
+        let nameRevision: Int
+        let retiredIDs: Set<String>
+    }
+
+    private struct ScopeSnapshot {
+        let request: ScopeRequest
+        let combined: DeviceStats?
+        let orderedDevices: [DeviceStats]
+        let activeList: [DeviceStats]
+        let retiredList: [DeviceStats]
+        let deviceSeconds: Double
+    }
+
+    private enum DevicesViewMode: String, CaseIterable, Identifiable {
+        case list, overview
+        var id: Self { self }
+        var title: String { L10n.text(self == .list ? "设备列表" : "耳机概览") }
+    }
 
     private enum DeviceSheet: String, Identifiable {
         case organize, catalog, output, tools, addCustom
         var id: Self { self }
     }
 
-    private var orderedDevices: [DeviceStats] {
+    private var currentRequest: ScopeRequest {
+        ScopeRequest(
+            revision: revision,
+            rangeDays: portfolio.defaultDeviceRange.days,
+            anchor: anchor,
+            sort: sort,
+            nameRevision: sort == .name ? preferences.names.count ^ preferences.models.count : 0,
+            retiredIDs: portfolio.retiredIDs
+        )
+    }
+
+    private func sortDevices(_ list: [DeviceStats], by sort: DeviceSort) -> [DeviceStats] {
         switch sort {
-        case .duration: return devices.sorted { $0.totalSeconds > $1.totalSeconds }
-        case .recent: return devices.sorted { ($0.last ?? .distantPast) > ($1.last ?? .distantPast) }
-        case .name: return devices.sorted { preferences.name(for: $0).localizedStandardCompare(preferences.name(for: $1)) == .orderedAscending }
+        case .duration: return list.sorted { $0.totalSeconds > $1.totalSeconds }
+        case .recent: return list.sorted { ($0.last ?? .distantPast) > ($1.last ?? .distantPast) }
+        case .name: return list.sorted { preferences.name(for: $0).localizedStandardCompare(preferences.name(for: $1)) == .orderedAscending }
         }
+    }
+
+    private func fallbackSnapshot(for request: ScopeRequest) -> ScopeSnapshot {
+        let ordered = sortDevices(devices, by: request.sort)
+        let active = ordered.filter { !portfolio.isRetired($0.id) }
+        let retired = ordered.filter { portfolio.isRetired($0.id) }
+        let total = ordered.reduce(0) { $0 + $1.totalSeconds }
+        return ScopeSnapshot(
+            request: request,
+            combined: combined,
+            orderedDevices: ordered,
+            activeList: active,
+            retiredList: retired,
+            deviceSeconds: total
+        )
     }
 
     var body: some View {
@@ -42,6 +98,9 @@ struct DevicesView: View {
                         .accessibilityLabel(L10n.text("添加耳机"))
 
                         Menu {
+                            Picker(L10n.text("默认统计范围"), selection: $portfolio.defaultDeviceRange) {
+                                ForEach(DeviceRangeChoice.allCases) { Text($0.title).tag($0) }
+                            }
                             Picker(L10n.text("排序"), selection: $sort) {
                                 ForEach(DeviceSort.allCases) { Text($0.title).tag($0) }
                             }
@@ -54,33 +113,130 @@ struct DevicesView: View {
                         .disabled(rawDevices.isEmpty)
                     }
                 }
-                if let combined {
-                    let deviceSeconds = devices.reduce(0) { $0 + $1.totalSeconds }
-                    devicesHeroStage(combined: combined, deviceSeconds: deviceSeconds)
-                    deviceActionHub
-                    let sections = Dictionary(grouping: orderedDevices) { preferences.collection($0) }
-                    ForEach(sections.keys.sorted(), id: \.self) { name in
-                        if !name.isEmpty { Text(name).listeningSectionHeading() }
-                        let groupedDevices = sections[name, default: []]
-                        LazyVGrid(columns: deviceColumns(for: groupedDevices.count), alignment: .leading, spacing: 16) {
-                            ForEach(groupedDevices) { device in
-                                NavigationLink {
-                                    DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                let request = currentRequest
+                let activeSnapshot = scopeSnapshot ?? fallbackSnapshot(for: request)
+                if let activeCombined = activeSnapshot.combined {
+                    let deviceSeconds = activeSnapshot.deviceSeconds
+                    let currentOrdered = activeSnapshot.orderedDevices
+                    HStack(spacing: 10) {
+                        Picker(L10n.text("视图模式"), selection: $viewMode) {
+                            ForEach(DevicesViewMode.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        Menu {
+                            ForEach(DeviceRangeChoice.allCases) { choice in
+                                Button {
+                                    portfolio.defaultDeviceRange = choice
                                 } label: {
-                                    deviceCard(device, total: deviceSeconds)
+                                    if portfolio.defaultDeviceRange == choice {
+                                        Label(choice.title, systemImage: "checkmark")
+                                    } else {
+                                        Text(choice.title)
+                                    }
                                 }
-                                .buttonStyle(ListeningPressStyle())
                             }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(portfolio.defaultDeviceRange.title)
+                                Image(systemName: "chevron.down").font(.caption2)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ListeningTheme.mint)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .listeningGlassControl(tint: ListeningTheme.mint, selected: true, interactive: true)
+                        }
+                    }
+                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.84), value: viewMode)
+
+                    if viewMode == .overview {
+                        DeviceOverviewView(
+                            combined: activeCombined,
+                            devices: currentOrdered,
+                            anchor: anchor,
+                            rangeTitle: portfolio.defaultDeviceRange.title,
+                            showReport: showReport
+                        )
+                        .transition(.opacity.combined(with: .move(edge: .trailing)))
+                    } else {
+                        devicesHeroStage(combined: activeCombined, devicesList: currentOrdered, deviceSeconds: deviceSeconds)
+                        deviceActionHub(orderedDevices: currentOrdered)
+                        let activeList = activeSnapshot.activeList
+                        let retiredList = activeSnapshot.retiredList
+                        let sections = Dictionary(grouping: activeList) { preferences.collection($0) }
+                        ForEach(sections.keys.sorted(), id: \.self) { name in
+                            if !name.isEmpty { Text(name).listeningSectionHeading() }
+                            let groupedDevices = sections[name, default: []]
+                            LazyVGrid(columns: deviceColumns(for: groupedDevices.count), alignment: .leading, spacing: 16) {
+                                ForEach(groupedDevices) { device in
+                                    NavigationLink {
+                                        DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                                    } label: {
+                                        deviceCard(device, total: deviceSeconds)
+                                    }
+                                    .buttonStyle(ListeningPressStyle())
+                                }
+                            }
+                        }
+                        if !retiredList.isEmpty {
+                            DisclosureGroup(
+                                L10n.format("已退役设备（%lld）", Int64(retiredList.count)),
+                                isExpanded: $showRetiredSection
+                            ) {
+                                LazyVGrid(columns: deviceColumns(for: retiredList.count), alignment: .leading, spacing: 14) {
+                                    ForEach(retiredList) { device in
+                                        NavigationLink {
+                                            DeviceDetailView(device: device, total: deviceSeconds, showReport: showReport)
+                                        } label: {
+                                            deviceCard(device, total: deviceSeconds).opacity(0.78)
+                                        }
+                                        .buttonStyle(ListeningPressStyle())
+                                    }
+                                }
+                                .padding(.top, 10)
+                            }
+                            .listeningPanel()
                         }
                     }
                 } else {
-                    deviceActionHub
+                    deviceActionHub(orderedDevices: [])
                     ListeningEmptyState(title: L10n.text("暂无设备"))
                 }
                 customDisplayDevicesSection
             }
             .toolbar(.hidden, for: .navigationBar)
             .listeningBarBackground(for: .tabBar)
+            .task(id: currentRequest) {
+                let request = currentRequest
+                let rawList = devices
+                let rawCombined = combined
+                let retiredIDs = portfolio.retiredIDs
+                let engine = self.engine
+                let computed = await Task.detached(priority: .userInitiated) { () -> ([DeviceStats], DeviceStats?) in
+                    guard let days = request.rangeDays else {
+                        return (rawList, rawCombined)
+                    }
+                    let cal = engine.calendar
+                    let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: request.anchor)) ?? request.anchor
+                    let start = cal.date(byAdding: .day, value: -days, to: end) ?? request.anchor
+                    let scopedList = rawList.map { engine.report(for: $0, in: start..<end) }
+                    let scopedCombined = rawCombined.map { engine.report(for: $0, in: start..<end) }
+                    return (scopedList, scopedCombined)
+                }.value
+                guard !Task.isCancelled else { return }
+                let ordered = sortDevices(computed.0, by: request.sort)
+                let active = ordered.filter { !retiredIDs.contains($0.id) }
+                let retired = ordered.filter { retiredIDs.contains($0.id) }
+                let total = ordered.reduce(0) { $0 + $1.totalSeconds }
+                scopeSnapshot = ScopeSnapshot(
+                    request: request,
+                    combined: computed.1,
+                    orderedDevices: ordered,
+                    activeList: active,
+                    retiredList: retired,
+                    deviceSeconds: total
+                )
+            }
             .sheet(item: $sheet) { destination in
                 switch destination {
                 case .organize: DeviceOrganizationView(devices: rawDevices)
@@ -104,7 +260,7 @@ struct DevicesView: View {
     }
 
     @ViewBuilder
-    private func devicesHeroStage(combined: DeviceStats, deviceSeconds: Double) -> some View {
+    private func devicesHeroStage(combined: DeviceStats, devicesList: [DeviceStats], deviceSeconds: Double) -> some View {
         let showRing = !preferences.minimalEffects && preferences.homeMotion != .minimal
         VStack(spacing: 16) {
             ZStack {
@@ -132,10 +288,10 @@ struct DevicesView: View {
             }
             .frame(maxWidth: .infinity)
 
-            if !orderedDevices.isEmpty {
+            if !devicesList.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 12) {
-                        ForEach(orderedDevices.prefix(6)) { device in
+                        ForEach(devicesList.prefix(6)) { device in
                             let share = deviceSeconds > 0 ? device.totalSeconds / deviceSeconds : 0
                             let model = preferences.model(for: device)
                             let appearance = preferences.appearance(device)
@@ -240,7 +396,7 @@ struct DevicesView: View {
         }
     }
 
-    private var deviceActionHub: some View {
+    private func deviceActionHub(orderedDevices: [DeviceStats]) -> some View {
         ListeningActionGrid {
             Button { sheet = .output } label: {
                 ListeningActionLabel(title: L10n.text("当前音频输出"), symbol: "speaker.wave.2", tint: ListeningTheme.mint)

@@ -392,7 +392,7 @@ export default function ReportUtilityDialogs() {
           <div className="diag-actions">
             <a
               className="button button-secondary button-small"
-              href="https://github.com/Matrtex/PodHours/blob/main/RELEASE_NOTES.md"
+              href="https://github.com/Matrtex/PodHours-PodsStats/blob/main/RELEASE_NOTES.md"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -400,7 +400,7 @@ export default function ReportUtilityDialogs() {
             </a>
             <a
               className="button button-primary button-small"
-              href="https://github.com/Matrtex/PodHours/releases"
+              href="https://github.com/Matrtex/PodHours-PodsStats/releases"
               target="_blank"
               rel="noopener noreferrer"
             >

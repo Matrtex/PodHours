@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var historicalReport: (request: DayRequest, stats: DeviceStats)?
     @State private var memory: Memory?
     @State private var lastMemoryKey: String?
+    @State private var showManualSheet = false
     @AppStorage("preferences.dailyOrder") private var order = ""
     @AppStorage("preferences.dailyHidden") private var hidden = ""
     @AppStorage(ThemeChoice.autoHolidayKey) private var autoHolidayTheme = true
@@ -72,6 +73,20 @@ struct TodayView: View {
                         if #available(iOS 16.2, *), isToday {
                             ListeningLiveActivityButton()
                         }
+                        if source == .health {
+                            Button { showManualSheet = true } label: {
+                                Image(systemName: "plus")
+                            }
+                            .buttonStyle(ListeningCircleButtonStyle(size: 34))
+                            .accessibilityLabel(L10n.text("手动补记佩戴"))
+                        }
+                        NavigationLink {
+                            DailyLayoutView()
+                        } label: {
+                            Image(systemName: "slider.horizontal.3")
+                        }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 34))
+                        .accessibilityLabel(L10n.text("整理概览"))
                     }
                 }
                 if let combined, let library {
@@ -95,13 +110,25 @@ struct TodayView: View {
                                     tint: ListeningTheme.rose)
             }
             if combined == nil || errorText != nil {
-                Button(action: openDataSource) {
-                    Label(L10n.text("数据来源"), systemImage: "square.and.arrow.down")
+                HStack(spacing: 10) {
+                    Button {
+                        Task { await onRefresh() }
+                    } label: {
+                        Label(L10n.text("重新读取记录"), systemImage: "arrow.clockwise")
+                    }
+                    .listeningActionStyle(prominent: true)
+                    Button(action: openDataSource) {
+                        Label(L10n.text("数据来源"), systemImage: "square.and.arrow.down")
+                    }
+                    .listeningActionStyle()
                 }
-                .listeningActionStyle(prominent: true)
             }
             ForEach(sections) { section in
-                if section == .mood {
+                if section == .liveWearing {
+                    if isToday {
+                        LiveWearingCard { showManualSheet = true }
+                    }
+                } else if section == .mood {
                     if source == .health { TodayMoodCard(day: day, isToday: isToday) }
                 } else if section == .places {
                     if source == .health {
@@ -134,6 +161,9 @@ struct TodayView: View {
         .sheet(item: $memory) { memory in
             DayDetailView(stats: memory.stats, date: memory.date)
         }
+        .sheet(isPresented: $showManualSheet) {
+            ManualSessionSheet(devices: library?.devices ?? [], defaultDate: displayedDay)
+        }
         .onChange(of: dateRange) { range in
             // 读取范围缩短时清除失效日期，重新扩大范围也不会跳回旧选择。
             if let selectedDay, !range.contains(selectedDay) { self.selectedDay = nil }
@@ -159,6 +189,10 @@ struct TodayView: View {
         switch section {
         case .overview:
             if let daily { overview(c, day: day, daily: daily) }
+        case .ring:
+            let sec = c.library.dailyTotals[engine.dayKey(day), default: 0]
+            TodayRingCard(seconds: sec, goalMinutes: preferences.dailyLimit, isToday: isToday,
+                          accent: ListeningTheme.accent, highlight: ListeningTheme.highlight)
         case .timeline:
             if let daily {
                 VStack(alignment: .leading, spacing: 10) {
@@ -185,7 +219,7 @@ struct TodayView: View {
             weekCard(c, ending: day)
         case .devices:
             usedDevices(on: engine.dayKey(day))
-        case .places, .mood:
+        case .liveWearing, .places, .mood:
             EmptyView()
         }
     }
@@ -472,7 +506,12 @@ struct TodayView: View {
             // 健康读取范围之外的日期没有可比较的数据，不能当作零时长。
             let seconds: Double? = coverageStart.map({ date < $0 }) == true
                 ? nil : c.library.dailyTotals[engine.dayKey(date), default: 0]
-            return TodayWeekChart.Day(date: date, seconds: seconds)
+            let prevWeekDate = cal.date(byAdding: .day, value: -7, to: date)
+            let prevSeconds: Double? = prevWeekDate.flatMap { prev in
+                if let coverageStart, prev < coverageStart { return nil }
+                return c.library.dailyTotals[engine.dayKey(prev), default: 0]
+            }
+            return TodayWeekChart.Day(date: date, seconds: seconds, previousWeekSeconds: prevSeconds)
         }
         let layout = typeSize >= .xxLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
@@ -480,7 +519,7 @@ struct TodayView: View {
         return VStack(alignment: .leading, spacing: 14) {
             layout {
                 VStack(alignment: .leading, spacing: 4) {
-                    Label(L10n.text("近 7 天"), systemImage: "chart.bar.xaxis")
+                    Label(L10n.text("本周预览"), systemImage: "chart.bar.xaxis")
                         .listeningSectionHeading()
                         .foregroundStyle(ListeningTheme.accent)
                     if days.allSatisfy({ $0.seconds != nil }) {

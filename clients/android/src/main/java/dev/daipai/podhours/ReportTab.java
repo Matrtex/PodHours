@@ -2,6 +2,8 @@ package dev.daipai.podhours;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -9,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.Locale;
+import java.util.concurrent.Executors;
 
 /**
  * 原生「报告」标签页：6 项核心指标、WHO 负荷条、硬件加速 Canvas 14 天趋势与 24h 雷达图、
@@ -118,11 +121,20 @@ final class ReportTab {
         whoCard.addView(whoTip);
         root.addView(whoCard);
 
-        // 3. 本机 AI 端侧解读（NPU / GPU / CPU 离线推理）
+        // 3. 本机 AI 端侧解读 + 自定义云端 AI 智能分析与多轮对话式分析
+        CloudAiClient cloudClient = new CloudAiClient(ctx);
+        CloudAiClient.Config cloudCfg = cloudClient.loadConfig();
         LocalAiBridge.Insight ai = aiBridge.analyze(report);
         LinearLayout aiCard = NativeUi.card(ctx, theme);
-        aiCard.addView(NativeUi.heading(ctx, theme, "本机 AI 护耳解读", 16));
-        TextView badge = NativeUi.muted(ctx, theme, ai.accelerator, 12);
+        aiCard.addView(NativeUi.heading(ctx, theme, "AI 智能与对话式分析", 16));
+        TextView badge = NativeUi.muted(
+                ctx,
+                theme,
+                cloudCfg.isReady()
+                        ? ai.accelerator + " · 云端已就绪 (" + cloudCfg.model + ")"
+                        : ai.accelerator,
+                12
+        );
         badge.setTextColor(theme.accent);
         badge.setPadding(0, NativeUi.dp(ctx, 3), 0, NativeUi.dp(ctx, 6));
         aiCard.addView(badge);
@@ -134,6 +146,48 @@ final class ReportTab {
         aiText.setTextColor(theme.text);
         aiText.setPadding(0, NativeUi.dp(ctx, 10), 0, 0);
         aiCard.addView(aiText);
+
+        LinearLayout aiBtnRow = new LinearLayout(ctx);
+        aiBtnRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams aip = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        aip.topMargin = NativeUi.dp(ctx, 12);
+        aiBtnRow.setLayoutParams(aip);
+
+        Button cfgCloudBtn = NativeUi.pillButton(ctx, theme, "配置云端 AI", false, () ->
+                ReportAiDialogs.showConfigDialog(ctx, theme, cloudClient, () -> {
+                    CloudAiClient.Config updated = cloudClient.loadConfig();
+                    badge.setText(updated.isReady()
+                            ? ai.accelerator + " · 云端已就绪 (" + updated.model + ")"
+                            : ai.accelerator);
+                })
+        );
+        Button runCloudBtn = NativeUi.pillButton(ctx, theme, "云端深度解读", true, () -> {
+            CloudAiClient.Config liveCfg = cloudClient.loadConfig();
+            if (!liveCfg.isReady()) {
+                ReportAiDialogs.showConfigDialog(ctx, theme, cloudClient, null);
+                return;
+            }
+            aiText.setText("正在连接自定义云端 AI（" + liveCfg.model + "）生成深度分析…");
+            Executors.newSingleThreadExecutor().execute(() -> {
+                Handler main = new Handler(Looper.getMainLooper());
+                try {
+                    CloudAiClient.Reply reply = cloudClient.generateInsight(liveCfg, report);
+                    main.post(() -> {
+                        badge.setText("云端 AI · " + liveCfg.protocol.label + " · " + reply.model + " · " + reply.elapsedMs + " ms");
+                        aiText.setText(reply.text);
+                    });
+                } catch (Exception e) {
+                    main.post(() -> aiText.setText("云端分析失败：" + e.getMessage() + "\n\n" + ai.summary));
+                }
+            });
+        });
+        Button chatBtn = NativeUi.pillButton(ctx, theme, "对话式分析", false, () ->
+                ReportAiDialogs.showChatDialog(ctx, theme, cloudClient, aiBridge, report)
+        );
+        addRowBtn(aiBtnRow, cfgCloudBtn, false);
+        addRowBtn(aiBtnRow, runCloudBtn, true);
+        addRowBtn(aiBtnRow, chatBtn, true);
+        aiCard.addView(aiBtnRow);
         root.addView(aiCard);
 
         // 4. 硬件加速原生 14 天趋势图 & 24 小时极坐标雷达图

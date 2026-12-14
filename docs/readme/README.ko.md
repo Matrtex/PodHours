@@ -65,24 +65,24 @@ Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XM
   <p><sub>상단: 요약 추세 & 히트맵 · 24시간 리듬 & 음량 분포 | 하단: 듀얼 이어폰 PK · 로컬 NPU/GPU/CPU AI 분석</sub></p>
 </div>
 
-## 청취 시간을 타임머신 척도, 12종 배지 & 공유 포스터로
+## 청취 시간을 타임머신 척도, 24종 배지 & 공유 포스터로
 
-누적 시간을 바이닐 앨범·장거리 비행·콘서트로 환산하고 12개 컬러 성취 배지, 일별 캘린더 상세, 다비율 페르소나 포스터와 주/월/년 공개 순위표를 제공합니다.
+누적 시간을 바이닐 앨범·장거리 비행·콘서트로 환산하고 24개 컬러 성취 배지, 일별 캘린더 상세, 다비율 페르소나 포스터와 주/월/년 공개 순위표를 제공합니다.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>상단: 리스닝 타임머신 & 12 배지 · 다비율 공유 포스터 | 하단: 공개 순위표 · 캘린더 일별 상세 내역</sub></p>
+  <p><sub>상단: 리스닝 타임머신 & 24 배지 · 다비율 공유 포스터 | 하단: 공개 순위표 · 캘린더 일별 상세 내역</sub></p>
 </div>
 
 ## 13가지 Liquid Glass 테마 & 글로벌 15대 기념일 자동 스킨
 
-시스템 연동 및 12종 라이트/다크 테마, 접이식 겨울 눈·성에·적설 효과와 크리스마스·설날·벚꽃·할로윈 등 전 세계 15대 기념일 날짜별 자동 전환을 지원합니다.
+시스템 연동 및 24종 라이트/다크 테마, 접이식 겨울 눈·성에·적설 효과와 크리스마스·설날·벚꽃·할로윈 등 전 세계 15대 기념일 날짜별 자동 전환을 지원합니다.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
@@ -142,14 +142,14 @@ Apple 건강 및 Huawei·Samsung·Xiaomi·OPPO·vivo·Google 내보내기(ZIP/XM
 
 ## iPhone 네이티브 앱 (PodsStats · iOS 26 Liquid Glass)
 
-SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인을 모두 탑재했습니다: LED 도트 시계, 기념일 스킨, 파티클 기기 스테이지, 타임머신, 12 배지, 듀얼 PK, 연간 리포트, 1,777 도감, 룰렛, 사운드 랩 4종 및 120Hz ProMotion 제어.
+SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인을 모두 탑재했습니다: LED 도트 시계, 기념일 스킨, 파티클 기기 스테이지, 타임머신, 24 배지, 듀얼 PK, 연간 리포트, 1,777 도감, 룰렛, 사운드 랩 4종 및 120Hz ProMotion 제어.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@ SwiftUI 네이티브 앱에도 10대 재미 기능과 자동 업데이트 확인
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>상단: 기념일 스킨 · 타임머신 · 12 배지 · 듀얼 PK | 중단: 연간 리포트 · 1,777 도감 · 오늘의 룰렛 · 업데이트 로그 | 하단: 겨울 믹서 · 360° 공간 · 청력 한계 · WHO 예산</sub></p>
+  <p><sub>상단: 기념일 스킨 · 타임머신 · 24 배지 · 듀얼 PK | 중단: 연간 리포트 · 1,777 도감 · 오늘의 룰렛 · 업데이트 로그 | 하단: 겨울 믹서 · 360° 공간 · 청력 한계 · WHO 예산</sub></p>
 </div>
 
 ---

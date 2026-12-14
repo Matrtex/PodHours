@@ -176,6 +176,45 @@ final class NativeUi {
         }
         body.addView(hzRow);
 
+        // 2b. 液态玻璃通透度设置
+        TextView glassTitle = heading(activity, theme, "液态玻璃通透度", 15);
+        glassTitle.setPadding(0, dp(activity, 16), 0, dp(activity, 6));
+        body.addView(glassTitle);
+        int curGlass = NativeTheme.savedGlassTransparency(activity);
+        int[] glassPresets = { 15, 55, 88 };
+        String[] glassLabels = { "凝实 15%", "均衡 55%", "通透 88%" };
+        LinearLayout glassRow = new LinearLayout(activity);
+        glassRow.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < glassPresets.length; i++) {
+            int val = glassPresets[i];
+            Button b = pillButton(activity, theme, glassLabels[i], Math.abs(curGlass - val) <= 4, () -> {
+                NativeTheme.saveGlassTransparency(activity, val);
+                onThemeOrRefreshChanged.run();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(activity, 40), 1f);
+            if (i > 0) lp.leftMargin = dp(activity, 6);
+            b.setLayoutParams(lp);
+            glassRow.addView(b);
+        }
+        body.addView(glassRow);
+        TextView glassReadout = muted(activity, theme, "当前通透度：" + curGlass + "%", 12);
+        glassReadout.setPadding(0, dp(activity, 8), 0, 0);
+        SeekBar glassBar = new SeekBar(activity);
+        glassBar.setMax(100);
+        glassBar.setProgress(curGlass);
+        glassBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                glassReadout.setText("当前通透度：" + progress + "%");
+                if (fromUser) NativeTheme.saveGlassTransparency(activity, progress);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                onThemeOrRefreshChanged.run();
+            }
+        });
+        body.addView(glassReadout);
+        body.addView(glassBar);
+
         // 3. 异形屏与屏幕边缘手动调整
         TextView insTitle = heading(activity, theme, "异形屏与屏幕 R 角避让", 15);
         insTitle.setPadding(0, dp(activity, 16), 0, dp(activity, 4));

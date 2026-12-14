@@ -2,8 +2,17 @@
 
 import { element, find } from './elements.js';
 import { inAndroidApp } from './audio-devices.js';
+import { showGlassToast } from './liquid-ui.js';
 import { locale, localeEvent, t } from './locale.js';
 import { changelogData } from './changelog-data.js';
+import {
+  formatStage,
+  isMajorVersion,
+  parseReleaseBulletsForLocale,
+  pickDirectInstallerAsset,
+  sanitizeReleaseAssets,
+  smartDownloadRelease,
+} from './release-download.js';
 
 const repoSlug = 'Matrtex/PodHours-PodsStats';
 const repoBase = `https://github.com/${repoSlug}`;
@@ -86,69 +95,6 @@ function normalizeVersion(tag) {
     .replace(/^v/i, '');
 }
 
-function isMajorVersion(version) {
-  const parts = String(version || '').split('.');
-  return parts.length < 3 || parts[2] === '0';
-}
-
-function formatStage(publishedAt) {
-  const raw = String(publishedAt || '').trim();
-  return raw.length >= 7 ? raw.slice(0, 7) : 'GitHub';
-}
-
-function cleanMarkdownLine(line) {
-  return line
-    .replace(/^[-*•]\s+/, '')
-    .replace(/^\d+\.\s+/, '')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .trim();
-}
-
-// 按当前界面语种优先抽取 GitHub Release 正文中对应的多语言分节，避免混排中英文。
-function parseReleaseBulletsForLocale(body, currentLang) {
-  const raw = String(body || '')
-    .replace(/\r\n/g, '\n')
-    .trim();
-  if (!raw) return [];
-
-  const sections = [];
-  let activeHeading = '';
-  let activeLines = [];
-  for (const line of raw.split('\n')) {
-    const trimmed = line.trim();
-    if (/^###\s+/.test(trimmed)) {
-      if (activeLines.length) sections.push({ heading: activeHeading, lines: activeLines });
-      activeHeading = trimmed
-        .replace(/^###\s+/, '')
-        .trim()
-        .toLowerCase();
-      activeLines = [];
-    } else {
-      activeLines.push(trimmed);
-    }
-  }
-  if (activeLines.length) sections.push({ heading: activeHeading, lines: activeLines });
-
-  const namedSections = sections.filter((s) => s.heading);
-  let chosenLines = raw.split('\n').map((x) => x.trim());
-  if (namedSections.length >= 2) {
-    const isZh = String(currentLang || '')
-      .toLowerCase()
-      .startsWith('zh');
-    const matched =
-      namedSections.find((s) =>
-        isZh ? /(中文|简体|繁體|繁体|\bzh\b)/i.test(s.heading) : /(english|\ben\b)/i.test(s.heading)
-      ) || namedSections[0];
-    chosenLines = matched.lines;
-  }
-
-  return chosenLines
-    .filter((line) => line && !line.startsWith('## ') && !line.startsWith('# ') && !/^-{3,}$/.test(line))
-    .map(cleanMarkdownLine)
-    .filter(Boolean);
-}
-
 function serverReleaseEndpoints() {
   const urls = [];
   if (primaryApiOrigin) {
@@ -172,6 +118,7 @@ function sanitizeReleases(list) {
       body: String(item.body || ''),
       published_at: String(item.published_at || '').trim(),
       html_url: String(item.html_url || '').trim(),
+      assets: sanitizeReleaseAssets(item.assets),
     }));
 }
 
@@ -274,11 +221,13 @@ function buildMergedEntries() {
     const items = parsedBullets.length > 0 ? parsedBullets : seed ? localizedField(seed.items) : [];
     entries.push({
       version,
+      tagName: rel.tag_name,
       stage: formatStage(rel.published_at) || seed?.stage || 'GitHub',
       major: seed ? seed.major : isMajorVersion(version),
       title,
       items,
       url: rel.html_url || `${repoBase}/releases/tag/${rel.tag_name}`,
+      assets: Array.isArray(rel.assets) ? rel.assets : [],
       isOnline: true,
     });
   }
@@ -288,15 +237,28 @@ function buildMergedEntries() {
     if (seenVersions.has(seed.version)) continue;
     entries.push({
       version: seed.version,
+      tagName: `v${seed.version}`,
       stage: seed.stage,
       major: seed.major,
       title: localizedField(seed.titles),
       items: localizedField(seed.items),
       url: `${repoBase}/releases/tag/v${seed.version}`,
+      assets: [],
       isOnline: false,
     });
   }
   return entries;
+}
+
+export async function getReleaseOverview(force = false) {
+  await refreshOnlineReleases(force);
+  const merged = buildMergedEntries();
+  return {
+    source: onlineSource,
+    installed: currentVersion(),
+    latest: merged[0] || null,
+    recent: merged.slice(0, 3),
+  };
 }
 
 function sourceLabelText() {
@@ -385,12 +347,22 @@ export function installChangelogUI() {
           const text = `PodHours v${entry.version} (${entry.stage})\n${entry.title}\n${entry.items.map((x) => `- ${x}`).join('\n')}`;
           try {
             await navigator.clipboard.writeText(text);
-            if (statusEl) statusEl.textContent = t('已复制更新摘要');
+            const okMsg = t('已复制更新摘要');
+            showGlassToast(okMsg);
+            if (statusEl) statusEl.textContent = okMsg;
           } catch {
             if (statusEl) statusEl.textContent = t('复制受限，可直接前往 GitHub 查看');
           }
         });
         cardFoot.append(copyBtn);
+        if (entry.isOnline && pickDirectInstallerAsset(entry)) {
+          const dlBtn = element('button', t('下载安装包'), 'button button-secondary button-small');
+          dlBtn.type = 'button';
+          dlBtn.addEventListener('click', () => {
+            void triggerSmartDownload(entry, dlBtn);
+          });
+          cardFoot.append(dlBtn);
+        }
 
         card.append(head, title, ul, cardFoot);
         return card;
@@ -407,14 +379,35 @@ export function installChangelogUI() {
     render();
   }
 
+  let latestUpdateEntry = null;
   let lastFocused = null;
   let updateControlsMounted = false;
   let autoCheckLabelSpan = null;
   let checkUpdateBtn = null;
+  let downloadUpdateBtn = null;
+
+  async function triggerSmartDownload(entry, btn) {
+    if (!entry) return;
+    if (btn) btn.disabled = true;
+    const probingText = t('正在探测 GitHub 直连…');
+    if (statusEl) statusEl.textContent = probingText;
+    try {
+      const outcome = await smartDownloadRelease(entry);
+      const msg =
+        outcome?.mode === 'direct' ? t('已开始直连 GitHub 下载安装包') : t('未能直连 GitHub 下载，已跳转 Release 页面');
+      if (statusEl) statusEl.textContent = msg;
+      showGlassToast(msg);
+    } catch {
+      window.open(entry.url || `${repoBase}/releases`, '_blank', 'noopener,noreferrer');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
 
   function syncUpdateControlsLocale() {
     if (autoCheckLabelSpan) autoCheckLabelSpan.textContent = t('进入应用自动检查更新');
     if (checkUpdateBtn) checkUpdateBtn.textContent = t('检查更新');
+    if (downloadUpdateBtn) downloadUpdateBtn.textContent = t('下载新版本');
   }
 
   function ensureUpdateControls() {
@@ -441,13 +434,25 @@ export function installChangelogUI() {
     autoCheckLabelSpan = element('span', t('进入应用自动检查更新'));
     label.append(cb, autoCheckLabelSpan);
 
+    const actions = element('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '8px';
+
+    downloadUpdateBtn = element('button', t('下载新版本'), 'button button-primary button-small');
+    downloadUpdateBtn.type = 'button';
+    downloadUpdateBtn.hidden = true;
+    downloadUpdateBtn.addEventListener('click', () => {
+      if (latestUpdateEntry) void triggerSmartDownload(latestUpdateEntry, downloadUpdateBtn);
+    });
+
     checkUpdateBtn = element('button', t('检查更新'), 'button button-secondary button-small');
     checkUpdateBtn.type = 'button';
     checkUpdateBtn.addEventListener('click', () => {
       void runUpdateCheck(true);
     });
 
-    bar.append(label, checkUpdateBtn);
+    actions.append(downloadUpdateBtn, checkUpdateBtn);
+    bar.append(label, actions);
     envBox.after(bar);
   }
 
@@ -466,6 +471,14 @@ export function installChangelogUI() {
     const latestVersion = latest ? normalizeVersion(latest.tag_name) : '';
     render();
     if (latestVersion && isNewerVersion(latestVersion, installed)) {
+      latestUpdateEntry = buildMergedEntries().find((item) => item.version === latestVersion) || {
+        version: latestVersion,
+        tagName: latest.tag_name,
+        url: latest.html_url || `${repoBase}/releases/tag/${latest.tag_name}`,
+        assets: latest.assets || [],
+        isOnline: true,
+      };
+      if (downloadUpdateBtn) downloadUpdateBtn.hidden = false;
       if (!userInitiated) {
         try {
           if (localStorage.getItem(DISMISSED_UPDATE_KEY) === latestVersion) return;
@@ -473,22 +486,29 @@ export function installChangelogUI() {
         if (!dialog.open) dialog.showModal();
       }
       if (statusEl) {
-        statusEl.textContent = t('发现新版本 v{latest}（当前 v{current}），可点击下方前往 GitHub Releases 下载。', {
-          latest: latestVersion,
-          current: installed,
-        });
+        statusEl.textContent = t(
+          '发现新版本 v{latest}（当前 v{current}），可点击上方「下载新版本」自动直连下载或前往 Release。',
+          {
+            latest: latestVersion,
+            current: installed,
+          }
+        );
       }
       try {
         if (!userInitiated) localStorage.setItem(DISMISSED_UPDATE_KEY, latestVersion);
       } catch {}
-    } else if (userInitiated && statusEl) {
-      statusEl.textContent =
-        onlineSource === 'bundled'
-          ? t('未能联网检查更新，请稍后重试。')
-          : t('当前 v{current} 已是最新版本（{source}）。', {
-              current: installed,
-              source: sourceLabelText(),
-            });
+    } else {
+      latestUpdateEntry = null;
+      if (downloadUpdateBtn) downloadUpdateBtn.hidden = true;
+      if (userInitiated && statusEl) {
+        statusEl.textContent =
+          onlineSource === 'bundled'
+            ? t('未能联网检查更新，请稍后重试。')
+            : t('当前 v{current} 已是最新版本（{source}）。', {
+                current: installed,
+                source: sourceLabelText(),
+              });
+      }
     }
   }
 

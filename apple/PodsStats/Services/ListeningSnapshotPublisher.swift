@@ -1,3 +1,5 @@
+// 桌面小组件、Apple Watch 与灵动岛共享快照发布器。
+
 import Foundation
 import WidgetKit
 
@@ -21,6 +23,17 @@ struct ListeningSnapshotPublisher {
                 func recentTotals(for library: LibraryStats) -> [Double] {
                     dayKeys.map { key in key.flatMap { library.dailyTotals[$0] } ?? 0 }
                 }
+                let recentDb: [Double] = dayKeys.map { key in
+                    key.flatMap { device.library.avgDb(onDay: $0) } ?? 0
+                }
+                let monthComps = engine.calendar.dateComponents([.year, .month], from: day)
+                let monthPrefix = String(format: "%04d-%02d", monthComps.year ?? 2026, monthComps.month ?? 1)
+                let daysInMonth = engine.calendar.range(of: .day, in: .month, for: day)?.count ?? 30
+                let monthSeries = (1...daysInMonth).map { d -> Double in
+                    device.library.dailyTotals[String(format: "%@-%02d", monthPrefix, d), default: 0]
+                }
+                let monthTotal = monthSeries.reduce(0, +)
+                let monthActive = monthSeries.filter { $0 > 0 }.count
                 let includesWeek = library.includesWeek
                 var snapshot = ListeningSnapshot(day: day, todaySeconds: stats.totalSeconds,
                                                  dailySeconds: includesWeek ? recentTotals(for: device.library) : [],
@@ -29,15 +42,26 @@ struct ListeningSnapshotPublisher {
                                                  language: preferences.resolvedLanguage)
                 snapshot.updatedAt = observedAt
                 snapshot.dailyGoalMinutes = source == .health && preferences.dailyLimit > 0 ? preferences.dailyLimit : nil
+                snapshot.avgDb = device.measuredSeconds > 0 ? device.avgDb : nil
+                snapshot.dailyAvgDb = includesWeek ? recentDb : nil
+                snapshot.monthSeconds = monthTotal
+                snapshot.monthActiveDays = monthActive
+                snapshot.monthDailySeconds = monthSeries
+                snapshot.featuredHeadphoneID = DevicePortfolioStore.shared.featuredDeviceID
                 let effectiveThemeRaw = preferences.theme.resolvedEffective.rawValue
                 snapshot.themeRaw = effectiveThemeRaw
                 ListeningSnapshot.saveAppTheme(effectiveThemeRaw)
                 snapshot.headphones = library.devices.prefix(ListeningSnapshot.watchHeadphoneLimit).map {
-                    ListeningSnapshot.Headphone(id: $0.id, name: preferences.name(for: $0),
-                                                todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
-                                                totalSeconds: $0.totalSeconds,
-                                                dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
-                                                iconName: preferences.model(for: $0).map(Fmt.symbol))
+                    let devMonth = $0.monthly.first { $0.month == monthPrefix }?.seconds ?? 0
+                    return ListeningSnapshot.Headphone(
+                        id: $0.id,
+                        name: preferences.name(for: $0),
+                        todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
+                        totalSeconds: $0.totalSeconds,
+                        dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
+                        monthSeconds: devMonth,
+                        iconName: preferences.model(for: $0).map(Fmt.symbol)
+                    )
                 }
                 try snapshot.save()
                 WatchSummarySync.shared.publish(snapshot)

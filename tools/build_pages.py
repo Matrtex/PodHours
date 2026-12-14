@@ -12,12 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_ROOT = ROOT / "server" / "web"
-CLEAN_ROUTES = ("import", "report", "catalog", "tools", "leaderboard")
+CLEAN_ROUTES = ("import", "report", "catalog", "tools", "leaderboard", "downloads")
 IGNORED_FILES = {".DS_Store", "Thumbs.db", ".gitkeep"}
 CANONICAL_RE = re.compile(r'<link rel="canonical" href="[^"]+">')
 OG_URL_RE = re.compile(r'<meta property="og:url" content="[^"]+">')
 OG_IMAGE_RE = re.compile(r'<meta property="og:image" content="[^"]+">')
-ROUTE_HREF_RE = re.compile(r'href="/(|import|report|catalog|tools|leaderboard)"')
+ROUTE_HREF_RE = re.compile(r'href="/(|import|report|catalog|tools|leaderboard|downloads)"')
 ASSET_ATTR_RE = re.compile(r'(["\'])/assets/')
 
 

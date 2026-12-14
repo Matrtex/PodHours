@@ -1,3 +1,5 @@
+// 概览页子组件：日期切换条、每日心情卡片、目标圆环与本周预览对比柱图。
+
 import SwiftUI
 
 /// 每天只记录一次心情，数据保存在本机。
@@ -264,11 +266,12 @@ struct TodayGoal: View {
     }
 }
 
-// 最近 7 天柱状分布视图
+// 最近 7 天柱状分布视图（支持点选单日查看本周占比与上周同日对比）
 struct TodayWeekChart: View {
     struct Day: Identifiable {
         let date: Date
         let seconds: Double?
+        var previousWeekSeconds: Double? = nil
         var id: Date { date }
         var duration: String { seconds.map(Fmt.hm) ?? "—" }
     }
@@ -279,38 +282,96 @@ struct TodayWeekChart: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var hasAppeared = false
+    @State private var focusedDate: Date?
+
+    private var activeDay: Day? {
+        if let focusedDate, let found = days.first(where: { $0.date == focusedDate }) {
+            return found
+        }
+        return days.last
+    }
 
     var body: some View {
         let maximum = max(days.compactMap(\.seconds).max() ?? 0, 1)
+        let weekTotal = days.compactMap(\.seconds).reduce(0, +)
         let list = typeSize >= .xxLarge
         let layout = list
             ? AnyLayout(VStackLayout(spacing: 4))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
         let accent = ListeningTheme.accent
         let highlight = ListeningTheme.highlight
-        layout {
-            ForEach(days) { day in
-                let current = day.date == days.last?.date
-                Button {
-                    openDetail(day.date)
-                } label: {
-                    if list {
-                        LabeledContent(Fmt.date(day.date), value: day.duration)
-                            .font(.subheadline.monospacedDigit())
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    } else {
-                        column(day, fraction: (day.seconds ?? 0) / maximum, current: current,
-                               accent: accent, highlight: highlight)
+        VStack(alignment: .leading, spacing: 12) {
+            layout {
+                ForEach(days) { day in
+                    let isFocused = activeDay?.date == day.date
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        if list {
+                            openDetail(day.date)
+                        } else {
+                            focusedDate = day.date
+                        }
+                    } label: {
+                        if list {
+                            LabeledContent(Fmt.date(day.date), value: day.duration)
+                                .font(.subheadline.monospacedDigit())
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        } else {
+                            column(day, fraction: (day.seconds ?? 0) / maximum, current: isFocused,
+                                   accent: accent, highlight: highlight)
+                        }
+                    }
+                    .buttonStyle(ListeningPressStyle())
+                    .disabled(day.seconds == nil)
+                    .accessibilityLabel(Fmt.date(day.date))
+                    .accessibilityValue(day.seconds == nil ? L10n.text("暂无数据") : day.duration)
+                }
+            }
+
+            if !list, let day = activeDay, let sec = day.seconds {
+                let share = weekTotal > 0 ? sec / weekTotal : 0
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(Fmt.date(day.date)) · \(Fmt.hm(sec))")
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                        HStack(spacing: 8) {
+                            Text(L10n.format("占本周 %@", share.formatted(.percent.precision(.fractionLength(0)))))
+                                .foregroundStyle(accent)
+                            if let prev = day.previousWeekSeconds {
+                                let delta = sec - prev
+                                Text("·")
+                                    .foregroundStyle(ListeningTheme.secondary)
+                                Text(deltaText(delta))
+                                    .foregroundStyle(delta >= 0 ? ListeningTheme.mint : ListeningTheme.amber)
+                            }
+                        }
+                        .font(.caption.monospacedDigit())
+                    }
+                    Spacer()
+                    if sec > 0 {
+                        Button {
+                            openDetail(day.date)
+                        } label: {
+                            Label(L10n.text("明细"), systemImage: "chevron.forward")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .listeningActionStyle()
+                        .buttonBorderShape(.capsule)
                     }
                 }
-                .buttonStyle(ListeningPressStyle())
-                .disabled((day.seconds ?? 0) <= 0)
-                .accessibilityLabel(Fmt.date(day.date))
-                .accessibilityValue(day.seconds == nil ? L10n.text("暂无数据") : day.duration)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(ListeningTheme.surface.opacity(0.45), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
         .onAppear { hasAppeared = true }
+    }
+
+    private func deltaText(_ delta: Double) -> String {
+        if abs(delta) < 60 { return L10n.text("与上周同日持平") }
+        let key = delta > 0 ? "较上周同日 +%@" : "较上周同日 -%@"
+        return L10n.format(key, Fmt.hm(abs(delta)))
     }
 
     private func column(_ day: Day, fraction: Double, current: Bool, accent: Color, highlight: Color) -> some View {

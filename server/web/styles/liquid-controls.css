@@ -1,0 +1,577 @@
+/* 液态玻璃基础交互控件：滑块、胶囊开关、圆角复选框、弹簧弹窗与下拉面板、FAQ 手风琴与悬浮通知 Toast。 */
+
+/* 四、液态玻璃滑块（接管耳机工具 .lab-range 与异形屏 .display-slider-input，支持动态高亮轨与宽胶囊玻璃拇指） */
+input[type="range"]:is(.lab-range, .display-slider-input) {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 8px;
+  margin-block: 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) var(--range-pct, 0%),
+    color-mix(in srgb, var(--glass-bg-subtle) 92%, var(--line-soft)) var(--range-pct, 0%),
+    color-mix(in srgb, var(--glass-bg-subtle) 92%, var(--line-soft)) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(0, 6, 18, 0.14),
+    0 1px 0 color-mix(in srgb, var(--glass-rim-top) 55%, transparent);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 180ms ease;
+}
+
+.display-slider-input {
+  block-size: 6px;
+  margin-block: 5px;
+}
+
+input[type="range"]:is(.lab-range, .display-slider-input):focus-visible {
+  box-shadow:
+    0 0 0 3px var(--accent-soft),
+    inset 0 1px 2px rgba(0, 6, 18, 0.14);
+}
+
+input[type="range"]:is(.lab-range, .display-slider-input)::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 26px;
+  block-size: 17px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(238, 244, 250, 0.9) 100%);
+  box-shadow:
+    inset 0 1px 0.5px #ffffff,
+    inset 0 -1px 1px rgba(15, 32, 46, 0.14),
+    0 2px 8px rgba(0, 10, 24, 0.24),
+    0 0 0 0.5px rgba(15, 32, 46, 0.1);
+  cursor: grab;
+  transition:
+    transform 220ms var(--spring-snappy),
+    background-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.display-slider-input::-webkit-slider-thumb {
+  inline-size: 22px;
+  block-size: 14px;
+}
+
+input[type="range"]:is(.lab-range, .display-slider-input):hover::-webkit-slider-thumb {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 1px 1px #ffffff,
+    0 3px 12px color-mix(in srgb, var(--accent) 34%, rgba(0, 10, 24, 0.24)),
+    0 0 0 0.5px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+input[type="range"]:is(.lab-range, .display-slider-input):active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.16, 1.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.36) 100%);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.5),
+    0 4px 16px color-mix(in srgb, var(--accent) 42%, rgba(0, 10, 24, 0.24));
+}
+
+input[type="range"]:is(.lab-range, .display-slider-input)::-moz-range-thumb {
+  inline-size: 26px;
+  block-size: 17px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(238, 244, 250, 0.9) 100%);
+  box-shadow:
+    inset 0 1px 0.5px #ffffff,
+    0 2px 8px rgba(0, 10, 24, 0.24);
+  cursor: grab;
+  transition: transform 220ms var(--spring-snappy);
+}
+
+input[type="range"]:is(.lab-range, .display-slider-input):active::-moz-range-thumb {
+  cursor: grabbing;
+  transform: scale(1.15, 1.08);
+}
+
+/* 五、液态玻璃胶囊开关（外观菜单 .winter-switch-dot 与核心二元开关 checkbox） */
+.winter-switch-dot {
+  inline-size: 36px;
+  block-size: 20px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  box-shadow:
+    inset 0 1px 2.5px rgba(0, 6, 18, 0.22),
+    0 0 0 0.5px color-mix(in srgb, var(--glass-border) 75%, transparent);
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.winter-switch-dot::after {
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 18px;
+  block-size: 16px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #ffffff 0%, #eef3f8 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1.5px 4px rgba(0, 10, 24, 0.28);
+  transition:
+    transform 260ms var(--spring-lens),
+    inline-size 180ms ease;
+}
+
+.winter-toggle:active .winter-switch-dot::after {
+  inline-size: 21px;
+}
+
+.winter-toggle[aria-pressed="true"] .winter-switch-dot {
+  background: var(--accent);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.14),
+    0 0 10px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.winter-toggle[aria-pressed="true"] .winter-switch-dot::after {
+  transform: translateX(14px);
+}
+
+html[dir="rtl"] .winter-toggle[aria-pressed="true"] .winter-switch-dot::after {
+  transform: translateX(-14px);
+}
+
+:is(#cloud-ai-enabled, #ranking-auto-sync, .changelog-update-bar input[type="checkbox"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 44px !important;
+  block-size: 24px !important;
+  margin: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--glass-border) 82%, var(--line));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text) 16%, var(--glass-bg-subtle));
+  box-shadow: inset 0 1.5px 3px rgba(0, 6, 18, 0.22);
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+:is(#cloud-ai-enabled, #ranking-auto-sync, .changelog-update-bar input[type="checkbox"])::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 21px;
+  block-size: 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #ffffff 0%, #eef3f8 100%);
+  box-shadow:
+    inset 0 1px 0.5px #ffffff,
+    0 2px 5px rgba(0, 10, 24, 0.28);
+  transition:
+    transform 280ms var(--spring-lens),
+    inline-size 180ms ease,
+    background-color 180ms ease;
+}
+
+:is(#cloud-ai-enabled, #ranking-auto-sync, .changelog-update-bar input[type="checkbox"]):active::after {
+  inline-size: 25px;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+:is(#cloud-ai-enabled, #ranking-auto-sync, .changelog-update-bar input[type="checkbox"]):checked {
+  background: var(--accent);
+  border-color: color-mix(in srgb, #ffffff 22%, var(--accent));
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.14),
+    0 0 12px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+:is(#cloud-ai-enabled, #ranking-auto-sync, .changelog-update-bar input[type="checkbox"]):checked::after {
+  transform: translateX(17px);
+}
+
+html[dir="rtl"]
+  :is(#cloud-ai-enabled, #ranking-auto-sync, .changelog-update-bar input[type="checkbox"]):checked::after {
+  transform: translateX(-17px);
+}
+
+.changelog-update-bar .tool-checkbox {
+  align-items: center;
+}
+
+/* 六、全站液态玻璃圆角复选框（替代浏览器默认生硬蓝方框） */
+input[type="checkbox"]:not(#cloud-ai-enabled):not(#ranking-auto-sync):not(
+    .changelog-update-bar input[type="checkbox"]
+  ) {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 19px;
+  block-size: 19px;
+  margin: 0;
+  border-radius: 6.5px;
+  border: 1.5px solid color-mix(in srgb, var(--line) 90%, var(--glass-border));
+  background: color-mix(in srgb, var(--glass-bg-subtle) 92%, transparent);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 6, 18, 0.12),
+    0 1px 0 color-mix(in srgb, var(--glass-rim-top) 50%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 200ms var(--spring-snappy);
+}
+
+input[type="checkbox"]:not(#cloud-ai-enabled):not(#ranking-auto-sync):not(
+    .changelog-update-bar input[type="checkbox"]
+  ):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+}
+
+input[type="checkbox"]:not(#cloud-ai-enabled):not(#ranking-auto-sync):not(
+    .changelog-update-bar input[type="checkbox"]
+  ):active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+input[type="checkbox"]:not(#cloud-ai-enabled):not(#ranking-auto-sync):not(
+    .changelog-update-bar input[type="checkbox"]
+  ):checked {
+  border-color: color-mix(in srgb, #ffffff 22%, var(--accent));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff) 0%, var(--accent) 100%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.42),
+    0 2px 8px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+input[type="checkbox"]:not(#cloud-ai-enabled):not(#ranking-auto-sync):not(
+    .changelog-update-bar input[type="checkbox"]
+  )::after {
+  content: "";
+  inline-size: 5px;
+  block-size: 9px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg) scale(0);
+  opacity: 0;
+  transition:
+    transform 200ms var(--spring-snappy),
+    opacity 120ms ease;
+}
+
+input[type="checkbox"]:not(#cloud-ai-enabled):not(#ranking-auto-sync):not(
+    .changelog-update-bar input[type="checkbox"]
+  ):checked::after {
+  transform: translateY(-1px) rotate(45deg) scale(1);
+  opacity: 1;
+}
+
+.tool-checkbox,
+.fit-channels label,
+.checkbox-field {
+  align-items: center;
+}
+
+.tool-checkbox input,
+.fit-channels input {
+  margin-top: 0;
+}
+
+.workspace-lock-tab-item {
+  border-radius: 13px !important;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.workspace-lock-tab-item:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--glass-border)) !important;
+  background: color-mix(in srgb, var(--accent) 10%, var(--glass-bg)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-rim-top) 70%, transparent);
+}
+
+/* 七、玻璃弹窗（21 点物理弹簧入场）、下拉弹出面板与玻璃输入控件 */
+.poster-dialog {
+  box-shadow:
+    inset 0 1px 0.5px 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-ring),
+    0 28px 68px rgba(0, 6, 18, 0.42);
+  transition:
+    opacity 220ms ease,
+    transform 520ms var(--spring-dialog);
+}
+
+@starting-style {
+  .poster-dialog[open] {
+    opacity: 0;
+    transform: scale(0.93) translateY(8px);
+  }
+}
+
+.poster-dialog::backdrop {
+  background: rgba(6, 10, 18, 0.5);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  transition: opacity 220ms ease;
+}
+
+:is(.appearance-options, .language-options, .select-dropdown) {
+  box-shadow:
+    inset 0 1px 0.5px 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-ring),
+    0 20px 50px rgba(0, 6, 18, 0.34);
+}
+
+:is(.appearance-menu, .language-picker)[open] > :is(.appearance-options, .language-options) {
+  transform-origin: top right;
+  animation: glass-menu-pop 280ms var(--spring-snappy);
+}
+
+.select-dropdown {
+  transform-origin: top center;
+  animation: glass-menu-pop 240ms var(--spring-snappy);
+}
+
+@keyframes glass-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.appearance-options .menu-search-wrap {
+  box-shadow: none !important;
+}
+
+:root[data-scheme="light"]
+  :is(
+    input[type="date"],
+    input[type="text"],
+    input[type="search"],
+    input[type="url"],
+    input[type="password"],
+    .select-field,
+    .feedback-textarea,
+    .cloud-ai-field input,
+    .cloud-ai-field select
+  ) {
+  background-color: color-mix(in srgb, var(--panel) 80%, var(--glass-bg-subtle));
+  border-color: color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+:is(
+  input[type="date"],
+  input[type="text"],
+  input[type="search"],
+  input[type="url"],
+  input[type="password"],
+  .select-field,
+  .menu-search-wrap,
+  .feedback-textarea
+) {
+  box-shadow:
+    inset 0 1px 2px rgba(0, 6, 18, 0.08),
+    0 1px 0 color-mix(in srgb, var(--glass-rim-top) 55%, transparent);
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    background-color 180ms ease;
+}
+
+:is(
+    input[type="date"],
+    input[type="text"],
+    input[type="search"],
+    input[type="url"],
+    input[type="password"]
+  ):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--accent-soft),
+    inset 0 1px 2px rgba(0, 6, 18, 0.06);
+}
+
+/* 八、工作台 FAQ 玻璃手风琴与圆形弹簧展开图标 */
+.data-answers {
+  gap: 8px;
+}
+
+.data-answers details {
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--glass-bg-subtle) 85%, transparent);
+  padding-inline: 14px;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.data-answers details + details {
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.data-answers details:hover {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line-soft));
+}
+
+.data-answers details[open] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--glass-border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg-subtle));
+  box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--glass-rim-top) 70%, transparent);
+}
+
+.data-answers summary::after {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: var(--glass-bg-subtle);
+  font-size: 16px;
+  font-weight: 450;
+  transition:
+    transform 280ms var(--spring-snappy),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.data-answers details[open] > summary::after {
+  transform: rotate(45deg);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  color: var(--accent);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .data-answers details {
+    interpolate-size: allow-keywords;
+  }
+  .data-answers details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 280ms var(--spring-snappy),
+      opacity 220ms ease,
+      content-visibility 280ms allow-discrete;
+  }
+  .data-answers details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* 九、全局液态玻璃悬浮通知胶囊（Toast） */
+.glass-toast-stack {
+  position: fixed;
+  inset-inline: 16px;
+  inset-block-end: max(20px, calc(16px + var(--safe-bottom)));
+  z-index: 120;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.glass-toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: min(460px, 100%);
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--menu-glass-bg);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0.5px 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 0 0 0.5px var(--glass-outer-ring),
+    0 14px 36px rgba(0, 6, 18, 0.28);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 560;
+  line-height: 1.35;
+  animation: glass-toast-in 380ms var(--spring-snappy);
+  transition:
+    opacity 200ms ease,
+    transform 220ms ease;
+}
+
+.glass-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+}
+
+.glass-toast-dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.glass-toast[data-tone="error"] .glass-toast-dot {
+  background: var(--alert);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--alert) 24%, transparent);
+}
+
+@keyframes glass-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 无障碍降级与极简省电模式守卫 */
+@media (prefers-reduced-motion: reduce) {
+  .poster-dialog,
+  .glass-toast,
+  .data-answers details::details-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--panel);
+  }
+}
+
+[data-minimal-effects="true"] .glass-toast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--panel) !important;
+}

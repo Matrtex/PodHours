@@ -66,6 +66,14 @@ export default function ImportView() {
               </svg>
               <span>原始健康数据仅在当前浏览器内处理</span>
             </p>
+            <div id="home-platform-cta" className="home-platform-cta">
+              <button id="home-platform-dl-btn" type="button" className="button button-primary button-small">
+                下载当前平台客户端
+              </button>
+              <a id="home-platform-all-link" className="button button-secondary button-small" href="/downloads">
+                全部平台与 GitHub ›
+              </a>
+            </div>
           </div>
           <div className="import-hero-stage" aria-hidden="true">
             <div id="festival-hero-ornament" className="festival-hero-ornament" />

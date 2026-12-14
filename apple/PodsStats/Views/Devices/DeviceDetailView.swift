@@ -1,3 +1,5 @@
+// 设备整理合并视图、单副耳机详情页（含退役、价格、电量历史与收听起止记录）及添加外观设备弹窗。
+
 import SwiftUI
 
 // MARK: - 设备整理与合并视图
@@ -53,6 +55,7 @@ struct DeviceDetailView: View {
     let total: Double
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
+    @ObservedObject private var portfolio = DevicePortfolioStore.shared
     @State private var showingCatalog = false
     @State private var showingProduct = false
     @State private var editingName = false
@@ -60,6 +63,8 @@ struct DeviceDetailView: View {
     @State private var sharing = false
     @State private var editingCollection = false
     @State private var collection = ""
+    @State private var editingPrice = false
+    @State private var showingManualSession = false
 
     var body: some View {
         ListeningPage(maximumWidth: 1120) {
@@ -80,6 +85,8 @@ struct DeviceDetailView: View {
             } trailing: {
                 hourlyCard
             }
+            batteryHistoryCard
+            recentSessionsCard
         }
         .navigationTitle(preferences.name(for: device))
         .navigationBarTitleDisplayMode(.inline)
@@ -108,6 +115,16 @@ struct DeviceDetailView: View {
         }
         .sheet(isPresented: $showingProduct) {
             HeadphoneProductView(device: device)
+        }
+        .sheet(isPresented: $editingPrice) {
+            DevicePriceEditorSheet(
+                device: device,
+                displayName: preferences.name(for: device),
+                modelName: preferences.model(for: device) ?? device.model
+            )
+        }
+        .sheet(isPresented: $showingManualSession) {
+            ManualSessionSheet(devices: [device], defaultDevice: device)
         }
     }
 
@@ -167,7 +184,28 @@ struct DeviceDetailView: View {
                 options: DeviceColor.allCases
             ) { $0.title }
             ListeningSettingsDivider()
+            let priceText = portfolio.price(for: device.id).map { $0.currency.formatted($0.amount) }
+                ?? L10n.text("未填写")
+            deviceActionRow("购入价格", symbol: "banknote", detail: priceText) {
+                editingPrice = true
+            }
+            ListeningSettingsDivider()
+            ListeningSettingsToggle(
+                title: L10n.text("标记为已退役"),
+                subtitle: L10n.text("退役后自动折叠收纳，历史聆听记录完整保留"),
+                isOn: Binding(
+                    get: { portfolio.isRetired(device.id) },
+                    set: { portfolio.setRetired($0, for: device.id) }
+                )
+            )
+            ListeningSettingsDivider()
             VStack(spacing: 10) {
+                Button { showingManualSession = true } label: {
+                    Label(L10n.text("手动补记此耳机佩戴"), systemImage: "plus.circle")
+                        .frame(maxWidth: .infinity)
+                }
+                .listeningActionStyle()
+
                 Button { showingProduct = true } label: {
                     Label(L10n.text("编辑设备图片与参数"), systemImage: "photo.badge.plus")
                         .frame(maxWidth: .infinity)
@@ -280,6 +318,63 @@ struct DeviceDetailView: View {
             HourlyBars(hourly: device.library.hourlyTotals, height: 48)
         }
         .listeningPanel()
+    }
+
+    private var batteryHistoryCard: some View {
+        let points = portfolio.batteryPoints(for: device, displayName: preferences.name(for: device))
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label(L10n.text("电量变化历史"), systemImage: "battery.75")
+                    .listeningSectionHeading()
+                    .foregroundStyle(ListeningTheme.mint)
+                Spacer()
+                if let latest = points.last {
+                    Text("\(latest.percent)%")
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(latest.percent <= 20 ? ListeningTheme.rose : ListeningTheme.mint)
+                }
+            }
+            if points.count >= 2 {
+                let chartPoints = points.suffix(24).enumerated().map { idx, pt in
+                    GlowTrendChart.Point(id: idx, label: Fmt.time(pt.timestamp), value: Double(pt.percent))
+                }
+                GlowTrendChart(points: chartPoints, tint: ListeningTheme.mint, highlight: ListeningTheme.blue, height: 76)
+                Text(L10n.format("最近已记录 %lld 个电量点（标准蓝牙电池协议）", Int64(points.count)))
+                    .font(.caption2)
+                    .foregroundStyle(ListeningTheme.secondary)
+            } else if let only = points.first {
+                ListeningRecord(title: Fmt.updated(only.timestamp), value: "\(only.percent)%", detail: L10n.text("继续连接佩戴后将绘制电量变化曲线"))
+            } else {
+                Text(L10n.text("暂未采集到标准蓝牙电量点。连接支持标准蓝牙电池协议（GATT 0x180F）的耳机并在前台打开应用时将自动记录电量变化。"))
+                    .font(.caption)
+                    .foregroundStyle(ListeningTheme.secondary)
+            }
+        }
+        .listeningPanel()
+    }
+
+    private var recentSessionsCard: some View {
+        let sessions = device.library.dailySessions.values
+            .flatMap { $0 }
+            .sorted { $0.start > $1.start }
+            .prefix(20)
+        return Group {
+            if !sessions.isEmpty {
+                DisclosureGroup(L10n.format("最近收听起止记录（%lld 次）", Int64(sessions.count))) {
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(sessions.enumerated()), id: \.offset) { _, session in
+                            ListeningRecord(
+                                title: "\(Fmt.date(session.start))  \(Fmt.time(session.start)) – \(Fmt.time(session.end))",
+                                value: Fmt.hm(session.duration),
+                                detail: session.deviceName
+                            )
+                        }
+                    }
+                    .padding(.top, 8)
+                }
+                .listeningPanel()
+            }
+        }
     }
 }
 

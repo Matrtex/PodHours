@@ -67,6 +67,8 @@ struct SettingsBackup: Codable {
     let winterFrost: Bool?
     let winterSnowCap: Bool?
     let autoHolidayTheme: Bool?
+    let cardTransparency: Double?
+    let cardTintStrength: Double?
     let devices: DeviceSettings
 
     @MainActor
@@ -92,6 +94,8 @@ struct SettingsBackup: Codable {
         winterFrost = defaults.object(forKey: WinterPreferences.frostKey) as? Bool ?? legacyScene
         winterSnowCap = defaults.object(forKey: WinterPreferences.snowCapKey) as? Bool ?? legacyScene
         autoHolidayTheme = defaults.object(forKey: ThemeChoice.autoHolidayKey) as? Bool ?? true
+        cardTransparency = preferences.cardTransparency
+        cardTintStrength = preferences.cardTintStrength
         devices = preferences.exportDeviceSettings()
     }
 
@@ -100,12 +104,14 @@ struct SettingsBackup: Codable {
         guard L10n.isValidStoredLanguage(language),
               ThemeChoice(rawValue: theme) != nil,
               (0...1_440).contains(dailyLimit),
-              [0, 30, 60, 120, 180].contains(countedGap),
+              [0, 30, 60, 120, 180, 300].contains(countedGap),
               [0, 1, 7, 30].contains(healthHistoryDays),
               Self.isSectionList(dailyOrder, allowed: dailySections),
               Self.isSectionList(dailyHidden, allowed: dailySections),
               ["ring", "bars", "list"].contains(timelineStyle),
-              ["duration", "recent", "name"].contains(deviceSort) else {
+              ["duration", "recent", "name"].contains(deviceSort),
+              cardTransparency.map({ (0...1).contains($0) }) ?? true,
+              cardTintStrength.map({ (0...1).contains($0) }) ?? true else {
             throw BackupError.invalid
         }
         try devices.validate()
@@ -132,6 +138,8 @@ struct SettingsBackup: Codable {
         defaults.set(winterSnowCap ?? winterScene, forKey: WinterPreferences.snowCapKey)
         if let winterTilt { defaults.set(winterTilt, forKey: WinterPreferences.tiltKey) }
         if let autoHolidayTheme { preferences.autoHolidayTheme = autoHolidayTheme }
+        if let cardTransparency { preferences.cardTransparency = cardTransparency }
+        if let cardTintStrength { preferences.cardTintStrength = cardTintStrength }
         defaults.set(countedGap, forKey: "preferences.countedGap")
         defaults.set(healthHistoryDays, forKey: "preferences.healthHistoryDays")
         preferences.restoreDeviceSettings(devices)

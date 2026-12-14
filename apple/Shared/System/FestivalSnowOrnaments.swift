@@ -227,7 +227,7 @@ struct WinterSnowfallCanvas: View {
                 endPoint: .center
             )
 
-            TimelineView(.animation(minimumInterval: 1.0 / 6.0, paused: suspended)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 5.0, paused: suspended)) { context in
                 let phase = suspended ? 0 : context.date.timeIntervalSinceReferenceDate
                 let tilt = suspended ? CGPoint.zero : readTilt()
                 let horizontalTilt = Double(tilt.x)
@@ -235,42 +235,12 @@ struct WinterSnowfallCanvas: View {
                 Canvas { graphics, size in
                     guard size.width > 0, size.height > 0 else { return }
 
-                    if effective.isFestival {
-                        let secondaryGlow = effective.festivalSecondaryGlow
-                        let bokehSpots: [(CGFloat, CGFloat, CGFloat, Color)] = isChristmas
-                            ? [
-                                (0.14, 0.15, 62, Color(hex: 0xf4c85b)),
-                                (0.84, 0.18, 68, Color(hex: 0xd82030)),
-                                (0.22, 0.82, 68, Color(hex: 0x1aa85c)),
-                                (0.82, 0.84, 58, Color(hex: 0xf4c85b)),
-                              ]
-                            : [
-                                (0.16, 0.16, 62, secondaryGlow),
-                                (0.84, 0.18, 66, crystalTint),
-                                (0.80, 0.84, 58, secondaryGlow),
-                            ]
-                        for (idx, spot) in bokehSpots.enumerated() {
-                            let pulse = 0.72 + 0.28 * sin(phase * 0.9 + Double(idx) * 1.4)
-                            let cx = size.width * spot.0 + CGFloat(horizontalTilt * 14)
-                            let cy = size.height * spot.1
-                            let rect = CGRect(x: cx - spot.2, y: cy - spot.2, width: spot.2 * 2, height: spot.2 * 2)
-                            graphics.fill(
-                                Path(ellipseIn: rect),
-                                with: .radialGradient(
-                                    Gradient(colors: [spot.3.opacity(0.12 * pulse), .clear]),
-                                    center: CGPoint(x: cx, y: cy),
-                                    startRadius: 1,
-                                    endRadius: spot.2
-                                )
-                            )
-                        }
-                    }
-
                     // 节日差异化粒子方向：天灯/情人节/音乐日/跨年上升，冬雪与落叶/花瓣自然飘落
                     let rises = effective == .spring || effective == .lantern || effective == .valentine || effective == .musicday
+                    let flakeCount = size.width < 220 ? 12 : 20
                     var coreFlakes = Path()
                     var tintFlakes = Path()
-                    for index in 0..<26 {
+                    for index in 0..<flakeCount {
                         let layer = index % 3
                         let seed = Double(index) * 1.37
                         let depthFactor = layer == 0 ? 0.45 : (layer == 1 ? 0.85 : 1.3)

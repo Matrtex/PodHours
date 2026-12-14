@@ -69,10 +69,10 @@
 
 ## حوّل ساعات الاستماع إلى مقاييس واقعية و12 وسامًا وملصقات
 
-حوّل إجمالي الدقائق إلى ألبومات فينيل ورحلات طيران وحفلات، وافتح 12 وسام إنجاز ملونًا، واستعرض تفاصيل اليوم في التقويم مع ملصقات شخصية ولوحة صدارة اختيارية.
+حوّل إجمالي الدقائق إلى ألبومات فينيل ورحلات طيران وحفلات، وافتح 24 وسام إنجاز ملونًا، واستعرض تفاصيل اليوم في التقويم مع ملصقات شخصية ولوحة صدارة اختيارية.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
@@ -144,14 +144,14 @@
 
 ## تطبيق iPhone الأصلي (PodsStats · iOS 26 Liquid Glass)
 
-يضم تطبيق SwiftUI الأصلي جميع الميزات التفاعلية الـ 10 وفحص التحديثات: ساعة LED نقطية، مظاهر المناسبات، منصة الجسيمات، آلة الزمن، 12 وسامًا، مقارنة PK، التقرير السنوي، الدليل، العجلة، أدوات المختبر الأربعة ودعم 120Hz.
+يضم تطبيق SwiftUI الأصلي جميع الميزات التفاعلية الـ 10 وفحص التحديثات: ساعة LED نقطية، مظاهر المناسبات، منصة الجسيمات، آلة الزمن، 24 وسامًا، مقارنة PK، التقرير السنوي، الدليل، العجلة، أدوات المختبر الأربعة ودعم 120Hz.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -170,7 +170,7 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>أعلى: المناسبات · آلة الزمن · 12 وسامًا · مقارنة PK | وسط: التقرير السنوي · الدليل · العجلة · التحديثات | أسفل: الأصوات الشتوية · رادار 360° · حد السمع · ميزانية WHO</sub></p>
+  <p><sub>أعلى: المناسبات · آلة الزمن · 24 وسامًا · مقارنة PK | وسط: التقرير السنوي · الدليل · العجلة · التحديثات | أسفل: الأصوات الشتوية · رادار 360° · حد السمع · ميزانية WHO</sub></p>
 </div>
 
 ---

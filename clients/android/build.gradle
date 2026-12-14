@@ -53,6 +53,30 @@ android {
         targetSdk 36
         versionCode podHoursVersionCode
         versionName podHoursVersionName
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+        }
+        externalNativeBuild {
+            cmake {
+                cFlags '-std=c11'
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file('shared/src/main/cpp/CMakeLists.txt')
+            version '3.31.5'
+        }
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            universalApk true
+        }
     }
 
     buildTypes {
@@ -66,6 +90,13 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // 生成 Android App Bundle (.aab) 时保留完整语言资源，避免应用内切换语言受限
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     sourceSets {

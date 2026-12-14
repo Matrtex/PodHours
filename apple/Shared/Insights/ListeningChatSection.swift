@@ -1,0 +1,374 @@
+// 自定义云端 AI 终结点配置页与多轮对话式聆听分析组件（共享于 iOS / macOS / visionOS）。
+
+import SwiftUI
+
+struct CloudAISettingsView: View {
+    @ObservedObject private var store = CloudAISettingsStore.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var testing = false
+    @State private var testStatus: String?
+    @State private var testSucceeded = false
+    @State private var showKey = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(L10n.text("启用自定义云端 AI"), isOn: $store.config.enabled)
+            } footer: {
+                Text(L10n.text("开启后，仅在你主动点击云端分析或发起对话时，才将脱敏后的统计汇总发送到你配置的终结点，绝不上传原始健康明细记录。"))
+            }
+
+            Section(L10n.text("快捷服务商预设")) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(CloudAIPreset.all) { preset in
+                            Button(L10n.text(preset.name)) {
+                                store.applyPreset(preset)
+                                testStatus = nil
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+
+            Section(L10n.text("自定义终结点参数")) {
+                Picker(L10n.text("接口协议"), selection: $store.config.apiProtocol) {
+                    ForEach(CloudAIProtocol.allCases) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.text("终结点 URL（Base URL 或完整路径）"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    TextField(store.config.apiProtocol.endpointPlaceholder, text: $store.config.baseURL)
+                        .textContentType(.URL)
+                        #if os(iOS)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                        .autocorrectionDisabled()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.text("模型名称"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    TextField(store.config.apiProtocol.modelPlaceholder, text: $store.config.model)
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                        .autocorrectionDisabled()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(L10n.text("API Key（存本机钥匙串，本地网关可留空）"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button(L10n.text(showKey ? "隐藏" : "显示")) { showKey.toggle() }
+                            .font(.caption)
+                            .buttonStyle(.borderless)
+                    }
+                    if showKey {
+                        TextField("sk-...", text: $store.config.apiKey)
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                            .autocorrectionDisabled()
+                    } else {
+                        SecureField("sk-...", text: $store.config.apiKey)
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                            .autocorrectionDisabled()
+                    }
+                }
+            }
+
+            Section {
+                Button {
+                    Task { await runTest() }
+                } label: {
+                    HStack {
+                        if testing {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Image(systemName: "bolt.horizontal.circle")
+                        }
+                        Text(L10n.text(testing ? "正在测试连通性…" : "测试终结点连接"))
+                    }
+                }
+                .disabled(testing || store.config.trimmedBaseURL.isEmpty || store.config.trimmedModel.isEmpty)
+
+                if let testStatus {
+                    Label(testStatus, systemImage: testSucceeded ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(testSucceeded ? .green : .orange)
+                }
+            }
+
+            Section {
+                Button(L10n.text("清除终结点与密钥"), role: .destructive) {
+                    store.clearAll()
+                    testStatus = nil
+                }
+            }
+        }
+        .navigationTitle(L10n.text("自定义云端 AI"))
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    @MainActor
+    private func runTest() async {
+        testing = true
+        testStatus = nil
+        defer { testing = false }
+        var probeConfig = store.config
+        probeConfig.enabled = true
+        do {
+            let reply = try await CloudAIClient.testConnection(config: probeConfig)
+            testSucceeded = true
+            testStatus = L10n.format("连接成功 · %@ · 耗时 %lld ms", reply.model, Int64(reply.elapsedMs))
+        } catch {
+            testSucceeded = false
+            testStatus = error.localizedDescription
+        }
+    }
+}
+
+/// 聆听分析页内嵌的多轮对话式分析交互区块（优先使用云端自定义 AI，亦可无缝切至本机 AI 问答）。
+struct ListeningChatSection: View {
+    let aggregates: String
+    let canUseAppleAI: Bool
+    let hasOfflineQwen: Bool
+    let onOpenCloudSettings: () -> Void
+
+    @ObservedObject private var cloudStore = CloudAISettingsStore.shared
+    @State private var messages: [CloudAIChatMessage] = []
+    @State private var draft = ""
+    @State private var sending = false
+    @State private var errorText: String?
+    @State private var preferCloud = true
+    @State private var currentTask: Task<Void, Never>?
+
+    private var quickQuestions: [String] {
+        [
+            L10n.text("我的听力负荷安全吗？"),
+            L10n.text("如何优化我的每日佩戴习惯？"),
+            L10n.text("相比上个周期有什么明显变化？"),
+            L10n.text("给我一份可执行的护耳计划")
+        ]
+    }
+
+    private var activeUsesCloud: Bool {
+        cloudStore.config.isReady && (preferCloud || (!canUseAppleAI && !hasOfflineQwen))
+    }
+
+    private var hasAnyEngine: Bool {
+        cloudStore.config.isReady || canUseAppleAI || hasOfflineQwen
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Label(L10n.text("对话式分析"), systemImage: "bubble.left.and.bubble.right.fill")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if !messages.isEmpty {
+                    Button(L10n.text("清空")) {
+                        currentTask?.cancel()
+                        sending = false
+                        messages.removeAll()
+                        errorText = nil
+                    }
+                    .font(.caption)
+                    .buttonStyle(.borderless)
+                }
+                Button {
+                    onOpenCloudSettings()
+                } label: {
+                    Label(L10n.text(cloudStore.config.isReady ? "终结点" : "配置云端 AI"), systemImage: "slider.horizontal.3")
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .buttonBorderShape(.capsule)
+            }
+
+            if cloudStore.config.isReady && (canUseAppleAI || hasOfflineQwen) {
+                Picker(L10n.text("对话引擎"), selection: $preferCloud) {
+                    Text(L10n.format("云端 · %@", cloudStore.config.trimmedModel)).tag(true)
+                    Text(L10n.text("本机离线 AI")).tag(false)
+                }
+                .pickerStyle(.segmented)
+            }
+
+            Text(activeUsesCloud
+                 ? L10n.format("当前由自定义终结点（%@）驱动多轮问答，仅发送上方脱敏统计摘要。", cloudStore.config.trimmedModel)
+                 : L10n.text("支持围绕当前聆听报告连续提问。配置自定义云端 AI 终结点后可解锁完整大模型深度对话。"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            // 快捷提问胶囊
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(quickQuestions, id: \.self) { prompt in
+                        Button(prompt) {
+                            send(question: prompt)
+                        }
+                        .font(.caption)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .buttonBorderShape(.capsule)
+                        .disabled(sending || !hasAnyEngine)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            if !messages.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(messages) { message in
+                        messageBubble(message)
+                    }
+                }
+            }
+
+            if sending {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(L10n.text("正在思考回答…"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(L10n.text("停止"), role: .cancel) {
+                        currentTask?.cancel()
+                        sending = false
+                    }
+                    .font(.caption)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+            }
+
+            if let errorText {
+                Text(errorText)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+
+            if hasAnyEngine {
+                HStack(spacing: 8) {
+                    TextField(L10n.text("针对这份聆听报告继续提问…"), text: $draft, axis: .vertical)
+                        .lineLimit(1...3)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit { send(question: draft) }
+                    Button {
+                        send(question: draft)
+                    } label: {
+                        Image(systemName: "arrow.up.circle.fill")
+                            .font(.title2)
+                    }
+                    .disabled(sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel(L10n.text("发送问题"))
+                }
+            } else {
+                Button {
+                    onOpenCloudSettings()
+                } label: {
+                    Label(L10n.text("配置自定义云端 AI 终结点开启对话分析"), systemImage: "network")
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+            }
+        }
+        .onDisappear { currentTask?.cancel() }
+    }
+
+    private func messageBubble(_ message: CloudAIChatMessage) -> some View {
+        let isUser = message.role == .user
+        return HStack {
+            if isUser { Spacer(minLength: 28) }
+            VStack(alignment: isUser ? .trailing : .leading, spacing: 4) {
+                if let label = message.providerLabel, !isUser {
+                    Text(label)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Text(verbatim: message.content)
+                    .font(.subheadline)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(
+                        isUser ? Color.accentColor.opacity(0.20) : Color.primary.opacity(0.07),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    )
+            }
+            if !isUser { Spacer(minLength: 20) }
+        }
+    }
+
+    private func send(question raw: String) {
+        let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty, !sending, hasAnyEngine else { return }
+        draft = ""
+        errorText = nil
+        messages.append(CloudAIChatMessage(role: .user, content: cleaned))
+        sending = true
+
+        let snapshotHistory = messages
+        let useCloud = activeUsesCloud
+        let cloudConfig = cloudStore.config
+        let locale = L10n.locale
+
+        currentTask?.cancel()
+        currentTask = Task {
+            defer {
+                if !Task.isCancelled { sending = false }
+            }
+            do {
+                let answer: String
+                let providerLabel: String
+                if useCloud {
+                    let reply = try await CloudAIClient.chat(
+                        config: cloudConfig,
+                        aggregates: aggregates,
+                        history: snapshotHistory,
+                        locale: locale
+                    )
+                    answer = reply.text
+                    providerLabel = "\(cloudConfig.apiProtocol.title) · \(reply.model) · \(reply.elapsedMs) ms"
+                } else if canUseAppleAI {
+                    let combinedPrompt = Self.composeLocalPrompt(aggregates: aggregates, history: snapshotHistory)
+                    answer = try await ListeningAnalysisModel.chat(combinedPrompt, locale: locale)
+                    providerLabel = "Apple Intelligence"
+                } else {
+                    let combinedPrompt = Self.composeLocalPrompt(aggregates: aggregates, history: snapshotHistory)
+                    answer = try await ListeningOfflineModel.shared.generate(combinedPrompt, locale: locale)
+                    providerLabel = "Qwen2.5-0.5B-Instruct"
+                }
+                guard !Task.isCancelled else { return }
+                messages.append(CloudAIChatMessage(role: .assistant, content: answer, providerLabel: providerLabel))
+            } catch is CancellationError {
+                return
+            } catch {
+                guard !Task.isCancelled else { return }
+                errorText = error.localizedDescription
+            }
+        }
+    }
+
+    private static func composeLocalPrompt(aggregates: String, history: [CloudAIChatMessage]) -> String {
+        let turns = history.suffix(4).map { msg in
+            "\(msg.role == .user ? "User" : "Assistant"): \(msg.content)"
+        }.joined(separator: "\n")
+        return "Summary stats:\n\(aggregates)\n\nConversation:\n\(turns)\n\nAnswer the user's latest question concisely."
+    }
+}

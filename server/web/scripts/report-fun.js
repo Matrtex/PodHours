@@ -6,7 +6,7 @@ import { buildFunSummary, computeAchievements, renderBadges, sumHours } from './
 
 export { buildFunSummary, computeAchievements };
 
-const badgesFilterState = { mode: 'all', selectedId: null };
+const badgesFilterState = { mode: 'all', category: 'all', selectedId: null };
 let activeReportTab = 'overview';
 let compareDirty = false;
 let latestReport = null;
@@ -56,6 +56,7 @@ export function clearReportFun() {
   latestAliases = new Map();
   compareDirty = false;
   badgesFilterState.mode = 'all';
+  badgesFilterState.category = 'all';
   badgesFilterState.selectedId = null;
 
   const badgeButtons = [...document.querySelectorAll('[data-badge-filter]')];
@@ -63,7 +64,7 @@ export function clearReportFun() {
     btn.setAttribute('aria-pressed', String(btn.dataset.badgeFilter === 'all'));
   }
 
-  for (const id of ['timemachine-grid', 'badges-grid', 'pk-results', 'pk-first', 'pk-second']) {
+  for (const id of ['timemachine-grid', 'badges-categories', 'badges-grid', 'pk-results', 'pk-first', 'pk-second']) {
     find(id)?.replaceChildren();
   }
   for (const id of ['timemachine-quote', 'badges-summary', 'report-who-hint']) {

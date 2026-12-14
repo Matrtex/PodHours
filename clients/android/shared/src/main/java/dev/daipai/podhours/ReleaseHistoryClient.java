@@ -1,7 +1,15 @@
 package dev.daipai.podhours;
 
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.widget.Toast;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -11,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -43,12 +52,29 @@ public final class ReleaseHistoryClient {
         public final String stage;
         public final String title;
         public final String bullets;
+        public final String releaseUrl;
+        public final String mainApkUrl;
+        public final String liteApkUrl;
 
         public Entry(String version, String stage, String title, String bullets) {
+            this(version, stage, title, bullets, RELEASES_PAGE + "/tag/v" + version, "", "");
+        }
+
+        public Entry(
+                String version,
+                String stage,
+                String title,
+                String bullets,
+                String releaseUrl,
+                String mainApkUrl,
+                String liteApkUrl) {
             this.version = version;
             this.stage = stage;
             this.title = title;
             this.bullets = bullets;
+            this.releaseUrl = releaseUrl;
+            this.mainApkUrl = mainApkUrl;
+            this.liteApkUrl = liteApkUrl;
         }
     }
 
@@ -157,12 +183,25 @@ public final class ReleaseHistoryClient {
         final String stage;
         final String name;
         final String body;
+        final String releaseUrl;
+        final String mainApkUrl;
+        final String liteApkUrl;
 
-        RawRelease(String version, String stage, String name, String body) {
+        RawRelease(
+                String version,
+                String stage,
+                String name,
+                String body,
+                String releaseUrl,
+                String mainApkUrl,
+                String liteApkUrl) {
             this.version = version;
             this.stage = stage;
             this.name = name;
             this.body = body;
+            this.releaseUrl = releaseUrl;
+            this.mainApkUrl = mainApkUrl;
+            this.liteApkUrl = liteApkUrl;
         }
     }
 
@@ -266,9 +305,52 @@ public final class ReleaseHistoryClient {
             String stage = published.length() >= 7 ? published.substring(0, 7) : "GitHub";
             String name = item.optString("name", "").trim();
             String body = item.optString("body", "");
-            list.add(new RawRelease(version, stage, name, body));
+            String htmlUrl = item.optString("html_url", "").trim();
+            if (!htmlUrl.startsWith("https://github.com/")) {
+                htmlUrl = RELEASES_PAGE + "/tag/" + tag;
+            }
+            String mainUniversalUrl = "";
+            String mainArm64Url = "";
+            String mainArm32Url = "";
+            String liteUniversalUrl = "";
+            String liteArm64Url = "";
+            String liteArm32Url = "";
+            JSONArray assets = item.optJSONArray("assets");
+            if (assets != null) {
+                for (int j = 0; j < assets.length(); j++) {
+                    JSONObject asset = assets.optJSONObject(j);
+                    if (asset == null) continue;
+                    String assetName = asset.optString("name", "").trim().toLowerCase(Locale.ROOT);
+                    String assetUrl = asset.optString("browser_download_url", "").trim();
+                    if (!assetUrl.startsWith("https://github.com/")) continue;
+                    if (assetName.endsWith("-android-arm64-v8a-release.apk")) mainArm64Url = assetUrl;
+                    else if (assetName.endsWith("-android-armeabi-v7a-release.apk")) mainArm32Url = assetUrl;
+                    else if (assetName.endsWith("-android-universal-release.apk")) mainUniversalUrl = assetUrl;
+                    else if (assetName.endsWith("-android-lite-arm64-v8a-release.apk")) liteArm64Url = assetUrl;
+                    else if (assetName.endsWith("-android-lite-armeabi-v7a-release.apk")) liteArm32Url = assetUrl;
+                    else if (assetName.endsWith("-android-lite-universal-release.apk")) liteUniversalUrl = assetUrl;
+                }
+            }
+            boolean prefer64 = NativeAccel.is64BitDevice();
+            String mainApkUrl = prefer64
+                    ? firstNonEmpty(mainArm64Url, mainUniversalUrl)
+                    : firstNonEmpty(mainArm32Url, mainUniversalUrl);
+            String liteApkUrl = prefer64
+                    ? firstNonEmpty(liteArm64Url, liteUniversalUrl)
+                    : firstNonEmpty(liteArm32Url, liteUniversalUrl);
+            if (mainApkUrl.isEmpty()) {
+                mainApkUrl = RELEASES_PAGE + "/download/" + tag + "/PodHours-" + version + "-android-universal-release.apk";
+            }
+            if (liteApkUrl.isEmpty()) {
+                liteApkUrl = RELEASES_PAGE + "/download/" + tag + "/PodHours-" + version + "-android-lite-universal-release.apk";
+            }
+            list.add(new RawRelease(version, stage, name, body, htmlUrl, mainApkUrl, liteApkUrl));
         }
         return list;
+    }
+
+    private static String firstNonEmpty(String primary, String fallback) {
+        return (primary != null && !primary.isEmpty()) ? primary : (fallback == null ? "" : fallback);
     }
 
     private static List<Entry> formatEntries(List<RawRelease> rawList, boolean prefersZh) {
@@ -276,9 +358,98 @@ public final class ReleaseHistoryClient {
         for (RawRelease rel : rawList) {
             String title = rel.name.isEmpty() ? ("PodHours v" + rel.version) : rel.name;
             String bullets = parseBulletsForLocale(rel.body, prefersZh);
-            out.add(new Entry(rel.version, rel.stage, title, bullets));
+            out.add(new Entry(rel.version, rel.stage, title, bullets, rel.releaseUrl, rel.mainApkUrl, rel.liteApkUrl));
         }
         return out;
+    }
+
+    private static boolean isTrustedGitHubHost(String host) {
+        if (host == null || host.isEmpty()) return false;
+        String lower = host.toLowerCase(Locale.ROOT);
+        return "github.com".equals(lower)
+                || lower.endsWith(".github.com")
+                || lower.endsWith(".githubusercontent.com");
+    }
+
+    /** 探测 GitHub Release 资产直链是否可达（支持 302 跳转至 githubusercontent 对象存储）。 */
+    public static boolean canDirectDownload(String urlText) {
+        if (urlText == null || !urlText.startsWith("https://github.com/")) return false;
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlText).openConnection();
+            conn.setInstanceFollowRedirects(true);
+            conn.setConnectTimeout(4000);
+            conn.setReadTimeout(4500);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Range", "bytes=0-0");
+            conn.setRequestProperty("User-Agent", "PodHours-Android");
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) return false;
+            return isTrustedGitHubHost(conn.getURL().getHost());
+        } catch (Exception ignored) {
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    /** 先探测直连 GitHub 下载 APK，不可达或受限时自动跳转对应 Release 页面。 */
+    public static void downloadOrOpenRelease(Activity activity, ExecutorService executor, Entry entry, boolean isLite) {
+        if (activity == null || executor == null || entry == null) return;
+        String releaseUrl = (entry.releaseUrl == null || entry.releaseUrl.isEmpty())
+                ? (RELEASES_PAGE + "/tag/v" + entry.version)
+                : entry.releaseUrl;
+        String assetUrl = isLite ? entry.liteApkUrl : entry.mainApkUrl;
+        String parsedName = Uri.parse(assetUrl).getLastPathSegment();
+        String fileName = (parsedName != null && parsedName.endsWith(".apk"))
+                ? parsedName
+                : ("PodHours-" + entry.version + (isLite ? "-android-lite-universal-release.apk" : "-android-universal-release.apk"));
+
+        Toast.makeText(activity, "正在探测 GitHub 直连下载…", Toast.LENGTH_SHORT).show();
+        executor.execute(() -> {
+            boolean directOk = canDirectDownload(assetUrl);
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing()) return;
+                if (directOk) {
+                    if (enqueueApkDownload(activity, assetUrl, fileName)) {
+                        Toast.makeText(activity, "已开始直连 GitHub 下载安装包", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    openUriFallback(activity, assetUrl);
+                    return;
+                }
+                Toast.makeText(activity, "未能直连 GitHub 下载，已跳转 Release 页面", Toast.LENGTH_LONG).show();
+                openUriFallback(activity, releaseUrl);
+            });
+        });
+    }
+
+    private static boolean enqueueApkDownload(Context context, String assetUrl, String fileName) {
+        try {
+            DownloadManager dm = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) return false;
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(assetUrl))
+                    .setTitle(fileName)
+                    .setDescription("PodHours GitHub Release")
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setAllowedOverMetered(true);
+            if (Build.VERSION.SDK_INT >= 29) {
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+            } else {
+                req.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName);
+            }
+            dm.enqueue(req);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static void openUriFallback(Activity activity, String url) {
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException ignored) { }
     }
 
     private static String parseBulletsForLocale(String body, boolean prefersZh) {

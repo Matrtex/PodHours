@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 
 public final class WatchActivity extends Activity {
     private static final String THEME_MODE_KEY = "watch_theme_mode";
+    private static final String GLASS_MODE_KEY = "watch_glass_mode";
     private static final String LEGACY_CHRISTMAS_KEY = "watch_christmas_theme";
     private final SharedPreferences.OnSharedPreferenceChangeListener summaryChanged = (store, key) -> render();
     private SharedPreferences store;
@@ -90,9 +91,34 @@ public final class WatchActivity extends Activity {
         return mode;
     }
 
+    private String activeGlassMode() {
+        return store.getString(GLASS_MODE_KEY, "balanced");
+    }
+
+    private int activeGlassPct(String glassMode) {
+        if ("frosted".equals(glassMode)) return 15;
+        if ("clear".equals(glassMode)) return 88;
+        return 55;
+    }
+
+    private String glassLabel(String glassMode) {
+        if ("frosted".equals(glassMode)) return "玻璃通透：凝实";
+        if ("clear".equals(glassMode)) return "玻璃通透：通透";
+        return "玻璃通透：均衡";
+    }
+
+    private void cycleGlassMode() {
+        String cur = activeGlassMode();
+        String next = "balanced".equals(cur) ? "clear" : ("clear".equals(cur) ? "frosted" : "balanced");
+        store.edit().putString(GLASS_MODE_KEY, next).apply();
+        render();
+    }
+
     private void render() {
         String mode = activeThemeMode();
+        String glassMode = activeGlassMode();
         WatchHolidayHelper.HolidaySpec holiday = WatchHolidayHelper.resolve(mode, new Date());
+        page.setGlassOpacity(activeGlassPct(glassMode));
         page.setHoliday(holiday);
         page.content.removeAllViews();
         page.heading(getString(R.string.app_name), 14, holiday != null ? holiday.headingColor : 0xFF79DDC5, 4);
@@ -110,6 +136,7 @@ public final class WatchActivity extends Activity {
                 ? R.string.watch_theme_christmas
                 : ("default".equals(mode) ? R.string.watch_theme_default : R.string.watch_theme_auto);
         page.button(themeBtnLabel, this::cycleTheme);
+        page.button(glassLabel(glassMode), this::cycleGlassMode);
         page.button(R.string.lock_settings, workspaceLock::settings);
         if (summary != null) page.button(R.string.watch_clear, this::confirmClear);
         page.button(R.string.watch_changelog_btn, this::showChangelogInfo);

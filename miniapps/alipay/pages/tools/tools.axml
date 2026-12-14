@@ -1,7 +1,7 @@
 <import src="/templates/nav.axml"/>
 <template is="nav" data="{{ins: ins, title: '耳机工具与适配', back: false}}"/>
 <view class="safe-preview" a:if="{{previewFrame}}" style="top:{{ins.top}}px;right:{{ins.side}}px;bottom:{{ins.bottom}}px;left:{{ins.side}}px;border-radius:{{ins.corner + 12}}px;"></view>
-<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+<view class="page" style="{{glassStyle}}padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
   <view class="page-inner">
     <view class="card">
       <view class="card-title">WHO 安全聆听预算</view>
@@ -56,6 +56,19 @@
         <view class="btn" onTap="togglePreview">{{previewFrame ? '关闭预览框' : '预览安全框'}}</view>
         <view class="btn" onTap="resetInsets">恢复默认</view>
       </view>
+    </view>
+  </view>
+  <view class="card">
+    <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <text style="font-size:15px;font-weight:600;">液态玻璃通透度</text>
+      <text style="font-size:13px;opacity:0.78;">{{glassPct}}%</text>
+    </view>
+    <text style="display:block;font-size:12px;opacity:0.68;margin-bottom:10px;">向左凝实护眼 · 向右晶莹通透</text>
+    <slider min="0" max="100" step="1" value="{{glassPct}}" activeColor="#38bdf8" backgroundColor="rgba(148,163,184,0.28)" block-size="20" onChange="onGlassChange" />
+    <view class="btn-row" style="margin-top:8px;">
+      <view class="btn" style="{{glassPct <= 25 ? 'border-color:#38bdf8;color:#38bdf8;' : ''}}" data-pct="15" onTap="setGlassPreset">凝实 15%</view>
+      <view class="btn" style="{{glassPct > 25 && glassPct < 75 ? 'border-color:#38bdf8;color:#38bdf8;' : ''}}" data-pct="55" onTap="setGlassPreset">均衡 55%</view>
+      <view class="btn" style="{{glassPct >= 75 ? 'border-color:#38bdf8;color:#38bdf8;' : ''}}" data-pct="88" onTap="setGlassPreset">通透 88%</view>
     </view>
   </view>
 </view>

@@ -15,6 +15,7 @@ import android.widget.TextView;
 final class WatchPage extends ScrollView {
     final LinearLayout content;
     private WatchHolidayHelper.HolidaySpec activeHoliday;
+    private int glassOpacityPct = 55;
 
     WatchPage(Context context) {
         super(context);
@@ -44,6 +45,20 @@ final class WatchPage extends ScrollView {
     void setHoliday(WatchHolidayHelper.HolidaySpec holiday) {
         activeHoliday = holiday;
         applyBackground();
+    }
+
+    void setGlassOpacity(int pct) {
+        glassOpacityPct = Math.max(0, Math.min(100, pct));
+    }
+
+    private int applyGlassAlpha(int argb) {
+        int baseAlpha = Color.alpha(argb);
+        int solidAlpha = Math.min(250, baseAlpha + 42);
+        int clearAlpha = Math.max(120, baseAlpha - 62);
+        int alpha = glassOpacityPct <= 55
+                ? Math.round(solidAlpha + (baseAlpha - solidAlpha) * (glassOpacityPct / 55f))
+                : Math.round(baseAlpha + (clearAlpha - baseAlpha) * ((glassOpacityPct - 55) / 45f));
+        return (Math.max(0, Math.min(255, alpha)) << 24) | (argb & 0x00FFFFFF);
     }
 
     private void applyBackground() {
@@ -81,8 +96,8 @@ final class WatchPage extends ScrollView {
         box.setPadding(dp(12), dp(12), dp(12), dp(12));
         box.setFocusable(true);
         box.setBackground(activeHoliday != null
-                ? glassSurface(activeHoliday.cardFill, activeHoliday.cardStroke, 18)
-                : glassSurface(0xCC18222C, 0x2EFFFFFF, 18));
+                ? glassSurface(applyGlassAlpha(activeHoliday.cardFill), activeHoliday.cardStroke, 18)
+                : glassSurface(applyGlassAlpha(0xCC18222C), 0x2EFFFFFF, 18));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = dp(8);
         content.addView(box, params);
@@ -133,8 +148,8 @@ final class WatchPage extends ScrollView {
         button.setPadding(dp(14), dp(10), dp(14), dp(10));
         button.setMinimumHeight(dp(48));
         button.setBackground(activeHoliday != null
-                ? glassSurface(activeHoliday.btnFill, activeHoliday.btnStroke, 22)
-                : glassSurface(0xD8202C38, 0x38FFFFFF, 22));
+                ? glassSurface(applyGlassAlpha(activeHoliday.btnFill), activeHoliday.btnStroke, 22)
+                : glassSurface(applyGlassAlpha(0xD8202C38), 0x38FFFFFF, 22));
         button.setOnClickListener(view -> action.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(5);

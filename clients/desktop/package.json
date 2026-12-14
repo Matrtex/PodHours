@@ -10,11 +10,13 @@
   "scripts": {
     "start": "electron .",
     "package:win": "electron-builder --win --x64 --publish never",
+    "package:win32": "electron-builder --win --ia32 --config build-win32.json --publish never",
+    "package:win:all": "npm run package:win && npm run package:win32",
     "package:linux": "electron-builder --linux AppImage --x64 --publish never",
     "package:linux:archive": "electron-builder --linux tar.gz --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "45.7.0",
+    "electron": "43.9.2",
     "electron-builder": "26.18.0"
   },
   "overrides": {
@@ -38,7 +40,8 @@
       "main.cjs",
       "preload.cjs",
       "local-ai.cjs",
-      "package.json"
+      "package.json",
+      "!build-win32.json"
     ],
     "extraResources": [
       {

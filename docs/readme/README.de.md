@@ -65,19 +65,19 @@ Unterstützt Apple Health sowie Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, H
   <p><sub>Oben: Übersicht & Heatmap-Kalender · 24h-Radar & Lautstärke | Unten: Kopfhörer-PK-Duell · Lokale NPU/GPU/CPU-KI-Analyse</sub></p>
 </div>
 
-## Hörstunden als Lebensmaßstab, 12 Abzeichen & Share-Poster
+## Hörstunden als Lebensmaßstab, 24 Abzeichen & Share-Poster
 
 Rechne Hörzeit in Vinyl-Alben, Langstreckenflüge und Konzerte um, schalte 12 farbige Abzeichen frei, prüfe Einzeltage im Kalender, exportiere Persona-Poster und tritt freiwilligen Bestenlisten bei.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 24 Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
   <br><br>
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
-  <p><sub>Oben: Zeitmaschine & 12 Abzeichen · Persona-Poster | Unten: Öffentliche Bestenliste · Tagesdetails im Kalender</sub></p>
+  <p><sub>Oben: Zeitmaschine & 24 Abzeichen · Persona-Poster | Unten: Öffentliche Bestenliste · Tagesdetails im Kalender</sub></p>
 </div>
 
 ## Dreizehn Liquid-Glass-Themes & 15 globale Feiertags-Skins
@@ -142,14 +142,14 @@ Sperre gezielt einzelne Tabs, justiere Notch-, Punch-Hole- und Eckradien mit Liv
 
 ## Native iPhone-App (PodsStats · iOS 26 Liquid Glass)
 
-Die native SwiftUI-App bietet alle 10 interaktiven Funktionen und Update-Prüfungen: LED-Matrix-Uhr, Feiertags-Themes, Partikel-Bühne, Zeitmaschine, 12 Abzeichen, Kopfhörer-PK, Jahresrückblick, Katalog, Roulette, 4 Hörlabor-Tools und 120-Hz-ProMotion.
+Die native SwiftUI-App bietet alle 10 interaktiven Funktionen und Update-Prüfungen: LED-Matrix-Uhr, Feiertags-Themes, Partikel-Bühne, Zeitmaschine, 24 Abzeichen, Kopfhörer-PK, Jahresrückblick, Katalog, Roulette, 4 Hörlabor-Tools und 120-Hz-ProMotion.
 
 <div align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 24 Achievement Badges"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
   <br><br>
@@ -168,7 +168,7 @@ Die native SwiftUI-App bietet alle 10 interaktiven Funktionen und Update-Prüfun
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
   &nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
-  <p><sub>Oben: Feiertag · Zeitmaschine · 12 Abzeichen · PK-Duell | Mitte: Jahresrückblick · Katalog · Roulette · Changelog | Unten: Wintermixer · 360°-Radar · Hörgrenze · WHO-Budget</sub></p>
+  <p><sub>Oben: Feiertag · Zeitmaschine · 24 Abzeichen · PK-Duell | Mitte: Jahresrückblick · Katalog · Roulette · Changelog | Unten: Wintermixer · 360°-Radar · Hörgrenze · WHO-Budget</sub></p>
 </div>
 
 ---

@@ -1,6 +1,6 @@
 <import src="/templates/nav.axml"/>
 <template is="nav" data="{{ins: ins, title: '聆听报告', back: false}}"/>
-<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+<view class="page" style="{{glassStyle}}padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
   <view class="page-inner">
     <view class="card" a:if="{{!report}}">
       <view class="card-title">还没有报告</view>

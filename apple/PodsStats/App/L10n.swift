@@ -1,3 +1,5 @@
+// 全 Apple 端 33 语本地化词典加载、语言切换与格式化入口。
+
 import Foundation
 
 enum L10n {
@@ -98,5 +100,10 @@ enum L10n {
 
     static func format(_ key: String, _ values: CVarArg...) -> String {
         String(format: text(key), locale: locale, arguments: values)
+    }
+
+    static func format(_ key: String, language: String, _ values: CVarArg...) -> String {
+        let resolved = resolvedLanguage(language)
+        return String(format: text(key, language: resolved), locale: Locale(identifier: resolved), arguments: values)
     }
 }

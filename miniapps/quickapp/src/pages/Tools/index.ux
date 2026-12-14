@@ -5,7 +5,7 @@
       <text class="heading">护耳工具与异形屏适配</text>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="title">WHO 安全聆听预算</text>
       <div class="row-between">
         <text class="big">{{db}} dB</text>
@@ -15,7 +15,7 @@
       <text class="sub">按 WHO 80 dB 每周 40 小时折算，每升高 3 dB 允许时长减半</text>
     </div>
 
-    <div class="card">
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
       <text class="title">异形屏与屏幕边缘手动调整</text>
       <text class="sub">{{ins.source}} · 上 {{ins.top}} / 下 {{ins.bottom}} / 侧 {{ins.side}} / R角 {{ins.corner}}</text>
       <div class="preset-row">
@@ -34,6 +34,19 @@
       <slider class="slider" min="0" max="60" step="4" value="{{prefs.corner}}" onchange="onCornerChange"></slider>
       <div class="btn" onclick="resetInsets"><text class="btn-light">恢复系统默认安全区</text></div>
     </div>
+    <div class="card" style="background-color: {{cardBg}}; border-color: {{cardBorder}};">
+      <div style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <text style="font-size: 30px; font-weight: bold; color: #eef2f6;">液态玻璃通透度</text>
+        <text style="font-size: 26px; color: #7ce8d3;">{{glassPct}}%</text>
+      </div>
+      <text style="font-size: 22px; color: #8b95a5; margin-bottom: 14px;">向左凝实护眼 · 向右晶莹通透</text>
+      <slider min="0" max="100" step="1" value="{{glassPct}}" selectedcolor="#7ce8d3" color="#2a3340" onchange="onGlassChange" />
+      <div style="flex-direction: row; justify-content: space-between; margin-top: 14px;">
+        <div class="btn" style="flex: 1; margin-right: 10px;" onclick="setGlass15"><text class="btn-light">凝实 15%</text></div>
+        <div class="btn" style="flex: 1; margin-right: 10px;" onclick="setGlass55"><text class="btn-light">均衡 55%</text></div>
+        <div class="btn" style="flex: 1;" onclick="setGlass88"><text class="btn-light">通透 88%</text></div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -41,7 +54,18 @@
 import router from '@system.router';
 import prompt from '@system.prompt';
 import { whoAllowedHours } from '../../common/report';
-import { DEFAULTS, PRESETS, loadInsets, saveInsets, measureInsets } from '../../common/insets';
+import {
+  DEFAULTS,
+  PRESETS,
+  DEFAULT_GLASS,
+  loadInsets,
+  saveInsets,
+  measureInsets,
+  loadGlassOpacity,
+  saveGlassOpacity,
+  glassCardBg,
+  glassCardBorder,
+} from '../../common/insets';
 
 export default {
   private: {
@@ -49,7 +73,26 @@ export default {
     weeklyText: '127 小时 / 周',
     prefs: { ...DEFAULTS },
     ins: { top: 64, bottom: 32, side: 0, corner: 0, source: '快应用安全区' },
+    glassPct: DEFAULT_GLASS,
+    cardBg: glassCardBg(DEFAULT_GLASS),
+    cardBorder: glassCardBorder(DEFAULT_GLASS),
   },
+  async onShow() {
+    this.applyGlass(await loadGlassOpacity(), false);
+  },
+  applyGlass(pct, persist = true) {
+    const next = persist ? saveGlassOpacity(pct) : pct;
+    this.glassPct = next;
+    this.cardBg = glassCardBg(next);
+    this.cardBorder = glassCardBorder(next);
+  },
+  onGlassChange(e) {
+    const raw = e && (e.progress !== undefined ? e.progress : e.value);
+    if (raw !== undefined) this.applyGlass(raw, true);
+  },
+  setGlass15() { this.applyGlass(15, true); },
+  setGlass55() { this.applyGlass(55, true); },
+  setGlass88() { this.applyGlass(88, true); },
   async onInit() {
     this.prefs = await loadInsets();
     this.ins = await measureInsets(this.prefs);
@@ -80,7 +123,7 @@ export default {
 </script>
 
 <style>
-.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.page { flex-direction: column; background: linear-gradient(150deg, #0f1d2c 0%, #0b0f14 55%, #141828 100%); min-height: 100%; }
 .topbar { flex-direction: row; align-items: center; margin-bottom: 24px; }
 .back { font-size: 30px; color: #7ce8d3; margin-right: 20px; }
 .heading { font-size: 34px; font-weight: bold; color: #eef2f6; }

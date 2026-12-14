@@ -42,6 +42,8 @@ struct StatsTabView: View {
     @State private var report: ReportSnapshot?
     @State private var day: Day?
     @State private var showShare = false
+    @AppStorage("preferences.statsOrder") private var statsOrder = ""
+    @AppStorage("preferences.statsHidden") private var statsHidden = ""
     @Namespace private var periodSelection
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -92,6 +94,14 @@ struct StatsTabView: View {
                         }
                         .buttonStyle(ListeningCircleButtonStyle(size: 36))
                         .accessibilityLabel(L10n.text("数据来源"))
+
+                        NavigationLink {
+                            StatsLayoutView()
+                        } label: {
+                            Image(systemName: "slider.horizontal.3")
+                        }
+                        .buttonStyle(ListeningCircleButtonStyle(size: 36))
+                        .accessibilityLabel(L10n.text("整理统计卡片"))
 
                         NavigationLink {
                             DiagnosticsView()
@@ -351,13 +361,49 @@ struct StatsTabView: View {
         let current = report.current
         let range = report.request.range
         let days = dayCount(range)
+        let hiddenSet = Set(statsHidden.split(separator: ",").map(String.init))
+        let visibleSections = StatsSection.ordered(statsOrder).filter { !hiddenSet.contains($0.rawValue) }
         reportSummary(report, isUpdating: isUpdating)
         ReportDestinations(combined: combined, devices: devices, revision: revision)
         if current.totalSeconds > 0 {
-            if !report.milestones.achievements.isEmpty {
-                ListeningMilestonesView(milestones: report.milestones)
+            ForEach(visibleSections) { section in
+                statsSectionView(section, report: report, range: range, days: days)
             }
+            if report.share > 0 {
+                ListeningRecord(title: L10n.text("本期设备占比"), value: report.share.formatted(.percent.precision(.fractionLength(0))),
+                                detail: L10n.text("占各耳机时长之和")).listeningPanel()
+            }
+        } else {
+            ListeningEmptyState(title: L10n.text("此周期暂无记录"), symbol: "calendar.badge.exclamationmark",
+                                tint: ListeningTheme.mint)
+            if visibleSections.contains(.heatmap) {
+                AnnualHeatmapCard(lifetime: report.lifetime, anchor: anchor, engine: engine) { date in
+                    openDayDetail(date, from: report.lifetime)
+                }
+            }
+        }
+        if report.request.period != .all {
+            Button { period = .all } label: {
+                DurationPanel(title: L10n.text("历史总时长"), seconds: report.lifetime.totalSeconds, symbol: "clock.arrow.circlepath")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private func statsSectionView(_ section: StatsSection, report: ReportSnapshot, range: Range<Date>, days: Int) -> some View {
+        let current = report.current
+        let activeCount = devices.filter { $0.totalSeconds > 60 }.count
+        switch section {
+        case .featured:
+            FeaturedHeadphoneCard(devices: devices, anchor: anchor, engine: engine) { selected in
+                selectedID = selected.id
+            }
+        case .milestones:
+            if !report.milestones.achievements.isEmpty { ListeningMilestonesView(milestones: report.milestones) }
+        case .trend:
             ReportTrend(library: current.library, range: range, engine: engine, dayCount: days)
+        case .metrics:
             ListeningMetrics(values: [
                 (L10n.text("佩戴次数"), "\(current.sessionCount)"),
                 (L10n.text("平均每次"), Fmt.hm(current.avgSessionSeconds)),
@@ -367,41 +413,40 @@ struct StatsTabView: View {
                 (L10n.text("活跃日均"), Fmt.hm(current.activeDayAverage))
             ])
             .listeningPanel()
+        case .heatmap:
+            AnnualHeatmapCard(lifetime: report.lifetime, anchor: anchor, engine: engine) { date in
+                openDayDetail(date, from: report.lifetime)
+            }
+        case .hearingHealth:
+            HearingHealthPanel(lifetime: report.lifetime, anchor: anchor, engine: engine)
+        case .noiseReduction:
+            if preferences.showNoiseReductionCard { NoiseReductionAssessmentCard(current: current) }
+        case .calendar:
             ReportCalendar(stats: current, range: range, engine: engine, dayCount: days) { date in
-                let end = engine.calendar.date(byAdding: .day, value: 1, to: date)!
-                day = Day(date: date, stats: engine.report(for: current, in: date..<end))
+                openDayDetail(date, from: current)
             }
+        case .rhythm:
             StatsRhythmPanel(library: current.library, engine: engine)
+        case .heatmapMatrix:
             ListeningRhythmHeatmap(library: current.library).listeningPanel()
+        case .volume:
             StatsVolumePanel(current: current)
-            ListeningTimeMachineCard(
-                stats: current,
-                anchor: anchor,
-                deviceCount: devices.filter { $0.totalSeconds > 60 }.count
-            )
-            .listeningPanel()
-            ListeningAchievementWallView(
-                stats: current,
-                deviceCount: devices.filter { $0.totalSeconds > 60 }.count
-            )
-            .listeningPanel()
+        case .timeMachine:
+            ListeningTimeMachineCard(stats: current, anchor: anchor, deviceCount: activeCount).listeningPanel()
+        case .achievements:
+            ListeningAchievementWallView(stats: current, deviceCount: activeCount).listeningPanel()
+        case .sources:
             SourceBreakdown(values: current.library.sourceTotals)
+        case .records:
             StatsRecordsPanel(current: current)
-            if report.share > 0 {
-                ListeningRecord(title: L10n.text("本期设备占比"), value: report.share.formatted(.percent.precision(.fractionLength(0))),
-                                detail: L10n.text("占各耳机时长之和")).listeningPanel()
-            }
-        } else {
-            ListeningEmptyState(title: L10n.text("此周期暂无记录"), symbol: "calendar.badge.exclamationmark",
-                                tint: ListeningTheme.mint)
+        case .persona:
+            PersonaPanel(stats: report.lifetime)
         }
-        if report.request.period != .all {
-            Button { period = .all } label: {
-                DurationPanel(title: L10n.text("历史总时长"), seconds: report.lifetime.totalSeconds, symbol: "clock.arrow.circlepath")
-            }
-            .buttonStyle(.plain)
-        }
-        PersonaPanel(stats: report.lifetime)
+    }
+
+    private func openDayDetail(_ date: Date, from source: DeviceStats) {
+        guard let end = engine.calendar.date(byAdding: .day, value: 1, to: date) else { return }
+        day = Day(date: date, stats: engine.report(for: source, in: date..<end))
     }
 
     private func reportSummary(_ report: ReportSnapshot, isUpdating: Bool) -> some View {
