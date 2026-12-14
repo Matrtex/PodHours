@@ -409,7 +409,7 @@ public final class ReleaseHistoryClient {
         executor.execute(() -> {
             boolean directOk = canDirectDownload(assetUrl);
             activity.runOnUiThread(() -> {
-                if (activity.isFinishing()) return;
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (directOk) {
                     if (enqueueApkDownload(activity, assetUrl, fileName)) {
                         Toast.makeText(activity, "已开始直连 GitHub 下载安装包", Toast.LENGTH_LONG).show();

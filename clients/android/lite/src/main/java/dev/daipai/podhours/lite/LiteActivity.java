@@ -10,14 +10,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowInsetsController;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -68,10 +64,10 @@ public final class LiteActivity extends Activity {
         audioManager = getSystemService(AudioManager.class);
         safeArea = new DisplaySafeArea(this);
         theme = NativeTheme.resolve(this);
-        NativeTheme.applyRefreshRate(this);
-        configureWindow();
+        NativeTheme.prepareWindow(this);
         buildShell();
         setContentView(rootOverlay);
+        NativeTheme.applySystemBarsAppearance(this, theme);
 
         rootOverlay.setOnApplyWindowInsetsListener((view, insets) -> {
             applySafeArea(safeArea.capture(insets));
@@ -82,32 +78,6 @@ public final class LiteActivity extends Activity {
         if (ReleaseHistoryClient.autoCheckEnabled(this)) {
             checkLiteUpdates(false);
         }
-    }
-
-    @SuppressWarnings("deprecation")
-    private void configureWindow() {
-        Window window = getWindow();
-        if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(false);
-            WindowManager.LayoutParams lp = window.getAttributes();
-            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-            window.setAttributes(lp);
-            WindowInsetsController ctrl = window.getInsetsController();
-            if (ctrl != null) {
-                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                ctrl.setSystemBarsAppearance(theme.dark ? 0 : mask, mask);
-            }
-        } else {
-            if (Build.VERSION.SDK_INT >= 28) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                window.setAttributes(lp);
-            }
-            window.getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-        }
-        window.setStatusBarColor(Color.TRANSPARENT);
-        window.setNavigationBarColor(Color.TRANSPARENT);
     }
 
     private void buildShell() {
@@ -424,7 +394,7 @@ public final class LiteActivity extends Activity {
         worker.execute(() -> {
             ReleaseHistoryClient.UpdateCheck res = ReleaseHistoryClient.checkForUpdates(installed, prefersZh, userInitiated);
             runOnUiThread(() -> {
-                if (isFinishing()) return;
+                if (isFinishing() || isDestroyed()) return;
                 if (res.status == ReleaseHistoryClient.UpdateCheck.STATUS_AVAILABLE && res.latest != null) {
                     if (!userInitiated && ReleaseHistoryClient.isVersionDismissed(this, res.latest.version)) return;
                     AlertDialog.Builder dlg = new AlertDialog.Builder(this)

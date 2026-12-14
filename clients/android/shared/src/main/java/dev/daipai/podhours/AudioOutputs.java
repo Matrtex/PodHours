@@ -19,10 +19,22 @@ public final class AudioOutputs {
     public final List<AudioDeviceInfo> media;
 
     public AudioOutputs(AudioManager audio) {
-        available = audio == null ? Collections.emptyList()
-                : Arrays.asList(audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS));
-        media = audio != null && Build.VERSION.SDK_INT >= 33
-                ? audio.getAudioDevicesForAttributes(MEDIA) : Collections.emptyList();
+        List<AudioDeviceInfo> avail = Collections.emptyList();
+        List<AudioDeviceInfo> med = Collections.emptyList();
+        if (audio != null) {
+            try {
+                AudioDeviceInfo[] devs = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
+                if (devs != null) avail = Arrays.asList(devs);
+            } catch (RuntimeException ignored) { }
+            if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                    List<AudioDeviceInfo> list = audio.getAudioDevicesForAttributes(MEDIA);
+                    if (list != null) med = list;
+                } catch (RuntimeException ignored) { }
+            }
+        }
+        available = avail;
+        media = med;
     }
 
     public static String host() {

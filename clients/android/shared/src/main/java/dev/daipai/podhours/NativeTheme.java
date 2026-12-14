@@ -136,39 +136,109 @@ public final class NativeTheme {
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] { glow, t.background, t.background });
     }
 
+    /** 刷新率与应用前窗口属性准备（须在 setContentView 前调用；绝不在 DecorView 未创建前调用 getInsetsController）。 */
+    public static void prepareWindow(Activity activity) {
+        if (activity == null) return;
+        applyRefreshRate(activity);
+        Window window = activity.getWindow();
+        if (window == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.setDecorFitsSystemWindows(false);
+                WindowManager.LayoutParams lp = window.getAttributes();
+                if (lp != null) {
+                    lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+                    window.setAttributes(lp);
+                }
+            } else if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = window.getAttributes();
+                if (lp != null) {
+                    lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                    window.setAttributes(lp);
+                }
+            }
+            if (Build.VERSION.SDK_INT < 35) {
+                window.setStatusBarColor(Color.TRANSPARENT);
+                window.setNavigationBarColor(Color.TRANSPARENT);
+            }
+        } catch (RuntimeException ignored) {
+            // 兼容部分定制 ROM 在窗口未完成挂载前限制修改窗口属性
+        }
+    }
+
+    /** 应用状态栏与导航栏亮暗外观及 Edge-to-Edge 标志（须在 setContentView 之后调用，确保 DecorView 已就绪）。 */
+    @SuppressWarnings("deprecation")
+    public static void applySystemBarsAppearance(Activity activity, NativeTheme theme) {
+        if (activity == null || theme == null) return;
+        Window window = activity.getWindow();
+        if (window == null) return;
+        try {
+            android.view.View decor = window.getDecorView();
+            if (decor == null) return;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsetsController ctrl = decor.getWindowInsetsController();
+                if (ctrl == null) ctrl = window.getInsetsController();
+                if (ctrl != null) {
+                    int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ctrl.setSystemBarsAppearance(theme.dark ? 0 : mask, mask);
+                }
+                return;
+            }
+            int flags = android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (!theme.dark) {
+                if (Build.VERSION.SDK_INT >= 23) flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (Build.VERSION.SDK_INT >= 26) flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            decor.setSystemUiVisibility(flags);
+        } catch (RuntimeException ignored) {
+            // 部分国产 ROM 在多窗或投屏态可能限制系统栏控制器访问
+        }
+    }
+
     public static void applyRefreshRate(Activity activity) {
-        if (Build.VERSION.SDK_INT < 23) return;
+        if (activity == null || Build.VERSION.SDK_INT < 23) return;
         Window window = activity.getWindow();
         if (window == null) return;
         int targetHz = savedRefreshHz(activity);
-        WindowManager.LayoutParams lp = window.getAttributes();
-        Display display = Build.VERSION.SDK_INT >= 30
-                ? activity.getDisplay()
-                : activity.getWindowManager().getDefaultDisplay();
-        if (display == null) return;
+        try {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            if (lp == null) return;
+            Display display = Build.VERSION.SDK_INT >= 30
+                    ? activity.getDisplay()
+                    : activity.getWindowManager().getDefaultDisplay();
+            if (display == null) return;
 
-        Display.Mode[] modes = display.getSupportedModes();
-        Display.Mode current = display.getMode();
-        Display.Mode best = current;
-        float desired = targetHz > 0 ? targetHz : 240f;
-        float bestDiff = Float.MAX_VALUE;
-        for (Display.Mode m : modes) {
-            if (m.getPhysicalWidth() != current.getPhysicalWidth()
-                    || m.getPhysicalHeight() != current.getPhysicalHeight()) continue;
-            float rate = m.getRefreshRate();
-            if (targetHz == 0) {
-                if (rate > best.getRefreshRate()) best = m;
-            } else {
-                float diff = Math.abs(rate - desired);
-                if (diff < bestDiff) {
-                    bestDiff = diff;
-                    best = m;
+            Display.Mode[] modes = display.getSupportedModes();
+            Display.Mode current = display.getMode();
+            if (modes == null || modes.length == 0 || current == null) return;
+            Display.Mode best = current;
+            float desired = targetHz > 0 ? targetHz : 240f;
+            float bestDiff = Float.MAX_VALUE;
+            for (Display.Mode m : modes) {
+                if (m == null) continue;
+                if (m.getPhysicalWidth() != current.getPhysicalWidth()
+                        || m.getPhysicalHeight() != current.getPhysicalHeight()) continue;
+                float rate = m.getRefreshRate();
+                if (targetHz == 0) {
+                    if (rate > best.getRefreshRate()) best = m;
+                } else {
+                    float diff = Math.abs(rate - desired);
+                    if (diff < bestDiff) {
+                        bestDiff = diff;
+                        best = m;
+                    }
                 }
             }
+            if (best == null) return;
+            lp.preferredDisplayModeId = best.getModeId();
+            lp.preferredRefreshRate = best.getRefreshRate();
+            window.setAttributes(lp);
+        } catch (RuntimeException ignored) {
+            // 虚拟屏、折叠屏切换或未完整附着窗口时忽略刷新率提示，避免冷启动崩溃
         }
-        lp.preferredDisplayModeId = best.getModeId();
-        lp.preferredRefreshRate = best.getRefreshRate();
-        window.setAttributes(lp);
     }
 
     public static String detectTodayHoliday() {

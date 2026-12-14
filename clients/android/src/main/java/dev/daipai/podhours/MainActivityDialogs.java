@@ -235,7 +235,7 @@ final class MainActivityDialogs {
         releaseExecutor.execute(() -> {
             ReleaseHistoryClient.UpdateCheck result = ReleaseHistoryClient.checkForUpdates(installed, prefersZh, userInitiated);
             activity.runOnUiThread(() -> {
-                if (activity.isFinishing()) return;
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (result.status == ReleaseHistoryClient.UpdateCheck.STATUS_AVAILABLE && result.latest != null) {
                     if (!userInitiated && ReleaseHistoryClient.isVersionDismissed(activity, result.latest.version)) {
                         return;

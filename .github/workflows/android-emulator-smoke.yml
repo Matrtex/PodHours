@@ -1,0 +1,162 @@
+name: Android Emulator Smoke
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "clients/android/**"
+      - ".github/workflows/android-emulator-smoke.yml"
+  pull_request:
+    paths:
+      - "clients/android/**"
+      - ".github/workflows/android-emulator-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APKs (Debug + R8 Release)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "8.13"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.31.5'
+
+      - name: Build Debug & Signed Release APKs
+        working-directory: clients/android
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -keystore /tmp/debug-sign.jks -storepass android -keypass android -alias podhours -keyalg RSA -keysize 2048 -validity 100 -dname "CN=PodHours"
+          export PODHOURS_ANDROID_KEYSTORE=/tmp/debug-sign.jks
+          export PODHOURS_ANDROID_KEYSTORE_PASSWORD=android
+          gradle --no-daemon :assembleDebug :lite:assembleDebug :wear:assembleDebug
+          gradle --no-daemon :assembleRelease :lite:assembleRelease :wear:assembleRelease
+          mkdir -p /tmp/test-apks
+          cp build/outputs/apk/release/*universal*.apk /tmp/test-apks/main-release.apk
+          cp lite/build/outputs/apk/release/*universal*.apk /tmp/test-apks/lite-release.apk
+          cp build/outputs/apk/debug/*universal*.apk /tmp/test-apks/main-debug.apk
+          cp lite/build/outputs/apk/debug/*universal*.apk /tmp/test-apks/lite-debug.apk
+          ls -la /tmp/test-apks/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-apks
+          path: /tmp/test-apks/*.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  smoke:
+    name: "Android ${{ matrix.name }}"
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: "28"
+            target: "default"
+            name: "API 28 No-GMS"
+          - api: "35"
+            target: "google_apis"
+            name: "API 35 Google APIs"
+    steps:
+      - name: Download Built APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/test-apks
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n test-apks -D /tmp/test-apks
+          ls -la /tmp/test-apks/
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools emulator platforms;android-36'
+
+      - name: Start Android Emulator
+        run: |
+          set -euo pipefail
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          IMG="system-images;android-${{ matrix.api }};${{ matrix.target }};x86_64"
+          (yes || true) | sdkmanager --licenses >/dev/null || true
+          (yes || true) | sdkmanager "$IMG" >/dev/null
+          echo "no" | avdmanager create avd -n test -k "$IMG" -p "$ANDROID_AVD_HOME/test.avd" --force
+          ACCEL_FLAG=""
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+            echo "KVM available"
+          else
+            ACCEL_FLAG="-accel off"
+          fi
+          nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data $ACCEL_FLAG >/tmp/emulator.log 2>&1 &
+          EMU_PID=$!
+          timeout 120 adb wait-for-device || { cat /tmp/emulator.log; exit 1; }
+          BOOTED=0
+          for i in $(seq 1 90); do
+            BOOT=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [ "$BOOT" = "1" ]; then
+              echo "Booted after ${i}x2s"
+              BOOTED=1
+              break
+            fi
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then
+              cat /tmp/emulator.log
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$BOOTED" = "1"
+          sleep 3
+          adb shell input keyevent 82 || true
+
+      - name: Verify Main & Lite Cold Start (Release & Debug)
+        run: |
+          set -euo pipefail
+          verify_apk() {
+            local label="$1"
+            local apk="$2"
+            local pkg="$3"
+            local act="$4"
+            echo "========== VERIFY: $label ($apk) =========="
+            adb wait-for-device
+            adb uninstall "$pkg" >/dev/null 2>&1 || true
+            adb install -r "$apk"
+            adb logcat -c
+            adb shell am start -W -S -n "$pkg/$act"
+            sleep 6
+            PID=$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r' || true)
+            echo "[$label] PID after 6s: '$PID'"
+            CRASH=$(adb logcat -d -v time | grep -E "FATAL EXCEPTION|AndroidRuntime.*$pkg|Unable to start activity.*$pkg" || true)
+            if [ -n "$CRASH" ] || [ -z "$PID" ]; then
+              echo "[$label] FAILED!"
+              echo "$CRASH"
+              adb logcat -d -v time *:E | tail -n 100 || true
+              return 1
+            fi
+            echo "[$label] ALIVE & 0 FATAL EXCEPTIONS!"
+          }
+
+          verify_apk "main-release" "/tmp/test-apks/main-release.apk" "dev.daipai.podhours" "dev.daipai.podhours.MainActivity"
+          verify_apk "lite-release" "/tmp/test-apks/lite-release.apk" "dev.daipai.podhours.lite" "dev.daipai.podhours.lite.LiteActivity"
+          verify_apk "main-debug" "/tmp/test-apks/main-debug.apk" "dev.daipai.podhours" "dev.daipai.podhours.MainActivity"
+          verify_apk "lite-debug" "/tmp/test-apks/lite-debug.apk" "dev.daipai.podhours.lite" "dev.daipai.podhours.lite.LiteActivity"

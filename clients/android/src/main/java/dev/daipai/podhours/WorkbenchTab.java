@@ -134,8 +134,11 @@ final class WorkbenchTab {
         String vendorBtnLabel = (health != null && !health.vendorName.isEmpty())
                 ? "打开" + health.vendorName : "打开厂商健康 App";
         Button openVendor = NativeUi.pillButton(ctx, theme, vendorBtnLabel, false, host::openVendorHealthApp);
-        readHc.setLayoutParams(half1);
-        openVendor.setLayoutParams(half2);
+        LinearLayout.LayoutParams hcLp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams hcLp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        hcLp2.leftMargin = NativeUi.dp(ctx, 8);
+        readHc.setLayoutParams(hcLp1);
+        openVendor.setLayoutParams(hcLp2);
         hRow.addView(readHc);
         hRow.addView(openVendor);
         hcCard.addView(hRow);
