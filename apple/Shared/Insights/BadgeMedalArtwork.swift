@@ -87,8 +87,29 @@ private struct MedalOutlineShape: Shape {
         let ry = box.height * 0.5
 
         switch kind {
-        case .ring, .crest:
-            return Path(ellipseIn: box)
+        case .ring:
+            // 用 64 顶点闭合路径替代 Path(ellipseIn:)，规避 iOS 26 SwiftUI 对带内边距椭圆 clipShape 的原点双重偏移问题。
+            var path = Path()
+            let segments = 64
+            for idx in 0..<segments {
+                let angle = CGFloat(idx) / CGFloat(segments) * (.pi * 2.0)
+                let pt = CGPoint(x: cx + cos(angle) * rx, y: cy + sin(angle) * ry)
+                if idx == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+            path.closeSubpath()
+            return path
+        case .crest:
+            // 16 瓣微弧桂冠雕花外廓，同样采用显式极坐标顶点以杜绝椭圆偏移并丰富奖章轮廓层次。
+            var path = Path()
+            let steps = 96
+            for idx in 0..<steps {
+                let angle = CGFloat(idx) / CGFloat(steps) * (.pi * 2.0) - (.pi / 2.0)
+                let wave = 0.945 + 0.055 * cos(angle * 16.0)
+                let pt = CGPoint(x: cx + cos(angle) * rx * wave, y: cy + sin(angle) * ry * wave)
+                if idx == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+            path.closeSubpath()
+            return path
         case .hexagon:
             var path = Path()
             for idx in 0..<6 {

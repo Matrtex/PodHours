@@ -12,6 +12,11 @@ on:
           - macos-26
           - macos-15
           - macos-15-intel
+      include_watch:
+        description: "Also recapture Apple Watch screenshots / 是否同时重抓 Apple Watch 截图"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,10 +26,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  capture:
-    name: Build & Capture iPhone & iPad Screenshots
+  capture_ios:
+    name: Build & Capture ${{ matrix.label }} Screenshots
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 45
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            label: iPhone
+            artifact: iphone-simulator-screenshots
+          - device: ipad
+            label: iPad Pro
+            artifact: ipad-simulator-screenshots
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,58 +58,55 @@ jobs:
           done
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
-          xcrun simctl list runtimes
-          xcrun simctl list devices available
 
-      - name: Pick and boot iPhone, iPad & Apple Watch Simulators
+      - name: Pick and boot ${{ matrix.label }} Simulator
         id: sim
         run: |
           set -euo pipefail
-          UDIDS=$(python3 - <<'PY'
-          import json, subprocess
+          TARGET_DEVICE="${{ matrix.device }}"
+          PICKED=$(python3 - "$TARGET_DEVICE" <<'PY'
+          import json, subprocess, sys
 
+          target = sys.argv[1]
           raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
           data = json.loads(raw)
-          iphones, ipads, watches = [], [], []
+          pool = []
           for runtime, devs in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
               for d in devs:
                   if not d.get("isAvailable"):
                       continue
                   name = d.get("name", "")
-                  if "iOS" in runtime and "iPhone" in name:
-                      iphones.append((runtime, name, d["udid"]))
-                  elif "iOS" in runtime and "iPad" in name:
-                      ipads.append((runtime, name, d["udid"]))
-                  elif "watchOS" in runtime and "Apple Watch" in name:
-                      watches.append((runtime, name, d["udid"]))
+                  if target == "iphone" and "iPhone" in name:
+                      pool.append((runtime, name, d["udid"]))
+                  elif target == "ipad" and "iPad" in name:
+                      pool.append((runtime, name, d["udid"]))
 
-          def pick(pool, preferred):
-              for p in preferred:
-                  matches = [c for c in pool if c[1] == p]
-                  if matches:
-                      return sorted(matches, reverse=True)[0]
-              return sorted(pool, reverse=True)[0] if pool else None
-
-          iphone = pick(iphones, ["iPhone 17 Pro Max", "iPhone 17 Pro", "iPhone 16 Pro Max", "iPhone 15 Pro Max"])
-          ipad = pick(ipads, ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Air 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"])
-          watch = pick(watches, ["Apple Watch Ultra 3 (49mm)", "Apple Watch Series 11 (46mm)", "Apple Watch Ultra 2 (49mm)", "Apple Watch Series 10 (46mm)"])
-          assert iphone, "No available iPhone Simulator found"
-          assert ipad, "No available iPad Simulator found"
-          print(f"{iphone[2]}|{iphone[1]}|{ipad[2]}|{ipad[1]}|{watch[2] if watch else ''}|{watch[1] if watch else ''}")
+          preferred = (
+              ["iPhone 17 Pro Max", "iPhone 17 Pro", "iPhone 16 Pro Max", "iPhone 15 Pro Max"]
+              if target == "iphone"
+              else ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Air 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"]
+          )
+          chosen = None
+          for p in preferred:
+              matches = [c for c in pool if c[1] == p]
+              if matches:
+                  chosen = sorted(matches, reverse=True)[0]
+                  break
+          if not chosen and pool:
+              chosen = sorted(pool, reverse=True)[0]
+          assert chosen, f"No available {target} Simulator found"
+          print(f"{chosen[2]}|{chosen[1]}")
           PY
           )
-          IFS='|' read -r IPHONE_UDID IPHONE_NAME IPAD_UDID IPAD_NAME WATCH_UDID WATCH_NAME <<< "$UDIDS"
-          echo "Selected iPhone: $IPHONE_NAME ($IPHONE_UDID)"
-          echo "Selected iPad:   $IPAD_NAME ($IPAD_UDID)"
-          echo "Selected Watch:  ${WATCH_NAME:-NONE} (${WATCH_UDID:-NONE})"
-          echo "udid=$IPHONE_UDID" >> "$GITHUB_OUTPUT"
-          echo "ipad_udid=$IPAD_UDID" >> "$GITHUB_OUTPUT"
-          echo "watch_udid=$WATCH_UDID" >> "$GITHUB_OUTPUT"
+          IFS='|' read -r SIM_UDID SIM_NAME <<< "$PICKED"
+          echo "Selected ${{ matrix.label }}: $SIM_NAME ($SIM_UDID)"
+          echo "udid=$SIM_UDID" >> "$GITHUB_OUTPUT"
 
-          # 本步骤仅选中三台设备并预热 iPhone，避免同时冷启动 3 台虚拟机造成 Runner 内存耗尽或 watchOS bootstatus 阻塞
-          xcrun simctl boot "$IPHONE_UDID" || true
-          xcrun simctl bootstatus "$IPHONE_UDID" -b
-          xcrun simctl status_bar "$IPHONE_UDID" override \
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl status_bar "$SIM_UDID" override \
             --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
 
@@ -110,7 +122,7 @@ jobs:
           assert old_dep in proj_txt, "Expected PodsStatsWatch embed block not found in project.yml"
           proj.write_text(proj_txt.replace(old_dep, "", 1), encoding="utf-8")
 
-          # 2. Allow deterministic initial tab & feature screen routing via UserDefaults (ephemeral Simulator capture only)
+          # 2. Deterministic tab & screen routing + bypass interrupted-read confirmation dialog during automated capture
           cv = Path("apple/PodsStats/App/ContentView.swift")
           cv_txt = cv.read_text(encoding="utf-8")
           old_tab = "    @State private var tab: ListeningTab = .today"
@@ -130,6 +142,11 @@ jobs:
           ])
           assert old_tab in cv_txt, "Expected tab declaration not found in ContentView.swift"
           cv_txt = cv_txt.replace(old_tab, new_tab, 1)
+
+          old_rec = '                    if UserDefaults.standard.bool(forKey: "health.readInProgress") {'
+          new_rec = '                    if false && UserDefaults.standard.bool(forKey: "health.readInProgress") {'
+          assert old_rec in cv_txt, "Expected readInProgress guard not found in ContentView.swift"
+          cv_txt = cv_txt.replace(old_rec, new_rec, 1)
 
           old_body_call = "        listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)"
           new_body_call = "\n".join([
@@ -253,94 +270,13 @@ jobs:
           ])
           assert old_hk in hk_txt, "Expected fetchWithCoverage signature not found in HealthKitReader.swift"
           hk.write_text(hk_txt.replace(old_hk, new_hk, 1), encoding="utf-8")
-
-          # 4. Keep ReportCalendar type-check patch idempotent (already fixed in main)
-          stv = Path("apple/PodsStats/Views/Stats/StatsTabView.swift")
-          stv_txt = stv.read_text(encoding="utf-8")
-          old_cal = "\n".join([
-              "        let monthsPerRow = [12, 6, 4].first { count in",
-              "            CGFloat(count) * compactDaySize + CGFloat(count - 1) * 4 <= pageWidth - 32",
-              "        } ?? 3",
-          ])
-          if old_cal in stv_txt:
-              new_cal = "\n".join([
-                  "        let availableWidth: CGFloat = pageWidth - 32",
-                  "        let monthsPerRow: Int = ([12, 6, 4] as [Int]).first { (count: Int) -> Bool in",
-                  "            let w: CGFloat = CGFloat(count) * compactDaySize",
-                  "            let gaps: CGFloat = CGFloat(count - 1) * 4",
-                  "            return w + gaps <= availableWidth",
-                  "        } ?? 3",
-              ])
-              stv.write_text(stv_txt.replace(old_cal, new_cal, 1), encoding="utf-8")
-
-          # 5. Keep AppLock Simulator guard idempotent (errSecMissingEntitlement already handled in main)
-          lock = Path("apple/Shared/Security/AppLock.swift")
-          lock_txt = lock.read_text(encoding="utf-8")
-          if "errSecMissingEntitlement" not in lock_txt:
-              old_lock = "    func read() {\n        guard !ready else { return }"
-              new_lock = "\n".join([
-                  "    func read() {",
-                  "        guard !ready else { return }",
-                  "        #if targetEnvironment(simulator)",
-                  "        if !UserDefaults.standard.bool(forKey: Self.key) {",
-                  "            ready = true",
-                  "            return",
-                  "        }",
-                  "        #endif",
-              ])
-              assert old_lock in lock_txt, "Expected read() guard not found in AppLock.swift"
-              lock.write_text(lock_txt.replace(old_lock, new_lock, 1), encoding="utf-8")
-
-          # 6. Allow deterministic Apple Watch screen routing and fallback seed snapshot on watchOS Simulator
-          wapp = Path("apple/PodsStatsWatch/PodsStatsWatchApp.swift")
-          w_txt = wapp.read_text(encoding="utf-8")
-          old_wroot = "                    let merged = sync.summary ?? watchHealth.localSnapshot"
-          new_wroot = "\n".join([
-              "                    let seedSnap: ListeningSnapshot? = {",
-              "                        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,",
-              '                              let data = try? Data(contentsOf: docs.appendingPathComponent("WatchSeed.json")) else { return nil }',
-              "                        return try? JSONDecoder().decode(ListeningSnapshot.self, from: data)",
-              "                    }()",
-              "                    let merged = sync.summary ?? watchHealth.localSnapshot ?? seedSnap",
-          ])
-          assert old_wroot in w_txt, "Expected Watch merged declaration not found"
-          w_txt = w_txt.replace(old_wroot, new_wroot, 1)
-
-          old_nav = "        NavigationStack {\n            List {"
-          new_nav = "\n".join([
-              "        NavigationStack {",
-              '            switch UserDefaults.standard.string(forKey: "capture.watchScreen") {',
-              '            case "today":',
-              "                WatchTodayPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)",
-              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
-              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
-              '            case "week":',
-              "                WatchWeekPage(snapshot: snapshot, now: now, language: language, accent: primaryTint, highlight: highlightTint)",
-              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
-              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
-              '            case "devices":',
-              "                WatchDevicesPage(snapshot: snapshot, language: language, highlight: highlightTint)",
-              "                    .scrollContentBackground(activeHoliday != nil ? .hidden : .visible)",
-              "                    .background { if let holiday = activeHoliday { LinearGradient(colors: [holiday.bgTop, holiday.bgBottom], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea() } }",
-              '            case "tools":',
-              "                HeadphoneChecksView()",
-              "            default:",
-              "            List {",
-          ])
-          assert old_nav in w_txt, "Expected Watch NavigationStack List not found"
-          w_txt = w_txt.replace(old_nav, new_nav, 1)
-          old_close = "                    .ignoresSafeArea()\n                }\n            }\n        }\n        .tint(primaryTint)"
-          new_close = "                    .ignoresSafeArea()\n                }\n            }\n            }\n        }\n        .tint(primaryTint)"
-          assert old_close in w_txt, "Expected Watch NavigationStack closing block not found"
-          w_txt = w_txt.replace(old_close, new_close, 1)
-          wapp.write_text(w_txt, encoding="utf-8")
-          print("Applied runner-local project, initial-tab, Watch & HealthKit seed patches.")
+          print("Applied runner-local project, capture routing, recovery bypass & HealthKit seed patches.")
           PY
 
       - name: Generate Xcode project
         run: bash tools/prepare_project.sh
 
-      - name: Build PodsStats for iOS Simulator
+      - name: Build PodsStats for ${{ matrix.label }} Simulator
         run: |
           set -o pipefail
           HOST_ARCH="$(uname -m)"
@@ -361,6 +297,7 @@ jobs:
         run: |
           set -euo pipefail
           UDID="${{ steps.sim.outputs.udid }}"
+          DEVICE="${{ matrix.device }}"
           BUNDLE="com.erdong97.podsstats"
           APP="build/SimDD/Build/Products/Debug-iphonesimulator/PodsStats.app"
           test -d "$APP"
@@ -368,9 +305,9 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           APP_DATA="$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)"
           mkdir -p "$APP_DATA/Library/Application Support/HealthImports"
-          mkdir -p ios-screenshots
+          mkdir -p captured-screenshots
 
-          # Generate realistic 30-day multi-headphone listening archive using exact HealthExport schema
+          # 生成 30 天多耳机真实健康导入数据
           cat <<'SWIFT' > /tmp/seed_health.swift
           import Foundation
 
@@ -435,7 +372,6 @@ jobs:
               appendSpan(start: start, minutes: minutes, db: db, devIdx: devIdx)
           }
 
-          // Today (rich multi-period timeline ending strictly before now)
           let elapsedMins = max(180, Int(now.timeIntervalSince(todayStart) / 60))
           let slots: [(Double, Int, Double, Int)] = [
               (0.14, 46, 67.4, 0),
@@ -451,7 +387,6 @@ jobs:
               }
           }
 
-          // Past 29 days
           for d in 1...29 {
               let wave = (d * 17) % 45
               appendSession(dayOffset: d, startHour: 8, startMinute: 30, minutes: 38 + (wave % 20), db: 66.2, devIdx: 0)
@@ -471,6 +406,47 @@ jobs:
           SWIFT
           TZ=Asia/Shanghai swift /tmp/seed_health.swift "$APP_DATA/Library/Application Support/HealthImports/Latest.json"
 
+          # 检测截屏中心区域是否为纯黑/纯白未渲染帧的小工具（基于 macOS CoreGraphics）
+          cat <<'SWIFT' > /tmp/check_non_blank.swift
+          import Foundation
+          import ImageIO
+          import CoreGraphics
+
+          let path = CommandLine.arguments[1]
+          guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+                let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else {
+              exit(2)
+          }
+          let w = 80, h = 120
+          let colorSpace = CGColorSpaceCreateDeviceRGB()
+          var bytes = [UInt8](repeating: 0, count: w * h * 4)
+          guard let ctx = CGContext(
+              data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+              space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+          ) else {
+              exit(2)
+          }
+          ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+          var sum = 0.0
+          var sumSq = 0.0
+          var count = 0.0
+          for y in 24..<96 {
+              for x in 16..<64 {
+                  let idx = (y * w + x) * 4
+                  let lum = (Double(bytes[idx]) + Double(bytes[idx + 1]) + Double(bytes[idx + 2])) / 3.0
+                  sum += lum
+                  sumSq += lum * lum
+                  count += 1
+              }
+          }
+          let mean = sum / count
+          let variance = max(0.0, sumSq / count - mean * mean)
+          let stddev = sqrt(variance)
+          print(String(format: "frame_stddev=%.2f mean=%.1f", stddev, mean))
+          exit(stddev >= 6.0 ? 0 : 1)
+          SWIFT
+          swiftc -O /tmp/check_non_blank.swift -o /tmp/check_non_blank
+
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.source -string "health"
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.dailyLimit -int 300
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.autoHolidayTheme -bool false
@@ -486,14 +462,22 @@ jobs:
 
             xcrun simctl terminate "$UDID" "$BUNDLE" || true
             xcrun simctl ui "$UDID" appearance "$appearance"
+            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" health.readInProgress -bool false
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.language -string "zh-Hans"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.theme -string "$theme"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.screen -string "$screen"
             SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$UDID" "$BUNDLE"
-            sleep 3.5
-            xcrun simctl io "$UDID" screenshot "ios-screenshots/$filename"
-            echo "Captured ios-screenshots/$filename ($appearance / $theme)"
+            sleep 5.5
+            for retry in 1 2 3; do
+              xcrun simctl io "$UDID" screenshot "captured-screenshots/$filename"
+              if /tmp/check_non_blank "captured-screenshots/$filename"; then
+                echo "Captured captured-screenshots/$filename ($appearance / $theme) [attempt $retry]"
+                break
+              fi
+              echo "Blank/loading frame detected for $filename (attempt $retry), waiting 4s..."
+              sleep 4.0
+            done
           }
 
           capture_pair() {
@@ -502,103 +486,64 @@ jobs:
             local dark_theme="$3"
             local route="$4"
             local screen="$5"
-
             capture_shot "light" "$light_theme" "$route" "$screen" "${name}-light.png"
             capture_shot "dark"  "$dark_theme"  "$route" "$screen" "${name}-dark.png"
           }
 
-          # 首屏 4 组双模（浅色冰川蓝机身 ↔ 深色深空灰机身）
-          capture_pair "ios-today"            "frost"    "christmas" "today"   ""
-          capture_pair "ios-stats-overview"   "light"    "christmas" "stats"   ""
-          capture_pair "ios-devices-stage"    "mint"     "aurora"    "devices" ""
-          capture_pair "ios-profile-settings" "frost"    "dark"      "profile" ""
+          if [[ "$DEVICE" == "iphone" ]]; then
+            # 首屏 4 组双模
+            capture_pair "ios-today"            "frost"    "christmas" "today"   ""
+            capture_pair "ios-stats-overview"   "light"    "christmas" "stats"   ""
+            capture_pair "ios-devices-stage"    "mint"     "aurora"    "devices" ""
+            capture_pair "ios-profile-settings" "frost"    "dark"      "profile" ""
 
-          # 画廊组 1：节日皮肤、聆听时光机、12 枚全彩成就勋章、双耳机 PK
-          capture_pair "ios-today-festival"   "sakura"   "spring"    "today"   ""
-          capture_pair "ios-stats-fun"        "lavender" "indigo"    "stats"   "fun"
-          capture_pair "ios-stats-badges"     "frost"    "ocean"     "stats"   "badges"
-          capture_pair "ios-stats-pk"         "lavender" "plum"      "stats"   "pk"
+            # 画廊组 1：节日皮肤、聆听时光机、24 枚全彩成就勋章、双耳机 PK
+            capture_pair "ios-today-festival"   "sakura"   "spring"    "today"   ""
+            capture_pair "ios-stats-fun"        "lavender" "indigo"    "stats"   "fun"
+            capture_pair "ios-stats-badges"     "frost"    "ocean"     "stats"   "badges"
+            capture_pair "ios-stats-pk"         "lavender" "plum"      "stats"   "pk"
 
-          # 画廊组 2：年度报告、1,777 设备目录、今天戴哪副抽签、在线更新日志
-          capture_pair "ios-stats-annual"       "sakura" "rose"      "stats"   "annual"
-          capture_pair "ios-catalog-directory"  "frost"  "ocean"     "devices" "directory"
-          capture_pair "ios-catalog-roulette"   "sakura" "indigo"    "devices" "roulette"
-          capture_pair "ios-settings-changelog" "mint"   "dark"      "profile" "changelog"
+            # 画廊组 2：年度报告、1,777 设备目录、今天戴哪副抽签、在线更新日志
+            capture_pair "ios-stats-annual"       "sakura" "rose"      "stats"   "annual"
+            capture_pair "ios-catalog-directory"  "frost"  "ocean"     "devices" "directory"
+            capture_pair "ios-catalog-roulette"   "sakura" "indigo"    "devices" "roulette"
+            capture_pair "ios-settings-changelog" "mint"   "dark"      "profile" "changelog"
 
-          # 画廊组 3：听音实验室 4 大件 + 云端多协议 AI 终结点
-          capture_pair "ios-lab-soundscape"   "mint"     "forest"    "devices" "soundscape"
-          capture_pair "ios-lab-spatial"      "light"    "amber"     "devices" "spatial"
-          capture_pair "ios-lab-hearing"      "lavender" "plum"      "devices" "hearing"
-          capture_pair "ios-lab-who"          "frost"    "ocean"     "devices" "who"
-          capture_pair "ios-settings-cloudai" "frost"    "christmas" "profile" "cloudai"
+            # 画廊组 3：听音实验室 4 大件 + 云端多协议 AI 终结点
+            capture_pair "ios-lab-soundscape"   "mint"     "forest"    "devices" "soundscape"
+            capture_pair "ios-lab-spatial"      "light"    "amber"     "devices" "spatial"
+            capture_pair "ios-lab-hearing"      "lavender" "plum"      "devices" "hearing"
+            capture_pair "ios-lab-who"          "frost"    "ocean"     "devices" "who"
+            capture_pair "ios-settings-cloudai" "frost"    "christmas" "profile" "cloudai"
+          else
+            # iPad Pro 13-inch (M5) 原生多窗口与大屏适配截图
+            capture_pair "ipad-today"             "frost"  "christmas" "today"   ""
+            capture_pair "ipad-stats-overview"    "light"  "christmas" "stats"   ""
+            capture_pair "ipad-stats-badges"      "frost"  "ocean"     "stats"   "badges"
+            capture_pair "ipad-catalog-directory" "mint"   "aurora"    "devices" "directory"
+          fi
 
-          # 抓完 iPhone 先行释放内存与 CPU，再按需启动 iPad Pro
           xcrun simctl shutdown "$UDID" || true
+          ls -lh captured-screenshots
 
-          # iPad Pro 13-inch (M5) 原生多窗口与大屏适配截图（复用同一个 iPhone/iPad 通用 App）
-          IPAD_UDID="${{ steps.sim.outputs.ipad_udid }}"
-          xcrun simctl boot "$IPAD_UDID" || true
-          xcrun simctl bootstatus "$IPAD_UDID" -b
-          xcrun simctl status_bar "$IPAD_UDID" override \
-            --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
-            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
-          xcrun simctl install "$IPAD_UDID" "$APP"
-          IPAD_DATA="$(xcrun simctl get_app_container "$IPAD_UDID" "$BUNDLE" data)"
-          mkdir -p "$IPAD_DATA/Library/Application Support/HealthImports"
-          cp "$APP_DATA/Library/Application Support/HealthImports/Latest.json" "$IPAD_DATA/Library/Application Support/HealthImports/Latest.json"
-          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.source -string "health"
-          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.dailyLimit -int 300
-          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.autoHolidayTheme -bool false
-          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.cardTransparency -float 0.45
-          xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.nickname -string "PodsStats"
-
-          capture_ipad_pair() {
-            local name="$1"
-            local light_theme="$2"
-            local dark_theme="$3"
-            local route="$4"
-            local screen="$5"
-            for mode in light dark; do
-              local theme="$light_theme"
-              [[ "$mode" == dark ]] && theme="$dark_theme"
-              xcrun simctl terminate "$IPAD_UDID" "$BUNDLE" || true
-              xcrun simctl ui "$IPAD_UDID" appearance "$mode"
-              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.language -string "zh-Hans"
-              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" preferences.theme -string "$theme"
-              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
-              xcrun simctl spawn "$IPAD_UDID" defaults write "$BUNDLE" capture.screen -string "$screen"
-              SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$IPAD_UDID" "$BUNDLE"
-              sleep 3.5
-              xcrun simctl io "$IPAD_UDID" screenshot "ios-screenshots/${name}-${mode}.png"
-              echo "Captured ios-screenshots/${name}-${mode}.png (iPad $mode / $theme)"
-            done
-          }
-
-          capture_ipad_pair "ipad-today"             "frost"  "christmas" "today"   ""
-          capture_ipad_pair "ipad-stats-overview"    "light"  "christmas" "stats"   ""
-          capture_ipad_pair "ipad-stats-badges"      "frost"  "ocean"     "stats"   "badges"
-          capture_ipad_pair "ipad-catalog-directory" "mint"   "aurora"    "devices" "directory"
-          xcrun simctl shutdown "$IPAD_UDID" || true
-
-          ls -lh ios-screenshots
-
-      - name: Upload captured iPhone & iPad screenshots
+      - name: Upload captured ${{ matrix.label }} screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-simulator-screenshots
-          path: ios-screenshots/*.png
+          name: ${{ matrix.artifact }}
+          path: captured-screenshots/*.png
           if-no-files-found: error
 
       - name: Upload simulator build log on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-simulator-build-log-${{ github.run_id }}
+          name: ${{ matrix.device }}-simulator-build-log-${{ github.run_id }}
           path: sim-build.log
           if-no-files-found: ignore
 
   capture_watch:
     name: Build & Capture Apple Watch Screenshots
+    if: ${{ inputs.include_watch }}
     runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 30
     steps:
@@ -728,23 +673,18 @@ jobs:
 
           WATCH_APP="$(find build/WatchSimDD/Build/Products/Debug-watchsimulator -maxdepth 1 -name '*.app' | head -n 1)"
           test -d "$WATCH_APP"
-          echo "Booting Apple Watch Simulator $WATCH_UDID ..."
           xcrun simctl boot "$WATCH_UDID" || true
           for i in $(seq 1 60); do
             if xcrun simctl list devices booted | grep -q "$WATCH_UDID"; then
-              echo "Watch simulator reached Booted state after ${i} checks"
               break
             fi
             sleep 3
           done
           sleep 10
-          echo "Installing $WATCH_APP (with retries)..."
           for attempt in $(seq 1 12); do
             if xcrun simctl install "$WATCH_UDID" "$WATCH_APP"; then
-              echo "Installed watch app on attempt $attempt"
               break
             fi
-            echo "Install attempt $attempt failed, waiting 5s..."
             sleep 5
           done
           WATCH_DATA="$(xcrun simctl get_app_container "$WATCH_UDID" "$WATCH_BUNDLE" data)"
@@ -827,7 +767,7 @@ jobs:
               xcrun simctl spawn "$WATCH_UDID" defaults write "$WATCH_BUNDLE" watch.themeMode -string "$theme_mode"
               xcrun simctl spawn "$WATCH_UDID" defaults write "$WATCH_BUNDLE" capture.watchScreen -string "$screen"
               SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$WATCH_UDID" "$WATCH_BUNDLE"
-              sleep 4.0
+              sleep 4.5
               xcrun simctl io "$WATCH_UDID" screenshot "watch-screenshots/${name}-${mode}.png"
               echo "Captured watch-screenshots/${name}-${mode}.png (Watch $mode / $theme_mode)"
             done
