@@ -173,11 +173,11 @@ private struct TouchRootView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             TouchOverviewTab(store: store, theme: theme, dailyGoal: dailyGoal, onOpenPoster: { showPosterSheet = true })
-                .tabItem { Label("概览", systemImage: "square.grid.2x2") }
+                .tabItem { Label { Text(verbatim: L10n.text("概览")) } icon: { Image(systemName: "square.grid.2x2") } }
                 .tag(0)
 
             TouchStatsCatalogTab(store: store, theme: theme)
-                .tabItem { Label("统计与设备", systemImage: "headphones") }
+                .tabItem { Label { Text(verbatim: L10n.text("统计与设备")) } icon: { Image(systemName: "headphones") } }
                 .tag(1)
 
             TouchSettingsTab(
@@ -187,11 +187,12 @@ private struct TouchRootView: View {
                 dailyGoal: $dailyGoal,
                 onPickFile: { showImporter = true }
             )
-            .tabItem { Label("更多", systemImage: "slider.horizontal.3") }
+            .tabItem { Label { Text(verbatim: L10n.text("更多")) } icon: { Image(systemName: "slider.horizontal.3") } }
             .tag(2)
         }
         .accentColor(theme.accent)
         .preferredColorScheme(theme.isLight ? .light : .dark)
+        .environment(\.locale, L10n.locale)
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.zip, .xml, .data]) { result in
             if case let .success(url) = result { store.importArchive(url: url) }
         }
@@ -240,11 +241,11 @@ private struct TouchOverviewTab: View {
                     // 今日时长核心卡片（320pt 窄屏防截断自适应）
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("今日聆听")
+                            Text(verbatim: L10n.text("今日聆听"))
                                 .font(.caption.weight(.semibold))
                                 .foregroundColor(theme.muted)
                             Spacer()
-                            Text(store.sourceLabel)
+                            Text(verbatim: store.sourceLabel)
                                 .font(.caption2)
                                 .foregroundColor(theme.muted)
                                 .lineLimit(1)
@@ -279,9 +280,11 @@ private struct TouchOverviewTab: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundColor(theme.text)
                             Spacer()
-                            Button("刷新") { store.refreshAudioOutputs() }
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(theme.accent)
+                            Button { store.refreshAudioOutputs() } label: {
+                                Text(verbatim: L10n.text("刷新"))
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundColor(theme.accent)
+                            }
                         }
                         if store.outputs.isEmpty {
                             Text("当前使用内置扬声器，插入 3.5mm 有线耳机或蓝牙耳机后点刷新。")
@@ -343,7 +346,7 @@ private struct TouchOverviewTab: View {
                     HStack(spacing: 8) {
                         if store.computed != nil {
                             Button(action: onOpenPoster) {
-                                Label("分享海报", systemImage: "square.and.arrow.up")
+                                Label { Text(verbatim: L10n.text("分享海报")) } icon: { Image(systemName: "square.and.arrow.up") }
                                     .font(.caption.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)

@@ -157,22 +157,86 @@ jobs:
           old_dep = "      - target: PodsStatsWatch\n        embed: true\n"
           assert old_dep in proj_txt, "Expected PodsStatsWatch embed block not found in project.yml"
           proj_txt = proj_txt.replace(old_dep, "", 1)
-          # iPhone Duo 阔折叠展开态为横向 4:3/1.4:1 阔屏，临时锁定横屏启动以真实呈现展开宽屏排版
+          # iPhone Duo 阔折叠展开态：添加临时 XCUITest 目标，以真·硬件横屏方向 (2266x1488) 无黑边抓取展开态双栏画面
           if os.environ.get("TARGET_DEVICE") == "duo":
-              old_ori = "\n".join([
-                  "        UISupportedInterfaceOrientations~ipad:",
-                  "          - UIInterfaceOrientationPortrait",
-                  "          - UIInterfaceOrientationPortraitUpsideDown",
-                  "          - UIInterfaceOrientationLandscapeLeft",
-                  "          - UIInterfaceOrientationLandscapeRight",
+              uitest_dir = Path("apple/DuoCaptureUITests")
+              uitest_dir.mkdir(parents=True, exist_ok=True)
+              (uitest_dir / "DuoCaptureUITests.swift").write_text(
+                  "\n".join([
+                      "import XCTest",
+                      "",
+                      "final class DuoCaptureUITests: XCTestCase {",
+                      "    override func setUpWithError() throws {",
+                      "        continueAfterFailure = false",
+                      "    }",
+                      "",
+                      "    func testCaptureDuoLandscape() throws {",
+                      '        let outDir = URL(fileURLWithPath: "/tmp/duo-shots")',
+                      "        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)",
+                      "        XCUIDevice.shared.orientation = .landscapeLeft",
+                      "        sleep(2)",
+                      "        let shots: [(String, String, String, String)] = [",
+                      '            ("duo-today-light.png", "frost", "today", ""),',
+                      '            ("duo-today-dark.png", "christmas", "today", ""),',
+                      '            ("duo-stats-badges-light.png", "frost", "stats", "badges"),',
+                      '            ("duo-stats-badges-dark.png", "ocean", "stats", "badges"),',
+                      "        ]",
+                      "        for (name, theme, route, screen) in shots {",
+                      "            let app = XCUIApplication()",
+                      "            app.terminate()",
+                      "            XCUIDevice.shared.orientation = .landscapeLeft",
+                      "            app.launchArguments += [",
+                      '                "-AppleLanguages", "(zh-Hans)",',
+                      '                "-preferences.language", "zh-Hans",',
+                      '                "-preferences.source", "health",',
+                      '                "-preferences.dailyLimit", "300",',
+                      '                "-preferences.autoHolidayTheme", "NO",',
+                      '                "-preferences.cardTransparency", "0.45",',
+                      '                "-preferences.nickname", "PodsStats",',
+                      '                "-preferences.theme", theme,',
+                      '                "-health.readInProgress", "NO",',
+                      '                "-capture.initialTab", route,',
+                      '                "-capture.screen", screen,',
+                      "            ]",
+                      '            app.launchEnvironment["TZ"] = "Asia/Shanghai"',
+                      "            app.launch()",
+                      "            XCUIDevice.shared.orientation = .landscapeLeft",
+                      "            sleep(6)",
+                      "            let shot = XCUIScreen.main.screenshot()",
+                      "            try shot.pngRepresentation.write(to: outDir.appendingPathComponent(name))",
+                      "            let att = XCTAttachment(screenshot: shot)",
+                      "            att.name = name",
+                      "            att.lifetime = .keepAlways",
+                      "            add(att)",
+                      "            app.terminate()",
+                      "        }",
+                      "    }",
+                      "}",
+                      "",
+                  ]),
+                  encoding="utf-8",
+              )
+              proj_txt += "\n".join([
+                  "",
+                  "  PodsStatsDuoUITests:",
+                  "    type: bundle.ui-testing",
+                  "    platform: iOS",
+                  "    sources:",
+                  "      - path: apple/DuoCaptureUITests",
+                  "    dependencies:",
+                  "      - target: PodsStats",
+                  "    settings:",
+                  "      base:",
+                  "        PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.duouitests",
+                  "        TEST_TARGET_NAME: PodsStats",
+                  "        TARGETED_DEVICE_FAMILY: \"1,2\"",
+                  "        GENERATE_INFOPLIST_FILE: YES",
+                  "        SWIFT_VERSION: \"5.0\"",
+                  "    scheme:",
+                  "      testTargets:",
+                  "        - PodsStatsDuoUITests",
+                  "",
               ])
-              new_ori = "\n".join([
-                  "        UIInterfaceOrientation~ipad: UIInterfaceOrientationLandscapeRight",
-                  "        UISupportedInterfaceOrientations~ipad:",
-                  "          - UIInterfaceOrientationLandscapeRight",
-              ])
-              assert old_ori in proj_txt, "Expected iPad orientation block not found"
-              proj_txt = proj_txt.replace(old_ori, new_ori, 1)
           proj.write_text(proj_txt, encoding="utf-8")
 
           # 2. Deterministic tab & screen routing + bypass interrupted-read confirmation dialog during automated capture
@@ -315,6 +379,11 @@ jobs:
           new_hk = "\n".join([
               old_hk,
               "        #if targetEnvironment(simulator)",
+              '        if let raw = try? Data(contentsOf: URL(fileURLWithPath: "/tmp/podhours-seed.json")),',
+              "           let export = try? JSONDecoder().decode(HealthExport.self, from: raw), !export.samples.isEmpty {",
+              r"            let start = export.samples.map(\.start).min().map { Date(timeIntervalSince1970: $0) }",
+              "            return (export.samples, start)",
+              "        }",
               "        if let export = try? HealthExport.restore(), !export.samples.isEmpty {",
               r"            let start = export.samples.map(\.start).min().map { Date(timeIntervalSince1970: $0) }",
               "            return (export.samples, start)",
@@ -461,6 +530,7 @@ jobs:
           print("Seeded HealthExport samples=\(samples.count) -> \(outPath)")
           SWIFT
           TZ=Asia/Shanghai swift /tmp/seed_health.swift "$APP_DATA/Library/Application Support/HealthImports/Latest.json"
+          cp "$APP_DATA/Library/Application Support/HealthImports/Latest.json" /tmp/podhours-seed.json
 
           # 检测截屏中心区域是否为纯黑/纯白未渲染帧的小工具（基于 macOS CoreGraphics）
           cat <<'SWIFT' > /tmp/check_non_blank.swift
@@ -572,9 +642,18 @@ jobs:
             capture_pair "ios-lab-who"          "frost"    "ocean"     "devices" "who"
             capture_pair "ios-settings-cloudai" "frost"    "christmas" "profile" "cloudai"
           elif [[ "$DEVICE" == "duo" ]]; then
-            # 2026 款 iPhone Duo 阔折叠屏展开态横屏双模截图
-            capture_pair "duo-today"         "frost" "christmas" "today" ""
-            capture_pair "duo-stats-badges"  "frost" "ocean"     "stats" "badges"
+            # 2026 款 iPhone Duo 阔折叠屏展开态：通过 XCUITest 硬件横屏旋转抓取真 2266x1488 零黑边横屏双栏界面
+            rm -rf /tmp/duo-shots && mkdir -p /tmp/duo-shots
+            HOST_ARCH="$(uname -m)"
+            xcodebuild -project PodsStats.xcodeproj \
+              -scheme PodsStatsDuoUITests \
+              -configuration Debug \
+              -destination "id=$UDID" \
+              -derivedDataPath build/SimDD \
+              ARCHS="$HOST_ARCH" ONLY_ACTIVE_ARCH=YES \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
+              test 2>&1 | tee duo-uitest.log
+            cp /tmp/duo-shots/*.png captured-screenshots/
           else
             # iPad Pro 13-inch (M5) 全屏铺满多栏适配截图
             capture_pair "ipad-today"             "frost"  "christmas" "today"   ""
@@ -600,7 +679,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.device }}-simulator-build-log-${{ github.run_id }}
-          path: sim-build.log
+          path: |
+            sim-build.log
+            duo-uitest.log
           if-no-files-found: ignore
 
   capture_touch:
@@ -687,7 +768,10 @@ jobs:
           xcrun simctl boot "$TOUCH_UDID" || true
           xcrun simctl bootstatus "$TOUCH_UDID" -b
           xcrun simctl status_bar "$TOUCH_UDID" override \
-            --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState charged --batteryLevel 100 || true
+            --time "9:41" --operatorName "iPod" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode notSupported --batteryState charged --batteryLevel 100 || true
+          xcrun simctl spawn "$TOUCH_UDID" defaults write -g AppleLanguages -array "zh-Hans" || true
+          xcrun simctl spawn "$TOUCH_UDID" defaults write -g AppleLocale -string "zh_CN" || true
 
       - name: Build PodsStatsTouch for Simulator
         run: |
@@ -721,6 +805,8 @@ jobs:
               [[ "$mode" == dark ]] && theme="深空灰"
               xcrun simctl terminate "$UDID" "$BUNDLE" || true
               xcrun simctl ui "$UDID" appearance "$mode"
+              xcrun simctl spawn "$UDID" defaults write "$BUNDLE" AppleLanguages -array "zh-Hans"
+              xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.language -string "zh-Hans"
               xcrun simctl spawn "$UDID" defaults write "$BUNDLE" touch.forceSample -bool true
               xcrun simctl spawn "$UDID" defaults write "$BUNDLE" touch.theme -string "$theme"
               xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.touchTab -int "$tab"
