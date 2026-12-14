@@ -1,0 +1,98 @@
+<template>
+  <div class="page" style="padding-top: {{ins.top}}px; padding-left: {{ins.side + 32}}px; padding-right: {{ins.side + 32}}px; padding-bottom: {{ins.bottom + 40}}px;">
+    <div class="topbar">
+      <text class="back" onclick="goBack">‹ 返回</text>
+      <text class="heading">聆听排行榜</text>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <text class="{{period === 'week' ? 'tab tab-active' : 'tab'}}" onclick="setPeriod('week')">本周</text>
+        <text class="{{period === 'month' ? 'tab tab-active' : 'tab'}}" onclick="setPeriod('month')">本月</text>
+        <text class="{{period === 'year' ? 'tab tab-active' : 'tab'}}" onclick="setPeriod('year')">年度</text>
+      </div>
+      <div class="grid">
+        <div class="metric"><text class="val">{{participants}}</text><text class="lbl">参与人数</text></div>
+        <div class="metric"><text class="val">{{avgLabel}}</text><text class="lbl">群体平均</text></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <text class="empty" if="{{loading}}">正在加载榜单…</text>
+      <text class="empty" if="{{!loading && error}}">{{error}}</text>
+      <div class="row" for="{{entries}}">
+        <text class="rank">{{$item.rank}}</text>
+        <text class="nick">{{$item.nickname}}</text>
+        <text class="mins">{{$item.label}}</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router';
+import { fetchBoard, fetchInsights } from '../../common/api';
+import { formatMinutes } from '../../common/report';
+import { loadInsets, measureInsets } from '../../common/insets';
+
+export default {
+  private: {
+    ins: { top: 64, bottom: 32, side: 0, corner: 0 },
+    period: 'week',
+    loading: true,
+    error: '',
+    participants: 0,
+    avgLabel: '—',
+    entries: [],
+  },
+  async onInit() {
+    this.ins = await measureInsets(await loadInsets());
+    this.load('week');
+  },
+  setPeriod(period) {
+    if (period === this.period) return;
+    this.period = period;
+    this.load(period);
+  },
+  async load(period) {
+    this.loading = true;
+    this.error = '';
+    try {
+      const [board, insights] = await Promise.all([fetchBoard(period), fetchInsights().catch(() => null)]);
+      const stat = insights?.periods?.[period];
+      this.entries = (board.entries || []).slice(0, 50).map((e) => ({
+        rank: e.rank,
+        nickname: e.nickname || '匿名用户',
+        label: formatMinutes(e.minutes || 0),
+      }));
+      this.participants = stat ? stat.participants || this.entries.length : this.entries.length;
+      this.avgLabel = stat?.averageMinutes ? formatMinutes(stat.averageMinutes) : '—';
+    } catch {
+      this.error = '暂时无法连接到榜单服务，请稍后重试。';
+    } finally {
+      this.loading = false;
+    }
+  },
+  goBack() { router.back(); },
+};
+</script>
+
+<style>
+.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.topbar { flex-direction: row; align-items: center; margin-bottom: 24px; }
+.back { font-size: 30px; color: #7ce8d3; margin-right: 20px; }
+.heading { font-size: 36px; font-weight: bold; color: #eef2f6; }
+.card { flex-direction: column; margin-bottom: 24px; padding: 28px; border-radius: 34px; background-color: #151b23; border: 2px solid rgba(255, 255, 255, 0.1); }
+.tabs { flex-direction: row; padding: 8px; border-radius: 99px; background-color: #1d2530; }
+.tab { flex: 1; text-align: center; padding: 14px 0; border-radius: 99px; font-size: 26px; color: #8b95a5; }
+.tab-active { background-color: #7ce8d3; color: #062a24; font-weight: bold; }
+.grid { flex-direction: row; justify-content: space-between; margin-top: 20px; }
+.metric { flex-direction: column; width: 48%; padding: 20px; border-radius: 26px; background-color: #1d2530; }
+.val { font-size: 34px; font-weight: bold; color: #eef2f6; }
+.lbl { font-size: 22px; color: #8b95a5; margin-top: 4px; }
+.row { flex-direction: row; align-items: center; padding: 20px 0; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08); }
+.rank { width: 56px; font-size: 28px; font-weight: bold; color: #7ce8d3; }
+.nick { flex: 1; font-size: 28px; color: #eef2f6; }
+.mins { font-size: 26px; color: #7ce8d3; }
+.empty { font-size: 26px; color: #8b95a5; text-align: center; padding: 36px 0; }
+</style>

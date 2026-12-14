@@ -44,13 +44,13 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
-      - name: Build Android and Wear OS debug APKs
+      - name: Build Android, Lite and Wear OS debug APKs
         if: env.APK_VARIANT == 'debug'
-        working-directory: android
-        run: gradle --no-daemon :assembleDebug :wear:assembleDebug
-      - name: Build Android and Wear OS release APKs
+        working-directory: clients/android
+        run: gradle --no-daemon :assembleDebug :lite:assembleDebug :wear:assembleDebug
+      - name: Build Android, Lite and Wear OS release APKs
         if: env.APK_VARIANT == 'release'
-        working-directory: android
+        working-directory: clients/android
         env:
           PODHOURS_ANDROID_KEYSTORE_BASE64: ${{ secrets.PODHOURS_ANDROID_KEYSTORE_BASE64 }}
           PODHOURS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.PODHOURS_ANDROID_KEYSTORE_PASSWORD }}
@@ -63,22 +63,27 @@ jobs:
           test -n "$PODHOURS_ANDROID_KEYSTORE_BASE64"
           printf '%s' "$PODHOURS_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$PODHOURS_ANDROID_KEYSTORE"
           unset PODHOURS_ANDROID_KEYSTORE_BASE64
-          gradle --no-daemon :assembleRelease :wear:assembleRelease
+          gradle --no-daemon :assembleRelease :lite:assembleRelease :wear:assembleRelease
           tool="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           phone_cert=$("$tool" verify --print-certs build/outputs/apk/release/*.apk)
+          lite_cert=$("$tool" verify --print-certs lite/build/outputs/apk/release/*.apk)
           watch_cert=$("$tool" verify --print-certs wear/build/outputs/apk/release/*.apk)
           test "$(grep 'certificate SHA-256 digest:' <<< "$phone_cert")" = \
             "$(grep 'certificate SHA-256 digest:' <<< "$watch_cert")"
+          test "$(grep 'certificate SHA-256 digest:' <<< "$phone_cert")" = \
+            "$(grep 'certificate SHA-256 digest:' <<< "$lite_cert")"
       - name: Name distribution APKs
         id: packages
-        working-directory: android
+        working-directory: clients/android
         run: |
           set -euo pipefail
           aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
           mkdir -p build/distribution
-          for platform in android wearos; do
+          for platform in android android-lite wearos; do
             module=.
-            if [[ "$platform" == wearos ]]; then
+            if [[ "$platform" == android-lite ]]; then
+              module=lite
+            elif [[ "$platform" == wearos ]]; then
               module=wear
             fi
             files=("$module/build/outputs/apk/$APK_VARIANT/"*.apk)
@@ -93,11 +98,17 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.packages.outputs.android }}
-          path: android/build/distribution/${{ steps.packages.outputs.android }}.apk
+          path: clients/android/build/distribution/${{ steps.packages.outputs.android }}.apk
+          if-no-files-found: error
+      - name: Upload Android Lite APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.packages.outputs.android-lite }}
+          path: clients/android/build/distribution/${{ steps.packages.outputs.android-lite }}.apk
           if-no-files-found: error
       - name: Upload Wear OS APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.packages.outputs.wearos }}
-          path: android/build/distribution/${{ steps.packages.outputs.wearos }}.apk
+          path: clients/android/build/distribution/${{ steps.packages.outputs.wearos }}.apk
           if-no-files-found: error

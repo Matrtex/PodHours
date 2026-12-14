@@ -36,65 +36,140 @@
 
   <br>
 
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Web 版・デスクトップ版のワークスペース画面"></picture>
-  <p><sub>Web 版・デスクトップ版（Windows / Linux クライアント共通 UI）の実機スクリーンショット · 元のヘルスケアデータはすべてローカルで処理され、サーバーへ送信されません</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
+  <p><sub>Web・デスクトップ版＆ネイティブ iPhone（iOS 26 Liquid Glass）実機スクリーンショット・GitHub のライト／ダーク切替に完全連動・生データは端末内のみで解析</sub></p>
 </div>
 
 ---
 
-<h2 id="preview">ヘルスケアデータをドロップするだけで、数秒で詳細レポートへ</h2>
+<h2 id="preview">ヘルスケアデータを取り込み、リスニング習慣を多角的に可視化</h2>
 
-iPhone の「ヘルスケア」から書き出した `export.zip` または `export.xml` をウィンドウにドラッグ＆ドロップするだけで、総聴取時間・日次推移・ヒートマップカレンダー・直近の履歴を即座に集計します。手元にデータがない場合でも、ボタン一つで **180 日間のサンプルレポート** を体験できます。
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="PodHours サマリーレポート・トレンドグラフ・聴取カレンダー"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="リスニングタイムマシン・12個の実績バッジ・ヘッドフォン対決"></picture>
-  <p><sub>左：概要指標・波形トレンド・カレンダー（極光ホワイト） · 右：タイムマシン・実績バッジ・機種別対決（ミッドナイトシー）</sub></p>
-</div>
-
-## 13 種類のグラステーマ、ポスター共有、公開ランキング
-
-OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを用意し、舞い落ちる雪・積雪・氷のひび割れエフェクトも自在に切り替え可能。リスニング傾向をポスター画像として書き出したり、任意のニックネームで週・月・年別のランキングへ参加したりできます。
+Apple ヘルスケアや Huawei・Samsung・Xiaomi・OPPO・vivo・Google のエクスポート（ZIP/XML/JSON/CSV）に対応。トレンド推移、24 時間リズム、イヤホン対決 PK、ローカル NPU/GPU/CPU による端末内 AI 分析を数秒で表示します。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="PodHours リスニングタイプ共有ポスター生成ダイアログ"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="PodHours 週間・月間・年間ランキングボード"></picture>
-  <p><sub>左：マルチ比率のリスニングポスター生成（ダスクインディゴ） · 右：週間／月間／年間公開ランキング（フォレストモス）</sub></p>
-</div>
-
-## 1,777 機種のオーディオ図鑑とサウンドラボ
-
-有線・ワイヤレス・スピーカーなど **19 カテゴリ・1,777 機種**を収録。**53 点**の透過実機画像、**110 機種**の詳細解説＆音響スペック、**39 本**のシリーズ仕様データを搭載し、「マイイヤホン棚」でお気に入り管理も行えます。さらに 360° 空間音響ブラインドテスト、可聴高周波チェック、イヤーチップ密閉確認、Web Audio による冬の環境音ミキサーを内蔵しています。
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="PodHours 1,777 機種カタログと絞り込み画面"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 詳細紹介とスペックカード"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-habits-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-habits-light.png"><img src="../images/screenshots/web/report-habits-light.png" width="48%" alt="24h Radar & Habits"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Web Audio 集中ホワイトノイズ・冬の環境音ミキサー"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360° 空間音場ブラインドテストレーダー"></picture>
-  <p><sub>上：オーディオ図鑑（グレイシャーアイス）＆機種詳細モーダル · 下：冬のサウンドスケープミキサー（グレイシャーブルー）＆ 360° 空間レーダー（アンバーサンセット）</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
+  <p><sub>上：概要トレンド＆ヒートマップ・24 時間リズムと音量分布 ｜ 下：イヤホン対決 PK・端末内 NPU/GPU/CPU AI インサイト</sub></p>
+</div>
+
+## 再生時間をタイムマシン換算・12 種バッジ・共有ポスターに
+
+累計時間をアナログ盤や国際線フライトに換算し、12 種類のフルカラー実績バッジを解除。日別履歴ドリルダウン、複数比率のペルソナ共有ポスター、任意参加の週・月・年ランキングを備えています。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
+  <p><sub>上：リスニングタイムマシン＆12 バッジ・複数比率シェアポスター ｜ 下：公開ランキング・カレンダー日別明細</sub></p>
+</div>
+
+## 13 種の Liquid Glass テーマと世界 15 大イベント自動スキン
+
+ライト／ダーク 13 種のグラステーマ、折りたたみ式の雪・氷結・積雪エフェクトに加え、クリスマス・春節・桜花見・ハロウィンなど世界 15 の祝祭テーマを日付で自動切替できます。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-christmas-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-christmas-light.png"><img src="../images/screenshots/web/theme-christmas-light.png" width="48%" alt="Winter Frost / Christmas Eve Tree"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-sakurafest-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-sakurafest-light.png"><img src="../images/screenshots/web/theme-sakurafest-light.png" width="48%" alt="Sakura Mist / Sakura Hanami"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-spring-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-spring-light.png"><img src="../images/screenshots/web/theme-spring-light.png" width="48%" alt="Mint Ice / Lunar New Year"></picture>
+  <p><sub>上：テーマ検索＆世界 15 祝祭メニュー・冬雪／クリスマスツリー ｜ 下：桜ミスト／夜桜花見・ミント氷／春節ランタン</sub></p>
+</div>
+
+## 1,777 機種オーディオ図鑑、イヤホン棚、抽選ルーレット＆スペック比較
+
+19 カテゴリ・1,777 機種と透過実機画像 53 点・詳細スペック 110 件を収録。お気に入り棚管理、シーン別「今日の一本」抽選ルーレット、最大 3 機種の並列スペック比較に対応。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="1,777 Audio Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 Spec & Cabinet"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-roulette-light.png"><img src="../images/screenshots/web/catalog-roulette-light.png" width="48%" alt="Pick Today's Pair Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-compare-light.png"><img src="../images/screenshots/web/catalog-compare-light.png" width="48%" alt="3-Model Side-by-Side Spec Compare"></picture>
+  <p><sub>上：1,777 機種図鑑＆絞り込み・Sony WH-1000XM6 詳細＆イヤホン棚 ｜ 下：「今日の一本」抽選・3 機種並列スペック比較</sub></p>
+</div>
+
+## 持ち歩けるサウンドラボ：聴覚チェックと WHO 聴力保護
+
+音声ファイル不要のリアルタイム波形合成により、5 トラック冬景色ミキサー、360° 空間サウンド盲テスト、6k–20kHz 高周波聴力年齢チェック、WHO 安全予算計算機、ノイキャン／装着チェックを搭載。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="5-Track Winter Soundscape Mixer"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360-Degree Spatial Blind-Test Radar"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-hearing-light.png"><img src="../images/screenshots/web/tools-hearing-light.png" width="48%" alt="High-Frequency Hearing Limit & WHO Budget"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-anc-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-anc-light.png"><img src="../images/screenshots/web/tools-anc-light.png" width="48%" alt="ANC Comparison & Live Audio Output"></picture>
+  <p><sub>上：5 トラック冬音景ミキサー・360° 空間レーダー ｜ 下：高周波聴力チェック＆WHO 安全予算・ノイキャン評価</sub></p>
+</div>
+
+## タブ別アプリロック、ノッチ／角丸セーフエリア調整＆オンライン更新センター
+
+保護対象をタブ単位で選べるアプリロック、ノッチ・パンチホール・大角丸の自動＋手動調整と安全枠プレビュー、オンライン優先の更新履歴・起動時自動チェック、環境情報付き GitHub フィードバックを備えます。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
+  <p><sub>上：タブ別保護アプリロック・ノッチ／角丸調整＆安全枠プレビュー ｜ 下：オンライン更新履歴＆自動更新チェック・GitHub フィードバック</sub></p>
 </div>
 
 ## iPhone ネイティブアプリ（PodsStats · iOS 26 Liquid Glass）
 
-ネイティブ SwiftUI 版 iOS アプリは「今日・統計・デバイス・プロフィール」の 4 タブ構成で、**LED ドットマトリックス時計**、クリスマスツリーを含む季節テーマ、**iOS 26 Liquid Glass** タブバー、発光トレンド波形、**粒子リング付きデバイスステージ**、120 Hz 高リフレッシュレート設定を搭載しています。
+SwiftUI ネイティブ版にも Web の全 10 大機能と自動更新チェックを完全搭載。LED ドット時計、祝祭テーマ、星環ステージ、タイムマシン、12 バッジ、イヤホン PK、年次レポート、図鑑＆抽選、サウンドラボ 4 種、120 Hz 制御をネイティブ体験で。
 
 <div align="center">
-  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone 今日タブ（クリスマスイブ）"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone 統計タブ"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone デバイスステージ"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone 設定（グレイシャーブルー）"></a>
-  <p><sub>左から：今日（クリスマス・ツリー＆LED時計） · 統計トレンド · デバイスステージ（オーロラ） · プロフィール設定（グレイシャーライト）</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-annual-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-annual-light.png"><img src="../images/screenshots/ios/ios-stats-annual-light.png" width="23%" alt="PodsStats Annual Report"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-directory-light.png"><img src="../images/screenshots/ios/ios-catalog-directory-light.png" width="23%" alt="PodsStats 1,777 Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-roulette-light.png"><img src="../images/screenshots/ios/ios-catalog-roulette-light.png" width="23%" alt="PodsStats Daily Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-changelog-light.png"><img src="../images/screenshots/ios/ios-settings-changelog-light.png" width="23%" alt="PodsStats Live Changelog"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-soundscape-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-soundscape-light.png"><img src="../images/screenshots/ios/ios-lab-soundscape-light.png" width="23%" alt="PodsStats 5-Track Winter Soundscape"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-spatial-light.png"><img src="../images/screenshots/ios/ios-lab-spatial-light.png" width="23%" alt="PodsStats 360 Spatial Radar"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
+  <p><sub>上：祝祭テーマ・タイムマシン・12 バッジ・イヤホン PK ｜ 中：年次レポート・1,777 図鑑・今日の一本・更新履歴 ｜ 下：冬音景ミキサー・360° 空間・聴力限界・WHO 予算</sub></p>
 </div>
-
-> **スクリーンショットに関する補足**：Web 版／デスクトップ版画像は実際の動作画面を撮影し、**2026 年型 OLED MacBook Pro（ライト時はシルバーホワイト／ダーク時はスペースグレイ・ピル型 Dynamic Island）** フレームに収めています。iOS 版スクリーンショットは Xcode iOS 26 シミュレータ上のネイティブ `PodsStats` SwiftUI アプリを実写し、**iPhone 18 Pro Max（ライト時はグレイシャーブルー／ダーク時はスペースグレイ）** フレームに収めています。未収録の Wear OS や HarmonyOS 画面を別プラットフォームの画像で代替することはありません。
 
 ---
 
@@ -116,7 +191,7 @@ OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを�
 <details>
   <summary>Apple ネイティブ版（PodsStats）独自機能とガイドを見る</summary>
 
-- **ネイティブならではの体験**：iPhone / iPad / Mac 版（SwiftUI）には「今日」「統計」「デバイス」「個人」の 4 タブに加え、LED ドットマトリクス時計、24 時間レーダー、パーティクルステージ、歩数・睡眠・ワークアウト・心拍数との相関分析、年間サマリー、Apple Vision を用いた**端末内デバイス切り抜きエディター**を備えています。
+- **ネイティブならではの体験**：iPhone / iPad / Mac 版（SwiftUI）には「概要」「統計」「デバイス」「個人」の 4 タブに加え、LED ドットマトリクス時計、24 時間レーダー、パーティクルステージ、歩数・睡眠・ワークアウト・心拍数との相関分析、年間サマリー、Apple Vision を用いた**端末内デバイス切り抜きエディター**を備えています。
 - **省電力＆安心設計**：発熱を抑える「ミニマル省電力モード」、診断ログビューア、iCloud Drive 自動設定バックアップ、アプリロックを搭載。
 - **詳しい操作解説**：ボタンの位置や集計ロジックの詳細は [使用ガイド](../USAGE.en.md) をご覧ください。
 
@@ -126,12 +201,12 @@ OS 連動に加え 12 種類のライト／ダーク Liquid Glass テーマを�
 
 | パス | 役割 |
 | --- | --- |
-| `PodsStats/`, `PodsStatsWidgets/`, `PodsStatsWatch/` | iPhone / iPad アプリ本体、ウィジェット、Apple Watch コンパニオン（SwiftUI） |
-| `PodsStatsPlatform/` | macOS・visionOS ネイティブウィンドウ |
-| `Shared/` | Apple 全プラットフォーム共通の Liquid Glass・冬エフェクト・カタログ・ロック・集計エンジン |
+| `apple/PodsStats/`, `apple/PodsStatsWidgets/`, `apple/PodsStatsWatch/` | iPhone / iPad アプリ本体、ウィジェット、Apple Watch コンパニオン（SwiftUI） |
+| `apple/PodsStatsPlatform/` | macOS・visionOS ネイティブウィンドウ |
+| `apple/Shared/` | Apple 全プラットフォーム共通の Liquid Glass・冬エフェクト・カタログ・ロック・集計エンジン |
 | `server/web/` | Web ワークベンチ、カタログ資源、ラボツール（全解析はブラウザ Web Worker 内で完結） |
 | `server/leaderboard.py` | 静的配信と SQLite ランキングを兼ねる軽量 Python WSGI サーバー |
-| `desktop/`, `android/` | Electron（Windows / Linux）ラッパーと Android / Wear OS ネイティブプロジェクト |
+| `clients/desktop/`, `clients/android/` | Electron（Windows / Linux）ラッパーと Android / Wear OS ネイティブプロジェクト |
 | `tools/`, `.github/workflows/` | Xcode プロジェクト生成、全プラットフォーム版数検査、自動リリース／クリーンアップ |
 
 ```bash
@@ -146,14 +221,14 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-関連ドキュメント：[使用ガイド](../USAGE.en.md) · [ビルドと署名](../BUILD.en.md) · [サーバー配置](../DEPLOYMENT.en.md) · [更新履歴](../../RELEASE_NOTES.md) · [ロードマップ](../../TODO.md) · [セキュリティ](../../SECURITY.md)
+関連ドキュメント：[使用ガイド](../USAGE.en.md) · [ビルドと署名](../BUILD.en.md) · [サーバー配置](../DEPLOYMENT.en.md) · [更新履歴](../../RELEASE_NOTES.md) · [ロードマップ](../../TODO.md) · [セキュリティ](../../SECURITY.md) · [プライバシー声明](../PRIVACY.en.md)
 
 ## クレジットとライセンス
 
 | プロジェクト / コンポーネント | 用途 | 備考・ライセンス |
 | --- | --- | --- |
 | [erdong97/podhours-local](https://github.com/erdong97/podhours-local) | 開発元プロジェクト | 本リポジトリは同プロジェクトを基盤に全面刷新・多環境展開したものです |
-| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | ブラウザ内 ZIP / ストリーミング XML 解析 | [NOTICE](../../server/web/vendor/NOTICE) を参照 |
+| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | ブラウザ内 ZIP / ストリーミング XML 解析 | [NOTICE](../../server/web/scripts/vendor/NOTICE) を参照 |
 | `ZIPFoundation` / `llama.cpp` | Apple 端での解凍処理とローカル推論 | [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) を参照 |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | デスクトップ・Android 基盤とアイコン | [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) を参照 |
 

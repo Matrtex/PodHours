@@ -2,7 +2,7 @@
 
 Language / 语言: [简体中文](USAGE.md) | **English**
 
-Starting from **3.1.0** (built on the 3.0.0 architecture), iPhone and iPad organize everything under **Today, Stats, Devices, and Profile**, adding a global 15-holiday theme system with auto-switching by date, rebuilt Christmas Eve trees & lights, LED dot-matrix clock, 24-hour polar listening radar, Minimal Effects Battery Mode, runtime diagnostics log center, and full accessibility support. Web, Windows, Linux, and Android open to the **Workbench**, where you can test the built-in **Sample Report** without uploading any file; once health data is imported, the first navigation tab switches to **Report**.
+Starting from **3.1.0** (built on the 3.0.0 architecture), iPhone and iPad organize everything under **Overview, Stats, Devices, and Profile**, adding a global 15-holiday theme system with auto-switching by date, rebuilt Christmas Eve trees & lights, LED dot-matrix clock, 24-hour polar listening radar, Minimal Effects Battery Mode, runtime diagnostics log center, and full accessibility support. Web, Windows, Linux, and Android open to the **Workbench**, where you can test the built-in **Sample Report** without uploading any file; once health data is imported, the first navigation tab switches to **Report**.
 
 ---
 
@@ -10,7 +10,7 @@ Starting from **3.1.0** (built on the 3.0.0 architecture), iPhone and iPad organ
 
 ### On iPhone (Easiest)
 1. Install and launch the iOS **PodsStats** app, and allow **Headphone Audio Levels** read access when Health prompts you.
-2. Pull down to refresh on **Today** or **Stats** — recent records load automatically within seconds without exporting files.
+2. Pull down to refresh on **Overview** or **Stats** — recent records load automatically within seconds without exporting files.
 3. If a huge multi-year history makes initial loading slow, open **Profile → Data Source → Health Read Range** and set it to **Last 7 Days** or **Last 30 Days**.
 
 ### Using an Apple Health Export File
@@ -39,7 +39,7 @@ Quick ranges such as **Last 7 Days** align to the active data source: live Healt
 - **Web / Desktop / Android**:
   - Click the **palette icon** in the top bar to search and choose a theme (e.g., search `"Glacier"` for Glacier Blue). Below the swatches, toggle **Auto-switch by Holiday Date**, open the collapsible **Holiday Themes** submenu (15 global holidays), or toggle **Snowfall**, **Frost Edges**, **Top Snow Caps**, and **Minimal Battery Mode (Stop Effects)** individually or all at once.
   - Click the **globe icon** to switch across **11 Web languages** with built-in search.
-- **iPhone / iPad**: Go to **Profile → Appearance & Language** to search themes, pick UI languages, switch Classic/Aurora card styles, customize Home Screen widget styles and battery orientation, or customize 133 app icons & holiday effects under **Profile → Background & Icons** (plus toggle Minimal Effects Battery Mode). Rearrange or hide summary cards in **Profile → Customize Today**, and inspect live thermal/memory metrics or export `.log` files in **Profile → Diagnostics & Debug Logs** (also available from the Web footer).
+- **iPhone / iPad**: Go to **Profile → Appearance & Language** to search themes, pick UI languages, switch Classic/Aurora card styles, customize Home Screen widget styles and battery orientation, or customize 133 app icons & holiday effects under **Profile → Background & Icons** (plus toggle Minimal Effects Battery Mode). Rearrange or hide summary cards in **Profile → Customize Overview**, and inspect live thermal/memory metrics or export `.log` files in **Profile → Diagnostics & Debug Logs** (also available from the Web footer).
 - **Mac / Vision Pro**: Open toolbar **Settings** for themes, language, and App Lock; use the **Devices** menu for live audio output, tools, device catalog, and model matching.
 
 ### 2. Audio Device Catalog (1,777 Models) & Model Matching
@@ -63,11 +63,11 @@ Open **Tools** from the top bar or **Devices** tab:
 - Lock **either the entire app or only the Listening Workbench** (leaving Catalog, Tools, and public Leaderboard accessible), with configurable unlock expiry and background auto-relock timers.
 
 ### 5. Apple Native Highlights
-- **Lock Screen & Widgets**: Start Live Activities from **Today** for Dynamic Island progress; add Daily, Weekly, Cumulative, or Time-of-Day Home Screen widgets.
-- **Listening Map & Weather**: Search cities in **Today → Listening Map** to attach ambient temperature, air quality, and sunrise/sunset context with Apple Maps deep links.
+- **Lock Screen & Widgets**: Start Live Activities from **Overview** for Dynamic Island progress; add Daily, Weekly, Cumulative, or Time-of-Day Home Screen widgets.
+- **Listening Map & Weather**: Search cities in **Overview → Listening Map** to attach ambient temperature, air quality, and sunrise/sunset context with Apple Maps deep links.
 - **On-Device AI Insights**: Use Apple Intelligence when supported, or import an official quantized `Qwen2.5-0.5B-Instruct` Q4_0 GGUF model locally inside **Stats** (can be deleted anytime).
 - **Health Correlations**: Optionally grant read permission in **Stats → Health Correlations** to view daily listening hours alongside steps, sleep, exercise minutes, resting heart rate, and HRV.
-- **Daily Summaries & Settings Backup**: Schedule local summary notifications and auto-back up non-health settings (language, theme, holiday effects, goals, Today layout, aliases) to a chosen folder or iCloud Drive.
+- **Daily Summaries & Settings Backup**: Schedule local summary notifications and auto-back up non-health settings (language, theme, holiday effects, goals, Overview layout, aliases) to a chosen folder or iCloud Drive.
 
 ---
 

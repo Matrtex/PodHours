@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Generate an original PodsStats app icon using the Python standard library."""
+"""使用 Python 标准库生成 PodsStats 原创应用图标与 134 款主题变体。"""
+
 import colorsys
 import functools
 import json
-from pathlib import Path
 import struct
 import sys
 import zlib
+from pathlib import Path
 
 SIZE = 1024
 PREVIEW_SIZE = 144
@@ -42,13 +43,15 @@ def shape_rows(size):
             if column < size:
                 x = column * SIZE // size
                 distance = (x - 512) ** 2 + (y - 521) ** 2
-                band = y <= 521 and 218 ** 2 <= distance <= 282 ** 2
+                band = y <= 521 and 218**2 <= distance <= 282**2
                 cup = in_round_box(x, y, 215, 479, 365, 774, 71) or in_round_box(x, y, 659, 479, 809, 774, 71)
                 if band or cup:
                     shade = 1
-                elif (in_round_box(x, y, 409, 563, 453, 683, 22)
-                      or in_round_box(x, y, 490, 522, 534, 724, 22)
-                      or in_round_box(x, y, 571, 563, 615, 683, 22)):
+                elif (
+                    in_round_box(x, y, 409, 563, 453, 683, 22)
+                    or in_round_box(x, y, 490, 522, 534, 724, 22)
+                    or in_round_box(x, y, 571, 563, 615, 683, 22)
+                ):
                     shade = 2
             if shade != segment:
                 spans.append((left, column, segment))
@@ -60,6 +63,7 @@ def shape_rows(size):
 
 def render(out_path, colors, size=SIZE, quantized=False):
     is_tinted = colors == PALETTES["tinted"]
+
     def chunk(tag, data):
         c = struct.pack(">I", len(data)) + tag + data
         return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
@@ -74,9 +78,9 @@ def render(out_path, colors, size=SIZE, quantized=False):
         for shade_idx in range(3):
             for s in range(steps):
                 height = s / (steps - 1)
-                background = lerp(*colors, height ** 0.72)
+                background = lerp(*colors, height**0.72)
                 gloss = max(0, 1 - abs(height - 0.12) / 0.23)
-                background = lerp(background, (216, 249, 255), gloss ** 2 * 0.19)
+                background = lerp(background, (216, 249, 255), gloss**2 * 0.19)
                 mark_height = (height - 0.23) / 0.53
                 reflection = lerp((250, 255, 255), colors[0], max(0, min(0.32, mark_height * 0.32)))
                 waveform = lerp(reflection, colors[0], 0.19)
@@ -103,9 +107,9 @@ def render(out_path, colors, size=SIZE, quantized=False):
     for y, spans in enumerate(rows):
         raw.append(0)
         height = y / size
-        background = lerp(*colors, height ** 0.72)
+        background = lerp(*colors, height**0.72)
         gloss = max(0, 1 - abs(height - 0.12) / 0.23)
-        background = lerp(background, (216, 249, 255), gloss ** 2 * (0 if is_tinted else 0.19))
+        background = lerp(background, (216, 249, 255), gloss**2 * (0 if is_tinted else 0.19))
         mark_height = (height - 0.23) / 0.53
         reflection = lerp((250, 255, 255), colors[0], max(0, min(0.32, mark_height * 0.32)))
         waveform = lerp(reflection, colors[0], 0.19)
@@ -134,7 +138,10 @@ def variants(root):
     # 六组配色，编号与 App 的选择器共用同一排列规则。
     groups = [(0.00, 0.16), (0.08, 0.19), (0.24, 0.42), (0.43, 0.55), (0.54, 0.69), (0.70, 0.92)]
     for name, palette in (
-        ("AppIcon", "ocean"), ("AppIconJade", "jade"), ("AppIconInk", "ink"), ("AppIconPlum", "plum")
+        ("AppIcon", "ocean"),
+        ("AppIconJade", "jade"),
+        ("AppIconInk", "ink"),
+        ("AppIconPlum", "plum"),
     ):
         preview(root, name, PALETTES[palette])
     contents = {

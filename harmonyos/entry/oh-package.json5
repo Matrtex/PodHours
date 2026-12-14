@@ -1,9 +1,0 @@
-{
-  "name": "entry",
-  "version": "3.2.0",
-  "description": "PodHours HarmonyOS NEXT entry HAP module",
-  "main": "",
-  "author": "PodHours Contributors",
-  "license": "SEE LICENSE IN ../LICENSE",
-  "dependencies": {}
-}

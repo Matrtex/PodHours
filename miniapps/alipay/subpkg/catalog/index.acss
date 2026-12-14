@@ -1,0 +1,37 @@
+/* 设备目录分包样式 */
+.cat-scroll { width: 100%; margin-top: 12px; white-space: nowrap; }
+.cat-row { display: inline-flex; gap: 6px; padding-bottom: 4px; }
+.cat-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+}
+.cat-pill.active { background: var(--accent); color: var(--ink); border-color: transparent; font-weight: 700; }
+
+.catalog-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.fav-toggle { padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--panel-strong); }
+.fav-toggle.active { color: var(--accent); border: 1px solid rgba(124, 232, 211, 0.45); }
+.fav-mark { padding: 4px 8px; font-size: 18px; color: var(--accent); }
+
+.modal-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.62);
+}
+.modal-sheet {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 18px;
+  border-radius: 24px 24px 0 0;
+  background: #141a22;
+  border-top: 1px solid var(--line);
+}
+.detail-alias { margin-top: 10px; font-size: 12px; color: var(--accent); }
+.detail-desc { margin: 10px 0 12px; font-size: 14px; line-height: 1.6; color: var(--text); }

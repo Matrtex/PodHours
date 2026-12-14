@@ -36,65 +36,140 @@
 
   <br>
 
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="Interface Web e Desktop do PodHours"></picture>
-  <p><sub>Captura real do app Web e Desktop (interface idêntica no Windows / Linux) · Os dados brutos de Saúde são processados 100% localmente</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
+  <p><sub>Capturas reais Web / Desktop e iPhone nativo (iOS 26 Liquid Glass) · Troca automática claro/escuro (MacBook Pro Prata/Cinza-espacial e iPhone 18 Pro Max Azul-geleira/Cinza-espacial) · 100% local</sub></p>
 </div>
 
 ---
 
-<h2 id="preview">Solte seu arquivo do Saúde e veja seu relatório em segundos</h2>
+<h2 id="preview">Importe seus dados de Saúde e entenda cada hábito auditivo</h2>
 
-Exporte `export.zip` ou `export.xml` no app Saúde do iPhone e arraste para a janela para visualizar tempo total, curvas diárias, calendário térmico e sessões recentes. Sem arquivo por perto? Carregue com um clique o **relatório de exemplo de 180 dias**.
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Resumo geral, tendências e calendário térmico no PodHours"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Máquina do Tempo auditiva, 12 medalhas e duelo de fones"></picture>
-  <p><sub>Esquerda: Métricas, curva em onda e mapa de calor (Branco Polar) · Direita: Máquina do tempo, conquistas e duelo de fones (Mar da Meia-Noite)</sub></p>
-</div>
-
-## Treze temas Liquid Glass, pôsteres compartilháveis e ranking opcional
-
-Alterne entre o tema do sistema e 12 visuais claros ou escuros no estilo Apple Liquid Glass, com flocos de neve, neve nas bordas e rachaduras de gelo opcionais. Exporte pôsteres de personalidade musical em vários formatos ou entre voluntariamente com um apelido nos rankings semanal, mensal e anual.
+Compatível com Apple Saúde, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor e Google (ZIP/XML/JSON/CSV): curvas de tendência, radar 24 h, duelo PK de fones e IA local via NPU/GPU/CPU sem enviar arquivos.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Modal de pôster multiformato de personalidade auditiva"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Ranking público semanal, mensal e anual do PodHours"></picture>
-  <p><sub>Esquerda: Pôster de escuta multiformato (Índigo Crepúsculo) · Direita: Rankings públicos (Musgo da Floresta)</sub></p>
-</div>
-
-## Catálogo com 1.777 dispositivos e laboratório de áudio integrado
-
-Explore **1.777 modelos com fio, sem fio e saídas de áudio em 19 categorias**, incluindo **53 renders recortados**, **110 fichas técnicas detalhadas**, **39 especificações de série** e seu próprio «Armário de Fones». O laboratório traz teste cego espacial 360°, varredura de altas frequências, verificação de encaixe e mixer invernal em Web Audio.
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="Catálogo com 1.777 dispositivos de áudio no PodHours"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Detalhes e especificações acústicas do Sony WH-1000XM6"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-habits-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-habits-light.png"><img src="../images/screenshots/web/report-habits-light.png" width="48%" alt="24h Radar & Habits"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Mixer de ruído branco e paisagem sonora de inverno Web Audio"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="Radar de teste cego de áudio espacial 360 graus"></picture>
-  <p><sub>Acima: Catálogo de dispositivos (Gelo Glacial) e ficha técnica · Abaixo: Mixer de inverno (Azul Glacial) e radar espacial 360° (Âmbar)</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
+  <p><sub>Topo: Tendências e calendário térmico · Radar 24 h e volume | Base: Duelo PK de fones · Análise IA local NPU/GPU/CPU</sub></p>
+</div>
+
+## Transforme horas ouvindo em marcos reais, medalhas e pôsteres
+
+Converta seu tempo em discos de vinil, voos e shows, desbloqueie 12 medalhas coloridas, veja sessões por dia no calendário, exporte pôsteres em vários formatos e participe do ranking opcional.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
+  <p><sub>Topo: Máquina do Tempo e 12 medalhas · Pôster compartilhável | Base: Ranking público · Detalhes diários no calendário</sub></p>
+</div>
+
+## Treze temas Liquid Glass e 15 datas comemorativas automáticas
+
+13 paletas claro/escuro Liquid Glass, efeitos de inverno recolhíveis (neve, geada e bordas nevadas) e 15 festivais globais (Natal, Ano-Novo Lunar, Sakura, Halloween…) com troca automática por data.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-christmas-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-christmas-light.png"><img src="../images/screenshots/web/theme-christmas-light.png" width="48%" alt="Winter Frost / Christmas Eve Tree"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-sakurafest-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-sakurafest-light.png"><img src="../images/screenshots/web/theme-sakurafest-light.png" width="48%" alt="Sakura Mist / Sakura Hanami"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-spring-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-spring-light.png"><img src="../images/screenshots/web/theme-spring-light.png" width="48%" alt="Mint Ice / Lunar New Year"></picture>
+  <p><sub>Topo: Busca de temas e 15 festivais · Neve clara / Árvore de Natal | Base: Névoa Sakura / Hanami · Menta / Ano-Novo Lunar</sub></p>
+</div>
+
+## Catálogo de 1.777 dispositivos, estante pessoal, roleta e comparador
+
+Explore 1.777 modelos em 19 categorias com 53 fotos recortadas e 110 fichas técnicas, organize sua estante, gire a roleta «Qual fone hoje?» e compare até 3 modelos lado a lado.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="1,777 Audio Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 Spec & Cabinet"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-roulette-light.png"><img src="../images/screenshots/web/catalog-roulette-light.png" width="48%" alt="Pick Today's Pair Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-compare-light.png"><img src="../images/screenshots/web/catalog-compare-light.png" width="48%" alt="3-Model Side-by-Side Spec Compare"></picture>
+  <p><sub>Topo: Catálogo de 1.777 modelos · Ficha Sony WH-1000XM6 e estante | Base: Roleta diária · Comparativo de 3 modelos</sub></p>
+</div>
+
+## Laboratório de áudio integrado para testes acústicos e saúde OMS
+
+Síntese em tempo real sem arquivos pesados: mixer de inverno de 5 faixas, radar espacial 360°, teste de alta frequência (6–20 kHz) com idade auditiva, orçamento seguro OMS e ferramentas de ANC/vedação.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="5-Track Winter Soundscape Mixer"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360-Degree Spatial Blind-Test Radar"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-hearing-light.png"><img src="../images/screenshots/web/tools-hearing-light.png" width="48%" alt="High-Frequency Hearing Limit & WHO Budget"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-anc-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-anc-light.png"><img src="../images/screenshots/web/tools-anc-light.png" width="48%" alt="ANC Comparison & Live Audio Output"></picture>
+  <p><sub>Topo: Mixer de inverno 5 faixas · Radar espacial 360° | Base: Limite auditivo e orçamento OMS · Teste ANC e saída de áudio</sub></p>
+</div>
+
+## Bloqueio por aba, ajuste de notch/cantos e central de atualizações
+
+Proteja apenas as abas desejadas, ajuste margens para notch e cantos curvos com prévia da área segura, acompanhe novidades online com verificação automática ao abrir e envie feedback ao GitHub.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
+  <p><sub>Topo: Bloqueio por aba · Margens de tela e área segura | Base: Novidades online e auto-verificação · Feedback GitHub</sub></p>
 </div>
 
 ## App nativo para iPhone (PodsStats · iOS 26 Liquid Glass)
 
-O cliente nativo em SwiftUI organiza tudo em **Hoje, Estatísticas, Dispositivos e Perfil**, com **relógio em matriz de LED**, temas festivos com árvore de Natal, barra flutuante **iOS 26 Liquid Glass**, curvas luminosas, **palco de dispositivos com halo de partículas** e controle de 120 Hz.
+O app SwiftUI nativo traz todos os 10 recursos interativos e checagem de atualizações: relógio LED matricial, temas festivos, palco de partículas, Máquina do Tempo, 12 medalhas, duelo PK, resumo anual, catálogo, roleta, 4 ferramentas do lab e ProMotion 120 Hz.
 
 <div align="center">
-  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone aba Hoje tema Natal"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone aba Relatórios"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone palco de dispositivos Aurora"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone Perfil Azul Glacial claro"></a>
-  <p><sub>Da esquerda para a direita: Hoje (Natal · árvore e relógio LED) · Relatórios · Palco de dispositivos (Aurora) · Perfil (Azul Glacial claro)</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-annual-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-annual-light.png"><img src="../images/screenshots/ios/ios-stats-annual-light.png" width="23%" alt="PodsStats Annual Report"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-directory-light.png"><img src="../images/screenshots/ios/ios-catalog-directory-light.png" width="23%" alt="PodsStats 1,777 Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-roulette-light.png"><img src="../images/screenshots/ios/ios-catalog-roulette-light.png" width="23%" alt="PodsStats Daily Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-changelog-light.png"><img src="../images/screenshots/ios/ios-settings-changelog-light.png" width="23%" alt="PodsStats Live Changelog"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-soundscape-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-soundscape-light.png"><img src="../images/screenshots/ios/ios-lab-soundscape-light.png" width="23%" alt="PodsStats 5-Track Winter Soundscape"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-spatial-light.png"><img src="../images/screenshots/ios/ios-lab-spatial-light.png" width="23%" alt="PodsStats 360 Spatial Radar"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
+  <p><sub>Topo: Festival · Máquina do Tempo · 12 Medalhas · Duelo PK | Meio: Resumo anual · Catálogo · Roleta · Novidades | Base: Mixer inverno · Radar 360° · Audição · Orçamento OMS</sub></p>
 </div>
-
-> **Nota sobre as capturas**: as imagens Web / Desktop vêm diretamente da interface real na moldura do **MacBook Pro OLED 2026 (Prata claro no modo claro / Cinza espacial no modo escuro · pílula Dynamic Island)**; as telas iOS vêm do app nativo SwiftUI `PodsStats` no simulador Xcode iOS 26 em moldura **iPhone 18 Pro Max (Azul geleira no modo claro / Cinza espacial no modo escuro)**. Nenhuma plataforma sem captura própria (Wear OS, HarmonyOS) é substituída por outra.
 
 ---
 
@@ -116,7 +191,7 @@ O cliente nativo em SwiftUI organiza tudo em **Hoje, Estatísticas, Dispositivos
 <details>
   <summary>Recursos exclusivos nativos da Apple (PodsStats) e manual de uso</summary>
 
-- **Experiência Apple nativa**: quatro abas em SwiftUI (*Hoje*, *Estatísticas*, *Dispositivos*, *Perfil*) com relógio matricial LED, radar de 24h, palco de partículas, cruzamento com passos, sono, treinos e frequência cardíaca, retrospectiva anual e **estúdio local de recorte via Apple Vision**.
+- **Experiência Apple nativa**: quatro abas em SwiftUI (*Visão geral*, *Estatísticas*, *Dispositivos*, *Perfil*) com relógio matricial LED, radar de 24h, palco de partículas, cruzamento com passos, sono, treinos e frequência cardíaca, retrospectiva anual e **estúdio local de recorte via Apple Vision**.
 - **Economia de energia e diagnóstico**: modo *Minimal Effects* de baixo consumo, central de logs de diagnóstico, backup automático no iCloud Drive e bloqueio por senha/biometria.
 - **Guia passo a passo**: consulte [USAGE.md](../USAGE.en.md) para ver botões, critérios de cálculo e solução de problemas.
 
@@ -126,12 +201,12 @@ O cliente nativo em SwiftUI organiza tudo em **Hoje, Estatísticas, Dispositivos
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `PodsStats/`, `PodsStatsWidgets/`, `PodsStatsWatch/` | App iPhone / iPad, widgets e companheiro Apple Watch (SwiftUI) |
-| `PodsStatsPlatform/` | Janelas nativas para macOS e visionOS |
-| `Shared/` | Interface Liquid Glass, efeitos de inverno, catálogo, bloqueio e motor estatístico compartilhados |
+| `apple/PodsStats/`, `apple/PodsStatsWidgets/`, `apple/PodsStatsWatch/` | App iPhone / iPad, widgets e companheiro Apple Watch (SwiftUI) |
+| `apple/PodsStatsPlatform/` | Janelas nativas para macOS e visionOS |
+| `apple/Shared/` | Interface Liquid Glass, efeitos de inverno, catálogo, bloqueio e motor estatístico compartilhados |
 | `server/web/` | Interface Web, acervo de catálogo e laboratório (todo o processamento roda em Web Worker) |
 | `server/leaderboard.py` | Servidor leve Python WSGI para estáticos e ranking público em SQLite |
-| `desktop/`, `android/` | Empacotadores Electron (Windows / Linux) e projetos nativos Android / Wear OS |
+| `clients/desktop/`, `clients/android/` | Empacotadores Electron (Windows / Linux) e projetos nativos Android / Wear OS |
 | `tools/`, `.github/workflows/` | Geração do Xcode, verificação de versões, publicação automática e limpeza de CI |
 
 ```bash
@@ -146,14 +221,14 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-Mais documentos: [Guia de uso](../USAGE.en.md) · [Compilação e assinatura](../BUILD.en.md) · [Deploy em servidor](../DEPLOYMENT.en.md) · [Notas de versão](../../RELEASE_NOTES.md) · [Roadmap](../../TODO.md) · [Segurança](../../SECURITY.md)
+Mais documentos: [Guia de uso](../USAGE.en.md) · [Compilação e assinatura](../BUILD.en.md) · [Deploy em servidor](../DEPLOYMENT.en.md) · [Notas de versão](../../RELEASE_NOTES.md) · [Roadmap](../../TODO.md) · [Segurança](../../SECURITY.md) · [Privacidade](../PRIVACY.en.md)
 
 ## Créditos e licença
 
 | Projeto / Biblioteca | Função | Licença e detalhes |
 | --- | --- | --- |
 | [erdong97/podhours-local](https://github.com/erdong97/podhours-local) | Projeto original | Reestruturado e expandido para todas as plataformas neste repositório |
-| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | Extração ZIP e leitura XML em streaming no navegador | Veja [NOTICE](../../server/web/vendor/NOTICE) |
+| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | Extração ZIP e leitura XML em streaming no navegador | Veja [NOTICE](../../server/web/scripts/vendor/NOTICE) |
 | `ZIPFoundation` / `llama.cpp` | Extração ZIP e inferência local na Apple | Veja [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | Camada multiplataforma e ícones de interface | Veja [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 

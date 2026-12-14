@@ -1,0 +1,12 @@
+{
+  "format": 2,
+  "miniprogramRoot": "./",
+  "compileOptions": {
+    "component2": true,
+    "typescript": false,
+    "less": false
+  },
+  "uploadExclude": [
+    "README.md"
+  ]
+}

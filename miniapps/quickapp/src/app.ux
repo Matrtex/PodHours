@@ -1,0 +1,11 @@
+<script>
+// PodHours 快应用全局入口
+export default {
+  data: {
+    report: null,
+  },
+  onCreate() {
+    // 保持零后台常驻，所有数据按需在页面本地计算
+  },
+};
+</script>

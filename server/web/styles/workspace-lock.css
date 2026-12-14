@@ -1,0 +1,120 @@
+.workspace-lock-command {
+  position: relative;
+  inline-size: var(--control-size);
+  flex: none;
+  padding-inline: 0;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+}
+
+.workspace-lock {
+  max-inline-size: 420px;
+}
+
+.workspace-lock-content,
+.workspace-lock-content form {
+  display: grid;
+  gap: 10px;
+}
+
+.workspace-lock-content {
+  padding: 14px clamp(14px, 5vw, 22px) 20px;
+}
+
+.workspace-lock-content label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+.workspace-lock-content input:not([type="checkbox"]),
+.workspace-lock-content select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 42px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  color: var(--text);
+}
+
+.workspace-lock-content input:not([type="checkbox"]) {
+  text-align: center;
+}
+
+.workspace-lock-scope {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  display: grid;
+  gap: 8px;
+}
+
+.workspace-lock-scope legend {
+  padding-inline: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.workspace-lock-scope-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.workspace-lock-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.workspace-lock-content label.workspace-lock-tab-item {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.workspace-lock-tab-item input[type="checkbox"] {
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: none;
+}
+
+.workspace-lock-content .status-message:empty {
+  display: none;
+}
+
+.workspace-blocking dialog.workspace-lock::backdrop {
+  background: var(--background);
+}
+
+.workspace-blocking {
+  overflow: hidden;
+}
+
+.workspace-restricted :is(.join-panel, #loaded-report-banner) {
+  display: none !important;
+}
+
+.workspace-screen-hidden body > :is(header, main, footer, dialog),
+.workspace-screen-hidden body > #root > :is(header, main, footer, dialog),
+.workspace-blocking body > :is(main, footer, dialog:not(.workspace-lock)),
+.workspace-blocking body > #root > :is(main, footer, dialog:not(.workspace-lock)) {
+  visibility: hidden;
+}

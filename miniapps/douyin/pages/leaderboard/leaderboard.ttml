@@ -1,0 +1,32 @@
+<import src="/templates/nav.ttml"/>
+<template is="nav" data="{{ins: ins, title: '聆听排行榜', back: false}}"/>
+<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+  <view class="page-inner">
+    <view class="card">
+      <view class="segment">
+        <view class="segment-item {{period === 'week' ? 'active' : ''}}" data-period="week" bindtap="switchPeriod">本周</view>
+        <view class="segment-item {{period === 'month' ? 'active' : ''}}" data-period="month" bindtap="switchPeriod">本月</view>
+        <view class="segment-item {{period === 'year' ? 'active' : ''}}" data-period="year" bindtap="switchPeriod">年度</view>
+      </view>
+      <view class="metrics board-metrics">
+        <view class="metric"><view class="metric-box"><view class="metric-value">{{participants}}</view><view class="metric-label">参与人数</view></view></view>
+        <view class="metric"><view class="metric-box"><view class="metric-value">{{avgLabel}}</view><view class="metric-label">群体平均</view></view></view>
+        <view class="metric"><view class="metric-box"><view class="metric-value">{{medianLabel}}</view><view class="metric-label">中位数</view></view></view>
+        <view class="metric"><view class="metric-box"><view class="metric-value">{{p90Label}}</view><view class="metric-label">前 10% 线</view></view></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">公开榜单</view>
+      <view class="empty" tt:if="{{loading}}">正在加载榜单…</view>
+      <view class="empty" tt:if="{{!loading && error}}">{{error}}</view>
+      <view class="empty" tt:if="{{!loading && !error && !entries.length}}">本周期还没有上榜记录</view>
+      <view class="list-row" tt:for="{{entries}}" tt:key="rank">
+        <view class="rank-num {{item.rank <= 3 ? 'rank-top' : ''}}">{{item.rank}}</view>
+        <view class="row-main"><view class="row-title">{{item.nickname}}</view></view>
+        <view class="row-side">{{item.label}}</view>
+      </view>
+      <view class="btn" bindtap="openWebBoard">去网页工作台参与上榜</view>
+    </view>
+  </view>
+</view>

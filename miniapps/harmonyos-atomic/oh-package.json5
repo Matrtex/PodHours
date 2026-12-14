@@ -1,0 +1,8 @@
+{
+  "modelVersion": "5.0.4",
+  "description": "PodHours HarmonyOS NEXT 鸿蒙元服务（免安装原子化轻应用与桌面万能卡片）",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.19"
+  }
+}

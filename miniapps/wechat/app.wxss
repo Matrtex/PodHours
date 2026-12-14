@@ -1,0 +1,100 @@
+/* PodHours 小程序全局样式：深色液态玻璃风，与网页端配色保持一致 */
+page {
+  --bg: #0b0f14;
+  --panel: rgba(255, 255, 255, 0.055);
+  --panel-strong: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #eef2f6;
+  --muted: #8b95a5;
+  --accent: #7ce8d3;
+  --ink: #062a24;
+  --warn: #f5c26b;
+  --danger: #ff7a7a;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Helvetica Neue", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: content-box;
+  background: rgba(11, 15, 20, 0.86);
+  border-bottom: 1px solid var(--line);
+}
+.nav-back { font-size: 30px; line-height: 1; padding: 0 8px 4px 0; color: var(--accent); }
+.nav-title { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+
+.page { box-sizing: border-box; min-height: 100vh; }
+.page-inner { padding: 16px; }
+
+.card {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.card-sub { font-size: 13px; color: var(--muted); }
+.hero-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+.privacy { margin-top: 10px; font-size: 12px; color: var(--accent); }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.btn-primary { background: var(--accent); color: var(--ink); border-color: transparent; }
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; }
+
+.metrics { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+.metric { box-sizing: border-box; width: 50%; padding: 5px; }
+.metric-box { padding: 12px; border-radius: 16px; background: var(--panel-strong); }
+.metric-value { font-size: 20px; font-weight: 800; }
+.metric-label { font-size: 12px; color: var(--muted); }
+
+.segment { display: flex; padding: 4px; border-radius: 999px; background: var(--panel-strong); border: 1px solid var(--line); }
+.segment-item { flex: 1; text-align: center; padding: 7px 0; border-radius: 999px; font-size: 13px; color: var(--muted); }
+.segment-item.active { background: var(--accent); color: var(--ink); font-weight: 700; }
+
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.list-row:last-child { border-bottom: 0; }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-sub { font-size: 12px; color: var(--muted); }
+.row-side { font-size: 13px; color: var(--accent); font-weight: 650; }
+
+.bar-track { height: 6px; border-radius: 3px; background: var(--panel-strong); overflow: hidden; margin-top: 6px; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+
+.input {
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 15px;
+}
+.empty { padding: 28px 0; text-align: center; color: var(--muted); font-size: 13px; }
+.tag { display: inline-block; padding: 2px 8px; margin-right: 6px; border-radius: 999px; font-size: 11px; background: rgba(124, 232, 211, 0.14); color: var(--accent); }

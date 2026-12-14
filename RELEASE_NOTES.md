@@ -1,3 +1,27 @@
+## PodsStats 3.3.0
+
+### 简体中文
+- **全仓目录架构重构与强制工程规范上线**：将顶层目录规范归类为 `apple/`、`clients/`、`miniapps/`、`server/`、`tools/`、`docs/` 六大模块，并对 `apple/PodsStats/`、`apple/Shared/`、`server/web/{styles,scripts,data,images}` 内部彻底分门别类；统一全仓 `.editorconfig` / `.gitattributes` / Prettier / Ruff 格式化标准、全仓 LF 换行符、Swift `camelCase + CodingKeys` 命名规范及简体中文模块说明注释，并固化至 `AGENTS.md`、`docs/CONVENTIONS.md` 与 `tools/check_repo.py` 自动化门禁。
+- **全平台接入隐私声明与透明数据边界**：新增中英双语 `PRIVACY.md` 与全端独立「隐私声明」入口与页面（Web 11 语弹窗、Desktop 菜单、HarmonyOS、iOS / macOS / visionOS / watchOS、Android 主端 / Lite / Wear OS、微信 / 支付宝 / 抖音小程序、安卓快应用与鸿蒙元服务），清晰披露原始数据零上传、零追踪与可选联网边界。
+- **原生应用体验、趣味玩法与多端演进**：
+  - iOS / iPadOS 第一个标签页由「今天」升级更名为 **「概览」（Overview）** 并换用 `square.grid.2x2` 图标，同步联动应用锁、自选背景、布局整理、33 语本地化与 11 语文档；
+  - 全 App 端补齐应用内「检查更新」+「进入 App 自动检查更新」开关及全部 10 大 Web 趣味玩法（聆听时光机、12 枚全彩勋章、双耳机 PK、听音实验室 4 大件等）；
+  - Android 全模块重构为 100% 零 WebView 纯原生 Java（主端 + Android Lite + Wear OS），Web 前端迁移至 React 19 + Vite 预渲染并接入 GitHub Pages 自定义域名（`https://podhours.daipai.dev/`）双模式回退，同时新增微信 / 支付宝 / 抖音小程序、安卓快应用、鸿蒙元服务与全端异形屏安全区手动适配；
+  - 修复 iOS 诊断日志卡死、首页星环粒子动效、健康关联结论分析、语言跟随系统显示、应用锁按 Tab 区分以及 Web 多设备横评溢出与双耳机 PK 导出问题。
+- **11 语 README 真机画廊重构**：引入 41 组（25 组 2026 OLED MacBook Pro 浅白/深灰 + 16 组 Xcode iOS 26 真机抓取 iPhone 18 Pro Max 冰川蓝/深空灰）随 GitHub 深浅色自动切换的全景功能展示图。
+
+### English
+- **Repository Reorganization, Formatting Unification & Automated Convention Gates**: Reorganized the repository into 6 clean top-level modules (`apple/`, `clients/`, `miniapps/`, `server/`, `tools/`, `docs/`) and categorized `apple/PodsStats/`, `apple/Shared/`, and `server/web/{styles,scripts,data,images}`. Unified formatting (`.editorconfig`, `.gitattributes`, Prettier, Ruff), LF line endings, Swift `camelCase + CodingKeys` naming, and concise Simplified Chinese module headers—enforced permanently via `AGENTS.md`, `docs/CONVENTIONS.md`, and `tools/check_repo.py`.
+- **Cross-Platform Privacy Policy**: Added bilingual `PRIVACY.md` / `docs/PRIVACY.en.md` and dedicated in-app Privacy Policy views across Web (11 languages), Desktop, HarmonyOS, iOS/macOS/visionOS/watchOS, Android/Lite/Wear OS, WeChat/Alipay/Douyin mini-programs, Quick App, and HarmonyOS Atomic Service.
+- **Native UX, Fun Labs & Multi-Platform Highlights**:
+  - Renamed the first iOS/iPadOS tab from *Today* to **Overview** (`square.grid.2x2`) across navigation, App Lock, wallpaper pages, 33 Apple localizations, and 11 READMEs;
+  - Added in-app Update Check + auto-check toggle and ported all 10 interactive Web fun features (Time Machine, 12 badges, VS Arena, Listening Lab) to native Apple & Android apps;
+  - Rebuilt Android (`:app`, `:lite`, `:wear`) as 100% native zero-WebView Java, migrated Web UI to React 19 + Vite SSR prerendering with GitHub Pages custom-domain dual-fallback (`https://podhours.daipai.dev/`), added WeChat/Alipay/Douyin mini-programs, Quick App, HarmonyOS Atomic Service, and display-cutout manual inset tuning;
+  - Fixed iOS diagnostics freeze, home particle ring motion, health correlation narrative insights, system-language picker label, per-tab App Lock, and Web comparison modal overflow / VS Arena export.
+- **Refreshed 11-Language README Hardware Showcase**: Expanded to 41 adaptive light/dark `<picture>` showcases (25 MacBook Pro Silver/Space Gray + 16 Xcode iOS 26 simulator iPhone 18 Pro Max Glacier Blue/Space Gray captures).
+
+---
+
 ## PodsStats 3.2.0
 
 ### 简体中文

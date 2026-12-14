@@ -59,16 +59,16 @@ jobs:
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
             case "$file" in
-              PodsStats/*|PodsStatsWidgets/*|PodsStatsWatch/*|PodsStatsWatchWidgets/*|PodsStatsPlatform/*|Shared/*|OfflineModel/*|Config/*|Tests/*|project.yml|tools/prepare_project.sh|tools/make_icon.py)
+              apple/*|project.yml|tools/prepare_project.sh|tools/make_icon.py)
                 apple=true
                 ;;
-              android/*)
+              clients/android/*)
                 android=true
                 ;;
-              desktop/*|docs/images/podsstats-icon.png)
+              clients/desktop/*|docs/images/podsstats-icon.png)
                 desktop=true
                 ;;
-              server/web/headphone-models.txt|server/web/headphone-aliases.txt|server/web/device-photos.json|server/web/device-specs.json|server/web/device-photos/*)
+              server/web/data/*|server/web/images/device-photos/*|server/web/images/christmas-tree.png)
                 apple=true
                 android=true
                 desktop=true
@@ -127,7 +127,7 @@ jobs:
 
       - name: Verify stats engine
         run: |
-          swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o /tmp/statscheck
+          swiftc -O apple/PodsStats/Models/Stats.swift apple/Tests/StatsCheck/main.swift -o /tmp/statscheck
           /tmp/statscheck
 
       - name: Generate Xcode project
@@ -166,9 +166,9 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
-      - name: Compile Android & Wear OS Java sources
-        working-directory: android
-        run: gradle --no-daemon :compileDebugJavaWithJavac :wear:compileDebugJavaWithJavac
+      - name: Compile Android, Lite & Wear OS Java sources
+        working-directory: clients/android
+        run: gradle --no-daemon :compileDebugJavaWithJavac :lite:compileDebugJavaWithJavac :wear:compileDebugJavaWithJavac
 
   desktop-check:
     name: Desktop Sanity Check
@@ -178,7 +178,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: desktop
+        working-directory: clients/desktop
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,7 +188,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: clients/desktop/package-lock.json
 
       - run: npm ci --no-audit --no-fund
       - run: node --check main.cjs

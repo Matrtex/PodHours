@@ -1,47 +1,52 @@
 # PodHours / PodsStats — GitHub Copilot Repository Instructions
 
+> Full Chinese engineering rules live in `AGENTS.md` and `docs/CONVENTIONS.md`. Always follow both.
+
 ## Project Overview
-PodHours / PodsStats is a privacy-first, multi-platform Apple Health headphone listening analytics suite and 1,777-device audio catalog licensed under a strict **Non-Commercial License** (`LICENSE`).
+PodHours / PodsStats is a privacy-first, multi-platform headphone listening analytics suite and 1,777-device audio catalog licensed under a strict **Non-Commercial License** (`LICENSE`).
 Original contributions and extensions are for personal, academic, and non-commercial use only (**no commercial sales, ads, IAP, paid apps, or commercial SaaS**).
 
-### Repository Architecture
-- `server/leaderboard.py` + `server/web/` — Python WSGI server with SQLite leaderboard backend (`leaderboard.sqlite3`), static web workbench, Clean URL routes (`/catalog`, `/tools`, `/leaderboard`, `/report`), content-hashed `/assets/v-<hash>/` delivery, and 15 global festival themes.
-- `desktop/` — Electron wrapper for Windows and Linux packaging (`server/web/` is bundled as `extraResources`).
-- `Shared/` — Shared SwiftUI views, palettes, glass/snow shaders, festival calendars, headphone directory/specs loader, diagnostics, feedback, and release history across Apple targets.
-- `PodsStats/` — iOS & iPadOS app (HealthKit reader, ZIP/XML import, BLE battery monitor, local GGUF inference via `llama.cpp`, Share Posters, App Lock, 33 `.lproj` localizations).
-- `PodsStatsPlatform/` — macOS (`arm64` & `x86_64`) and visionOS native apps.
-- `PodsStatsWatch/` — watchOS companion app (with offline festival calendar detection).
-- `PodsStatsWidgets/` — iOS Home Screen Widgets & Live Activities.
-- `android/` — Native Android WebView host (`MainActivity.java`) and Wear OS companion app (`android/wear/`).
-- `tools/` — Project generator (`prepare_project.sh`), repository integrity validator (`check_repo.py`), release notes extractor (`extract_release_notes.py`).
+### Repository Architecture (Strictly Categorized)
+- `apple/` — Native Apple targets managed by root `project.yml`:
+  - `apple/PodsStats/{App,Models,Services,Theme,Views/{Overview,Stats,Devices,Settings},Resources}` — iOS & iPadOS app (never place loose `.swift` files directly under `apple/PodsStats/`).
+  - `apple/Shared/{Audio,Catalog,Insights,Security,System}` — Shared SwiftUI views, audio lab, catalog, AI insights, App Lock, and themes across Apple targets (never place loose `.swift` files directly under `apple/Shared/`).
+  - `apple/PodsStatsPlatform/`, `apple/PodsStatsWatch/`, `apple/PodsStatsWidgets/`, `apple/Config/`, `apple/OfflineModel/`, `apple/Tests/`.
+- `clients/` — Non-Apple clients:
+  - `clients/android/` — 100% native Android app (zero WebView), `:shared`, `:lite`, and `:wear` (Wear OS).
+  - `clients/desktop/` — Electron wrapper for Windows and Linux (`../../server/web` bundled as `extraResources`).
+  - `clients/harmonyos/` — HarmonyOS NEXT ArkTS Stage-model project (`scripts/sync-web-assets.mjs` syncs `server/web`).
+  - `clients/web/` — React 19 + Vite source (builds to `server/web/scripts/react-*.js` and prerenders `server/web/index.html`).
+- `miniapps/` — Mini-programs & lightweight apps:
+  - `miniapps/wechat/` (source of truth), `miniapps/alipay/` & `miniapps/douyin/` (auto-generated via `tools/build_miniapp_targets.py`), `miniapps/quickapp/`, `miniapps/harmonyos-atomic/`.
+- `server/` — Python WSGI server (`leaderboard.py`, `releases.py`) and static workbench `server/web/` (only 5 root entry files + `styles/`, `scripts/`, `data/`, `images/`).
+- `tools/` & `docs/` — Build, sync, convention gate (`tools/check_repo.py`), and bilingual documentation (`docs/CONVENTIONS.md`, `docs/readme/`).
 
 ## Mandatory Commands & Checks
-Always run repository checks after any edit:
+Always run repository checks (including directory, LF, line-limit, and `project.yml` path gates) after any edit:
 ```bash
 python tools/check_repo.py
 ```
 When targeting a release version check:
 ```bash
-python tools/check_repo.py --expected-version 3.1.0
+python tools/check_repo.py --expected-version 3.3.0
 ```
-If modifying JavaScript files under `server/web/` or `desktop/main.cjs`, verify syntax with:
-```bash
-node --check server/web/*.js
-```
-Never leave temporary `leaderboard.sqlite3` files in the git working tree after local web testing—always point `leaderboard.DATABASE` to a temporary directory.
+Formatting commands (`.editorconfig`, `.prettierrc.json`, `pyproject.toml`):
+- Python: `ruff format server tools && ruff check server tools`
+- JS/JSX/CJS/MJS/CSS: `npx --yes prettier@3.5.3 --write <files>`
+- All source comments must be written in concise Simplified Chinese, with a single-line module summary at the top of each source file. All source files must use LF endings and stay `<= 600` lines.
 
 ## Critical Cross-Platform Invariants
 1. **Xcode Target Source Membership (`project.yml`)**:
-   - `PodsStatsWatch` explicitly excludes `Shared/ThemePalettes.swift` and `Shared/WinterGlassEffects.swift`. Keep Watch holiday helpers self-contained inside `PodsStatsWatch/PodsStatsWatchApp.swift`.
-   - `PodsStatsWidgets` only bundles `ListeningSnapshot.swift`, `ListeningWidgetPresentation.swift`, and `ListeningActivityAttributes.swift` from `Shared/`. Never import `WinterGlassEffects` or `ThemePalettes` inside `PodsStatsWidgets/`.
-   - Minimum deployment targets are **iOS 16.0**, **watchOS 10.0**, **macOS 14.0**, **visionOS 1.0**. Gate newer Foundation/SwiftUI APIs (e.g., `Calendar.Component.isLeapMonth`) behind `#available(iOS 17, macOS 14, watchOS 10, visionOS 1, *)` with fallbacks, and use explicit `CGFloat.pi` in `pow(sin(...), ...)` expressions so macOS/visionOS compilers never hit `.pi` overload ambiguity.
+   - `PodsStatsWatch` uses an explicit whitelist of `apple/Shared/` files (excluding `ThemePalettes.swift`, `WinterGlassEffects.swift`, etc.). Keep Watch holiday helpers self-contained inside `apple/PodsStatsWatch/PodsStatsWatchApp.swift`.
+   - `PodsStatsWidgets` only bundles `ListeningSnapshot.swift`, `ListeningWidgetPresentation.swift`, and `ListeningActivityAttributes.swift` from `apple/Shared/Insights/`.
+   - Minimum deployment targets are **iOS 16.0**, **watchOS 10.0**, **macOS 14.0**, **visionOS 1.0**. Gate newer APIs behind `#available(...)` and disambiguate `CGFloat.pi` inside `Canvas` math.
 2. **Privacy & Leaderboard Rules**:
    - Never transmit sample report (`sampleMode: true`) totals to `/api/v2/entry` or `LeaderboardSync`.
-   - Raw HealthKit records and ZIP/XML exports must stay strictly local; leaderboard enrollment only uploads user-confirmed nickname and UTC period minutes, and post-enrollment auto-sync must stay opt-in behind an explicit user toggle.
+   - Raw Health records must stay strictly local; leaderboard enrollment only uploads nickname and UTC period minutes, and auto-sync stays opt-in.
 3. **Version Alignment & Localization**:
-   - Keep app version synchronized across `project.yml`, `android/build.gradle`, `desktop/package.json`, `desktop/package-lock.json`, `server/web/index.html`, `RELEASE_NOTES.md`, `server/web/changelog.js`, and `Shared/ReleaseHistorySupport.swift`.
-   - All new UI copy must be translated across Web's 11 locales (`locale.js`, `locale-fun.js`, `locale-extra.js`) and Apple's 33 `PodsStats/*.lproj/Localizable.strings` files without breaking syntax.
+   - Keep versions synchronized across all 13 manifests checked by `tools/check_repo.py`, plus `RELEASE_NOTES.md`, `server/web/scripts/changelog-data.js`, `server/web/sw.js`, and `apple/Shared/System/BuiltInReleaseCatalog.swift`.
+   - Keep UI copy translated across Web's 11 locales (`server/web/scripts/locales/`, `locale-fun.js`) and Apple's 33 `apple/PodsStats/Resources/*.lproj/Localizable.strings` files.
 4. **Feedback Template Sync**:
-   - In-app (`Shared/FeedbackSupport.swift`) and Web (`server/web/feedback.js`) prefill `.github/ISSUE_TEMPLATE/feedback.yml` query parameters (`template`, `title`, `kind`, `environment`, `feedback`). Keep field `id`s and dropdown option values synchronized.
+   - In-app (`apple/Shared/System/FeedbackSupport.swift`) and Web (`server/web/scripts/feedback.js`) prefill `.github/ISSUE_TEMPLATE/feedback.yml` parameters (`template`, `title`, `kind`, `environment`, `feedback`).
 5. **Non-Commercial Licensing Integrity**:
-   - Never add monetization, ads, paywalls, analytics trackers, or commercial licensing text for original code; preserve `Non-Commercial License` notices alongside third-party open-source attributions (`THIRD_PARTY_LICENSES.md`, `server/web/vendor/NOTICE`).
+   - Never add monetization, ads, paywalls, analytics trackers, or commercial licensing text; preserve `LICENSE`, `PRIVACY.md`, `THIRD_PARTY_LICENSES.md`, and `server/web/scripts/vendor/NOTICE`.

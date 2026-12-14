@@ -1,21 +1,31 @@
+"""PodHours 轻量静态站点托管、匿名全球排行榜与版本代理 WSGI/HTTP 服务。"""
+
+import gzip
 import hashlib
 import html
 import json
 import os
 import re
 import sqlite3
+import threading
 import unicodedata
+from collections import OrderedDict
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
+
+try:
+    from server import releases as release_proxy
+except ImportError:
+    import releases as release_proxy
 
 
 DATABASE = Path(os.environ.get("PODHOURS_DB", "leaderboard.sqlite3"))
 WEB_ROOT = Path(__file__).resolve().parent / "web"
 VERSION_PREFIX = re.compile(r"^v-[0-9a-f]{10}/", re.ASCII)
 ASSET_PATH = re.compile(
-    r"/assets/(?:v-[0-9a-f]{10}/)?(?:(?:vendor|device-photos)/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*",
+    r"/assets/(?:v-[0-9a-f]{10}/)?(?:(?:styles|scripts|scripts/locales|scripts/vendor|data|images|images/device-photos)/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*",
     re.ASCII,
 )
 ASSET_TYPES = {
@@ -29,8 +39,10 @@ ASSET_TYPES = {
     ".webp": "image/webp",
 }
 SEO_FILES = {
+    "/manifest.webmanifest": (WEB_ROOT / "manifest.webmanifest", "application/manifest+json"),
     "/robots.txt": (WEB_ROOT / "robots.txt", "text/plain"),
     "/sitemap.xml": (WEB_ROOT / "sitemap.xml", "application/xml"),
+    "/sw.js": (WEB_ROOT / "sw.js", "text/javascript"),
 }
 WEB_PAGES = {"/", "/import", "/report", "/catalog", "/tools", "/leaderboard"}
 
@@ -48,15 +60,18 @@ def compute_asset_tag():
 
 ASSET_TAG = compute_asset_tag()
 # 允许可信静态站点（如 GitHub Pages 与主站/API 分离域名）只对公开接口与排行榜 API 发起跨源请求。
-DEFAULT_CORS_ORIGINS = {"https://matrtex.github.io", "https://podhours.daipai.dev", "https://api.podhours.daipai.dev"}
+DEFAULT_CORS_ORIGINS = {
+    "https://matrtex.github.io",
+    "https://podhours.daipai.dev",
+    "https://podhours-api.daipai.dev",
+    "https://api.podhours.daipai.dev",
+}
 ALLOWED_CORS_ORIGINS = DEFAULT_CORS_ORIGINS | {
-    origin.strip().rstrip("/")
-    for origin in os.environ.get("PODHOURS_CORS_ORIGINS", "").split(",")
-    if origin.strip()
+    origin.strip().rstrip("/") for origin in os.environ.get("PODHOURS_CORS_ORIGINS", "").split(",") if origin.strip()
 }
 WEB_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
-    "font-src 'self'; worker-src 'self'; connect-src 'self'; "
+    "font-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://api.github.com; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 TOKEN = re.compile(r"[A-Za-z0-9-]{64,88}", re.ASCII)
@@ -70,9 +85,26 @@ class APIError(Exception):
         self.code = code
 
 
+# 静态资源内存热缓存（按路径 + ETag + 是否 Gzip 索引），降低高频请求的磁盘 I/O 与重复压缩 CPU 消耗。
+_STATIC_CACHE: OrderedDict[tuple[str, str, bool], bytes] = OrderedDict()
+_STATIC_CACHE_LOCK = threading.Lock()
+_STATIC_CACHE_MAX = 128
+_COMPRESSIBLE_PREFIXES = (
+    "text/",
+    "application/javascript",
+    "application/json",
+    "application/manifest+json",
+    "image/svg+xml",
+    "application/xml",
+)
+
+
 def connect():
     database = sqlite3.connect(DATABASE, timeout=5)
     database.row_factory = sqlite3.Row
+    database.execute("PRAGMA synchronous=NORMAL")
+    database.execute("PRAGMA temp_store=MEMORY")
+    database.execute("PRAGMA cache_size=-8000")
     return database
 
 
@@ -87,9 +119,7 @@ def initialize():
                 minutes INTEGER NOT NULL CHECK(minutes > 0)
             )"""
         )
-        database.execute(
-            "CREATE INDEX IF NOT EXISTS board_order ON entries(period, minutes DESC, owner)"
-        )
+        database.execute("CREATE INDEX IF NOT EXISTS board_order ON entries(period, minutes DESC, owner)")
         # 月榜保留既有表和接口，旧版和新版读取同一份数据。
         database.execute(
             """CREATE TABLE IF NOT EXISTS period_entries (
@@ -230,15 +260,14 @@ def save_result(database, scope, period, owner, nickname, minutes):
 
 def board_page(data, scope):
     rows = "".join(
-        f'<tr><td>{row["rank"]}</td><td>{html.escape(row["nickname"])}</td>'
-        f'<td>{row["minutes"] // 60} h {row["minutes"] % 60} min</td></tr>'
+        f"<tr><td>{row['rank']}</td><td>{html.escape(row['nickname'])}</td>"
+        f"<td>{row['minutes'] // 60} h {row['minutes'] % 60} min</td></tr>"
         for row in data["entries"]
     )
     if not rows:
         rows = '<tr><td colspan="3" class="empty">暂无参榜记录</td></tr>'
     navigation = "".join(
-        f'<a href="?{key}"{" aria-current=\"page\"" if key == scope else ""}>{label}</a>'
-        for key, label in SCOPES.items()
+        f'<a href="?{key}"{" aria-current=page" if key == scope else ""}>{label}</a>' for key, label in SCOPES.items()
     )
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -275,14 +304,20 @@ def route(environ):
     endpoint = path
     for prefix in ("/api/v2/board/", "/api/v2/entry/"):
         if path.startswith(prefix):
-            endpoint, scope = prefix, path[len(prefix):]
+            endpoint, scope = prefix, path[len(prefix) :]
             break
     if path == "/":
         query = environ.get("QUERY_STRING", "")
         scope = query if query in SCOPES else "month"
     read_only = {
-        "/", "/healthz", "/api/v1/board", "/api/v2/board/", "/api/v2/entry/",
-        "/api/v2/periods", "/api/v2/insights",
+        "/",
+        "/healthz",
+        "/api/v1/board",
+        "/api/v2/board/",
+        "/api/v2/entry/",
+        "/api/v2/periods",
+        "/api/v2/insights",
+        "/api/v2/releases",
     }
     write_methods = {"/api/v1/entry": {"GET", "PUT", "DELETE"}, "/api/v2/entry": {"PUT", "DELETE"}}
     if (endpoint not in read_only and endpoint not in write_methods) or scope not in SCOPES:
@@ -297,6 +332,12 @@ def route(environ):
                 for key, (value, start) in all_periods.items()
             },
         }, "application/json"
+    if path == "/api/v2/releases":
+        force = "refresh=1" in environ.get("QUERY_STRING", "")
+        payload, status = release_proxy.get_releases_payload(force_refresh=force)
+        if status != 200 or payload is None:
+            raise APIError(502, "releases_unavailable")
+        return payload, "application/json"
     period, start = all_periods[scope]
     with closing(connect()) as database:
         if path == "/api/v2/insights":
@@ -342,7 +383,7 @@ def route(environ):
         return member(database, owner, period, scope), "application/json"
 
 
-def web_response(path, method, if_none_match):
+def web_response(path, method, if_none_match, accept_encoding=""):
     if method not in {"GET", "HEAD"}:
         raise APIError(405, "method_not_allowed")
     normalized = path.rstrip("/") or "/"
@@ -373,14 +414,36 @@ def web_response(path, method, if_none_match):
             )
             validators = {item.strip().removeprefix("W/") for item in if_none_match.split(",")}
             unchanged = tag in validators or "*" in validators
-            cache_control = "public, max-age=31536000, immutable, no-transform" if versioned_asset else "no-cache, no-transform"
+            cache_control = (
+                "public, max-age=31536000, immutable, no-transform" if versioned_asset else "no-cache, no-transform"
+            )
             headers = [("ETag", f"W/{tag}"), ("Cache-Control", cache_control)]
             if unchanged:
                 return 304, b"", headers
-            data = stream.read()
-            if is_page:
-                data = data.replace(b'"/assets/', f'"/assets/{ASSET_TAG}/'.encode("ascii"))
+            compressible = any(kind.startswith(p) for p in _COMPRESSIBLE_PREFIXES) and info.st_size >= 512
+            use_gzip = compressible and ("gzip" in accept_encoding.lower())
+            cache_key = (str(asset), tag, use_gzip)
+            data = None
+            with _STATIC_CACHE_LOCK:
+                if cache_key in _STATIC_CACHE:
+                    _STATIC_CACHE.move_to_end(cache_key)
+                    data = _STATIC_CACHE[cache_key]
+            if data is None:
+                raw_data = stream.read()
+                if is_page:
+                    raw_data = raw_data.replace(b'"/assets/', f'"/assets/{ASSET_TAG}/'.encode("ascii"))
+                data = gzip.compress(raw_data, compresslevel=4) if use_gzip else raw_data
+                if len(data) <= 524_288:
+                    with _STATIC_CACHE_LOCK:
+                        _STATIC_CACHE[cache_key] = data
+                        _STATIC_CACHE.move_to_end(cache_key)
+                        while len(_STATIC_CACHE) > _STATIC_CACHE_MAX:
+                            _STATIC_CACHE.popitem(last=False)
             content_type = kind if kind.startswith("image/") else f"{kind}; charset=utf-8"
+            if compressible:
+                headers.append(("Vary", "Accept-Encoding"))
+            if use_gzip:
+                headers.append(("Content-Encoding", "gzip"))
             headers.extend([("Content-Type", content_type), ("Content-Length", str(len(data)))])
             return 200, b"" if method == "HEAD" else data, headers
     except FileNotFoundError:
@@ -391,11 +454,15 @@ def api_response(data, kind, status=200):
     if kind == "application/json":
         data = json.dumps(data, ensure_ascii=False)
     body = data.encode("utf-8")
-    return status, body, [
-        ("Content-Type", f"{kind}; charset=utf-8"),
-        ("Content-Length", str(len(body))),
-        ("Cache-Control", "no-store"),
-    ]
+    return (
+        status,
+        body,
+        [
+            ("Content-Type", f"{kind}; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+            ("Cache-Control", "no-store"),
+        ],
+    )
 
 
 def api_cors_headers(environ):
@@ -419,32 +486,51 @@ def application(environ, start_response):
     method = environ["REQUEST_METHOD"]
     normalized_page = path.rstrip("/") or "/"
     # 静态文件和 API 共用来源，原始健康数据只能在浏览器 Worker 中处理。
-    is_web = path.startswith("/assets/") or path in SEO_FILES or (
-        normalized_page in WEB_PAGES and (WEB_ROOT / "index.html").is_file()
+    is_web = (
+        path.startswith("/assets/")
+        or path in SEO_FILES
+        or (normalized_page in WEB_PAGES and (WEB_ROOT / "index.html").is_file())
     )
     cors_headers = api_cors_headers(environ)
     if method == "OPTIONS" and not is_web and (path == "/healthz" or path.startswith("/api/")):
-        start_response("204 No Content", cors_headers + [
-            ("Content-Length", "0"),
-            ("X-Content-Type-Options", "nosniff"),
-            ("Referrer-Policy", "no-referrer"),
-            ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
-        ])
+        start_response(
+            "204 No Content",
+            cors_headers
+            + [
+                ("Content-Length", "0"),
+                ("X-Content-Type-Options", "nosniff"),
+                ("Referrer-Policy", "no-referrer"),
+                ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
+            ],
+        )
         return [b""]
     try:
         if is_web:
-            status, body, headers = web_response(path, method, environ.get("HTTP_IF_NONE_MATCH", ""))
+            status, body, headers = web_response(
+                path,
+                method,
+                environ.get("HTTP_IF_NONE_MATCH", ""),
+                environ.get("HTTP_ACCEPT_ENCODING", ""),
+            )
         else:
             status, body, headers = api_response(*route(environ))
     except APIError as error:
         status, body, headers = api_response({"error": error.code}, "application/json", error.status)
     except sqlite3.Error:
         status, body, headers = api_response({"error": "database_unavailable"}, "application/json", 503)
-    start_response(f"{status} {HTTPStatus(status).phrase}", headers + cors_headers + [
-        ("X-Content-Type-Options", "nosniff"),
-        ("Referrer-Policy", "no-referrer"),
-        ("Content-Security-Policy", WEB_POLICY if is_web else "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"),
-    ])
+    start_response(
+        f"{status} {HTTPStatus(status).phrase}",
+        headers
+        + cors_headers
+        + [
+            ("X-Content-Type-Options", "nosniff"),
+            ("Referrer-Policy", "no-referrer"),
+            (
+                "Content-Security-Policy",
+                WEB_POLICY if is_web else "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+            ),
+        ],
+    )
     return [b"" if method == "HEAD" else body]
 
 

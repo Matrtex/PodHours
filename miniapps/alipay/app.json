@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/report/report",
+    "pages/tools/tools",
+    "pages/leaderboard/leaderboard",
+    "pages/webview/webview"
+  ],
+  "subPackages": [
+    {
+      "root": "subpkg/catalog",
+      "name": "catalog",
+      "pages": [
+        "index"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": [
+        "catalog"
+      ]
+    }
+  },
+  "window": {
+    "defaultTitle": "PodHours",
+    "titleBarColor": "#0b0f14",
+    "transparentTitle": "always",
+    "titlePenetrate": "YES",
+    "backgroundColor": "#0b0f14"
+  },
+  "tabBar": {
+    "textColor": "#8b95a5",
+    "selectedColor": "#7ce8d3",
+    "backgroundColor": "#10151c",
+    "items": [
+      {
+        "pagePath": "pages/index/index",
+        "name": "工作台"
+      },
+      {
+        "pagePath": "pages/report/report",
+        "name": "报告"
+      },
+      {
+        "pagePath": "pages/tools/tools",
+        "name": "工具"
+      },
+      {
+        "pagePath": "pages/leaderboard/leaderboard",
+        "name": "榜单"
+      }
+    ]
+  }
+}

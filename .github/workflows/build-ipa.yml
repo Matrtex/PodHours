@@ -64,7 +64,7 @@ jobs:
       - name: Verify stats engine
         run: |
           set -o pipefail
-          swiftc -O PodsStats/Stats.swift Tests/StatsCheck/main.swift -o /tmp/statscheck
+          swiftc -O apple/PodsStats/Models/Stats.swift apple/Tests/StatsCheck/main.swift -o /tmp/statscheck
           /tmp/statscheck | tee stats-check.log
 
       - name: Build unsigned app
@@ -101,12 +101,12 @@ jobs:
         run: |
           APP=$(find build/DD/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
           WATCH="$APP/Watch/PodsStatsWatch.app"
-          codesign --force --sign - --entitlements PodsStatsWatchWidgets/PodsStatsWatchWidgets.entitlements --timestamp=none \
+          codesign --force --sign - --entitlements apple/PodsStatsWatchWidgets/PodsStatsWatchWidgets.entitlements --timestamp=none \
             "$WATCH/PlugIns/PodsStatsWatchWidgets.appex"
-          codesign --force --sign - --entitlements PodsStatsWatch/PodsStatsWatch.entitlements --timestamp=none "$WATCH"
-          codesign --force --sign - --entitlements PodsStatsWidgets/PodsStatsWidgets.entitlements --timestamp=none \
+          codesign --force --sign - --entitlements apple/PodsStatsWatch/PodsStatsWatch.entitlements --timestamp=none "$WATCH"
+          codesign --force --sign - --entitlements apple/PodsStatsWidgets/PodsStatsWidgets.entitlements --timestamp=none \
             "$APP/PlugIns/PodsStatsWidgets.appex"
-          codesign --force --sign - --entitlements PodsStats/PodsStats.entitlements --timestamp=none "$APP"
+          codesign --force --sign - --entitlements apple/PodsStats/Resources/PodsStats.entitlements --timestamp=none "$APP"
           codesign --verify --deep --strict "$APP"
           echo "--- embedded entitlements ---"
           codesign -d --entitlements :- "$APP" 2>/dev/null || true

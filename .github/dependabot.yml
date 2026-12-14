@@ -21,12 +21,22 @@ updates:
       prefix: "chore(deps)"
 
   - package-ecosystem: npm
-    directory: /desktop
+    directory: /clients/desktop
     schedule:
       interval: weekly
     labels:
       - dependencies
       - desktop
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: npm
+    directory: /clients/web
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - web
     commit-message:
       prefix: "chore(deps)"
 

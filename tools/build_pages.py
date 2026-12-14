@@ -57,7 +57,11 @@ def render_pages_html(
 ) -> str:
     """按目标挂载前缀与域名改写静态 HTML 的资源路径、站内 Clean URL 及元信息。"""
     site_url = f"{site_origin}{base_path}/" if site_origin else f"{base_path}/"
-    og_image_url = f"{site_origin}{base_path}/assets/listening-hero.webp" if site_origin else f"{base_path}/assets/listening-hero.webp"
+    og_image_url = (
+        f"{site_origin}{base_path}/assets/images/listening-hero.webp"
+        if site_origin
+        else f"{base_path}/assets/images/listening-hero.webp"
+    )
 
     rendered = ASSET_ATTR_RE.sub(lambda m: f"{m.group(1)}{base_path}/assets/", source_html)
 
@@ -66,10 +70,13 @@ def render_pages_html(
             lambda m: f'href="{base_path}/{m.group(1)}"',
             rendered,
         )
+        rendered = rendered.replace('href="/manifest.webmanifest"', f'href="{base_path}/manifest.webmanifest"')
 
     rendered = CANONICAL_RE.sub(f'<link rel="canonical" href="{html.escape(site_url, quote=True)}">', rendered)
     rendered = OG_URL_RE.sub(f'<meta property="og:url" content="{html.escape(site_url, quote=True)}">', rendered)
-    rendered = OG_IMAGE_RE.sub(f'<meta property="og:image" content="{html.escape(og_image_url, quote=True)}">', rendered)
+    rendered = OG_IMAGE_RE.sub(
+        f'<meta property="og:image" content="{html.escape(og_image_url, quote=True)}">', rendered
+    )
     rendered = rendered.replace(
         '"url":"https://podhours.daipai.dev/"',
         f'"url":{json.dumps(site_url)}',
@@ -77,6 +84,7 @@ def render_pages_html(
 
     meta_tags = [
         f'  <meta name="podhours-base-path" content="{html.escape(base_path, quote=True)}">',
+        f'  <meta name="podhours-sw-url" content="{html.escape(f"{base_path}/sw.js", quote=True)}">',
     ]
     if api_origin:
         meta_tags.append(
@@ -98,7 +106,7 @@ def build_site(
     base_path: str = "",
     site_origin: str = "https://matrtex.github.io",
     api_origin: str = "https://podhours.daipai.dev",
-    api_fallback: str = "https://api.podhours.daipai.dev",
+    api_fallback: str = "https://podhours-api.daipai.dev",
     cname: str = "",
 ) -> Path:
     """生成可直接由 GitHub Pages 发布的完整静态站点目录。"""
@@ -133,32 +141,52 @@ def build_site(
         (route_dir / "index.html").write_text(rendered_html, encoding="utf-8")
 
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
+    if (WEB_ROOT / "manifest.webmanifest").is_file():
+        manifest = json.loads((WEB_ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+        manifest["id"] = f"{norm_base}/" if norm_base else "/"
+        manifest["start_url"] = f"{norm_base}/?source=pwa"
+        manifest["scope"] = f"{norm_base}/" if norm_base else "/"
+        for icon in manifest.get("icons", []):
+            src = icon.get("src", "")
+            if src.startswith("/assets/"):
+                icon["src"] = f"{norm_base}{src}"
+        for sc in manifest.get("shortcuts", []):
+            url = sc.get("url", "/")
+            if url.startswith("/"):
+                sc["url"] = f"{norm_base}{url}"
+        (output_dir / "manifest.webmanifest").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+    if (WEB_ROOT / "sw.js").is_file():
+        sw_text = (WEB_ROOT / "sw.js").read_text(encoding="utf-8").replace("__PODHOURS_BASE_PATH__", norm_base)
+        (output_dir / "sw.js").write_text(sw_text, encoding="utf-8")
     if cname.strip():
         (output_dir / "CNAME").write_text(f"{cname.strip()}\n", encoding="utf-8")
 
     root_url = f"{norm_site}{norm_base}/" if norm_site else f"{norm_base}/"
-    robots = "\n".join([
-        "User-agent: *",
-        "Allow: /",
-        f"Sitemap: {root_url}sitemap.xml",
-        "",
-    ])
+    robots = "\n".join(
+        [
+            "User-agent: *",
+            "Allow: /",
+            f"Sitemap: {root_url}sitemap.xml",
+            "",
+        ]
+    )
     (output_dir / "robots.txt").write_text(robots, encoding="utf-8")
 
     sitemap_urls = [
         f"  <url><loc>{html.escape(root_url)}</loc></url>",
-        *(
-            f"  <url><loc>{html.escape(root_url + path)}</loc></url>"
-            for path in ("catalog", "tools", "leaderboard")
-        ),
+        *(f"  <url><loc>{html.escape(root_url + path)}</loc></url>" for path in ("catalog", "tools", "leaderboard")),
     ]
-    sitemap = "\n".join([
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        *sitemap_urls,
-        "</urlset>",
-        "",
-    ])
+    sitemap = "\n".join(
+        [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            *sitemap_urls,
+            "</urlset>",
+            "",
+        ]
+    )
     (output_dir / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     return output_dir
 
@@ -169,7 +197,9 @@ def main() -> None:
     parser.add_argument("--base-path", default="", help="站点子路径（如 /PodHours-PodsStats，自定义域名留空）")
     parser.add_argument("--site-origin", default="https://matrtex.github.io", help="静态站点 Origin")
     parser.add_argument("--api-origin", default="https://podhours.daipai.dev", help="排行榜主站 API Origin")
-    parser.add_argument("--api-fallback", default="https://api.podhours.daipai.dev", help="同源 404/405 时自动切换的备用 API Origin")
+    parser.add_argument(
+        "--api-fallback", default="https://podhours-api.daipai.dev", help="同源 404/405 时自动切换的备用 API Origin"
+    )
     parser.add_argument("--cname", default="", help="可选：写入 Pages 自定义域名 CNAME 文件")
     args = parser.parse_args()
 

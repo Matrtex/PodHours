@@ -19,7 +19,7 @@ on:
       api_fallback:
         description: "Fallback CORS API origin when same-origin /api returns 404 / 同源 404 时备用 API Origin"
         required: false
-        default: "https://api.podhours.daipai.dev"
+        default: "https://podhours-api.daipai.dev"
         type: string
 
 permissions:
@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           api_origin="${API_ORIGIN:-https://podhours.daipai.dev}"
-          api_fallback="${API_FALLBACK:-https://api.podhours.daipai.dev}"
+          api_fallback="${API_FALLBACK:-https://podhours-api.daipai.dev}"
           python3 tools/build_pages.py \
             --output _site \
             --base-path "$PAGES_BASE_PATH" \

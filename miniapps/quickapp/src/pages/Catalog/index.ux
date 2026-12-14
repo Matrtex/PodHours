@@ -1,0 +1,133 @@
+<template>
+  <div class="page" style="padding-top: {{ins.top}}px; padding-left: {{ins.side + 32}}px; padding-right: {{ins.side + 32}}px; padding-bottom: {{ins.bottom + 40}}px;">
+    <div class="topbar">
+      <text class="back" onclick="goBack">‹ 返回</text>
+      <text class="heading">音频设备目录</text>
+    </div>
+
+    <div class="card">
+      <input class="search" type="text" placeholder="搜索型号、品牌或编号" value="{{query}}" onchange="onQueryChange" />
+      <div class="meta">
+        <text class="sub">匹配 {{matched}} / {{total}} 款</text>
+        <text class="fav-btn" onclick="toggleOnlyFav">{{onlyFav ? '★ 仅看收藏' : '☆ 仅看收藏'}}</text>
+      </div>
+    </div>
+
+    <div class="card">
+      <text class="empty" if="{{visible.length === 0}}">未找到匹配型号</text>
+      <div class="row" for="{{visible}}">
+        <div class="row-info">
+          <text class="name">{{$item.name}}</text>
+          <text class="sub">{{$item.brand}} · {{$item.cat}}{{$item.release ? ' · ' + $item.release : ''}}</text>
+        </div>
+        <text class="star" onclick="toggleFav($item.name)">{{$item.fav ? '★' : '☆'}}</text>
+      </div>
+      <div class="btn" if="{{hasMore}}" onclick="loadMore"><text class="btn-light">加载更多</text></div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router';
+import storage from '@system.storage';
+import catalog from '../../common/catalog-data';
+import { loadInsets, measureInsets } from '../../common/insets';
+
+const FAV_KEY = 'podhours-qa-favs-v1';
+const PAGE_SIZE = 40;
+// 预建小写检索索引，避免快应用每次敲字反复拼接 1,777 次字符串
+const HAYSTACK = catalog.devices.map((d) => `${d[0]} ${d[2]} ${(d[3] || []).join(' ')}`.toLowerCase());
+
+export default {
+  private: {
+    ins: { top: 64, bottom: 32, side: 0, corner: 0 },
+    query: '',
+    onlyFav: false,
+    total: catalog.devices.length,
+    matched: catalog.devices.length,
+    visible: [],
+    hasMore: false,
+    favs: {},
+    limit: PAGE_SIZE,
+    searchTimer: null,
+  },
+  async onInit() {
+    this.ins = await measureInsets(await loadInsets());
+    storage.get({
+      key: FAV_KEY,
+      success: (raw) => {
+        try { this.favs = raw ? JSON.parse(raw) : {}; } catch { this.favs = {}; }
+        this.refresh();
+      },
+      fail: () => this.refresh(),
+    });
+  },
+  onDestroy() {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+  },
+  refresh() {
+    const q = (this.query || '').trim().toLowerCase();
+    const list = [];
+    for (let i = 0; i < catalog.devices.length; i += 1) {
+      const d = catalog.devices[i];
+      if (this.onlyFav && !this.favs[d[2]]) continue;
+      if (q && HAYSTACK[i].indexOf(q) < 0) continue;
+      list.push(d);
+    }
+    this.matched = list.length;
+    this.visible = list.slice(0, this.limit).map((d) => ({
+      brand: d[0],
+      cat: catalog.categories[d[1]] || d[1],
+      name: d[2],
+      release: d[4] || '',
+      fav: !!this.favs[d[2]],
+    }));
+    this.hasMore = list.length > this.visible.length;
+  },
+  onQueryChange(e) {
+    this.query = e.value || '';
+    this.limit = PAGE_SIZE;
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.refresh(), 120);
+  },
+  toggleOnlyFav() {
+    this.onlyFav = !this.onlyFav;
+    this.limit = PAGE_SIZE;
+    this.refresh();
+  },
+  toggleFav(name) {
+    const next = { ...this.favs };
+    if (next[name]) delete next[name];
+    else next[name] = true;
+    this.favs = next;
+    storage.set({ key: FAV_KEY, value: JSON.stringify(next) });
+    this.refresh();
+  },
+  loadMore() {
+    this.limit += PAGE_SIZE;
+    this.refresh();
+  },
+  goBack() {
+    router.back();
+  },
+};
+</script>
+
+<style>
+.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.topbar { flex-direction: row; align-items: center; margin-bottom: 24px; }
+.back { font-size: 30px; color: #7ce8d3; margin-right: 20px; }
+.heading { font-size: 36px; font-weight: bold; color: #eef2f6; }
+.card { flex-direction: column; margin-bottom: 24px; padding: 28px; border-radius: 34px; background-color: #151b23; border: 2px solid rgba(255, 255, 255, 0.1); }
+.search { height: 84px; padding: 0 24px; border-radius: 24px; background-color: #1d2530; color: #eef2f6; font-size: 28px; }
+.meta { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 18px; }
+.sub { font-size: 24px; color: #8b95a5; }
+.fav-btn { font-size: 24px; color: #7ce8d3; }
+.row { flex-direction: row; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08); }
+.row-info { flex-direction: column; flex: 1; }
+.name { font-size: 28px; font-weight: bold; color: #eef2f6; }
+.star { font-size: 36px; color: #7ce8d3; padding-left: 16px; }
+.empty { font-size: 26px; color: #8b95a5; text-align: center; padding: 36px 0; }
+.btn { justify-content: center; align-items: center; height: 82px; margin-top: 18px; border-radius: 99px; background-color: #1f2833; }
+.btn-light { font-size: 26px; font-weight: bold; color: #eef2f6; }
+</style>

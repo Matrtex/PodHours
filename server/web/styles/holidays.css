@@ -1,0 +1,451 @@
+/* 全球 15 大特殊节日风格家族、二级折叠菜单、顶栏灯串与圣诞树交互装饰 */
+
+:root[data-theme="christmas"] {
+  --background: #07140e;
+  --ambient-1: rgba(216, 32, 48, 0.32);
+  --ambient-2: rgba(24, 168, 92, 0.28);
+  --ambient-3: rgba(247, 201, 110, 0.25);
+  --glass-bg: rgba(12, 28, 20, 0.74);
+  --glass-bg-elevated: rgba(19, 39, 29, 0.86);
+  --menu-glass-bg: rgba(10, 23, 17, 0.97);
+  --glass-border: rgba(247, 201, 110, 0.26);
+  --glass-highlight: rgba(255, 232, 176, 0.36);
+  --panel: #0d2016;
+  --panel-raised: rgba(247, 201, 110, 0.12);
+  --line: rgba(244, 214, 152, 0.22);
+  --line-soft: rgba(244, 214, 152, 0.11);
+  --text: #fcfaf4;
+  --muted: rgba(235, 242, 236, 0.8);
+  --faint: rgba(235, 242, 236, 0.58);
+  --accent: #f4c85b;
+  --accent-hover: #ffe18d;
+  --accent-soft: rgba(244, 200, 91, 0.18);
+  --ink: #220b03;
+  --calendar-1: rgba(46, 196, 124, 0.32);
+  --calendar-2: rgba(247, 201, 110, 0.64);
+  --calendar-3: rgba(214, 40, 57, 0.88);
+  --festival-btn-bg: linear-gradient(135deg, #c92030, #91121e);
+  --festival-btn-hover: linear-gradient(135deg, #de2638, #a41624);
+  --festival-btn-border: rgba(247, 201, 110, 0.54);
+  --festival-btn-shadow: rgba(176, 24, 38, 0.38);
+}
+
+:root[data-theme="spring"] {
+  --background: #170609;
+  --ambient-1: rgba(224, 32, 42, 0.35);
+  --ambient-2: rgba(245, 194, 66, 0.24);
+  --ambient-3: rgba(180, 20, 34, 0.24);
+  --glass-bg: rgba(34, 10, 14, 0.74);
+  --glass-bg-elevated: rgba(48, 15, 20, 0.86);
+  --menu-glass-bg: rgba(28, 8, 11, 0.97);
+  --glass-border: rgba(255, 209, 102, 0.26);
+  --glass-highlight: rgba(255, 224, 148, 0.34);
+  --panel: #22090d;
+  --panel-raised: rgba(255, 209, 102, 0.11);
+  --line: rgba(255, 212, 130, 0.21);
+  --line-soft: rgba(255, 212, 130, 0.1);
+  --text: #fff9f2;
+  --muted: rgba(248, 229, 223, 0.8);
+  --faint: rgba(248, 229, 223, 0.58);
+  --accent: #ffd166;
+  --accent-hover: #ffe59e;
+  --accent-soft: rgba(255, 209, 102, 0.18);
+  --ink: #2a0605;
+  --calendar-1: rgba(255, 209, 102, 0.3);
+  --calendar-2: rgba(235, 86, 68, 0.62);
+  --calendar-3: rgba(212, 24, 38, 0.88);
+  --festival-btn-bg: linear-gradient(135deg, #c91d2b, #8f0f19);
+  --festival-btn-hover: linear-gradient(135deg, #de2434, #a3131f);
+  --festival-btn-border: rgba(255, 209, 102, 0.54);
+  --festival-btn-shadow: rgba(190, 24, 34, 0.38);
+}
+
+:root[data-theme="lantern"] {
+  --background: #110b1c;
+  --ambient-1: rgba(255, 158, 56, 0.28);
+  --ambient-2: rgba(220, 62, 68, 0.24);
+  --ambient-3: rgba(138, 86, 226, 0.22);
+  --glass-bg: rgba(25, 16, 40, 0.74);
+  --glass-bg-elevated: rgba(34, 22, 54, 0.86);
+  --menu-glass-bg: rgba(21, 13, 34, 0.97);
+  --glass-border: rgba(255, 191, 105, 0.24);
+  --glass-highlight: rgba(255, 218, 160, 0.32);
+  --panel: #191029;
+  --panel-raised: rgba(255, 191, 105, 0.1);
+  --line: rgba(255, 204, 140, 0.2);
+  --line-soft: rgba(255, 204, 140, 0.1);
+  --text: #fcf8f5;
+  --muted: rgba(235, 224, 242, 0.78);
+  --faint: rgba(235, 224, 242, 0.56);
+  --accent: #ffbf69;
+  --accent-hover: #ffd99c;
+  --accent-soft: rgba(255, 191, 105, 0.18);
+  --ink: #241103;
+  --calendar-1: rgba(164, 114, 244, 0.3);
+  --calendar-2: rgba(255, 158, 56, 0.6);
+  --calendar-3: rgba(226, 66, 70, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #c84032, #8c1e24);
+  --festival-btn-hover: linear-gradient(135deg, #dc4c3d, #a1242b);
+  --festival-btn-border: rgba(255, 191, 105, 0.48);
+  --festival-btn-shadow: rgba(180, 56, 42, 0.36);
+}
+
+:root[data-theme="valentine"] {
+  --background: #170811;
+  --ambient-1: rgba(235, 72, 134, 0.29);
+  --ambient-2: rgba(168, 64, 196, 0.24);
+  --ambient-3: rgba(255, 152, 186, 0.19);
+  --glass-bg: rgba(34, 14, 26, 0.74);
+  --glass-bg-elevated: rgba(46, 20, 36, 0.86);
+  --menu-glass-bg: rgba(28, 11, 22, 0.97);
+  --glass-border: rgba(255, 153, 190, 0.24);
+  --glass-highlight: rgba(255, 206, 225, 0.32);
+  --panel: #220d1a;
+  --panel-raised: rgba(255, 153, 190, 0.11);
+  --line: rgba(255, 184, 210, 0.2);
+  --line-soft: rgba(255, 184, 210, 0.1);
+  --text: #fff7fa;
+  --muted: rgba(246, 224, 236, 0.79);
+  --faint: rgba(246, 224, 236, 0.56);
+  --accent: #ff99be;
+  --accent-hover: #ffc0d8;
+  --accent-soft: rgba(255, 153, 190, 0.18);
+  --ink: #2a0514;
+  --calendar-1: rgba(255, 153, 190, 0.3);
+  --calendar-2: rgba(235, 72, 134, 0.6);
+  --calendar-3: rgba(196, 36, 98, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #be2a64, #8b1846);
+  --festival-btn-hover: linear-gradient(135deg, #d43472, #a01f53);
+  --festival-btn-border: rgba(255, 174, 206, 0.45);
+  --festival-btn-shadow: rgba(176, 36, 90, 0.36);
+}
+
+:root[data-theme="duanwu"] {
+  --background: #071612;
+  --ambient-1: rgba(54, 196, 142, 0.29);
+  --ambient-2: rgba(235, 178, 68, 0.2);
+  --ambient-3: rgba(32, 134, 168, 0.22);
+  --glass-bg: rgba(12, 32, 26, 0.74);
+  --glass-bg-elevated: rgba(18, 44, 36, 0.86);
+  --menu-glass-bg: rgba(10, 26, 21, 0.97);
+  --glass-border: rgba(108, 234, 180, 0.23);
+  --glass-highlight: rgba(186, 250, 220, 0.3);
+  --panel: #0e241d;
+  --panel-raised: rgba(108, 234, 180, 0.1);
+  --line: rgba(154, 235, 198, 0.19);
+  --line-soft: rgba(154, 235, 198, 0.095);
+  --text: #f3fbf8;
+  --muted: rgba(214, 238, 228, 0.79);
+  --faint: rgba(214, 238, 228, 0.56);
+  --accent: #6ceab4;
+  --accent-hover: #9cf5ce;
+  --accent-soft: rgba(108, 234, 180, 0.18);
+  --ink: #042217;
+  --calendar-1: rgba(108, 234, 180, 0.3);
+  --calendar-2: rgba(235, 178, 68, 0.58);
+  --calendar-3: rgba(42, 176, 128, 0.84);
+  --festival-btn-bg: linear-gradient(135deg, #137a57, #0b563d);
+  --festival-btn-hover: linear-gradient(135deg, #179067, #0f6b4c);
+  --festival-btn-border: rgba(152, 245, 206, 0.42);
+  --festival-btn-shadow: rgba(18, 122, 86, 0.35);
+}
+
+:root[data-theme="midautumn"] {
+  --background: #08111d;
+  --ambient-1: rgba(246, 212, 118, 0.27);
+  --ambient-2: rgba(74, 138, 224, 0.25);
+  --ambient-3: rgba(164, 192, 245, 0.18);
+  --glass-bg: rgba(14, 24, 42, 0.74);
+  --glass-bg-elevated: rgba(20, 34, 58, 0.86);
+  --menu-glass-bg: rgba(11, 19, 34, 0.97);
+  --glass-border: rgba(247, 214, 116, 0.24);
+  --glass-highlight: rgba(255, 238, 188, 0.32);
+  --panel: #0f1b30;
+  --panel-raised: rgba(247, 214, 116, 0.1);
+  --line: rgba(226, 210, 168, 0.2);
+  --line-soft: rgba(226, 210, 168, 0.1);
+  --text: #faf9f5;
+  --muted: rgba(224, 232, 245, 0.79);
+  --faint: rgba(224, 232, 245, 0.56);
+  --accent: #f7d674;
+  --accent-hover: #ffe7a3;
+  --accent-soft: rgba(247, 214, 116, 0.18);
+  --ink: #1e1503;
+  --calendar-1: rgba(102, 158, 240, 0.3);
+  --calendar-2: rgba(247, 214, 116, 0.6);
+  --calendar-3: rgba(232, 162, 54, 0.85);
+  --festival-btn-bg: linear-gradient(135deg, #2d55a6, #1b3878);
+  --festival-btn-hover: linear-gradient(135deg, #3865bd, #234592);
+  --festival-btn-border: rgba(247, 214, 116, 0.46);
+  --festival-btn-shadow: rgba(45, 85, 166, 0.36);
+}
+
+:root[data-theme="halloween"] {
+  --background: #100918;
+  --ambient-1: rgba(255, 126, 36, 0.29);
+  --ambient-2: rgba(148, 62, 226, 0.26);
+  --ambient-3: rgba(88, 214, 134, 0.14);
+  --glass-bg: rgba(24, 15, 36, 0.74);
+  --glass-bg-elevated: rgba(34, 21, 50, 0.86);
+  --menu-glass-bg: rgba(19, 12, 28, 0.97);
+  --glass-border: rgba(255, 164, 71, 0.24);
+  --glass-highlight: rgba(255, 206, 156, 0.3);
+  --panel: #190e26;
+  --panel-raised: rgba(255, 164, 71, 0.1);
+  --line: rgba(242, 196, 152, 0.2);
+  --line-soft: rgba(242, 196, 152, 0.1);
+  --text: #fcf7f2;
+  --muted: rgba(234, 222, 244, 0.78);
+  --faint: rgba(234, 222, 244, 0.56);
+  --accent: #ffa447;
+  --accent-hover: #ffc37d;
+  --accent-soft: rgba(255, 164, 71, 0.18);
+  --ink: #240e02;
+  --calendar-1: rgba(148, 62, 226, 0.32);
+  --calendar-2: rgba(255, 164, 71, 0.6);
+  --calendar-3: rgba(240, 92, 26, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #bf470f, #8e2e06);
+  --festival-btn-hover: linear-gradient(135deg, #d65214, #a53708);
+  --festival-btn-border: rgba(255, 186, 114, 0.44);
+  --festival-btn-shadow: rgba(191, 71, 15, 0.36);
+}
+
+:root[data-theme="newyear"] {
+  --background: #090b16;
+  --ambient-1: rgba(247, 204, 96, 0.27);
+  --ambient-2: rgba(102, 132, 255, 0.26);
+  --ambient-3: rgba(232, 82, 148, 0.18);
+  --glass-bg: rgba(16, 20, 38, 0.74);
+  --glass-bg-elevated: rgba(24, 30, 54, 0.86);
+  --menu-glass-bg: rgba(13, 16, 30, 0.97);
+  --glass-border: rgba(251, 211, 106, 0.25);
+  --glass-highlight: rgba(255, 236, 174, 0.34);
+  --panel: #101428;
+  --panel-raised: rgba(251, 211, 106, 0.11);
+  --line: rgba(235, 216, 164, 0.2);
+  --line-soft: rgba(235, 216, 164, 0.1);
+  --text: #faf9f6;
+  --muted: rgba(226, 232, 246, 0.79);
+  --faint: rgba(226, 232, 246, 0.56);
+  --accent: #fbd36a;
+  --accent-hover: #ffe59e;
+  --accent-soft: rgba(251, 211, 106, 0.18);
+  --ink: #1f1602;
+  --calendar-1: rgba(102, 132, 255, 0.3);
+  --calendar-2: rgba(232, 82, 148, 0.56);
+  --calendar-3: rgba(251, 211, 106, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #3c4ec2, #263394);
+  --festival-btn-hover: linear-gradient(135deg, #4b5ed6, #3140aa);
+  --festival-btn-border: rgba(251, 211, 106, 0.48);
+  --festival-btn-shadow: rgba(60, 78, 194, 0.36);
+}
+
+:root[data-theme="orthodox"] {
+  --background: #08101c;
+  --ambient-1: rgba(126, 186, 255, 0.26);
+  --ambient-2: rgba(242, 206, 126, 0.22);
+  --ambient-3: rgba(196, 224, 255, 0.18);
+  --glass-bg: rgba(14, 24, 40, 0.74);
+  --glass-bg-elevated: rgba(20, 34, 56, 0.86);
+  --menu-glass-bg: rgba(11, 19, 32, 0.97);
+  --glass-border: rgba(212, 232, 255, 0.24);
+  --glass-highlight: rgba(240, 248, 255, 0.34);
+  --panel: #0f1c30;
+  --panel-raised: rgba(142, 196, 255, 0.11);
+  --line: rgba(210, 228, 250, 0.2);
+  --line-soft: rgba(210, 228, 250, 0.1);
+  --text: #f7fbff;
+  --muted: rgba(220, 234, 248, 0.79);
+  --faint: rgba(220, 234, 248, 0.56);
+  --accent: #9ed0ff;
+  --accent-hover: #c4e4ff;
+  --accent-soft: rgba(158, 208, 255, 0.18);
+  --ink: #07192b;
+  --calendar-1: rgba(158, 208, 255, 0.3);
+  --calendar-2: rgba(242, 206, 126, 0.56);
+  --calendar-3: rgba(96, 166, 242, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #275fa8, #19427d);
+  --festival-btn-hover: linear-gradient(135deg, #3270c2, #215196);
+  --festival-btn-border: rgba(242, 206, 126, 0.44);
+  --festival-btn-shadow: rgba(39, 95, 168, 0.36);
+}
+
+:root[data-theme="stpatrick"] {
+  --background: #06150c;
+  --ambient-1: rgba(46, 214, 118, 0.3);
+  --ambient-2: rgba(244, 200, 86, 0.22);
+  --ambient-3: rgba(18, 148, 86, 0.24);
+  --glass-bg: rgba(11, 30, 19, 0.74);
+  --glass-bg-elevated: rgba(16, 42, 27, 0.86);
+  --menu-glass-bg: rgba(9, 24, 15, 0.97);
+  --glass-border: rgba(94, 232, 152, 0.24);
+  --glass-highlight: rgba(188, 255, 214, 0.32);
+  --panel: #0d2216;
+  --panel-raised: rgba(94, 232, 152, 0.1);
+  --line: rgba(162, 240, 194, 0.2);
+  --line-soft: rgba(162, 240, 194, 0.1);
+  --text: #f5fcf7;
+  --muted: rgba(218, 242, 226, 0.8);
+  --faint: rgba(218, 242, 226, 0.56);
+  --accent: #5fe896;
+  --accent-hover: #94f4ba;
+  --accent-soft: rgba(95, 232, 150, 0.18);
+  --ink: #042411;
+  --calendar-1: rgba(95, 232, 150, 0.3);
+  --calendar-2: rgba(244, 200, 86, 0.58);
+  --calendar-3: rgba(24, 178, 92, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #137d47, #0b5a32);
+  --festival-btn-hover: linear-gradient(135deg, #189656, #0f6e3e);
+  --festival-btn-border: rgba(244, 200, 86, 0.48);
+  --festival-btn-shadow: rgba(19, 125, 71, 0.36);
+}
+
+:root[data-theme="sakurafest"] {
+  --background: #150c16;
+  --ambient-1: rgba(255, 162, 198, 0.28);
+  --ambient-2: rgba(164, 118, 236, 0.22);
+  --ambient-3: rgba(255, 208, 226, 0.18);
+  --glass-bg: rgba(30, 17, 32, 0.74);
+  --glass-bg-elevated: rgba(42, 24, 44, 0.86);
+  --menu-glass-bg: rgba(24, 14, 26, 0.97);
+  --glass-border: rgba(255, 184, 214, 0.24);
+  --glass-highlight: rgba(255, 228, 240, 0.32);
+  --panel: #1f1120;
+  --panel-raised: rgba(255, 184, 214, 0.1);
+  --line: rgba(255, 204, 226, 0.2);
+  --line-soft: rgba(255, 204, 226, 0.1);
+  --text: #fff9fc;
+  --muted: rgba(246, 228, 238, 0.8);
+  --faint: rgba(246, 228, 238, 0.56);
+  --accent: #ffadc9;
+  --accent-hover: #ffcce0;
+  --accent-soft: rgba(255, 173, 201, 0.18);
+  --ink: #290718;
+  --calendar-1: rgba(255, 173, 201, 0.3);
+  --calendar-2: rgba(235, 118, 176, 0.6);
+  --calendar-3: rgba(196, 68, 134, 0.84);
+  --festival-btn-bg: linear-gradient(135deg, #b83770, #8a2250);
+  --festival-btn-hover: linear-gradient(135deg, #cc4380, #9d295d);
+  --festival-btn-border: rgba(255, 206, 225, 0.44);
+  --festival-btn-shadow: rgba(184, 55, 112, 0.34);
+}
+
+:root[data-theme="easter"] {
+  --background: #0c141a;
+  --ambient-1: rgba(120, 222, 188, 0.26);
+  --ambient-2: rgba(247, 210, 122, 0.22);
+  --ambient-3: rgba(132, 184, 255, 0.2);
+  --glass-bg: rgba(18, 28, 36, 0.74);
+  --glass-bg-elevated: rgba(26, 40, 50, 0.86);
+  --menu-glass-bg: rgba(14, 22, 28, 0.97);
+  --glass-border: rgba(164, 236, 214, 0.24);
+  --glass-highlight: rgba(224, 252, 242, 0.32);
+  --panel: #131e26;
+  --panel-raised: rgba(148, 228, 202, 0.1);
+  --line: rgba(196, 236, 224, 0.2);
+  --line-soft: rgba(196, 236, 224, 0.1);
+  --text: #f7fcfb;
+  --muted: rgba(222, 238, 236, 0.79);
+  --faint: rgba(222, 238, 236, 0.56);
+  --accent: #8ee8c8;
+  --accent-hover: #b6f5de;
+  --accent-soft: rgba(142, 232, 200, 0.18);
+  --ink: #072219;
+  --calendar-1: rgba(142, 232, 200, 0.3);
+  --calendar-2: rgba(247, 210, 122, 0.56);
+  --calendar-3: rgba(74, 188, 162, 0.84);
+  --festival-btn-bg: linear-gradient(135deg, #1b7e68, #125c4b);
+  --festival-btn-hover: linear-gradient(135deg, #22967c, #17715c);
+  --festival-btn-border: rgba(247, 210, 122, 0.44);
+  --festival-btn-shadow: rgba(27, 126, 104, 0.34);
+}
+
+:root[data-theme="musicday"] {
+  --background: #0d0a1a;
+  --ambient-1: rgba(142, 92, 255, 0.29);
+  --ambient-2: rgba(58, 224, 212, 0.24);
+  --ambient-3: rgba(255, 114, 174, 0.18);
+  --glass-bg: rgba(20, 16, 38, 0.74);
+  --glass-bg-elevated: rgba(28, 22, 54, 0.86);
+  --menu-glass-bg: rgba(16, 12, 30, 0.97);
+  --glass-border: rgba(176, 146, 255, 0.25);
+  --glass-highlight: rgba(222, 210, 255, 0.32);
+  --panel: #141028;
+  --panel-raised: rgba(154, 122, 255, 0.11);
+  --line: rgba(200, 184, 255, 0.2);
+  --line-soft: rgba(200, 184, 255, 0.1);
+  --text: #faf9ff;
+  --muted: rgba(228, 224, 248, 0.8);
+  --faint: rgba(228, 224, 248, 0.56);
+  --accent: #7ce8d3;
+  --accent-hover: #a8f5e6;
+  --accent-soft: rgba(124, 232, 211, 0.18);
+  --ink: #071e1a;
+  --calendar-1: rgba(154, 122, 255, 0.3);
+  --calendar-2: rgba(124, 232, 211, 0.6);
+  --calendar-3: rgba(224, 86, 162, 0.84);
+  --festival-btn-bg: linear-gradient(135deg, #5d3fd3, #40289e);
+  --festival-btn-hover: linear-gradient(135deg, #6e4ee6, #4e32ba);
+  --festival-btn-border: rgba(124, 232, 211, 0.44);
+  --festival-btn-shadow: rgba(93, 63, 211, 0.36);
+}
+
+:root[data-theme="thanksgiving"] {
+  --background: #170e07;
+  --ambient-1: rgba(232, 124, 46, 0.3);
+  --ambient-2: rgba(244, 192, 86, 0.24);
+  --ambient-3: rgba(174, 62, 42, 0.22);
+  --glass-bg: rgba(34, 20, 10, 0.74);
+  --glass-bg-elevated: rgba(46, 28, 15, 0.86);
+  --menu-glass-bg: rgba(28, 16, 8, 0.97);
+  --glass-border: rgba(244, 192, 86, 0.25);
+  --glass-highlight: rgba(255, 224, 162, 0.32);
+  --panel: #22140a;
+  --panel-raised: rgba(244, 192, 86, 0.1);
+  --line: rgba(242, 200, 134, 0.2);
+  --line-soft: rgba(242, 200, 134, 0.1);
+  --text: #fcf8f2;
+  --muted: rgba(244, 228, 210, 0.8);
+  --faint: rgba(244, 228, 210, 0.56);
+  --accent: #f6be5a;
+  --accent-hover: #ffda8e;
+  --accent-soft: rgba(246, 190, 90, 0.18);
+  --ink: #241203;
+  --calendar-1: rgba(246, 190, 90, 0.3);
+  --calendar-2: rgba(232, 124, 46, 0.6);
+  --calendar-3: rgba(196, 68, 36, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #b84a1b, #85310f);
+  --festival-btn-hover: linear-gradient(135deg, #cc5622, #9c3b14);
+  --festival-btn-border: rgba(246, 190, 90, 0.46);
+  --festival-btn-shadow: rgba(184, 74, 27, 0.36);
+}
+
+:root[data-theme="eid"] {
+  --background: #061412;
+  --ambient-1: rgba(244, 200, 92, 0.26);
+  --ambient-2: rgba(24, 162, 126, 0.28);
+  --ambient-3: rgba(110, 196, 224, 0.18);
+  --glass-bg: rgba(10, 28, 24, 0.74);
+  --glass-bg-elevated: rgba(16, 40, 34, 0.86);
+  --menu-glass-bg: rgba(8, 22, 19, 0.97);
+  --glass-border: rgba(244, 200, 92, 0.26);
+  --glass-highlight: rgba(255, 232, 168, 0.34);
+  --panel: #0c201b;
+  --panel-raised: rgba(244, 200, 92, 0.11);
+  --line: rgba(226, 204, 134, 0.2);
+  --line-soft: rgba(226, 204, 134, 0.1);
+  --text: #fbfaf5;
+  --muted: rgba(224, 240, 234, 0.8);
+  --faint: rgba(224, 240, 234, 0.56);
+  --accent: #f4cc62;
+  --accent-hover: #ffe38f;
+  --accent-soft: rgba(244, 204, 98, 0.18);
+  --ink: #1e1603;
+  --calendar-1: rgba(24, 162, 126, 0.3);
+  --calendar-2: rgba(244, 204, 98, 0.6);
+  --calendar-3: rgba(212, 152, 42, 0.86);
+  --festival-btn-bg: linear-gradient(135deg, #106f5a, #0a5141);
+  --festival-btn-hover: linear-gradient(135deg, #14856c, #0e6350);
+  --festival-btn-border: rgba(244, 204, 98, 0.52);
+  --festival-btn-shadow: rgba(16, 111, 90, 0.36);
+}

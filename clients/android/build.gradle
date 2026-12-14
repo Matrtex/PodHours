@@ -1,0 +1,87 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+ext.podHoursVersionCode = 19
+ext.podHoursVersionName = '3.3.0'
+ext.wearableDependency = 'com.google.android.gms:play-services-wearable:20.0.1'
+
+// 手机、轻应用与手表必须使用相同的签名身份，才能通过 Wear OS 数据层交换摘要。
+def distributionKeystore = providers.environmentVariable('PODHOURS_ANDROID_KEYSTORE')
+if (distributionKeystore.isPresent()) {
+    def distributionPassword = providers.environmentVariable('PODHOURS_ANDROID_KEYSTORE_PASSWORD').get()
+    allprojects {
+        plugins.withId('com.android.application') {
+            android {
+                signingConfigs {
+                    distribution {
+                        storeFile file(distributionKeystore.get())
+                        storePassword distributionPassword
+                        keyAlias 'podhours'
+                        keyPassword distributionPassword
+                    }
+                }
+                buildTypes.release.signingConfig = signingConfigs.distribution
+            }
+        }
+    }
+}
+
+// 仅同步纯原生设备目录文本与 53 张透明设备图，绝不打包 Web HTML / JS / CSS 资产
+def generatedCatalogAssets = layout.buildDirectory.dir('generated/podhoursAssets')
+def syncNativeCatalogAssets = tasks.register('syncNativeCatalogAssets', Sync) {
+    from('../../server/web/data') {
+        include 'headphone-models.txt'
+        include 'headphone-aliases.txt'
+        include 'device-specs.json'
+        include 'device-photos.json'
+    }
+    from('../../server/web/images') {
+        include 'device-photos/*.webp'
+    }
+    into generatedCatalogAssets
+}
+
+android {
+    namespace 'dev.daipai.podhours'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'dev.daipai.podhours'
+        minSdk 23
+        targetSdk 36
+        versionCode podHoursVersionCode
+        versionName podHoursVersionName
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDir generatedCatalogAssets
+        main.java.srcDir 'shared/src/main/java'
+        main.res.srcDir 'shared/src/main/res'
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'preBuild') {
+        task.dependsOn(syncNativeCatalogAssets)
+    }
+}
+
+dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation wearableDependency
+}

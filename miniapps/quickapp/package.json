@@ -1,0 +1,15 @@
+{
+  "name": "podhours-quickapp",
+  "version": "3.3.0",
+  "private": true,
+  "description": "PodHours 安卓快应用联盟（华为 / 小米 / OPPO / vivo / 荣耀）即点即用轻应用",
+  "scripts": {
+    "build": "hap build",
+    "release": "hap release",
+    "watch": "hap watch",
+    "server": "hap server"
+  },
+  "devDependencies": {
+    "hap-toolkit": "^1.9.10"
+  }
+}

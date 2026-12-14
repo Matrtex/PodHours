@@ -23,13 +23,13 @@ You can also serve the entire client-side workbench directly from **GitHub Pages
 - **Static Exporter**: `tools/build_pages.py` bundles `server/web/` into a self-contained static site with `assets/`, `404.html`, and pre-rendered clean-URL entry directories (`/import`, `/report`, `/catalog`, `/tools`, `/leaderboard`). It reads GitHub Pages' actual `base_path` (either `/PodHours-PodsStats` or root `/` for custom domains) and rewrites asset URLs, links, and `podhours-base-path` routing automatically.
 - **Automated Workflow**: [.github/workflows/pages.yml](../.github/workflows/pages.yml) deploys automatically whenever `server/web/**`, `tools/build_pages.py`, or releases update. Once a custom domain (`podhours.daipai.dev`) is set in GitHub `Settings → Pages`, `configure-pages` automatically switches builds to root `/` and updates `canonical` and `sitemap.xml`.
 - **Two Ways to Pair `https://podhours.daipai.dev/` with the Leaderboard Backend**:
-  1. **Recommended (Cloudflare Origin Rule Path Split — Zero-CORS & Existing Desktop Clients Keep Working)**: Point `podhours.daipai.dev` CNAME to `matrtex.github.io`, add `api.podhours.daipai.dev -> VPS IP`, and add a Cloudflare Origin Rule routing `/api/*` and `/healthz` back to `api.podhours.daipai.dev`;
-  2. **Pure DNS Fallback (`api.` Subdomain)**: Add `api.podhours.daipai.dev -> VPS IP` running updated `server/leaderboard.py` (with `PODHOURS_CORS_ORIGINS` enabled); when same-origin `/api/` returns `404/405`, the frontend and desktop client automatically fall back to `https://api.podhours.daipai.dev`.
+  1. **Option A (Cloudflare Enterprise Origin Rule / Worker Path Split)**: Point `podhours.daipai.dev` CNAME to `matrtex.github.io`, add a 1st-level `podhours-api.daipai.dev -> VPS IP` (Cloudflare Free Universal SSL only covers 1st-level `*.daipai.dev`), and route `/api/*` and `/healthz` back to `podhours-api.daipai.dev`;
+  2. **Option B (Pure DNS Fallback — Ready on Cloudflare Free Plan)**: Add 1st-level `podhours-api.daipai.dev -> VPS IP` running updated `server/leaderboard.py` (with `PODHOURS_CORS_ORIGINS` enabled); when same-origin `/api/` returns `404/405`, the frontend and desktop client automatically fall back to `https://podhours-api.daipai.dev`.
 
 Preview the root custom-domain GitHub Pages bundle locally:
 
 ```bash
-python tools/build_pages.py --output _site --site-origin https://podhours.daipai.dev --api-origin https://podhours.daipai.dev --api-fallback https://api.podhours.daipai.dev
+python tools/build_pages.py --output _site --site-origin https://podhours.daipai.dev --api-origin https://podhours.daipai.dev --api-fallback https://podhours-api.daipai.dev
 ```
 
 ---

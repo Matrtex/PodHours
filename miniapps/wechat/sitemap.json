@@ -1,0 +1,6 @@
+{
+  "desc": "PodHours 小程序页面索引规则",
+  "rules": [
+    { "action": "allow", "page": "*" }
+  ]
+}

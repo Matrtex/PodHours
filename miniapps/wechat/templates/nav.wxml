@@ -1,0 +1,7 @@
+<!-- 自定义导航栏：自动避让状态栏、刘海 / 挖孔与右上角胶囊按钮 -->
+<template name="nav">
+  <view class="nav" style="padding-top:{{ins.top}}px;height:{{ins.navHeight}}px;padding-left:{{ins.side + 16}}px;padding-right:{{ins.capsuleRight}}px;">
+    <view wx:if="{{back}}" class="nav-back" bindtap="goBack">‹</view>
+    <text class="nav-title">{{title}}</text>
+  </view>
+</template>

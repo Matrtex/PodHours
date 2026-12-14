@@ -1,0 +1,61 @@
+<import src="/templates/nav.wxml"/>
+<template is="nav" data="{{ins: ins, title: '耳机工具与适配', back: false}}"/>
+<view class="safe-preview" wx:if="{{previewFrame}}" style="top:{{ins.top}}px;right:{{ins.side}}px;bottom:{{ins.bottom}}px;left:{{ins.side}}px;border-radius:{{ins.corner + 12}}px;"></view>
+<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+  <view class="page-inner">
+    <view class="card">
+      <view class="card-title">WHO 安全聆听预算</view>
+      <view class="card-sub">拖动滑块估算不同音量下的每周安全佩戴时长</view>
+      <view class="budget-row">
+        <text class="budget-db">{{db}} dB</text>
+        <text class="budget-hours level-{{levelClass}}">{{weeklyHours}}</text>
+      </view>
+      <view class="card-sub">{{dailyLabel}} · {{levelText}}</view>
+      <slider min="55" max="105" step="1" value="{{db}}" activeColor="#7ce8d3" bindchange="onDbChange"/>
+    </view>
+
+    <view class="card">
+      <view class="card-title">护耳小憩计时</view>
+      <view class="card-sub">每聆听 60 分钟摘下耳机让耳道透透气，降低听觉疲劳</view>
+      <view class="timer-clock">{{breakRemain}}</view>
+      <view class="btn btn-primary" bindtap="toggleBreak">{{breakRunning ? '停止小憩' : '开始 5 分钟护耳小憩'}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">主动降噪主观自测</view>
+      <view class="card-sub">暂停播放，在稳定环境音下对比关闭与开启降噪时的吵闹感（0 最安静，10 最响）</view>
+      <view class="slider-head"><text>关闭降噪</text><text class="row-side">{{ancOff}} / 10</text></view>
+      <slider min="0" max="10" step="1" value="{{ancOff}}" activeColor="#7ce8d3" bindchange="onAncOffChange"/>
+      <view class="slider-head"><text>开启降噪</text><text class="row-side">{{ancOn}} / 10</text></view>
+      <slider min="0" max="10" step="1" value="{{ancOn}}" activeColor="#7ce8d3" bindchange="onAncOnChange"/>
+      <view class="tag">{{ancDrop}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">异形屏与屏幕边缘适配</view>
+      <view class="card-sub">{{ins.source}} · 上 {{ins.top}} / 下 {{ins.bottom}} / 侧 {{ins.side}} / R角 {{ins.corner}} px</view>
+      <view class="segment inset-seg">
+        <view class="segment-item {{prefs.mode === 'auto' ? 'active' : ''}}" data-mode="auto" bindtap="setInsetMode">自动 + 微调</view>
+        <view class="segment-item {{prefs.mode === 'manual' ? 'active' : ''}}" data-mode="manual" bindtap="setInsetMode">纯手动</view>
+      </view>
+      <view class="preset-grid">
+        <view class="preset-chip {{presetKey === 'standard' ? 'active' : ''}}" data-preset="standard" bindtap="applyPreset">标准</view>
+        <view class="preset-chip {{presetKey === 'cutout' ? 'active' : ''}}" data-preset="cutout" bindtap="applyPreset">挖孔加宽</view>
+        <view class="preset-chip {{presetKey === 'curved' ? 'active' : ''}}" data-preset="curved" bindtap="applyPreset">大 R 角 / 曲面</view>
+        <view class="preset-chip {{presetKey === 'compact' ? 'active' : ''}}" data-preset="compact" bindtap="applyPreset">紧凑贴边</view>
+      </view>
+      <view class="slider-head"><text>顶部避让（刘海 / 挖孔）</text><text class="row-side">{{prefs.top}} px</text></view>
+      <slider min="-12" max="48" step="2" value="{{prefs.top}}" data-field="top" activeColor="#7ce8d3" bindchange="onInsetSlide"/>
+      <view class="slider-head"><text>底部避让（手势条）</text><text class="row-side">{{prefs.bottom}} px</text></view>
+      <slider min="-12" max="48" step="2" value="{{prefs.bottom}}" data-field="bottom" activeColor="#7ce8d3" bindchange="onInsetSlide"/>
+      <view class="slider-head"><text>左右避让（横屏 / 曲面）</text><text class="row-side">{{prefs.side}} px</text></view>
+      <slider min="0" max="48" step="2" value="{{prefs.side}}" data-field="side" activeColor="#7ce8d3" bindchange="onInsetSlide"/>
+      <view class="slider-head"><text>四角 R 角安全弧度</text><text class="row-side">{{prefs.corner}} px</text></view>
+      <slider min="0" max="40" step="2" value="{{prefs.corner}}" data-field="corner" activeColor="#7ce8d3" bindchange="onInsetSlide"/>
+      <view class="btn-row">
+        <view class="btn" bindtap="togglePreview">{{previewFrame ? '关闭预览框' : '预览安全框'}}</view>
+        <view class="btn" bindtap="resetInsets">恢复默认</view>
+      </view>
+    </view>
+  </view>
+</view>

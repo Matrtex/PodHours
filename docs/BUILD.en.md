@@ -15,11 +15,11 @@ python tools/check_repo.py
 ```
 
 It automatically verifies 5 critical invariants:
-1. Cross-platform version consistency across `project.yml` (all Apple targets), `desktop/package.json`, `desktop/package-lock.json`, `android/build.gradle`, and `server/web/index.html`.
-2. JavaScript syntax across `server/web/*.js` and `desktop/main.cjs` via `node --check`.
+1. Cross-platform version consistency across `project.yml` (all Apple targets), `clients/desktop/package.json`, `clients/desktop/package-lock.json`, `clients/android/build.gradle`, and `server/web/index.html`.
+2. JavaScript syntax across `server/web/scripts/*.js` and `clients/desktop/main.cjs` via `node --check`.
 3. Python syntax for `server/leaderboard.py`.
 4. Integrity of all **1,777 devices**, `device-photos.json`, `device-specs.json`, and 53 WebP cutouts in `server/web/device-photos/`.
-5. Format validation for `PodsStats/en.lproj/Localizable.strings`.
+5. Format validation for `apple/PodsStats/Resources/en.lproj/Localizable.strings`.
 
 When preparing a tagged release, pass the expected version explicitly:
 
@@ -69,26 +69,47 @@ npm --prefix desktop run package:win      # Build Windows Installer + Portable E
 npm --prefix desktop run package:linux    # Build Linux AppImage
 ```
 
-Outputs are written to `desktop/dist/`.
+Outputs are written to `clients/desktop/dist/`.
 
 ### 3. Android & Wear OS
 Requires JDK 17, Android SDK 36, and Gradle 8.13. **Windows note**: Keep the repository in an ASCII-only directory path (e.g., `D:\workspace\podhours-local`) to prevent Android Gradle plugin path errors.
 
 ```bash
 cd android
-gradle :assembleDebug :wear:assembleDebug
+gradle :assembleDebug :lite:assembleDebug :wear:assembleDebug
 ```
 
-Debug APKs are created in `android/build/outputs/apk/debug/` and `android/wear/build/outputs/apk/debug/`. To enable phone-to-watch sync, both APKs must be signed with the exact same certificate (CI uses secrets `PODHOURS_ANDROID_KEYSTORE_BASE64` and `PODHOURS_ANDROID_KEYSTORE_PASSWORD`). On Android 14+, the app natively integrates `HealthConnectManager` for read-only steps/sleep/heart-rate summaries alongside local persisted headphone tracking.
+Debug APKs are created in `clients/android/build/outputs/apk/debug/` (100% native Java View / RecyclerView / Canvas, zero WebView, syncing only catalog data & 53 WebP photos), `android/lite/build/outputs/apk/debug/` (zero-WebView native `:lite` edition with R8 & resource shrinking), and `android/wear/build/outputs/apk/debug/`. To enable phone-to-watch sync, APKs are signed with the exact same certificate (CI uses secrets `PODHOURS_ANDROID_KEYSTORE_BASE64` and `PODHOURS_ANDROID_KEYSTORE_PASSWORD`). On Android 14+, the full app natively integrates `HealthConnectManager` for read-only steps/sleep/heart-rate summaries alongside local persisted headphone tracking.
 
-### 4. HarmonyOS NEXT (Stage Model / ArkTS)
+### 4. HarmonyOS NEXT (Full App & Atomic Service)
 Requires **DevEco Studio 5.0+** (HarmonyOS SDK API 12+) and Node.js:
 
 ```bash
 node harmonyos/scripts/sync-web-assets.mjs
 ```
 
-After syncing the offline workbench assets into `rawfile/web/`, open [harmonyos/](../harmonyos/) in DevEco Studio, configure signing under **Signing Configs**, and build/run the `.hap` package. See [harmonyos/README.md](../harmonyos/README.md) for Health Service Kit AGC setup notes.
+After syncing the offline workbench assets into `rawfile/web/`, open [harmonyos/](../harmonyos/) in DevEco Studio to build the full `.hap`, or open [harmonyos-atomic/](../harmonyos-atomic/) (`bundleType: "atomicService"`) to build the install-free Atomic Service with 2×2 / 2×4 desktop service cards. See [harmonyos/README.md](../harmonyos/README.md) for Health Service Kit AGC setup notes.
+
+### 5. React 19 Frontend, Mini Programs (WeChat / Alipay / Douyin), Quick App & Web PWA
+The web UI is authored with React 19 + Vite (JSX) under [web/](../web/) while keeping all 13 original stylesheets intact:
+
+```bash
+npm --prefix web ci
+npm --prefix web run dev     # Local HMR dev server (proxies /api & /assets to 127.0.0.1:8765)
+npm --prefix web run build   # Build & prerender into server/web/ for Web, Electron, Android & HarmonyOS
+```
+
+All lightweight clients sync the 1,777-device catalog and sample generator from `server/web/`:
+
+```bash
+python tools/sync_light_clients.py       # Sync shared catalog & sample data
+python tools/build_miniapp_targets.py    # Generate miniapp/alipay/ & miniapp/douyin/ from miniprogram/
+```
+
+- **WeChat Mini Program**: Open [miniprogram/](../miniprogram/) in WeChat DevTools (main package ~53 KB; catalog isolated in `subpkg/catalog`).
+- **Alipay & Douyin Mini Programs**: Open [miniapp/alipay/](../miniapp/alipay/) and [miniapp/douyin/](../miniapp/douyin/) in their respective DevTools.
+- **Android Quick App**: Run `npm install && npm run build` inside [quickapp/](../quickapp/) to produce an RPK package for Huawei / Xiaomi / OPPO / vivo / Honor Quick App engines.
+- **Web PWA**: Both `server/leaderboard.py` and `tools/build_pages.py` ship `manifest.webmanifest` and offline `sw.js` for one-tap Add to Home Screen / standalone install.
 
 ---
 

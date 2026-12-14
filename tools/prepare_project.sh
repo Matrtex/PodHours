@@ -27,15 +27,15 @@ if [[ ! -f "$llama_root/llama.cpp-$llama_commit/include/llama.h" ]]; then
 fi
 ln -sfn "llama.cpp-$llama_commit" "$llama_root/source"
 
-python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-dark.png ink
-python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIcon.appiconset/icon-tinted.png tinted
-python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconJade.appiconset/icon-1024.png jade
-python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconInk.appiconset/icon-1024.png ink
-python3 tools/make_icon.py PodsStats/Assets.xcassets/AppIconPlum.appiconset/icon-1024.png plum
-python3 tools/make_icon.py --variants PodsStats/Assets.xcassets
-python3 tools/make_icon.py PodsStatsWatch/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-mac_icon="PodsStats/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIcon.appiconset/icon-dark.png ink
+python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIcon.appiconset/icon-tinted.png tinted
+python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIconJade.appiconset/icon-1024.png jade
+python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIconInk.appiconset/icon-1024.png ink
+python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIconPlum.appiconset/icon-1024.png plum
+python3 tools/make_icon.py --variants apple/PodsStats/Resources/Assets.xcassets
+python3 tools/make_icon.py apple/PodsStatsWatch/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+mac_icon="apple/PodsStats/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 mkdir -p "$scratch/PodsStats.iconset" build/icons
 for size in 16 32 128 256 512; do
   sips -z "$size" "$size" "$mac_icon" --out "$scratch/PodsStats.iconset/icon_${size}x${size}.png" >/dev/null

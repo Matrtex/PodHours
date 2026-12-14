@@ -1,0 +1,107 @@
+<template>
+  <div class="page" style="padding-top: {{ins.top}}px; padding-left: {{ins.side + 32}}px; padding-right: {{ins.side + 32}}px; padding-bottom: {{ins.bottom + 40}}px;">
+    <div class="header">
+      <text class="brand">PodHours</text>
+      <text class="badge">快应用轻版</text>
+    </div>
+
+    <div class="card">
+      <text class="hero">耳机聆听报告</text>
+      <text class="sub">免安装即点即用：查看 180 天示例报告、检索 1,777 款音频设备与实时榜单。</text>
+      <text class="privacy">原始健康数据仅在本机处理，绝不上传</text>
+    </div>
+
+    <div class="card" if="{{report}}">
+      <text class="title">当前报告 · 180 天示例</text>
+      <div class="grid">
+        <div class="metric"><text class="val">{{report.totalLabel}}</text><text class="lbl">累计聆听</text></div>
+        <div class="metric"><text class="val">{{report.avgDb}} dB</text><text class="lbl">平均声级</text></div>
+      </div>
+      <div class="grid">
+        <div class="metric"><text class="val">{{report.activeDays}} 天</text><text class="lbl">活跃天数</text></div>
+        <div class="metric"><text class="val">{{report.whoPct}}%</text><text class="lbl">近 7 天 WHO 负荷</text></div>
+      </div>
+      <div class="dev-row" for="{{report.devices}}">
+        <text class="dev-name">{{$item.name}}</text>
+        <text class="dev-val">{{$item.label}}</text>
+      </div>
+    </div>
+
+    <div class="card">
+      <text class="title">快速开始</text>
+      <div class="btn btn-primary" onclick="loadSample"><text class="btn-dark">加载 180 天示例报告</text></div>
+      <div class="btn" onclick="openWeb('/import')"><text class="btn-light">打开完整网页工作台（解析大 ZIP）</text></div>
+    </div>
+
+    <div class="card">
+      <text class="title">核心功能</text>
+      <div class="btn" onclick="go('pages/Catalog')"><text class="btn-light">音频设备目录（1,777 款）</text></div>
+      <div class="btn" onclick="go('pages/Tools')"><text class="btn-light">护耳工具与异形屏适配</text></div>
+      <div class="btn" onclick="go('pages/Leaderboard')"><text class="btn-light">聆听排行榜</text></div>
+      <div class="btn" onclick="showPrivacy"><text class="btn-light">隐私声明</text></div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router';
+import prompt from '@system.prompt';
+import { generateSampleListeningData } from '../../common/sample-data';
+import { summarizeListening } from '../../common/report';
+import { loadInsets, measureInsets } from '../../common/insets';
+
+export default {
+  private: {
+    ins: { top: 64, bottom: 32, side: 0, corner: 0 },
+    report: null,
+  },
+  async onShow() {
+    const prefs = await loadInsets();
+    this.ins = await measureInsets(prefs);
+    if (this.$app.$def.data.report) this.report = this.$app.$def.data.report;
+  },
+  loadSample() {
+    const data = generateSampleListeningData();
+    const summary = summarizeListening(data.rows, data.exportDate);
+    this.report = summary;
+    this.$app.$def.data.report = summary;
+    prompt.showToast({ message: '已生成 180 天示例报告' });
+  },
+  go(uri) {
+    router.push({ uri });
+  },
+  openWeb(path) {
+    router.push({ uri: 'pages/WebWorkbench', params: { path } });
+  },
+  showPrivacy() {
+    prompt.showDialog({
+      title: '隐私声明',
+      message: '1. 本地处理零上传：所有健康记录与示例计算均在本机完成，绝不上传原始健康文件。\n2. 零账号、零广告、零追踪统计。\n3. 仅在您主动查看公开榜单或打开完整工作台时发起必要只读请求。\n4. 护耳预算仅供参考，不构成医疗诊断。',
+      buttons: [{ text: '我知道了', color: '#7ce8d3' }],
+    });
+  },
+};
+</script>
+
+<style>
+.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.brand { font-size: 40px; font-weight: bold; color: #eef2f6; }
+.badge { padding: 8px 20px; border-radius: 99px; font-size: 22px; color: #7ce8d3; background-color: rgba(124, 232, 211, 0.14); }
+.card { flex-direction: column; margin-bottom: 24px; padding: 30px; border-radius: 36px; background-color: #151b23; border: 2px solid rgba(255, 255, 255, 0.1); }
+.hero { font-size: 46px; font-weight: bold; color: #7ce8d3; margin-bottom: 10px; }
+.title { font-size: 32px; font-weight: bold; color: #eef2f6; margin-bottom: 12px; }
+.sub { font-size: 26px; color: #8b95a5; line-height: 38px; }
+.privacy { font-size: 24px; color: #7ce8d3; margin-top: 14px; }
+.grid { flex-direction: row; justify-content: space-between; margin-top: 14px; }
+.metric { flex-direction: column; width: 48%; padding: 20px; border-radius: 26px; background-color: #1d2530; }
+.val { font-size: 34px; font-weight: bold; color: #eef2f6; }
+.lbl { font-size: 22px; color: #8b95a5; margin-top: 4px; }
+.dev-row { flex-direction: row; justify-content: space-between; padding-top: 16px; margin-top: 16px; border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.08); }
+.dev-name { font-size: 26px; color: #eef2f6; }
+.dev-val { font-size: 24px; color: #7ce8d3; }
+.btn { justify-content: center; align-items: center; height: 86px; margin-top: 16px; border-radius: 99px; background-color: #1f2833; border: 2px solid rgba(255, 255, 255, 0.1); }
+.btn-primary { background-color: #7ce8d3; border-color: #7ce8d3; }
+.btn-dark { font-size: 28px; font-weight: bold; color: #062a24; }
+.btn-light { font-size: 28px; font-weight: bold; color: #eef2f6; }
+</style>

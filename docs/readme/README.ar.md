@@ -38,65 +38,140 @@
 
   <br>
 
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="واجهة مساحة عمل PodHours للويب وسطح المكتب"></picture>
-  <p><sub>لقطة فعلية من نسخة الويب وسطح المكتب (واجهة موحّدة لنظامي Windows و Linux) · تُعالج ملفات الصحة الأصلية محليًا بنسبة 100% دون رفعها للخادم</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
+  <p><sub>لقطات حقيقية للويب وسطح المكتب وتطبيق iPhone الأصلي (iOS 26 Liquid Glass) · تبديل تلقائي مع وضع GitHub الفاتح/الداكن (MacBook Pro فضي/رمادي فلكي و iPhone 18 Pro Max أزرق ثلجي/رمادي فلكي) · معالجة محلية 100%</sub></p>
 </div>
 
 ---
 
-<h2 id="preview">اسحب أرشيف «صحتي»، واقرأ تقريرك خلال ثوانٍ</h2>
+<h2 id="preview">استورد بيانات صحتك وافهم عادات الاستماع بكل تفاصيلها</h2>
 
-قم بتصدير ملف `export.zip` أو `export.xml` من تطبيق «صحتي» على iPhone واسحبه إلى النافذة لعرض إجمالي الساعات والمنحنى اليومي والتقويم الحراري وآخر الجلسات فورًا. لا يتوفر لديك ملف حاليًا؟ جرّب **تقرير العيّنة لمدة 180 يومًا** بنقرة واحدة.
+يدعم Apple Health وتصدير Huawei وSamsung وXiaomi وOPPO وvivo وHonor وGoogle (ZIP/XML/JSON/CSV) لعرض المنحنيات، رادار 24 ساعة، مقارنة السماعتين PK، وتحليل الذكاء الاصطناعي المحلي عبر NPU/GPU/CPU دون رفع أي بيانات.
 
-<div align="center" dir="ltr">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="التقرير العام ومنحنيات الاتجاه والتقويم الحراري في PodHours"></picture>
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="آلة زمن الاستماع و12 شارة إنجاز ومواجهة السماعات"></picture>
-  <p dir="rtl"><sub>يمين: آلة الزمن، الشارات ومقارنة سماعتين (بحر منتصف الليل) · يسار: المؤشرات العامة والتقويم الحراري (الأبيض القطبي)</sub></p>
-</div>
-
-## ثلاثة عشر مظهرًا زجاجيًا، ملصقات للمشاركة ولوحة صدارة اختيارية
-
-بدّل بين مظهر النظام و12 سمة فاتحة وداكنة بأسلوب الزجاج السائل من Apple، مع تساقط الثلوج وتراكمها وشقوق الجليد الاختيارية. صدّر ملصق شخصيتك الصوتية بعدة أبعاد أو انضم اختياريًا باسم مستعار إلى لوحات الصدارة الأسبوعية والشهرية والسنوية.
-
-<div align="center" dir="ltr">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="نافذة مشاركة ملصق شخصية الاستماع متعدد النسب"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="لوحة الصدارة العامة الأسبوعية والشهرية والسنوية"></picture>
-  <p dir="rtl"><sub>يمين: لوحات الصدارة العامة (طحلب الغابة) · يسار: ملصق شخصية الاستماع متعدد المقاسات (نيلي الغسق)</sub></p>
-</div>
-
-## دليل يضم 1,777 جهازًا ومختبر صوت مدمج
-
-تصفّح **1,777 طرازًا من السماعات السلكية واللاسلكية ومخارج الصوت ضمن 19 فئة**، منها **53 صورة مقصوصة بخلفية شفافة** و**110 ملفات مواصفات مفصّلة** و**39 مواصفة للسلاسل** مع خزانة سماعاتك الخاصة. ويضم المختبر اختبار الصوت المكاني الأعمى 360°، وفحص الحد الأعلى للترددات العالية، وملاءمة أطراف السماعات، ومازج الضوضاء البيضاء الشتوية عبر Web Audio.
-
-<div align="center" dir="ltr">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="دليل 1,777 جهازًا صوتيًا في PodHours"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="بطاقة التفاصيل والمواصفات الصوتية لسماعة Sony WH-1000XM6"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-habits-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-habits-light.png"><img src="../images/screenshots/web/report-habits-light.png" width="48%" alt="24h Radar & Habits"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="مازج الضوضاء البيضاء والمشهد الشتوي عبر Web Audio"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="رادار الاختبار الأعمى للصوت المكاني 360 درجة"></picture>
-  <p dir="rtl"><sub>أعلى: دليل الأجهزة (جليد الأنهار) وبطاقة الطراز · أسفل: مازج الشتاء (الأزرق الجليدي) ورادار الصوت المكاني 360° (الغروب الكهرماني)</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
+  <p><sub>أعلى: المنحنيات وتقويم الكثافة · رادار 24 ساعة وتوزيع الصوت | أسفل: مقارنة السماعتين PK · تحليل AI محلي</sub></p>
+</div>
+
+## حوّل ساعات الاستماع إلى مقاييس واقعية و12 وسامًا وملصقات
+
+حوّل إجمالي الدقائق إلى ألبومات فينيل ورحلات طيران وحفلات، وافتح 12 وسام إنجاز ملونًا، واستعرض تفاصيل اليوم في التقويم مع ملصقات شخصية ولوحة صدارة اختيارية.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
+  <p><sub>أعلى: آلة الزمن و12 وسامًا · ملصق المشاركة | أسفل: لوحة الصدارة العامة · تفاصيل جلسات اليوم</sub></p>
+</div>
+
+## ثلاثة عشر مظهرًا زجاجيًا و15 مناسبة عالمية تلقائية
+
+13 مظهر Liquid Glass فاتح وداكن، تأثيرات شتاء قابلة للطي (ثلج وصقيع)، وقائمة فرعية تضم 15 مناسبة عالمية تتبدل تلقائيًا حسب التاريخ.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-christmas-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-christmas-light.png"><img src="../images/screenshots/web/theme-christmas-light.png" width="48%" alt="Winter Frost / Christmas Eve Tree"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-sakurafest-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-sakurafest-light.png"><img src="../images/screenshots/web/theme-sakurafest-light.png" width="48%" alt="Sakura Mist / Sakura Hanami"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-spring-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-spring-light.png"><img src="../images/screenshots/web/theme-spring-light.png" width="48%" alt="Mint Ice / Lunar New Year"></picture>
+  <p><sub>أعلى: بحث المظاهر و15 مناسبة · ثلج فاتح / شجرة الميلاد | أسفل: ساكورا فاتح / هانامي · نعناع / رأس السنة القمرية</sub></p>
+</div>
+
+## دليل 1,777 جهازًا صوتيًا وخزانة السماعات والعجلة والمقارنة
+
+تصفح 1,777 طرازًا مع 53 صورة شفافة و110 ملفات مواصفات، ونظّم خزانة سماعاتك وجرّب عجلة «أي سماعة اليوم؟» وقارن حتى 3 طرازات جنبًا إلى جنب.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="1,777 Audio Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 Spec & Cabinet"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-roulette-light.png"><img src="../images/screenshots/web/catalog-roulette-light.png" width="48%" alt="Pick Today's Pair Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-compare-light.png"><img src="../images/screenshots/web/catalog-compare-light.png" width="48%" alt="3-Model Side-by-Side Spec Compare"></picture>
+  <p><sub>أعلى: دليل 1,777 جهازًا · بطاقة Sony WH-1000XM6 والخزانة | أسفل: عجلة الاختيار اليومي · مقارنة 3 طرازات</sub></p>
+</div>
+
+## مختبر صوت مدمج لاختبارات السمع وحماية الأذن بمعيار WHO
+
+توليد صوتي فوري دون ملفات ضخمة: مازج أصوات شتوية بـ 5 مسارات، رادار الصوت المكاني 360°، اختبار التردد العالي 6–20kHz وعمر السمع، حاسبة ميزانية WHO وأدوات عزل الضوضاء.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="5-Track Winter Soundscape Mixer"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360-Degree Spatial Blind-Test Radar"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-hearing-light.png"><img src="../images/screenshots/web/tools-hearing-light.png" width="48%" alt="High-Frequency Hearing Limit & WHO Budget"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-anc-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-anc-light.png"><img src="../images/screenshots/web/tools-anc-light.png" width="48%" alt="ANC Comparison & Live Audio Output"></picture>
+  <p><sub>أعلى: مازج الأصوات الشتوية · رادار 360° | أسفل: اختبار التردد وميزانية WHO · مقارنة ANC ومخرج الصوت</sub></p>
+</div>
+
+## قفل حسب التبويبات وتكيّف حواف الشاشة ومركز التحديثات
+
+قفل انتقائي للتبويبات، ضبط تلقائي ويدوي لهوامش النتوء والزوايا الدائرية مع معاينة الإطار الآمن، وسجل إصدارات مباشر وفحص تلقائي للتحديثات وملاحظات GitHub.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
+  <p><sub>أعلى: قفل التطبيق بالتبويبات · هوامش الشاشة والإطار الآمن | أسفل: سجل الإصدارات والفحص التلقائي · ملاحظات GitHub</sub></p>
 </div>
 
 ## تطبيق iPhone الأصلي (PodsStats · iOS 26 Liquid Glass)
 
-ينظّم تطبيق SwiftUI الأصلي التجربة عبر تبويبات **اليوم والإحصائيات والأجهزة والملف الشخصي**، مع **ساعة مصفوفة LED**، وثيمات الأعياد مع شجرة عيد الميلاد، وشريط **iOS 26 Liquid Glass** العائم، ومنحنيات التوهج، ومنصة أجهزة بهالة الجسيمات، وخيار معدل التحديث 120 هرتز.
+يضم تطبيق SwiftUI الأصلي جميع الميزات التفاعلية الـ 10 وفحص التحديثات: ساعة LED نقطية، مظاهر المناسبات، منصة الجسيمات، آلة الزمن، 12 وسامًا، مقارنة PK، التقرير السنوي، الدليل، العجلة، أدوات المختبر الأربعة ودعم 120Hz.
 
 <div align="center">
-  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="تطبيق PodsStats على iPhone تبويب اليوم"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="تطبيق PodsStats على iPhone تبويب الإحصائيات"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="تطبيق PodsStats على iPhone منصة الأجهزة"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="تطبيق PodsStats على iPhone الإعدادات الفاتحة"></a>
-  <p dir="rtl"><sub>من اليسار لليمين: ملخص اليوم (عيد الميلاد وساعة LED) · تقارير الاستماع · منصة الأجهزة (الشفق) · الإعدادات (الأزرق الجليدي الفاتح)</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-annual-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-annual-light.png"><img src="../images/screenshots/ios/ios-stats-annual-light.png" width="23%" alt="PodsStats Annual Report"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-directory-light.png"><img src="../images/screenshots/ios/ios-catalog-directory-light.png" width="23%" alt="PodsStats 1,777 Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-roulette-light.png"><img src="../images/screenshots/ios/ios-catalog-roulette-light.png" width="23%" alt="PodsStats Daily Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-changelog-light.png"><img src="../images/screenshots/ios/ios-settings-changelog-light.png" width="23%" alt="PodsStats Live Changelog"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-soundscape-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-soundscape-light.png"><img src="../images/screenshots/ios/ios-lab-soundscape-light.png" width="23%" alt="PodsStats 5-Track Winter Soundscape"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-spatial-light.png"><img src="../images/screenshots/ios/ios-lab-spatial-light.png" width="23%" alt="PodsStats 360 Spatial Radar"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
+  <p><sub>أعلى: المناسبات · آلة الزمن · 12 وسامًا · مقارنة PK | وسط: التقرير السنوي · الدليل · العجلة · التحديثات | أسفل: الأصوات الشتوية · رادار 360° · حد السمع · ميزانية WHO</sub></p>
 </div>
-
-> **ملاحظة حول اللقطات**: التُقطت صور الويب وسطح المكتب مباشرة من الواجهة الحقيقية داخل إطار **MacBook Pro OLED 2026 (أبيض فضي في الوضع الفاتح / رمادي فلكي في الوضع الداكن · فتحة Dynamic Island)**، ولقطات iOS الأصلية من تطبيق `PodsStats` في محاكي Xcode iOS 26 داخل إطار **iPhone 18 Pro Max (أزرق جليدي في الوضع الفاتح / رمادي فلكي في الوضع الداكن)**. لا يتم استبدال أي منصة دون لقطات فعلية (مثل Wear OS أو HarmonyOS) بصور من منصة أخرى.
 
 ---
 
@@ -118,7 +193,7 @@
 <details>
   <summary>مزايا تطبيق Apple الأصلي الحصرية (PodsStats) ودليل الاستخدام</summary>
 
-- **تجربة Apple الأصلية**: أربع تبويبات في SwiftUI (*اليوم*، *الإحصاءات*، *الأجهزة*، *الشخصي*) تضم ساعة LED نقطية، رادار 24 ساعة، منصة جزيئات للأجهزة، ربط البيانات مع الخطوات والنوم والتمارين ونبض القلب، ملخصًا سنويًا، و**محرر قص محلي لصور السماعات عبر Apple Vision**.
+- **تجربة Apple الأصلية**: أربع تبويبات في SwiftUI (*نظرة عامة*، *الإحصاءات*، *الأجهزة*، *الشخصي*) تضم ساعة LED نقطية، رادار 24 ساعة، منصة جزيئات للأجهزة، ربط البيانات مع الخطوات والنوم والتمارين ونبض القلب، ملخصًا سنويًا، و**محرر قص محلي لصور السماعات عبر Apple Vision**.
 - **توفير الطاقة والتشخيص**: وضع *Minimal Effects* لتقليل استهلاك البطارية والحرارة، مركز سجلات التشخيص، نسخ احتياطي تلقائي إلى iCloud Drive، وقفل خصوصية للتطبيق.
 - **الدليل الكامل**: راجع [USAGE.md](../USAGE.en.md) لمعرفة أماكن الأزرار ومعادلات الحساب وحل المشكلات.
 
@@ -128,12 +203,12 @@
 
 | المسار | الدور |
 | --- | --- |
-| `PodsStats/` و `PodsStatsWidgets/` و `PodsStatsWatch/` | تطبيق iPhone / iPad والودجت ومرافق Apple Watch (SwiftUI) |
-| `PodsStatsPlatform/` | نوافذ أصلية لنظامي macOS و visionOS |
-| `Shared/` | واجهة Liquid Glass وتأثيرات الشتاء والدليل وقفل التطبيق ومحرك الإحصاء المشترك |
+| `apple/PodsStats/` و `apple/PodsStatsWidgets/` و `apple/PodsStatsWatch/` | تطبيق iPhone / iPad والودجت ومرافق Apple Watch (SwiftUI) |
+| `apple/PodsStatsPlatform/` | نوافذ أصلية لنظامي macOS و visionOS |
+| `apple/Shared/` | واجهة Liquid Glass وتأثيرات الشتاء والدليل وقفل التطبيق ومحرك الإحصاء المشترك |
 | `server/web/` | واجهة الويب وموارد الدليل والمختبر (تتم معالجة الملفات بالكامل داخل Web Worker) |
 | `server/leaderboard.py` | خادم Python WSGI خفيف لتقديم الملفات الثابتة ولوحة الصدارة على SQLite |
-| `desktop/` و `android/` | أغلفة Electron لأنظمة Windows / Linux ومشاريع Android / Wear OS الأصلية |
+| `clients/desktop/` و `clients/android/` | أغلفة Electron لأنظمة Windows / Linux ومشاريع Android / Wear OS الأصلية |
 | `tools/` و `.github/workflows/` | توليد مشروع Xcode، فحص تطابق الإصدارات، أتمتة الإصدار وتنظيف مخرجات البناء |
 
 <div dir="ltr">
@@ -152,14 +227,14 @@ open PodsStats.xcodeproj
 
 </div>
 
-مستندات إضافية: [دليل الاستخدام](../USAGE.en.md) · [البناء والتوقيع](../BUILD.en.md) · [النشر على الخادم](../DEPLOYMENT.en.md) · [سجل الإصدارات](../../RELEASE_NOTES.md) · [خارطة الطريق](../../TODO.md) · [الأمان](../../SECURITY.md)
+مستندات إضافية: [دليل الاستخدام](../USAGE.en.md) · [البناء والتوقيع](../BUILD.en.md) · [النشر على الخادم](../DEPLOYMENT.en.md) · [سجل الإصدارات](../../RELEASE_NOTES.md) · [خارطة الطريق](../../TODO.md) · [الأمان](../../SECURITY.md) · [سياسة الخصوصية](../PRIVACY.en.md)
 
 ## الشكر والتقدير والترخيص
 
 | المشروع / المكتبة | الدور | التفاصيل والترخيص |
 | --- | --- | --- |
 | [erdong97/podhours-local](https://github.com/erdong97/podhours-local) | المشروع الأساس | أُعيد بناء المستودع وتوسيعه ليشمل جميع المنصات استنادًا إليه |
-| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | فك ضغط ZIP وقراءة XML المتدفقة داخل المتصفح | انظر [NOTICE](../../server/web/vendor/NOTICE) |
+| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | فك ضغط ZIP وقراءة XML المتدفقة داخل المتصفح | انظر [NOTICE](../../server/web/scripts/vendor/NOTICE) |
 | `ZIPFoundation` / `llama.cpp` | فك ضغط الملفات والاستدلال المحلي على أجهزة Apple | انظر [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | بيئة سطح المكتب والأندرويد وأيقونات الواجهة | انظر [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 

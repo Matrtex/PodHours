@@ -36,65 +36,140 @@
 
   <br>
 
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="Рабочее пространство веб- и десктоп-версии PodHours"></picture>
-  <p><sub>Реальный интерфейс веб-версии и клиента (одинаковый для Windows / Linux) · Исходные данные Здоровья обрабатываются на 100 % локально</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/workbench-hero-light.png"><img src="../images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-light.png"><img src="../images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-overview-light.png"><img src="../images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-devices-stage-light.png"><img src="../images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-profile-settings-light.png"><img src="../images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
+  <p><sub>Живые скриншоты Web / Desktop и нативного iPhone (iOS 26 Liquid Glass) · Автопереключение с темой GitHub (MacBook Pro Серебро/Космический серый и iPhone 18 Pro Max Голубой/Космический серый) · 100% локально</sub></p>
 </div>
 
 ---
 
-<h2 id="preview">Перетащите архив Здоровья — отчёт готов за пару секунд</h2>
+<h2 id="preview">Импортируйте данные Здоровья и изучите каждую привычку</h2>
 
-Выгрузите `export.zip` или `export.xml` из приложения «Здоровье» на iPhone и перетащите файл в окно: вы сразу увидите общее время, кривую по дням, тепловой календарь и недавние сессии. Нет файла под рукой? Запустите **демо-отчёт за 180 дней** в один клик.
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Сводный отчёт, тренды и тепловой календарь PodHours"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Машина времени прослушивания, 12 достижений и дуэль наушников"></picture>
-  <p><sub>Слева: Сводка, графики и календарь (Полярный белый) · Справа: Машина времени, значки и сравнение наушников (Полуночное море)</sub></p>
-</div>
-
-## Тринадцать тем Liquid Glass, постеры и добровольный рейтинг
-
-Переключайтесь между системной темой и 12 светлыми/тёмными темами в стиле Apple Liquid Glass с опциональным снегопадом, сугробами и ледяной кромкой. Сохраняйте постеры со своим профилем прослушивания в разных форматах или присоединяйтесь по никнейму к еженедельному, месячному и годовому рейтингам.
+Поддержка Apple Здоровья, Huawei/HarmonyOS, Samsung, Xiaomi, OPPO, vivo, Honor и Google (ZIP/XML/JSON/CSV): тренды, 24-часовой радар, дуэль наушников PK и локальный ИИ-анализ (NPU/GPU/CPU) без облака.
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Окно создания постера профиля прослушивания в разных форматах"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-overview-light.png"><img src="../images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Публичный рейтинг PodHours за неделю, месяц и год"></picture>
-  <p><sub>Слева: Постер профиля прослушивания (Сумеречный индиго) · Справа: Публичный рейтинг (Лесной мох)</sub></p>
-</div>
-
-## Каталог из 1 777 устройств и встроенная аудиолаборатория
-
-В базе собраны **1 777 проводных, беспроводных и других аудиоустройств в 19 категориях**, включая **53 вырезанных фото**, **110 подробных описаний** и **39 карточек серий**, а также личную полку наушников. Во вкладке инструментов доступны слепой тест 360° пространственного звука, проверка порога высоких частот, посадка амбушюр и микшер зимних звуков на Web Audio.
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="Каталог из 1 777 аудиоустройств PodHours"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Карточка устройства и акустические параметры Sony WH-1000XM6"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-habits-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-habits-light.png"><img src="../images/screenshots/web/report-habits-light.png" width="48%" alt="24h Radar & Habits"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="Микшер белого шума и зимней атмосферы Web Audio"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-compare-light.png"><img src="../images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="Радар слепого теста пространственного звука 360°"></picture>
-  <p><sub>Сверху: Каталог моделей (Ледяная глазурь) и карточка характеристик · Снизу: Зимний микшер (Ледяной синий) и радар 360° (Янтарный закат)</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-ai-light.png"><img src="../images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
+  <p><sub>Сверху: Обзор и тепловой календарь · 24ч-радар и громкость | Снизу: Дуэль наушников PK · Локальный ИИ NPU/GPU/CPU</sub></p>
+</div>
+
+## Превратите часы прослушивания в наглядные масштабы, награды и постеры
+
+Перевод минут в виниловые альбомы, перелёты и концерты, 12 цветных достижений, детализация по дням календаря, постеры разных форматов и добровольный рейтинг.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-fun-light.png"><img src="../images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/poster-share-light.png"><img src="../images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/leaderboard-light.png"><img src="../images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/report-sessions-light.png"><img src="../images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
+  <p><sub>Сверху: Машина времени и 12 наград · Постер для публикации | Снизу: Публичный рейтинг · Сессии выбранного дня</sub></p>
+</div>
+
+## Тринадцать тем Liquid Glass и 15 мировых праздников автоматически
+
+13 светлых/тёмных палитр, сворачиваемые зимние эффекты (снег, иней, сугробы) и подменю из 15 мировых праздников (Рождество, Новый год, Сакура, Хэллоуин…) с автопереключением по дате.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-festival-menu-light.png"><img src="../images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-christmas-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-christmas-light.png"><img src="../images/screenshots/web/theme-christmas-light.png" width="48%" alt="Winter Frost / Christmas Eve Tree"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-sakurafest-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-sakurafest-light.png"><img src="../images/screenshots/web/theme-sakurafest-light.png" width="48%" alt="Sakura Mist / Sakura Hanami"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/theme-spring-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/theme-spring-light.png"><img src="../images/screenshots/web/theme-spring-light.png" width="48%" alt="Mint Ice / Lunar New Year"></picture>
+  <p><sub>Сверху: Поиск тем и 15 праздников · Зимний снег / Рождественская ёлка | Снизу: Сакура / Ханами · Мятный лёд / Лунный Новый год</sub></p>
+</div>
+
+## Каталог из 1 777 устройств, полка наушников, рулетка и сравнение
+
+1 777 моделей в 19 категориях, 53 вырезанных фото и 110 спецификаций, личная коллекция, рулетка «Что надеть сегодня?» по сценариям и сравнение до 3 моделей рядом.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-grid-light.png"><img src="../images/screenshots/web/catalog-grid-light.png" width="48%" alt="1,777 Audio Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-detail-light.png"><img src="../images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 Spec & Cabinet"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-roulette-light.png"><img src="../images/screenshots/web/catalog-roulette-light.png" width="48%" alt="Pick Today's Pair Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/catalog-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/catalog-compare-light.png"><img src="../images/screenshots/web/catalog-compare-light.png" width="48%" alt="3-Model Side-by-Side Spec Compare"></picture>
+  <p><sub>Сверху: Каталог 1 777 устройств · Карточка Sony WH-1000XM6 и полка | Снизу: Рулетка выбора · Сравнение 3 флагманов</sub></p>
+</div>
+
+## Встроенная аудиолаборатория для тестов слуха и защиты по ВОЗ
+
+Синтез звука в реальном времени без тяжёлых аудиофайлов: 5-дорожечный зимний микшер, 360° пространственный радар, тест ВЧ-предела (6–20 кГц) с оценкой возраста слуха, бюджет ВОЗ и проверка ANC.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-lab-light.png"><img src="../images/screenshots/web/tools-lab-light.png" width="48%" alt="5-Track Winter Soundscape Mixer"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-spatial-light.png"><img src="../images/screenshots/web/tools-spatial-light.png" width="48%" alt="360-Degree Spatial Blind-Test Radar"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-hearing-light.png"><img src="../images/screenshots/web/tools-hearing-light.png" width="48%" alt="High-Frequency Hearing Limit & WHO Budget"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/tools-anc-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/tools-anc-light.png"><img src="../images/screenshots/web/tools-anc-light.png" width="48%" alt="ANC Comparison & Live Audio Output"></picture>
+  <p><sub>Сверху: 5-дорожечный зимний микшер · 360° радар | Снизу: ВЧ-тест слуха и бюджет ВОЗ · Оценка ANC и аудиовыход</sub></p>
+</div>
+
+## Блокировка по вкладкам, вырезы экрана и центр обновлений
+
+Выбирайте защищённые вкладки, настраивайте отступы под вырезы и скругления с предпросмотром рамки, проверяйте обновления и онлайн-историю версий, отправляйте отзывы в GitHub.
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-applock-light.png"><img src="../images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-display-insets-light.png"><img src="../images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-changelog-light.png"><img src="../images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/web/feature-feedback-light.png"><img src="../images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
+  <p><sub>Сверху: Блокировка по вкладкам · Настройка вырезов и рамка | Снизу: Онлайн-история версий и автопроверка · Отзыв в GitHub</sub></p>
 </div>
 
 ## Нативное приложение для iPhone (PodsStats · iOS 26 Liquid Glass)
 
-Нативный клиент на SwiftUI объединяет вкладки **Сегодня, Статистика, Устройства и Профиль**, включая **матричные LED-часы**, праздничные темы с ёлкой, парящую панель **iOS 26 Liquid Glass**, неоновые графики, **сцену устройств с кольцом частиц** и настройку частоты до 120 Гц.
+Нативный SwiftUI-клиент включает все 10 интерактивных возможностей и проверку обновлений: LED-часы, праздничные темы, сцену частиц, Машину времени, 12 наград, PK-дуэль, годовой отчёт, каталог, рулетку, 4 инструмента лаборатории и 120 Гц ProMotion.
 
 <div align="center">
-  <a href="../images/screenshots/ios/ios-today-christmas.png"><img src="../images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone вкладка Сегодня"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-today-festival-light.png"><img src="../images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-stats-christmas.png"><img src="../images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone вкладка Статистика"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-fun-light.png"><img src="../images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-devices-aurora.png"><img src="../images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone сцена устройств"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-badges-light.png"><img src="../images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
   &nbsp;
-  <a href="../images/screenshots/ios/ios-profile-frost.png"><img src="../images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone профиль"></a>
-  <p><sub>Слева направо: Сегодня (Рождество · ёлка и LED-часы) · Отчёты · Сцена устройств (Аврора) · Профиль (Ледяной синий)</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-pk-light.png"><img src="../images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-stats-annual-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-stats-annual-light.png"><img src="../images/screenshots/ios/ios-stats-annual-light.png" width="23%" alt="PodsStats Annual Report"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-directory-light.png"><img src="../images/screenshots/ios/ios-catalog-directory-light.png" width="23%" alt="PodsStats 1,777 Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-catalog-roulette-light.png"><img src="../images/screenshots/ios/ios-catalog-roulette-light.png" width="23%" alt="PodsStats Daily Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-settings-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-settings-changelog-light.png"><img src="../images/screenshots/ios/ios-settings-changelog-light.png" width="23%" alt="PodsStats Live Changelog"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-soundscape-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-soundscape-light.png"><img src="../images/screenshots/ios/ios-lab-soundscape-light.png" width="23%" alt="PodsStats 5-Track Winter Soundscape"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-spatial-light.png"><img src="../images/screenshots/ios/ios-lab-spatial-light.png" width="23%" alt="PodsStats 360 Spatial Radar"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-hearing-light.png"><img src="../images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="../images/screenshots/ios/ios-lab-who-light.png"><img src="../images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
+  <p><sub>Сверху: Праздник · Машина времени · 12 наград · Дуэль PK | Центр: Годовой отчёт · Каталог · Рулетка · Обновления | Снизу: Зимний микшер · 360° радар · Тест слуха · Бюджет ВОЗ</sub></p>
 </div>
-
-> **Примечание о скриншотах**: веб- и десктоп-изображения сняты с реального интерфейса в корпусе **MacBook Pro OLED 2026 (серебристо-белый в светлой теме / серый космос в темной · вырез Dynamic Island)**; нативные скриншоты iOS получены напрямую из SwiftUI-приложения `PodsStats` в симуляторе Xcode iOS 26 в корпусе **iPhone 18 Pro Max (ледниковый синий в светлой теме / серый космос в темной)**. Платформы без собственных скриншотов (Wear OS, HarmonyOS) не подменяются другими.
 
 ---
 
@@ -116,7 +191,7 @@
 <details>
   <summary>Уникальные возможности нативного приложения Apple (PodsStats) и руководство</summary>
 
-- **Нативный интерфейс Apple**: четыре вкладки SwiftUI («Сегодня», «Статистика», «Устройства», «Профиль») с LED-часами, 24-часовым радаром, сценой с частицами, связкой с шагами, сном, тренировками и пульсом, итогом года и **локальной обрезкой фото устройств через Apple Vision**.
+- **Нативный интерфейс Apple**: четыре вкладки SwiftUI («Обзор», «Статистика», «Устройства», «Профиль») с LED-часами, 24-часовым радаром, сценой с частицами, связкой с шагами, сном, тренировками и пульсом, итогом года и **локальной обрезкой фото устройств через Apple Vision**.
 - **Энергосбережение и отладка**: режим снижения нагрузки «Минимальные эффекты», встроенный журнал диагностики, резервное копирование настроек в iCloud Drive и блокировка приложения.
 - **Подробная справка**: см. [USAGE.md](../USAGE.en.md) — описание всех кнопок, формул и решений частых проблем.
 
@@ -126,12 +201,12 @@
 
 | Путь | Назначение |
 | --- | --- |
-| `PodsStats/`, `PodsStatsWidgets/`, `PodsStatsWatch/` | Приложение iPhone / iPad, виджеты и компаньон Apple Watch (SwiftUI) |
-| `PodsStatsPlatform/` | Нативные окна для macOS и visionOS |
-| `Shared/` | Общие компоненты Apple: Liquid Glass, зимние эффекты, каталог, блокировка и движок статистики |
+| `apple/PodsStats/`, `apple/PodsStatsWidgets/`, `apple/PodsStatsWatch/` | Приложение iPhone / iPad, виджеты и компаньон Apple Watch (SwiftUI) |
+| `apple/PodsStatsPlatform/` | Нативные окна для macOS и visionOS |
+| `apple/Shared/` | Общие компоненты Apple: Liquid Glass, зимние эффекты, каталог, блокировка и движок статистики |
 | `server/web/` | Веб-интерфейс, ресурсы каталога и инструменты (разбор архивов идёт полностью в Web Worker) |
 | `server/leaderboard.py` | Лёгкий Python WSGI-сервер для раздачи статики и публичного рейтинга на SQLite |
-| `desktop/`, `android/` | Обёртки Electron (Windows / Linux) и нативные проекты Android / Wear OS |
+| `clients/desktop/`, `clients/android/` | Обёртки Electron (Windows / Linux) и нативные проекты Android / Wear OS |
 | `tools/`, `.github/workflows/` | Генерация Xcode-проекта, проверка версий, авторелизы и очистка артефактов CI |
 
 ```bash
@@ -146,14 +221,14 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-Документация: [Руководство пользователя](../USAGE.en.md) · [Сборка и подпись](../BUILD.en.md) · [Развёртывание сервера](../DEPLOYMENT.en.md) · [Список изменений](../../RELEASE_NOTES.md) · [План развития](../../TODO.md) · [Безопасность](../../SECURITY.md)
+Документация: [Руководство пользователя](../USAGE.en.md) · [Сборка и подпись](../BUILD.en.md) · [Развёртывание сервера](../DEPLOYMENT.en.md) · [Список изменений](../../RELEASE_NOTES.md) · [План развития](../../TODO.md) · [Безопасность](../../SECURITY.md) · [Конфиденциальность](../PRIVACY.en.md)
 
 ## Благодарности и лицензия
 
 | Проект / Компонент | Роль | Условия и лицензия |
 | --- | --- | --- |
 | [erdong97/podhours-local](https://github.com/erdong97/podhours-local) | Исходный проект | Репозиторий переработан и расширен на все платформы на его основе |
-| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | Распаковка ZIP и потоковый разбор XML в браузере | См. [NOTICE](../../server/web/vendor/NOTICE) |
+| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | Распаковка ZIP и потоковый разбор XML в браузере | См. [NOTICE](../../server/web/scripts/vendor/NOTICE) |
 | `ZIPFoundation` / `llama.cpp` | Распаковка архивов и локальный инференс на устройствах Apple | См. [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | Кроссплатформенная оболочка и иконки интерфейса | См. [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) |
 

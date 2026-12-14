@@ -1,0 +1,22 @@
+{
+  "description": "PodHours 耳机聆听报告 · 微信小程序（支付宝 / 抖音版本由 tools/build_miniapp_targets.py 生成）",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "PodHours",
+  "libVersion": "3.7.0",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": true,
+    "ignoreUploadUnusedFiles": true
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "README.md" }
+    ],
+    "include": []
+  },
+  "condition": {}
+}

@@ -1,0 +1,27 @@
+<template>
+  <web class="web" src="{{url}}" trustedurl="{{trusted}}" allowthirdpartycookies="false"></web>
+</template>
+
+<script>
+import { WEB_URL } from '../../common/api';
+
+const ALLOWED = new Set(['/', '/import', '/catalog', '/tools', '/leaderboard']);
+
+export default {
+  protected: {
+    path: '/',
+  },
+  private: {
+    url: WEB_URL,
+    trusted: ['^https://podhours\\.daipai\\.dev(/.*)?$'],
+  },
+  onInit() {
+    const safe = ALLOWED.has(this.path) ? this.path : '/';
+    this.url = `${WEB_URL.replace(/\/+$/, '')}${safe}`;
+  },
+};
+</script>
+
+<style>
+.web { width: 100%; height: 100%; }
+</style>

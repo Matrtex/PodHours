@@ -1,0 +1,43 @@
+<import src="/templates/nav.wxml"/>
+<template is="nav" data="{{ins: ins, title: '音频设备目录', back: true}}"/>
+<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+  <view class="page-inner">
+    <view class="card">
+      <input class="input" placeholder="搜索型号、品牌或编号（如 AirPods / XM6）" value="{{query}}" bindinput="onSearch"/>
+      <scroll-view scroll-x="true" class="cat-scroll">
+        <view class="cat-row">
+          <view class="cat-pill {{category === item.key ? 'active' : ''}}" wx:for="{{categories}}" wx:key="key" data-key="{{item.key}}" bindtap="selectCategory">{{item.label}}</view>
+        </view>
+      </scroll-view>
+      <view class="catalog-meta">
+        <text class="card-sub">共匹配 {{matched}} / {{total}} 款设备</text>
+        <view class="fav-toggle {{onlyFav ? 'active' : ''}}" bindtap="toggleOnlyFav">{{onlyFav ? '★ 仅看收藏' : '☆ 仅看收藏'}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="empty" wx:if="{{!visible.length}}">没有匹配的设备型号</view>
+      <view class="list-row" wx:for="{{visible}}" wx:key="name" data-index="{{index}}" bindtap="openDetail">
+        <view class="row-main">
+          <view class="row-title">{{item.name}}</view>
+          <view class="row-sub">{{item.brand}} · {{item.categoryLabel}}{{item.release ? ' · ' + item.release : ''}}</view>
+        </view>
+        <view class="fav-mark" data-name="{{item.name}}" catchtap="toggleFav">{{item.fav ? '★' : '☆'}}</view>
+      </view>
+      <view class="btn" wx:if="{{hasMore}}" bindtap="loadMore">加载更多设备</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{selected}}" bindtap="closeDetail">
+  <view class="modal-sheet" style="padding-bottom:{{ins.bottom + 20}}px;" catchtap="noop">
+    <view class="card-title">{{selected.name}}</view>
+    <view class="card-sub">{{selected.brand}} · {{selected.categoryLabel}}{{selected.release ? ' · 发布于 ' + selected.release : ''}}</view>
+    <view class="detail-alias" wx:if="{{selected.aliases}}">型号标识：{{selected.aliases}}</view>
+    <view class="detail-desc">{{selected.desc || '已收录在 PodHours 全品牌设备目录中，可用于匹配聆听记录与设备对比。'}}</view>
+    <view class="btn-row">
+      <view class="btn btn-primary" data-name="{{selected.name}}" bindtap="toggleFav">{{selected.fav ? '取消收藏' : '收藏设备'}}</view>
+      <view class="btn" bindtap="closeDetail">关闭</view>
+    </view>
+  </view>
+</view>

@@ -22,17 +22,18 @@ PodHours / PodsStats 整合了多端开源组件及公开参考资料。本文�
   完整原文见 [OfflineModel/llama.cpp-LICENSE.txt](OfflineModel/llama.cpp-LICENSE.txt)。用于在受支持设备本地离线运行用户主动导入的 GGUF 模型权重，无任何外部模型推理请求。
 
 ### 2. 网页工作台（`server/web/vendor/`）
-完整原文见 [server/web/vendor/NOTICE](server/web/vendor/NOTICE)：
+完整原文见 [server/web/scripts/vendor/NOTICE](server/web/scripts/vendor/NOTICE)：
 - **@zip.js/zip.js (2.25.1)** — **BSD 3-Clause License**（Copyright © 2023 Gildas Lormeau）：在浏览器 Web Worker 内本地解压健康压缩包。
 - **saxes (6.0.0)** — **ISC License**（Copyright © Isaac Z. Schlueter and Contributors）：流式解析 `export.xml`。
 - **xmlchars (2.2.0)** — **MIT License**（Copyright Louis-Dominique Dubeau and contributors）：XML 字符校验。
 - **Lucide icons** — **ISC License**（Copyright © 2026 Lucide Icons and Contributors）：设备分类与界面线性图标。
+- **Site Christmas Tree**（`https://github.com/eliohead/site-christmas-tree`）— **MIT License**（Copyright © 2026 Site Christmas Tree）：圣诞夜主题使用的圣诞树矢量与栅格插画素材（`slim-elegant` 样式）。
 
-### 3. Windows / Linux 桌面端（`desktop/`）
+### 3. Windows / Linux 桌面端（`clients/desktop/`）
 - **Electron** & **electron-builder** — **MIT License**
   桌面端打包壳及相关构建工具传递依赖（如 `tar`、`minimatch`、`rimraf` 等）均遵循各自随包分发的 MIT / ISC 开源协议。
 
-### 4. Android & Wear OS（`android/`）
+### 4. Android & Wear OS（`clients/android/`）
 - **AndroidX 核心兼容组件** — **Apache License, Version 2.0**
 - **Google Play Services Wearable (`play-services-wearable`)** — 受 Google API 服务条款及随附 Apache-2.0 组件条款约束，仅用于在手机与已配对手表间按用户操作单向发送当前报告汇总。
 

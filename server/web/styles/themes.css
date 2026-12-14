@@ -1,0 +1,321 @@
+/* 浅色/深色玻璃主题色板变量与外观圆点样式 */
+:root {
+  color-scheme: dark;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
+    "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  --background: #0b0f14;
+  --ambient-1: rgba(66, 212, 184, 0.18);
+  --ambient-2: rgba(94, 152, 255, 0.16);
+  --ambient-3: rgba(154, 114, 248, 0.1);
+  --glass-bg: rgba(24, 30, 38, 0.62);
+  --glass-bg-elevated: rgba(34, 42, 52, 0.72);
+  --menu-glass-bg: rgba(20, 26, 34, 0.97);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 12px 30px rgba(0, 6, 18, 0.24), 0 2px 4px rgba(0, 6, 18, 0.13);
+  --panel: #161b22;
+  --panel-raised: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.15);
+  --line-soft: rgba(255, 255, 255, 0.085);
+  --text: #f7f8fb;
+  --muted: rgba(255, 255, 255, 0.68);
+  --faint: rgba(255, 255, 255, 0.44);
+  --accent: #7ce8d3;
+  --accent-hover: #a7f4e5;
+  --accent-soft: rgba(124, 232, 211, 0.16);
+  --ink: #07201c;
+  --alert: #ff9c8a;
+  --calendar-border: rgba(255, 255, 255, 0.08);
+  --calendar-0: rgba(255, 255, 255, 0.045);
+  --calendar-1: rgba(124, 232, 211, 0.24);
+  --calendar-2: rgba(124, 232, 211, 0.45);
+  --calendar-3: rgba(124, 232, 211, 0.72);
+  --radius: 16px;
+  --radius-panel: 24px;
+  --radius-pill: 9999px;
+  --control-size: 40px;
+  --section-space: 28px;
+  /* 异形屏与 R 角安全区自适应及手动调节变量（单位 px，由系统 env、原生桥接与用户手调共同合成） */
+  --native-safe-top: 0px;
+  --native-safe-right: 0px;
+  --native-safe-bottom: 0px;
+  --native-safe-left: 0px;
+  --native-corner-pad: 0px;
+  --manual-safe-top: 0px;
+  --manual-safe-right: 0px;
+  --manual-safe-bottom: 0px;
+  --manual-safe-left: 0px;
+  --manual-corner-pad: 0px;
+  --safe-top: calc(max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px)) + var(--manual-safe-top, 0px));
+  --safe-right: calc(
+    max(env(safe-area-inset-right, 0px), var(--native-safe-right, 0px)) + var(--manual-safe-right, 0px)
+  );
+  --safe-bottom: calc(
+    max(env(safe-area-inset-bottom, 0px), var(--native-safe-bottom, 0px)) + var(--manual-safe-bottom, 0px)
+  );
+  --safe-left: calc(max(env(safe-area-inset-left, 0px), var(--native-safe-left, 0px)) + var(--manual-safe-left, 0px));
+  --safe-corner: calc(var(--native-corner-pad, 0px) + var(--manual-corner-pad, 0px));
+}
+
+:root[data-safe-auto="false"] {
+  --safe-top: var(--manual-safe-top, 0px);
+  --safe-right: var(--manual-safe-right, 0px);
+  --safe-bottom: var(--manual-safe-bottom, 0px);
+  --safe-left: var(--manual-safe-left, 0px);
+  --safe-corner: var(--manual-corner-pad, 0px);
+}
+
+/* 浅色系玻璃主题基座（由 data-scheme="light" 统一触发，再叠加各配色变量） */
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --background: #f4f8fb;
+  --ambient-1: rgba(47, 208, 183, 0.19);
+  --ambient-2: rgba(92, 122, 247, 0.14);
+  --ambient-3: rgba(168, 214, 250, 0.21);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+  --menu-glass-bg: rgba(252, 254, 255, 0.97);
+  --glass-bg-subtle: rgba(15, 32, 34, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 12px 34px rgba(24, 44, 56, 0.08), 0 1px 4px rgba(24, 44, 56, 0.05);
+  --panel: #ffffff;
+  --panel-raised: rgba(12, 40, 38, 0.065);
+  --line: rgba(18, 42, 44, 0.14);
+  --line-soft: rgba(18, 42, 44, 0.08);
+  --text: #101f22;
+  --muted: rgba(16, 31, 34, 0.66);
+  --faint: rgba(16, 31, 34, 0.46);
+  --accent: #087a69;
+  --accent-hover: #066154;
+  --accent-soft: rgba(8, 122, 105, 0.12);
+  --ink: #ffffff;
+  --alert: #b82b24;
+  --calendar-border: rgba(14, 46, 44, 0.09);
+  --calendar-0: rgba(14, 46, 44, 0.05);
+  --calendar-1: rgba(8, 122, 105, 0.22);
+  --calendar-2: rgba(8, 122, 105, 0.44);
+  --calendar-3: rgba(8, 122, 105, 0.72);
+}
+
+:root[data-theme="frost"] {
+  --background: #ebf3fb;
+  --ambient-1: rgba(56, 152, 236, 0.18);
+  --ambient-2: rgba(114, 198, 250, 0.2);
+  --ambient-3: rgba(196, 228, 255, 0.38);
+  --menu-glass-bg: rgba(245, 250, 255, 0.97);
+  --text: #0f2030;
+  --muted: #486178;
+  --accent: #0f76d4;
+  --accent-hover: #0a5cab;
+  --accent-soft: rgba(15, 118, 212, 0.13);
+  --calendar-1: rgba(15, 118, 212, 0.22);
+  --calendar-2: rgba(15, 118, 212, 0.44);
+  --calendar-3: rgba(15, 118, 212, 0.72);
+}
+
+:root[data-theme="sakura"] {
+  --background: #fbf1f5;
+  --ambient-1: rgba(226, 98, 146, 0.16);
+  --ambient-2: rgba(250, 174, 196, 0.22);
+  --ambient-3: rgba(240, 196, 224, 0.3);
+  --menu-glass-bg: rgba(254, 248, 251, 0.97);
+  --text: #2a141d;
+  --muted: #6f4c5a;
+  --accent: #c53b6e;
+  --accent-hover: #9f2955;
+  --accent-soft: rgba(197, 59, 110, 0.12);
+  --calendar-1: rgba(197, 59, 110, 0.22);
+  --calendar-2: rgba(197, 59, 110, 0.44);
+  --calendar-3: rgba(197, 59, 110, 0.72);
+}
+
+:root[data-theme="lavender"] {
+  --background: #f4effa;
+  --ambient-1: rgba(128, 86, 218, 0.16);
+  --ambient-2: rgba(186, 148, 248, 0.22);
+  --ambient-3: rgba(212, 224, 255, 0.32);
+  --menu-glass-bg: rgba(250, 247, 255, 0.97);
+  --text: #1c132b;
+  --muted: #5a4c73;
+  --accent: #6b42ad;
+  --accent-hover: #532f8f;
+  --accent-soft: rgba(107, 66, 173, 0.13);
+  --calendar-1: rgba(107, 66, 173, 0.22);
+  --calendar-2: rgba(107, 66, 173, 0.44);
+  --calendar-3: rgba(107, 66, 173, 0.72);
+}
+
+:root[data-theme="mint"] {
+  --background: #ecf6f2;
+  --ambient-1: rgba(20, 168, 134, 0.17);
+  --ambient-2: rgba(94, 212, 184, 0.2);
+  --ambient-3: rgba(182, 238, 220, 0.34);
+  --menu-glass-bg: rgba(246, 253, 250, 0.97);
+  --text: #0e241e;
+  --muted: #45655c;
+  --accent: #0b7e64;
+  --accent-hover: #07624e;
+  --accent-soft: rgba(11, 126, 100, 0.12);
+  --calendar-1: rgba(11, 126, 100, 0.22);
+  --calendar-2: rgba(11, 126, 100, 0.44);
+  --calendar-3: rgba(11, 126, 100, 0.72);
+}
+
+:root[data-theme="ocean"] {
+  --background: #08121a;
+  --ambient-1: rgba(94, 198, 255, 0.2);
+  --ambient-2: rgba(52, 114, 232, 0.18);
+  --ambient-3: rgba(74, 214, 200, 0.1);
+  --glass-bg: rgba(16, 30, 42, 0.62);
+  --glass-bg-elevated: rgba(22, 41, 56, 0.74);
+  --menu-glass-bg: rgba(16, 30, 44, 0.97);
+  --panel: #11212d;
+  --accent: #7fd4ff;
+  --accent-hover: #addfff;
+  --accent-soft: rgba(127, 212, 255, 0.16);
+  --ink: #071b2b;
+  --calendar-1: rgba(127, 212, 255, 0.24);
+  --calendar-2: rgba(127, 212, 255, 0.45);
+  --calendar-3: rgba(127, 212, 255, 0.72);
+}
+
+:root[data-theme="plum"] {
+  --background: #140e18;
+  --ambient-1: rgba(242, 166, 224, 0.18);
+  --ambient-2: rgba(154, 104, 238, 0.18);
+  --ambient-3: rgba(255, 178, 164, 0.09);
+  --glass-bg: rgba(32, 22, 38, 0.62);
+  --glass-bg-elevated: rgba(44, 30, 52, 0.74);
+  --menu-glass-bg: rgba(30, 20, 36, 0.97);
+  --panel: #221728;
+  --accent: #f1b8e6;
+  --accent-hover: #f8d2f0;
+  --accent-soft: rgba(241, 184, 230, 0.16);
+  --ink: #271024;
+  --calendar-1: rgba(241, 184, 230, 0.24);
+  --calendar-2: rgba(241, 184, 230, 0.45);
+  --calendar-3: rgba(241, 184, 230, 0.72);
+}
+
+:root[data-theme="midnight"] {
+  --background: #0b1024;
+  --ambient-1: rgba(130, 152, 255, 0.2);
+  --ambient-2: rgba(82, 108, 240, 0.18);
+  --ambient-3: rgba(160, 120, 255, 0.11);
+  --glass-bg: rgba(22, 29, 58, 0.62);
+  --glass-bg-elevated: rgba(30, 39, 76, 0.74);
+  --menu-glass-bg: rgba(20, 27, 54, 0.97);
+  --panel: #161d3a;
+  --accent: #9cb0ff;
+  --accent-hover: #c2ceff;
+  --accent-soft: rgba(156, 176, 255, 0.18);
+  --ink: #0c1230;
+  --calendar-1: rgba(156, 176, 255, 0.24);
+  --calendar-2: rgba(156, 176, 255, 0.45);
+  --calendar-3: rgba(156, 176, 255, 0.72);
+}
+
+:root[data-theme="forest"] {
+  --background: #091511;
+  --ambient-1: rgba(88, 224, 154, 0.18);
+  --ambient-2: rgba(44, 168, 128, 0.16);
+  --ambient-3: rgba(164, 236, 148, 0.09);
+  --glass-bg: rgba(16, 36, 28, 0.62);
+  --glass-bg-elevated: rgba(22, 48, 38, 0.74);
+  --menu-glass-bg: rgba(15, 32, 25, 0.97);
+  --panel: #11241c;
+  --accent: #74e6aa;
+  --accent-hover: #a2f4c8;
+  --accent-soft: rgba(116, 230, 170, 0.16);
+  --ink: #072215;
+  --calendar-1: rgba(116, 230, 170, 0.24);
+  --calendar-2: rgba(116, 230, 170, 0.45);
+  --calendar-3: rgba(116, 230, 170, 0.72);
+}
+
+:root[data-theme="amber"] {
+  --background: #16100a;
+  --ambient-1: rgba(255, 190, 92, 0.18);
+  --ambient-2: rgba(228, 126, 62, 0.16);
+  --ambient-3: rgba(255, 220, 134, 0.09);
+  --glass-bg: rgba(38, 28, 18, 0.62);
+  --glass-bg-elevated: rgba(50, 38, 24, 0.74);
+  --menu-glass-bg: rgba(34, 24, 16, 0.97);
+  --panel: #261b12;
+  --accent: #ffbe5c;
+  --accent-hover: #ffd694;
+  --accent-soft: rgba(255, 190, 92, 0.17);
+  --ink: #2b1804;
+  --calendar-1: rgba(255, 190, 92, 0.24);
+  --calendar-2: rgba(255, 190, 92, 0.45);
+  --calendar-3: rgba(255, 190, 92, 0.72);
+}
+
+:root[data-theme="rose"] {
+  --background: #190c14;
+  --ambient-1: rgba(255, 142, 192, 0.19);
+  --ambient-2: rgba(212, 82, 148, 0.17);
+  --ambient-3: rgba(255, 182, 194, 0.1);
+  --glass-bg: rgba(42, 20, 34, 0.62);
+  --glass-bg-elevated: rgba(56, 28, 46, 0.74);
+  --menu-glass-bg: rgba(38, 18, 30, 0.97);
+  --panel: #2b1523;
+  --accent: #ff8ec0;
+  --accent-hover: #ffb8d8;
+  --accent-soft: rgba(255, 142, 192, 0.17);
+  --ink: #2c091a;
+  --calendar-1: rgba(255, 142, 192, 0.24);
+  --calendar-2: rgba(255, 142, 192, 0.45);
+  --calendar-3: rgba(255, 142, 192, 0.72);
+}
+
+.appearance-options [data-theme-choice="system"] i {
+  border-color: #818e90;
+  background: linear-gradient(90deg, #fff 50%, #101113 50%);
+}
+.appearance-options [data-theme-choice="white"] i {
+  border-color: #818e90;
+  background: linear-gradient(135deg, #fff 40%, #7ad6c4);
+}
+.appearance-options [data-theme-choice="frost"] i {
+  border-color: #9dc5ea;
+  background: linear-gradient(135deg, #f2f8ff 38%, #4da8f0);
+}
+.appearance-options [data-theme-choice="sakura"] i {
+  border-color: #e6aec2;
+  background: linear-gradient(135deg, #fff2f6 38%, #e46392);
+}
+.appearance-options [data-theme-choice="lavender"] i {
+  border-color: #c5b4ea;
+  background: linear-gradient(135deg, #f6f0ff 38%, #8b5ee0);
+}
+.appearance-options [data-theme-choice="mint"] i {
+  border-color: #9cd9c6;
+  background: linear-gradient(135deg, #f0fbf6 38%, #1bb58f);
+}
+.appearance-options [data-theme-choice="graphite"] i {
+  background: linear-gradient(135deg, #1b222c 40%, #7ce8d3);
+}
+.appearance-options [data-theme-choice="ocean"] i {
+  background: linear-gradient(135deg, #0b1c2a 40%, #7fd4ff);
+}
+.appearance-options [data-theme-choice="plum"] i {
+  background: linear-gradient(135deg, #24162c 40%, #f1b8e6);
+}
+.appearance-options [data-theme-choice="midnight"] i {
+  background: linear-gradient(135deg, #10183a 40%, #9cb0ff);
+}
+.appearance-options [data-theme-choice="forest"] i {
+  background: linear-gradient(135deg, #0d2118 40%, #74e6aa);
+}
+.appearance-options [data-theme-choice="amber"] i {
+  background: linear-gradient(135deg, #271a0e 40%, #ffbe5c);
+}
+.appearance-options [data-theme-choice="rose"] i {
+  background: linear-gradient(135deg, #2d1221 40%, #ff8ec0);
+}

@@ -1,0 +1,38 @@
+# 统一文本源码行尾为 LF，避免跨 Windows / macOS 协作产生无意义差异
+* text=auto eol=lf
+
+*.swift text eol=lf
+*.java text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.ets text eol=lf
+*.ux text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.json5 text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.xml text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.strings text eol=lf
+*.gradle text eol=lf
+
+# 二进制资源明确标记，禁止 Git 修改换行符
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.icns binary
+*.ico binary
+*.zip binary
+*.ipa binary
+*.apk binary
+*.dmg binary
+*.exe binary
+*.sqlite3 binary

@@ -1,0 +1,45 @@
+<import src="/templates/nav.axml"/>
+<template is="nav" data="{{ins: ins, title: 'PodHours', back: false}}"/>
+<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+  <view class="page-inner">
+    <view class="card">
+      <view class="hero-title">耳机聆听报告</view>
+      <view class="card-sub">回看聆听时长、最常用的耳机、声级负荷与每天的使用习惯。</view>
+      <view class="privacy">原始健康数据只在本机解析，不会上传</view>
+    </view>
+
+    <view class="card" a:if="{{report}}">
+      <view class="card-title">当前报告 · {{report.sourceLabel}}</view>
+      <view class="metrics">
+        <view class="metric"><view class="metric-box"><view class="metric-value">{{report.totalLabel}}</view><view class="metric-label">累计聆听</view></view></view>
+        <view class="metric"><view class="metric-box"><view class="metric-value">{{report.avgDb}} dB</view><view class="metric-label">平均声级</view></view></view>
+      </view>
+      <view class="btn btn-primary" onTap="openReport">查看完整报告</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">导入聆听记录</view>
+      <view class="card-sub">支持 CSV / JSON / 小体积 export.xml（12 MB 以内），可从聊天记录中选择文件。</view>
+      <view class="btn btn-primary" onTap="chooseFile">{{loading ? '正在解析…' : '选择文件导入'}}</view>
+      <view class="btn" onTap="loadSample">没有健康包？试试示例报告</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">完整网页工作台</view>
+      <view class="card-sub">解析完整的 Apple 健康 export.zip 与各厂商导出包，功能与网页版一致。</view>
+      <view class="btn" onTap="openWorkbench">打开完整工作台</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">音频设备目录</view>
+      <view class="card-sub">1,777 款耳机、音箱与音频设备，支持按品牌、分类和型号检索。</view>
+      <view class="btn" onTap="openCatalog">浏览设备目录</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">隐私声明与本地边界</view>
+      <view class="card-sub">零账号、零广告追踪，原始健康文件只在本机解析，绝不上传服务器。</view>
+      <view class="btn" onTap="showPrivacy">查看隐私声明</view>
+    </view>
+  </view>
+</view>

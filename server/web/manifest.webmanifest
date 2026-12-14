@@ -1,0 +1,53 @@
+{
+  "id": "/",
+  "name": "PodHours · 耳机聆听报告",
+  "short_name": "PodHours",
+  "description": "在浏览器中本地分析 Apple 健康与多品牌耳机聆听数据，浏览 1,777 款音频设备与公开榜单。",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "lang": "zh-CN",
+  "categories": ["health", "utilities", "music"],
+  "icons": [
+    {
+      "src": "/assets/images/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/pwa-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "工作台",
+      "url": "/"
+    },
+    {
+      "name": "设备目录",
+      "url": "/catalog"
+    },
+    {
+      "name": "耳机工具",
+      "url": "/tools"
+    },
+    {
+      "name": "排行榜",
+      "url": "/leaderboard"
+    }
+  ]
+}

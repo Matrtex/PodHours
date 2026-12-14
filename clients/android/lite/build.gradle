@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.daipai.podhours.lite'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'dev.daipai.podhours.lite'
+        minSdk 23
+        targetSdk 36
+        versionCode rootProject.podHoursVersionCode
+        versionName rootProject.podHoursVersionName
+    }
+
+    buildTypes {
+        release {
+            // 纯原生极简轻应用：零 WebView、零三方重库依赖，开启 R8 与资源缩减
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.java.srcDirs = ['src/main/java', '../shared/src/main/java']
+        main.res.srcDirs = ['src/main/res', '../shared/src/main/res']
+    }
+}

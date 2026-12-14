@@ -115,8 +115,8 @@ jobs:
           assert old_dep in proj_txt, "Expected PodsStatsWatch embed block not found in project.yml"
           proj.write_text(proj_txt.replace(old_dep, "", 1), encoding="utf-8")
 
-          # 2. Allow deterministic initial tab selection via defaults without triggering system Open URL confirmation dialogs
-          cv = Path("PodsStats/ContentView.swift")
+          # 2. Allow deterministic initial tab & feature screen routing via UserDefaults (ephemeral Simulator capture only)
+          cv = Path("apple/PodsStats/App/ContentView.swift")
           cv_txt = cv.read_text(encoding="utf-8")
           old_tab = "    @State private var tab: ListeningTab = .today"
           new_tab = "\n".join([
@@ -128,12 +128,119 @@ jobs:
               "        default: return .today",
               "        }",
               "    }()",
+              '    private var captureScreen: String? {',
+              '        let s = UserDefaults.standard.string(forKey: "capture.screen") ?? ""',
+              "        return s.isEmpty ? nil : s",
+              "    }",
           ])
           assert old_tab in cv_txt, "Expected tab declaration not found in ContentView.swift"
-          cv.write_text(cv_txt.replace(old_tab, new_tab, 1), encoding="utf-8")
+          cv_txt = cv_txt.replace(old_tab, new_tab, 1)
+
+          old_body_call = "        listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)"
+          new_body_call = "\n".join([
+              "        Group {",
+              "            if let screen = captureScreen {",
+              "                captureScreenView(screen: screen, combined: combined, devices: devices, anchor: anchor, revision: data?.revision)",
+              "            } else {",
+              "                listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)",
+              "            }",
+              "        }",
+          ])
+          assert old_body_call in cv_txt, "Expected listeningTabs call not found in ContentView.swift"
+          cv_txt = cv_txt.replace(old_body_call, new_body_call, 1)
+
+          helper_block = "\n".join([
+              "",
+              "    @ViewBuilder",
+              "    private func captureScreenView(",
+              "        screen: String,",
+              "        combined: DeviceStats?,",
+              "        devices: [DeviceStats],",
+              "        anchor: Date,",
+              "        revision: UUID?",
+              "    ) -> some View {",
+              "        switch screen {",
+              '        case "fun":',
+              "            NavigationStack {",
+              "                if let combined {",
+              "                    ListeningPage(wallpaper: .report) {",
+              "                        ListeningTimeMachineCard(stats: combined, anchor: anchor, deviceCount: devices.count)",
+              "                            .listeningPanel()",
+              "                    }",
+              '                    .navigationTitle(L10n.text("聆听时光机"))',
+              "                } else {",
+              "                    ProgressView()",
+              "                }",
+              "            }",
+              '        case "badges":',
+              "            NavigationStack {",
+              "                if let combined {",
+              "                    ListeningPage(wallpaper: .report) {",
+              "                        ListeningAchievementWallView(stats: combined, deviceCount: devices.count)",
+              "                            .listeningPanel()",
+              "                    }",
+              '                    .navigationTitle(L10n.text("聆听成就勋章"))',
+              "                } else {",
+              "                    ProgressView()",
+              "                }",
+              "            }",
+              '        case "pk":',
+              "            NavigationStack {",
+              "                if devices.count >= 2 {",
+              "                    DeviceComparisonView(devices: devices, anchor: anchor, revision: revision)",
+              "                } else {",
+              "                    ProgressView()",
+              "                }",
+              "            }",
+              '        case "annual":',
+              "            NavigationStack {",
+              "                if let combined {",
+              "                    AnnualReportView(combined: combined, devices: devices, revision: revision)",
+              "                } else {",
+              "                    ProgressView()",
+              "                }",
+              "            }",
+              '        case "directory":',
+              "            HeadphoneDirectoryView()",
+              '        case "roulette":',
+              "            HeadphoneRouletteSheet(",
+              '                favorites: Set(["AirPods Pro 2", "Sony WH-1000XM6", "AirPods Max"]),',
+              "                onInspect: { _ in }",
+              "            )",
+              '        case "soundscape":',
+              "            NavigationStack {",
+              "                WinterSoundscapeView()",
+              "            }",
+              '        case "spatial":',
+              "            NavigationStack {",
+              "                SpatialBlindTestView()",
+              "            }",
+              '        case "hearing":',
+              "            NavigationStack {",
+              "                HearingLimitLabView()",
+              "            }",
+              '        case "who":',
+              "            NavigationStack {",
+              "                WHOBudgetCalculatorView()",
+              "            }",
+              '        case "changelog":',
+              "            NavigationStack {",
+              "                AppReleaseHistoryView()",
+              "            }",
+              "        default:",
+              "            listeningTabs(combined: combined, devices: devices, rawDevices: [], anchor: anchor)",
+              "        }",
+              "    }",
+              "}",
+              "",
+          ])
+          last_brace = cv_txt.rfind("}")
+          assert last_brace != -1, "Expected closing brace in ContentView.swift"
+          cv_txt = cv_txt[:last_brace] + helper_block
+          cv.write_text(cv_txt, encoding="utf-8")
 
           # 3. Allow HealthKitReader on iOS Simulator to read seeded Latest.json cleanly
-          hk = Path("PodsStats/HealthKitReader.swift")
+          hk = Path("apple/PodsStats/Services/HealthKitReader.swift")
           hk_txt = hk.read_text(encoding="utf-8")
           old_hk = "    func fetchWithCoverage(days: Int) async throws -> (samples: [RawSample], coverageStart: Date?) {"
           new_hk = "\n".join([
@@ -149,7 +256,7 @@ jobs:
           hk.write_text(hk_txt.replace(old_hk, new_hk, 1), encoding="utf-8")
 
           # 4. Keep ReportCalendar type-check patch idempotent (already fixed in main)
-          stv = Path("PodsStats/StatsTabView.swift")
+          stv = Path("apple/PodsStats/Views/Stats/StatsTabView.swift")
           stv_txt = stv.read_text(encoding="utf-8")
           old_cal = "\n".join([
               "        let monthsPerRow = [12, 6, 4].first { count in",
@@ -168,7 +275,7 @@ jobs:
               stv.write_text(stv_txt.replace(old_cal, new_cal, 1), encoding="utf-8")
 
           # 5. Keep AppLock Simulator guard idempotent (errSecMissingEntitlement already handled in main)
-          lock = Path("Shared/AppLock.swift")
+          lock = Path("apple/Shared/Security/AppLock.swift")
           lock_txt = lock.read_text(encoding="utf-8")
           if "errSecMissingEntitlement" not in lock_txt:
               old_lock = "    func read() {\n        guard !ready else { return }"
@@ -327,32 +434,58 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.nickname -string "PodsStats"
 
           capture_shot() {
-            local lang="$1"
+            local appearance="$1"
             local theme="$2"
             local route="$3"
-            local filename="$4"
+            local screen="$4"
+            local filename="$5"
 
             xcrun simctl terminate "$UDID" "$BUNDLE" || true
-            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.language -string "$lang"
+            xcrun simctl ui "$UDID" appearance "$appearance"
+            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.language -string "zh-Hans"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" preferences.theme -string "$theme"
             xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.initialTab -string "$route"
+            xcrun simctl spawn "$UDID" defaults write "$BUNDLE" capture.screen -string "$screen"
             SIMCTL_CHILD_TZ="Asia/Shanghai" xcrun simctl launch "$UDID" "$BUNDLE"
-            sleep 6
+            sleep 4.5
             xcrun simctl io "$UDID" screenshot "ios-screenshots/$filename"
-            echo "Captured ios-screenshots/$filename"
+            echo "Captured ios-screenshots/$filename ($appearance / $theme)"
           }
 
-          # Chinese native screenshots across all 4 tabs
-          capture_shot "zh-Hans" "christmas" "today"   "ios-zh-today-christmas.png"
-          capture_shot "zh-Hans" "christmas" "stats"   "ios-zh-stats-christmas.png"
-          capture_shot "zh-Hans" "aurora"    "devices" "ios-zh-devices-aurora.png"
-          capture_shot "zh-Hans" "frost"     "profile" "ios-zh-profile-frost.png"
+          capture_pair() {
+            local name="$1"
+            local light_theme="$2"
+            local dark_theme="$3"
+            local route="$4"
+            local screen="$5"
 
-          # English native screenshots across all 4 tabs
-          capture_shot "en" "christmas" "today"   "ios-en-today-christmas.png"
-          capture_shot "en" "aurora"    "stats"   "ios-en-stats-aurora.png"
-          capture_shot "en" "ocean"     "devices" "ios-en-devices-ocean.png"
-          capture_shot "en" "frost"     "profile" "ios-en-profile-frost.png"
+            capture_shot "light" "$light_theme" "$route" "$screen" "${name}-light.png"
+            capture_shot "dark"  "$dark_theme"  "$route" "$screen" "${name}-dark.png"
+          }
+
+          # 首屏 4 组双模（浅色冰川蓝机身 ↔ 深色深空灰机身）
+          capture_pair "ios-today"            "frost"    "christmas" "today"   ""
+          capture_pair "ios-stats-overview"   "light"    "christmas" "stats"   ""
+          capture_pair "ios-devices-stage"    "mint"     "aurora"    "devices" ""
+          capture_pair "ios-profile-settings" "frost"    "dark"      "profile" ""
+
+          # 画廊组 1：节日皮肤、聆听时光机、12 枚全彩成就勋章、双耳机 PK
+          capture_pair "ios-today-festival"   "sakura"   "spring"    "today"   ""
+          capture_pair "ios-stats-fun"        "lavender" "indigo"    "stats"   "fun"
+          capture_pair "ios-stats-badges"     "frost"    "ocean"     "stats"   "badges"
+          capture_pair "ios-stats-pk"         "lavender" "plum"      "stats"   "pk"
+
+          # 画廊组 2：年度报告、1,777 设备目录、今天戴哪副抽签、在线更新日志
+          capture_pair "ios-stats-annual"       "sakura" "rose"      "stats"   "annual"
+          capture_pair "ios-catalog-directory"  "frost"  "ocean"     "devices" "directory"
+          capture_pair "ios-catalog-roulette"   "sakura" "indigo"    "devices" "roulette"
+          capture_pair "ios-settings-changelog" "mint"   "dark"      "profile" "changelog"
+
+          # 画廊组 3：听音实验室 4 大件（冬日音景 5 轨混音、360° 空间声场、高频听力极限、WHO 安全预算）
+          capture_pair "ios-lab-soundscape"   "mint"     "forest"    "devices" "soundscape"
+          capture_pair "ios-lab-spatial"      "light"    "amber"     "devices" "spatial"
+          capture_pair "ios-lab-hearing"      "lavender" "plum"      "devices" "hearing"
+          capture_pair "ios-lab-who"          "frost"    "ocean"     "devices" "who"
 
           ls -lh ios-screenshots
 

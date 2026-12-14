@@ -36,65 +36,140 @@
 
   <br>
 
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/workbench-hero-light.png"><img src="docs/images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours 网页端与桌面端工作台界面"></picture>
-  <p><sub>网页版与桌面端（Windows / Linux 客户端界面相同）实机截图 · 原始健康数据仅在当前设备解析，不上传服务器</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/workbench-hero-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/workbench-hero-light.png"><img src="docs/images/screenshots/web/workbench-hero-light.png" width="90%" alt="PodHours Workbench"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-today-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-today-light.png"><img src="docs/images/screenshots/ios/ios-today-light.png" width="23%" alt="PodsStats iPhone Today"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-overview-light.png"><img src="docs/images/screenshots/ios/ios-stats-overview-light.png" width="23%" alt="PodsStats iPhone Reports"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-devices-stage-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-devices-stage-light.png"><img src="docs/images/screenshots/ios/ios-devices-stage-light.png" width="23%" alt="PodsStats iPhone Devices"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-profile-settings-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-profile-settings-light.png"><img src="docs/images/screenshots/ios/ios-profile-settings-light.png" width="23%" alt="PodsStats iPhone Settings"></picture>
+  <p><sub>网页版 / 桌面端与原生 iPhone（iOS 26 液态玻璃）实机截图 · 随 GitHub 深浅模式自动切换银白/深空灰 MacBook Pro 与冰川蓝/深空灰 iPhone 18 Pro Max · 原始健康数据仅在本机解析</sub></p>
 </div>
 
 ---
 
-<h2 id="界面预览">导入健康压缩包，几秒看清每天听了多久</h2>
+<h2 id="界面预览">导入健康压缩包，全维度看懂每天的聆听习惯</h2>
 
-从 iPhone 系统「健康」导出 `export.zip` 或 `export.xml`，拖进窗口就能直接算出总时长、日均曲线、聆听热力日历与近期每次佩戴记录；手边没有健康包，也可以一键加载 **180 天示例报告**直接体验。
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-overview-light.png"><img src="docs/images/screenshots/web/report-overview-light.png" width="48%" alt="PodHours 总览报告、趋势曲线与聆听热力日历"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-fun-light.png"><img src="docs/images/screenshots/web/report-fun-light.png" width="48%" alt="聆听时光机、12 枚成就勋章与双耳机对决台"></picture>
-  <p><sub>左：总览指标、波浪趋势与热力日历（极光白主题） · 右：聆听时光机、成就勋章与双耳机对比（午夜星海主题）</sub></p>
-</div>
-
-## 十三套外观与分享海报，怎么顺眼怎么来
-
-内置随系统切换及 12 套浅色/深色 Apple 液态玻璃主题，搭配可选开启的雪花飘落、窗框积雪与冰裂纹点缀；你可以把统计生成多比例海报保存分享，也可以按昵称参与自愿公开的周、月、年聆听时长榜单。
+支持 Apple 健康及华为/鸿蒙、三星、小米、OPPO、vivo、荣耀、Google 等多厂商导出包（ZIP / XML / JSON / CSV），几秒生成总览趋势、24 小时雷达分布、双耳机 PK 对决台，并调用本机 NPU / GPU / CPU 生成隐私零上传的端侧 AI 聆听解读。
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/poster-share-light.png"><img src="docs/images/screenshots/web/poster-share-light.png" width="48%" alt="PodHours 聆听人格多比例分享海报弹窗"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-overview-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-overview-light.png"><img src="docs/images/screenshots/web/report-overview-light.png" width="48%" alt="Overview & Calendar"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/leaderboard-light.png"><img src="docs/images/screenshots/web/leaderboard-light.png" width="48%" alt="PodHours 周月年公开排行榜单"></picture>
-  <p><sub>左：聆听人格多比例分享海报（暮色靛蓝主题） · 右：周 / 月 / 年公开榜单与隐私提示（森苔青主题）</sub></p>
-</div>
-
-## 音频设备库与随身听音实验室
-
-收录 **19 类、1,777 款**有线/无线耳机及各类音频输出设备，其中内置 **53 张**透明背景实物图、**110 款**详尽产品档案与 **39 条**系列参数规格，支持「我的耳机柜」收藏管理；同时在内置工具里准备了 360° 空间声场盲测、高频听觉上限测试、耳塞贴合检测，以及纯浏览器 Web Audio 实时合成的冬日白噪音混音台。
-
-<div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/catalog-grid-light.png"><img src="docs/images/screenshots/web/catalog-grid-light.png" width="48%" alt="PodHours 1,777 款音频设备目录与筛选视图"></picture>
-  &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/catalog-detail-light.png"><img src="docs/images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 设备详情介绍与声学参数弹窗"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-habits-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-habits-light.png"><img src="docs/images/screenshots/web/report-habits-light.png" width="48%" alt="24h Radar & Habits"></picture>
   <br><br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/tools-lab-light.png"><img src="docs/images/screenshots/web/tools-lab-light.png" width="48%" alt="Web Audio 专注白噪音与冬日音景混音台"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-compare-light.png"><img src="docs/images/screenshots/web/report-compare-light.png" width="48%" alt="Headphone PK Showdown"></picture>
   &nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/tools-spatial-light.png"><img src="docs/images/screenshots/web/tools-spatial-light.png" width="48%" alt="360° 空间声场盲测雷达工具"></picture>
-  <p><sub>上：音频设备目录筛选（冰川雪青）与型号参数卡片 · 下：专注冬日音景混音台（冰川蓝）与 360° 空间声场盲测（琥珀落日）</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-ai-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-ai-light.png"><img src="docs/images/screenshots/web/report-ai-light.png" width="48%" alt="Local On-Device AI Insights"></picture>
+  <p><sub>上：总览曲线与热力日历 · 24 小时节律与音量分布 ｜ 下：双耳机对决台 PK · 本机 NPU/GPU/CPU 端侧 AI 解读</sub></p>
+</div>
+
+## 把聆听时长变成生活刻度、全彩勋章与分享海报
+
+将累计分钟数换算成黑胶专辑、跨洋航线与现场音乐会，解锁 12 枚全彩聆听成就勋章，支持热力日历单日明细下钻、多比例聆听人格分享海报以及自愿公开的周 / 月 / 年时长排行榜。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-fun-light.png"><img src="docs/images/screenshots/web/report-fun-light.png" width="48%" alt="Listening Time Machine & 12 Badges"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/poster-share-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/poster-share-light.png"><img src="docs/images/screenshots/web/poster-share-light.png" width="48%" alt="Shareable Persona Poster"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/leaderboard-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/leaderboard-light.png"><img src="docs/images/screenshots/web/leaderboard-light.png" width="48%" alt="Opt-in Public Leaderboard"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/report-sessions-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/report-sessions-light.png"><img src="docs/images/screenshots/web/report-sessions-light.png" width="48%" alt="Calendar Daily Session Drill-down"></picture>
+  <p><sub>上：聆听时光机与 12 枚成就勋章墙 · 多比例聆听人格分享海报 ｜ 下：周 / 月 / 年公开榜单 · 热力日历单日佩戴下钻</sub></p>
+</div>
+
+## 十三套液态玻璃外观，与全球十五大节日自动皮肤
+
+内置随系统切换及 12 套浅/深色 Apple 液态玻璃皮肤、可折叠冬季飘雪/冰裂纹/顶部积雪特效，以及涵盖圣诞夜、农历春节、樱花花见季、万圣夜、国际音乐日等全球 15 大节日二级菜单与按日期自动切换。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/theme-festival-menu-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/theme-festival-menu-light.png"><img src="docs/images/screenshots/web/theme-festival-menu-light.png" width="48%" alt="13 Themes & 15 Global Festivals Menu"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/theme-christmas-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/theme-christmas-light.png"><img src="docs/images/screenshots/web/theme-christmas-light.png" width="48%" alt="Winter Frost / Christmas Eve Tree"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/theme-sakurafest-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/theme-sakurafest-light.png"><img src="docs/images/screenshots/web/theme-sakurafest-light.png" width="48%" alt="Sakura Mist / Sakura Hanami"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/theme-spring-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/theme-spring-light.png"><img src="docs/images/screenshots/web/theme-spring-light.png" width="48%" alt="Mint Ice / Lunar New Year"></picture>
+  <p><sub>上：配色搜索与全球 15 大节日二级菜单 · 浅色冬雪 / 深色圣诞夜圣诞树 ｜ 下：浅色樱花雾 / 深色樱花花见季 · 浅色薄荷冰 / 深色农历春节</sub></p>
+</div>
+
+## 1,777 款音频设备库、耳机柜、抽签与参数横评
+
+收录 19 类 1,777 款耳机与音频输出设备、53 张透明实物图、110 份官方/综合声学档案；支持「我的耳机柜」归档备注、「🎲 今天戴哪副」场景轮盘抽签，以及最多 3 款旗舰参数并排横评。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/catalog-grid-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/catalog-grid-light.png"><img src="docs/images/screenshots/web/catalog-grid-light.png" width="48%" alt="1,777 Audio Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/catalog-detail-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/catalog-detail-light.png"><img src="docs/images/screenshots/web/catalog-detail-light.png" width="48%" alt="Sony WH-1000XM6 Spec & Cabinet"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/catalog-roulette-light.png"><img src="docs/images/screenshots/web/catalog-roulette-light.png" width="48%" alt="Pick Today's Pair Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/catalog-compare-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/catalog-compare-light.png"><img src="docs/images/screenshots/web/catalog-compare-light.png" width="48%" alt="3-Model Side-by-Side Spec Compare"></picture>
+  <p><sub>上：1,777 款设备目录与筛选 · Sony WH-1000XM6 档案与耳机柜 ｜ 下：「今天戴哪副」轮盘抽签 · 三款旗舰多维参数横评</sub></p>
+</div>
+
+## 随身听音实验室，护耳与声学测试一应俱全
+
+纯 Web Audio 与原生 AudioEngine 零体积实时数学合成，提供 5 轨冬日音景混音台、360° 空间声场盲测雷达、6k–20kHz 高频听力极限与听觉年龄测验、WHO 每日安全预算计算器以及降噪对比/耳塞贴合/除尘护理。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/tools-lab-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/tools-lab-light.png"><img src="docs/images/screenshots/web/tools-lab-light.png" width="48%" alt="5-Track Winter Soundscape Mixer"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/tools-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/tools-spatial-light.png"><img src="docs/images/screenshots/web/tools-spatial-light.png" width="48%" alt="360-Degree Spatial Blind-Test Radar"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/tools-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/tools-hearing-light.png"><img src="docs/images/screenshots/web/tools-hearing-light.png" width="48%" alt="High-Frequency Hearing Limit & WHO Budget"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/tools-anc-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/tools-anc-light.png"><img src="docs/images/screenshots/web/tools-anc-light.png" width="48%" alt="ANC Comparison & Live Audio Output"></picture>
+  <p><sub>上：5 轨冬日音景混音台 · 360° 空间声场盲测雷达 ｜ 下：高频听力极限与 WHO 安全预算 · 降噪对比评分与本机音频输出</sub></p>
+</div>
+
+## 按标签页细粒度应用锁、异形屏适配与在线更新中心
+
+隐私与细节同样到位：应用锁支持按标签页自由勾选保护范围；异形屏适配兼顾自动避让与像素级滑块微调及安全框预览；全端支持服务器优先 + GitHub 兜底在线更新日志、启动自动检查更新开关与一键附带脱敏环境的 GitHub 意见反馈。
+
+<div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/feature-applock-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/feature-applock-light.png"><img src="docs/images/screenshots/web/feature-applock-light.png" width="48%" alt="Per-Tab App Lock Scope"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/feature-display-insets-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/feature-display-insets-light.png"><img src="docs/images/screenshots/web/feature-display-insets-light.png" width="48%" alt="Display Notch & Corner Safe Area Preview"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/feature-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/feature-changelog-light.png"><img src="docs/images/screenshots/web/feature-changelog-light.png" width="48%" alt="Online Changelog & Auto Update Check"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/web/feature-feedback-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/web/feature-feedback-light.png"><img src="docs/images/screenshots/web/feature-feedback-light.png" width="48%" alt="Sanitized GitHub Issue Feedback"></picture>
+  <p><sub>上：按 5 个标签页勾选保护的应用锁 · 异形屏/大 R 角微调与安全框预览 ｜ 下：在线更新日志与自动检查更新 · 脱敏环境 GitHub 意见反馈</sub></p>
 </div>
 
 ## iPhone 原生客户端（PodsStats · iOS 26 液态玻璃）
 
-原生 SwiftUI 客户端按「今天、统计、设备、个人」四个标签组织体验：内置 **LED 点阵时钟**、圣诞夜树与全端节日主题、**iOS 26 液态玻璃**浮动底栏、平滑渐变趋势波浪、**星尘粒子设备舞台**、120 Hz 高刷新率开关与系统诊断日志中心。
+原生 SwiftUI 客户端完整同步全部 10 大趣味玩法与检查更新能力：覆盖 LED 点阵时钟、全球节日主题、星尘粒子设备舞台、聆听时光机、12 枚全彩成就勋章、双耳机 PK、年度报告、1,777 设备库、今天戴哪副抽签、听音实验室 4 大件、120 Hz ProMotion 帧率控制与在线更新日志。
 
 <div align="center">
-  <a href="docs/images/screenshots/ios/ios-today-christmas.png"><img src="docs/images/screenshots/ios/ios-today-christmas.png" width="23%" alt="PodsStats iPhone 今天页面与圣诞夜主题"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-today-festival-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-today-festival-light.png"><img src="docs/images/screenshots/ios/ios-today-festival-light.png" width="23%" alt="PodsStats Festival Theme"></picture>
   &nbsp;
-  <a href="docs/images/screenshots/ios/ios-stats-christmas.png"><img src="docs/images/screenshots/ios/ios-stats-christmas.png" width="23%" alt="PodsStats iPhone 统计报表与趋势曲线"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-fun-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-fun-light.png"><img src="docs/images/screenshots/ios/ios-stats-fun-light.png" width="23%" alt="PodsStats Listening Time Machine"></picture>
   &nbsp;
-  <a href="docs/images/screenshots/ios/ios-devices-aurora.png"><img src="docs/images/screenshots/ios/ios-devices-aurora.png" width="23%" alt="PodsStats iPhone 设备舞台与极光墨主题"></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-badges-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-badges-light.png"><img src="docs/images/screenshots/ios/ios-stats-badges-light.png" width="23%" alt="PodsStats 12 Achievement Badges"></picture>
   &nbsp;
-  <a href="docs/images/screenshots/ios/ios-profile-frost.png"><img src="docs/images/screenshots/ios/ios-profile-frost.png" width="23%" alt="PodsStats iPhone 个人设置与冰川蓝浅色主题"></a>
-  <p><sub>从左至右：今天概览（圣诞夜 · 圣诞树与 LED 时钟） · 统计趋势（圣诞夜） · 设备舞台（极光墨 · 星尘粒子环） · 个人设置（冰川蓝浅色液态玻璃）</sub></p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-pk-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-pk-light.png"><img src="docs/images/screenshots/ios/ios-stats-pk-light.png" width="23%" alt="PodsStats Headphone Battle PK"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-stats-annual-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-stats-annual-light.png"><img src="docs/images/screenshots/ios/ios-stats-annual-light.png" width="23%" alt="PodsStats Annual Report"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-catalog-directory-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-catalog-directory-light.png"><img src="docs/images/screenshots/ios/ios-catalog-directory-light.png" width="23%" alt="PodsStats 1,777 Device Directory"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-catalog-roulette-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-catalog-roulette-light.png"><img src="docs/images/screenshots/ios/ios-catalog-roulette-light.png" width="23%" alt="PodsStats Daily Roulette"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-settings-changelog-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-settings-changelog-light.png"><img src="docs/images/screenshots/ios/ios-settings-changelog-light.png" width="23%" alt="PodsStats Live Changelog"></picture>
+  <br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-lab-soundscape-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-lab-soundscape-light.png"><img src="docs/images/screenshots/ios/ios-lab-soundscape-light.png" width="23%" alt="PodsStats 5-Track Winter Soundscape"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-lab-spatial-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-lab-spatial-light.png"><img src="docs/images/screenshots/ios/ios-lab-spatial-light.png" width="23%" alt="PodsStats 360 Spatial Radar"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-lab-hearing-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-lab-hearing-light.png"><img src="docs/images/screenshots/ios/ios-lab-hearing-light.png" width="23%" alt="PodsStats Hearing Limit Test"></picture>
+  &nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/ios/ios-lab-who-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/ios/ios-lab-who-light.png"><img src="docs/images/screenshots/ios/ios-lab-who-light.png" width="23%" alt="PodsStats WHO Safety Budget"></picture>
+  <p><sub>上：节日主题 · 聆听时光机 · 12 枚成就勋章 · 双耳机 PK ｜ 中：年度报告 · 1,777 设备目录 · 今天戴哪副 · 在线更新日志 ｜ 下：冬日音景混音 · 360° 空间声场 · 高频听力极限 · WHO 安全预算</sub></p>
 </div>
-
-> **关于端侧截图说明**：本页网页端与桌面端截图均截取自实际运行的 Chrome / Electron 工作台，并配以 **2026 款 OLED MacBook Pro（浅色模式银白 / 深色模式深空灰 · 药丸灵动岛）** 硬件外框；iPhone 原生端截图均来自 Xcode iOS 26 模拟器运行原生 `PodsStats` SwiftUI 应用的真实抓取，并配以 **iPhone 18 Pro Max（浅色模式冰川蓝 / 深色模式深空灰）** 硬件外框。尚未补充真机录屏的 Wear OS / Apple Watch / HarmonyOS 独立界面严格遵循「对应端只展示对应端」原则，绝不跨端替代。
 
 ---
 
@@ -117,7 +192,7 @@
 <details>
   <summary>查看 Apple 原生端（PodsStats）独有能力与各端功能对照</summary>
 
-- **原生长时体验**：iPhone / iPad / Mac 原生 SwiftUI 客户端提供「今天」「统计」「设备」「个人」四个标签页，内置 LED 点阵时钟、24 小时点阵雷达、星尘粒子设备舞台、步数/睡眠/运动/心率交叉分析、个人纪录、年度报告，以及基于 Apple Vision 的**本机智能设备抠图编辑器**。
+- **原生长时体验**：iPhone / iPad / Mac 原生 SwiftUI 客户端提供「概览」「统计」「设备」「个人」四个标签页，内置 LED 点阵时钟、24 小时点阵雷达、星尘粒子设备舞台、步数/睡眠/运动/心率交叉分析、个人纪录、年度报告，以及基于 Apple Vision 的**本机智能设备抠图编辑器**。
 - **极简模式、隐私备份与跨端反馈日志**：提供大幅降能耗的「极简省电模式」、内置诊断日志中心、全端离线可读的「更新日志」、GitHub Issue 一键环境回传「意见反馈」、iCloud 云盘设置自动备份，以及支持独立锁定的应用锁保护。
 - **各端按钮对应**：不确定某个按钮在哪里，或想弄清某一项指标如何计算，可直接翻看通俗版 [使用指南](docs/USAGE.md)。
 
@@ -127,13 +202,14 @@
 
 | 目录 / 文件 | 负责内容 |
 | --- | --- |
-| `PodsStats/`、`PodsStatsWidgets/`、`PodsStatsWatch/` | iPhone / iPad 主程序、桌面小组件与 Apple Watch 伴侣（SwiftUI） |
-| `PodsStatsPlatform/` | macOS 与 visionOS 原生窗口适配 |
-| `Shared/` | 全 Apple 端共用的液态玻璃样式、冬季特效、设备目录、应用锁与统计引擎 |
-| `server/web/` | 网页工作台、设备目录资源与听音实验室（健康文件解析全程在 Web Worker 内运行） |
+| `apple/PodsStats/`、`apple/PodsStatsWidgets/`、`apple/PodsStatsWatch/` | iPhone / iPad 主程序、桌面小组件与 Apple Watch 伴侣（SwiftUI） |
+| `apple/PodsStatsPlatform/` | macOS 与 visionOS 原生窗口适配 |
+| `apple/Shared/` | 全 Apple 端共用的液态玻璃样式、冬季特效、设备目录、应用锁与统计引擎 |
+| `clients/web/`、`server/web/` | React 19 + Vite 前端组件源码，以及同步产出的静态工作台、PWA 轻应用、13 份样式与设备目录（健康文件解析全程在 Web Worker 内运行） |
 | `server/leaderboard.py` | 轻量 Python WSGI 服务，托管网页静态资源与 SQLite 公开排行榜 |
-| `desktop/`、`android/`、`harmonyos/` | Windows / Linux Electron 封装、Android / Wear OS 原生工程及 HarmonyOS NEXT（ArkTS Stage 模型）原生工程 |
-| `tools/`、`.github/workflows/` | 项目生成、版本号同步检查与自动化发版/清理工作流 |
+| `clients/desktop/`、`clients/android/`、`clients/harmonyos/` | Windows / Linux Electron 封装、Android（零 WebView 纯原生主端 + `:lite` 轻应用 + Wear OS）及 HarmonyOS NEXT（ArkTS Stage 模型）原生工程 |
+| `miniapps/wechat/`、`miniapps/{alipay,douyin}/`、`miniapps/quickapp/`、`miniapps/harmonyos-atomic/` | 微信小程序主工程与自动生成的支付宝/抖音小程序、安卓快应用联盟（Quick App）及鸿蒙元服务（含桌面万能卡片） |
+| `tools/`、`.github/workflows/` | 项目生成、共享数据同步、跨端小程序转换、版本号检查与自动化发版/清理工作流 |
 
 ```bash
 # 1. 本地快速预览网页端（打开 http://127.0.0.1:8765）
@@ -147,14 +223,14 @@ bash tools/prepare_project.sh
 open PodsStats.xcodeproj
 ```
 
-更多说明：[使用指南](docs/USAGE.md) · [构建与发版](docs/BUILD.md) · [服务器部署说明](docs/DEPLOYMENT.md) · [更新日志](RELEASE_NOTES.md) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [后续规划](TODO.md) · [安全说明](SECURITY.md)
+更多说明：[使用指南](docs/USAGE.md) · [构建与发版](docs/BUILD.md) · [服务器部署说明](docs/DEPLOYMENT.md) · [更新日志](RELEASE_NOTES.md) · [工程与代码规范](docs/CONVENTIONS.md) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [后续规划](TODO.md) · [隐私声明](PRIVACY.md) · [安全说明](SECURITY.md)
 
 ## 致谢与许可
 
 | 项目 / 组件 | 作用 | 说明与协议 |
 | --- | --- | --- |
 | [erdong97/podhours-local](https://github.com/erdong97/podhours-local) | 原始基础项目 | 本仓库在此基础上持续重构与全端扩展 |
-| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | 浏览器端 ZIP 与 XML 流式解析 | 详见 [NOTICE](server/web/vendor/NOTICE) |
+| [@zip.js/zip.js](https://github.com/gildas-lormeau/zip.js) / [saxes](https://github.com/lddubeau/saxes) / `xmlchars` | 浏览器端 ZIP 与 XML 流式解析 | 详见 [NOTICE](server/web/scripts/vendor/NOTICE) |
 | `ZIPFoundation` / `llama.cpp` | Apple 端压缩包解压与本地模型推理 | 详见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) |
 | `Electron` / `AndroidX` / [Lucide](https://lucide.dev/) | 跨平台封装与界面图标 | 详见 [第三方许可与免责声明](THIRD_PARTY_LICENSES.md) |
 

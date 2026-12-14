@@ -1,0 +1,73 @@
+<import src="/templates/nav.ttml"/>
+<template is="nav" data="{{ins: ins, title: '聆听报告', back: false}}"/>
+<view class="page" style="padding-top:{{ins.headerTotal}}px;padding-left:{{ins.side}}px;padding-right:{{ins.side}}px;padding-bottom:{{ins.bottom + 24}}px;">
+  <view class="page-inner">
+    <view class="card" tt:if="{{!report}}">
+      <view class="card-title">还没有报告</view>
+      <view class="card-sub">先在工作台导入聆听记录，或者加载 180 天示例报告。</view>
+      <view class="btn btn-primary" bindtap="goHome">去工作台</view>
+    </view>
+
+    <block tt:if="{{report}}">
+      <view class="card">
+        <view class="card-sub">{{report.sourceLabel}} · {{report.range}}</view>
+        <view class="metrics">
+          <view class="metric"><view class="metric-box"><view class="metric-value">{{report.totalLabel}}</view><view class="metric-label">累计聆听</view></view></view>
+          <view class="metric"><view class="metric-box"><view class="metric-value">{{report.dailyLabel}}</view><view class="metric-label">活跃日均</view></view></view>
+          <view class="metric"><view class="metric-box"><view class="metric-value">{{report.avgDb}} dB</view><view class="metric-label">平均声级 · 峰值 {{report.peakDb}}</view></view></view>
+          <view class="metric"><view class="metric-box"><view class="metric-value">{{report.activeDays}} 天</view><view class="metric-label">连续 {{report.streak}} 天 · 最长 {{report.bestStreak}}</view></view></view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">近 7 天 WHO 声级负荷</view>
+        <view class="card-sub">按 WHO 安全聆听标准（80 dB 每周 40 小时）折算</view>
+        <view class="who-value who-{{report.whoLevel}}">{{report.whoPct}}%</view>
+        <view class="bar-track"><view class="bar-fill who-fill-{{report.whoLevel}}" style="width:{{report.whoPct > 100 ? 100 : report.whoPct}}%;"></view></view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">近 14 天趋势</view>
+        <view class="chart">
+          <view class="chart-col" tt:for="{{report.trend}}" tt:key="label">
+            <view class="chart-bar-wrap"><view class="chart-bar" style="height:{{item.pct}}%;"></view></view>
+            <text class="chart-label">{{index % 2 === 0 ? item.label : ''}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">一天中的聆听时段</view>
+        <view class="chart chart-hours">
+          <view class="chart-col" tt:for="{{report.hours}}" tt:key="hour">
+            <view class="chart-bar-wrap"><view class="chart-bar" style="height:{{item.pct}}%;"></view></view>
+            <text class="chart-label">{{item.hour % 6 === 0 ? item.hour : ''}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">常用耳机</view>
+        <view class="list-row" tt:for="{{report.devices}}" tt:key="name">
+          <view class="row-main">
+            <view class="row-title">{{item.name}}</view>
+            <view class="bar-track"><view class="bar-fill" style="width:{{item.pct}}%;"></view></view>
+          </view>
+          <view class="row-side">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">成就 {{report.unlocked}} / {{report.achievements.length}}</view>
+        <view class="badges">
+          <view class="badge {{item.done ? 'badge-done' : ''}}" tt:for="{{report.achievements}}" tt:key="title">
+            <view class="badge-title">{{item.title}}</view>
+            <view class="badge-desc">{{item.desc}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="btn" bindtap="copySummary">复制报告摘要</view>
+    </block>
+  </view>
+</view>

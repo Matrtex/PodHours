@@ -16,7 +16,7 @@ trap 'rm -r -- "$scratch"' EXIT
 
 app="$stage/PodsStats.app"
 ditto build/DD/Build/Products/Release/PodsStatsMac.app "$app"
-codesign --force --sign - --entitlements Config/PodsStatsMac.entitlements --timestamp=none "$app"
+codesign --force --sign - --entitlements apple/Config/PodsStatsMac.entitlements --timestamp=none "$app"
 ln -s /Applications "$stage/Applications"
 hdiutil create -srcfolder "$stage" -volname PodHours -format UDZO -ov "$image"
 for attempt in 1 2 3; do

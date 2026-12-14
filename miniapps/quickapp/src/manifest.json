@@ -1,0 +1,45 @@
+{
+  "package": "dev.daipai.podhours.quickapp",
+  "name": "PodHours",
+  "versionName": "3.3.0",
+  "versionCode": 330,
+  "minPlatformVersion": 1100,
+  "icon": "/common/logo.png",
+  "features": [
+    { "name": "system.router" },
+    { "name": "system.storage" },
+    { "name": "system.fetch" },
+    { "name": "system.device" },
+    { "name": "system.prompt" },
+    { "name": "system.clipboard" },
+    { "name": "system.webview" }
+  ],
+  "config": {
+    "logLevel": "warn",
+    "designWidth": 750
+  },
+  "router": {
+    "entry": "pages/Home",
+    "pages": {
+      "pages/Home": { "component": "index" },
+      "pages/Catalog": { "component": "index" },
+      "pages/Tools": { "component": "index" },
+      "pages/Leaderboard": { "component": "index" },
+      "pages/WebWorkbench": { "component": "index" }
+    }
+  },
+  "display": {
+    "titleBar": false,
+    "statusBarImmersive": true,
+    "statusBarTextStyle": "light",
+    "backgroundColor": "#0b0f14",
+    "pages": {
+      "pages/WebWorkbench": {
+        "titleBar": true,
+        "titleBarText": "PodHours 完整工作台",
+        "titleBarBackgroundColor": "#0b0f14",
+        "titleBarTextColor": "#eef2f6"
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+<template>
+  <div class="page" style="padding-top: {{ins.top}}px; padding-left: {{ins.side + 32}}px; padding-right: {{ins.side + 32}}px; padding-bottom: {{ins.bottom + 40}}px;">
+    <div class="topbar">
+      <text class="back" onclick="goBack">‹ 返回</text>
+      <text class="heading">护耳工具与异形屏适配</text>
+    </div>
+
+    <div class="card">
+      <text class="title">WHO 安全聆听预算</text>
+      <div class="row-between">
+        <text class="big">{{db}} dB</text>
+        <text class="accent-big">{{weeklyText}}</text>
+      </div>
+      <slider class="slider" min="55" max="105" step="1" value="{{db}}" onchange="onDbChange"></slider>
+      <text class="sub">按 WHO 80 dB 每周 40 小时折算，每升高 3 dB 允许时长减半</text>
+    </div>
+
+    <div class="card">
+      <text class="title">异形屏与屏幕边缘手动调整</text>
+      <text class="sub">{{ins.source}} · 上 {{ins.top}} / 下 {{ins.bottom}} / 侧 {{ins.side}} / R角 {{ins.corner}}</text>
+      <div class="preset-row">
+        <text class="chip" onclick="applyPreset('standard')">标准</text>
+        <text class="chip" onclick="applyPreset('cutout')">挖孔加宽</text>
+        <text class="chip" onclick="applyPreset('curved')">大 R 角 / 曲面</text>
+        <text class="chip" onclick="applyPreset('compact')">紧凑贴边</text>
+      </div>
+      <text class="sub">顶部避让（{{prefs.top}}）</text>
+      <slider class="slider" min="-20" max="80" step="4" value="{{prefs.top}}" onchange="onTopChange"></slider>
+      <text class="sub">底部避让（{{prefs.bottom}}）</text>
+      <slider class="slider" min="-20" max="80" step="4" value="{{prefs.bottom}}" onchange="onBottomChange"></slider>
+      <text class="sub">左右避让（{{prefs.side}}）</text>
+      <slider class="slider" min="0" max="80" step="4" value="{{prefs.side}}" onchange="onSideChange"></slider>
+      <text class="sub">四角 R 角弧度（{{prefs.corner}}）</text>
+      <slider class="slider" min="0" max="60" step="4" value="{{prefs.corner}}" onchange="onCornerChange"></slider>
+      <div class="btn" onclick="resetInsets"><text class="btn-light">恢复系统默认安全区</text></div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router';
+import prompt from '@system.prompt';
+import { whoAllowedHours } from '../../common/report';
+import { DEFAULTS, PRESETS, loadInsets, saveInsets, measureInsets } from '../../common/insets';
+
+export default {
+  private: {
+    db: 75,
+    weeklyText: '127 小时 / 周',
+    prefs: { ...DEFAULTS },
+    ins: { top: 64, bottom: 32, side: 0, corner: 0, source: '快应用安全区' },
+  },
+  async onInit() {
+    this.prefs = await loadInsets();
+    this.ins = await measureInsets(this.prefs);
+    this.updateDb(75);
+  },
+  updateDb(val) {
+    this.db = Number(val) || 75;
+    const h = whoAllowedHours(this.db);
+    this.weeklyText = `${h >= 100 ? Math.round(h) : Math.round(h * 10) / 10} 小时 / 周`;
+  },
+  onDbChange(e) { this.updateDb(e.progress); },
+  async commit(next) {
+    this.prefs = { ...this.prefs, ...next };
+    saveInsets(this.prefs);
+    this.ins = await measureInsets(this.prefs);
+  },
+  applyPreset(key) { if (PRESETS[key]) this.commit(PRESETS[key]); },
+  onTopChange(e) { this.commit({ top: e.progress }); },
+  onBottomChange(e) { this.commit({ bottom: e.progress }); },
+  onSideChange(e) { this.commit({ side: e.progress }); },
+  onCornerChange(e) { this.commit({ corner: e.progress }); },
+  async resetInsets() {
+    await this.commit({ ...DEFAULTS });
+    prompt.showToast({ message: '已恢复系统默认安全区' });
+  },
+  goBack() { router.back(); },
+};
+</script>
+
+<style>
+.page { flex-direction: column; background-color: #0b0f14; min-height: 100%; }
+.topbar { flex-direction: row; align-items: center; margin-bottom: 24px; }
+.back { font-size: 30px; color: #7ce8d3; margin-right: 20px; }
+.heading { font-size: 34px; font-weight: bold; color: #eef2f6; }
+.card { flex-direction: column; margin-bottom: 24px; padding: 28px; border-radius: 34px; background-color: #151b23; border: 2px solid rgba(255, 255, 255, 0.1); }
+.title { font-size: 32px; font-weight: bold; color: #eef2f6; margin-bottom: 12px; }
+.sub { font-size: 24px; color: #8b95a5; margin-top: 10px; }
+.row-between { flex-direction: row; justify-content: space-between; align-items: center; margin: 12px 0; }
+.big { font-size: 46px; font-weight: bold; color: #eef2f6; }
+.accent-big { font-size: 36px; font-weight: bold; color: #7ce8d3; }
+.slider { selected-color: #7ce8d3; margin: 12px 0; }
+.preset-row { flex-direction: row; flex-wrap: wrap; margin: 16px 0 8px; }
+.chip { padding: 12px 22px; margin: 6px; border-radius: 20px; font-size: 24px; color: #7ce8d3; background-color: #1d2530; }
+.btn { justify-content: center; align-items: center; height: 82px; margin-top: 20px; border-radius: 99px; background-color: #1f2833; }
+.btn-light { font-size: 26px; font-weight: bold; color: #eef2f6; }
+</style>

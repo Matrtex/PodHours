@@ -16,24 +16,27 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: PodsStats
-      - path: server/web/headphone-models.txt
+      - path: apple/PodsStats
+      - path: server/web/data/headphone-models.txt
         buildPhase: resources
-      - path: server/web/headphone-aliases.txt
+      - path: server/web/data/headphone-aliases.txt
         buildPhase: resources
       - &devicePhotoManifest
-        path: server/web/device-photos.json
+        path: server/web/data/device-photos.json
         buildPhase: resources
       - &deviceSpecManifest
-        path: server/web/device-specs.json
+        path: server/web/data/device-specs.json
         buildPhase: resources
       - &devicePhotoFolder
-        path: server/web/device-photos
+        path: server/web/images/device-photos
         type: folder
         buildPhase: resources
-      - path: Shared
-      - path: OfflineModel/PodsStatsOfflineModel.cpp
-      - path: OfflineModel/llama.cpp-LICENSE.txt
+      - &christmasTreeAsset
+        path: server/web/images/christmas-tree.png
+        buildPhase: resources
+      - path: apple/Shared
+      - path: apple/OfflineModel/PodsStatsOfflineModel.cpp
+      - path: apple/OfflineModel/llama.cpp-LICENSE.txt
         buildPhase: resources
     dependencies:
       - package: ZIPFoundation
@@ -44,13 +47,13 @@ targets:
       - target: PodsStatsWatch
         embed: true
     info:
-      path: PodsStats/Info.plist
+      path: apple/PodsStats/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
-        CFBundleShortVersionString: "3.2.0"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "3.3.0"
+        CFBundleVersion: "19"
         CFBundleURLTypes:
           - CFBundleURLName: com.erdong97.podsstats.today
             CFBundleURLSchemes: [podsstats]
@@ -74,7 +77,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
     entitlements:
-      path: PodsStats/PodsStats.entitlements
+      path: apple/PodsStats/Resources/PodsStats.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.security.application-groups: [group.com.erdong97.podsstats]
@@ -85,10 +88,10 @@ targets:
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         HEADER_SEARCH_PATHS: &offlineModelHeaders
           - "$(inherited)"
-          - '"$(SRCROOT)/OfflineModel/include"'
+          - '"$(SRCROOT)/apple/OfflineModel/include"'
           - '"$(SRCROOT)/build/local-ai/source/include"'
           - '"$(SRCROOT)/build/local-ai/source/ggml/include"'
-        SWIFT_INCLUDE_PATHS: &offlineModelSwiftPath '"$(SRCROOT)/OfflineModel/include"'
+        SWIFT_INCLUDE_PATHS: &offlineModelSwiftPath '"$(SRCROOT)/apple/OfflineModel/include"'
         LIBRARY_SEARCH_PATHS: &offlineModelLibraryPath '"$(TARGET_TEMP_DIR)"'
         OTHER_LDFLAGS: &offlineModelLDFlags ["$(inherited)", "-lPodsStatsLlama", "-lc++", "-Wl,-dead_strip"]
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -121,26 +124,27 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - path: PodsStatsWidgets
-      - path: PodsStats/L10n.swift
+      - path: apple/PodsStatsWidgets
+      - path: apple/PodsStats/App/L10n.swift
       - &localizedUI
-        path: PodsStats
+        path: apple/PodsStats/Resources
         includes: ["*.lproj/Localizable.strings"]
-      - path: Shared/ListeningSnapshot.swift
-      - path: Shared/ListeningWidgetPresentation.swift
-      - path: Shared/ListeningActivityAttributes.swift
-      - path: PodsStats/PrivacyInfo.xcprivacy
+      - path: apple/Shared/Insights/ListeningSnapshot.swift
+      - path: apple/Shared/Insights/ListeningWidgetPresentation.swift
+      - path: apple/Shared/Insights/ListeningActivityAttributes.swift
+      - *christmasTreeAsset
+      - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     info:
-      path: PodsStatsWidgets/Info.plist
+      path: apple/PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "3.2.0"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "3.3.0"
+        CFBundleVersion: "19"
         ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: PodsStatsWidgets/PodsStatsWidgets.entitlements
+      path: apple/PodsStatsWidgets/PodsStatsWidgets.entitlements
       properties:
         com.apple.security.application-groups: [group.com.erdong97.podsstats]
     settings:
@@ -164,27 +168,39 @@ targets:
     type: application
     platform: watchOS
     sources:
-      - path: PodsStatsWatch
-      - path: PodsStats/L10n.swift
+      - path: apple/PodsStatsWatch
+      - path: apple/PodsStats/App/L10n.swift
       - *localizedUI
-      - path: Shared
-        excludes: [AppleHeadphoneTools.swift, AudioOutputReader.swift, AudioOutputView.swift, FeedbackSupport.swift, HeadphoneDirectory.swift, HeadphoneDirectoryView.swift, ListeningAnalysisView.swift, ListeningAnalysisOfflineModel.swift, WinterGlassEffects.swift, ThemePalettes.swift]
-      - path: PodsStats/PrivacyInfo.xcprivacy
+      - path: apple/Shared/Audio/HeadphoneChecksView.swift
+      - path: apple/Shared/Audio/HeadphoneSamplePlayer.swift
+      - path: apple/Shared/Insights/ListeningActivityAttributes.swift
+      - path: apple/Shared/Insights/ListeningMilestones.swift
+      - path: apple/Shared/Insights/ListeningSnapshot.swift
+      - path: apple/Shared/Insights/ListeningWidgetPresentation.swift
+      - path: apple/Shared/Insights/WatchSummarySync.swift
+      - path: apple/Shared/Security/AppLock.swift
+      - path: apple/Shared/Security/AppLockView.swift
+      - path: apple/Shared/Security/PrivacyPolicyView.swift
+      - path: apple/Shared/System/BuiltInReleaseCatalog.swift
+      - path: apple/Shared/System/DisplayInsetsSettings.swift
+      - path: apple/Shared/System/ReleaseHistorySupport.swift
+      - *christmasTreeAsset
+      - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
       - target: PodsStatsWatchWidgets
         embed: true
     info:
-      path: PodsStatsWatch/Info.plist
+      path: apple/PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "3.2.0"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "3.3.0"
+        CFBundleVersion: "19"
         ITSAppUsesNonExemptEncryption: NO
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
     entitlements:
-      path: PodsStatsWatch/PodsStatsWatch.entitlements
+      path: apple/PodsStatsWatch/PodsStatsWatch.entitlements
       properties:
         com.apple.security.application-groups: [group.com.erdong97.podsstats]
     settings:
@@ -198,23 +214,24 @@ targets:
     type: app-extension
     platform: watchOS
     sources:
-      - path: PodsStatsWidgets/PodsStatsWidgets.swift
-      - path: PodsStats/L10n.swift
+      - path: apple/PodsStatsWidgets/PodsStatsWidgets.swift
+      - path: apple/PodsStats/App/L10n.swift
       - *localizedUI
-      - path: Shared/ListeningSnapshot.swift
-      - path: Shared/ListeningWidgetPresentation.swift
-      - path: PodsStats/PrivacyInfo.xcprivacy
+      - path: apple/Shared/Insights/ListeningSnapshot.swift
+      - path: apple/Shared/Insights/ListeningWidgetPresentation.swift
+      - *christmasTreeAsset
+      - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     info:
-      path: PodsStatsWatchWidgets/Info.plist
+      path: apple/PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "3.2.0"
-        CFBundleVersion: "18"
+        CFBundleShortVersionString: "3.3.0"
+        CFBundleVersion: "19"
         ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: PodsStatsWatchWidgets/PodsStatsWatchWidgets.entitlements
+      path: apple/PodsStatsWatchWidgets/PodsStatsWatchWidgets.entitlements
       properties:
         com.apple.security.application-groups: [group.com.erdong97.podsstats]
     settings:
@@ -227,40 +244,50 @@ targets:
     type: application
     platform: macOS
     sources:
-      - path: PodsStatsPlatform
-      - path: Shared/AppLock.swift
-      - path: Shared/AppLockView.swift
-      - path: Shared/FeedbackSupport.swift
-      - path: Shared/ReleaseHistorySupport.swift
+      - path: apple/PodsStatsPlatform
+      - path: apple/Shared/Security/AppLock.swift
+      - path: apple/Shared/Security/AppLockView.swift
+      - path: apple/Shared/Security/PrivacyPolicyView.swift
+      - path: apple/Shared/System/FeedbackSupport.swift
+      - path: apple/Shared/System/ReleaseHistorySupport.swift
+      - path: apple/Shared/System/BuiltInReleaseCatalog.swift
       - path: build/icons/PodsStats.icns
         buildPhase: resources
-      - path: PodsStats/Stats.swift
-      - path: PodsStats/HealthExport.swift
-      - path: PodsStats/L10n.swift
-      - path: PodsStats/ListeningRhythmHeatmap.swift
-      - path: Shared/ListeningMilestones.swift
-      - path: Shared/ThemePalettes.swift
-      - path: Shared/WinterGlassEffects.swift
-      - path: Shared/ListeningAnalysisView.swift
-      - path: Shared/ListeningAnalysisOfflineModel.swift
-      - path: OfflineModel/PodsStatsOfflineModel.cpp
-      - path: OfflineModel/llama.cpp-LICENSE.txt
+      - path: apple/PodsStats/Models/Stats.swift
+      - path: apple/PodsStats/Services/HealthExport.swift
+      - path: apple/PodsStats/App/L10n.swift
+      - path: apple/PodsStats/Views/Stats/ListeningRhythmHeatmap.swift
+      - path: apple/Shared/Insights/ListeningMilestones.swift
+      - path: apple/Shared/System/ThemePalettes.swift
+      - path: apple/Shared/System/ThemeLanguagePickers.swift
+      - path: apple/Shared/System/DisplayInsetsSettings.swift
+      - path: apple/Shared/System/WinterGlassEffects.swift
+      - path: apple/Shared/System/FestivalSnowOrnaments.swift
+      - path: apple/Shared/Insights/ListeningAnalysisView.swift
+      - path: apple/Shared/Insights/ListeningAnalysisOfflineModel.swift
+      - path: apple/OfflineModel/PodsStatsOfflineModel.cpp
+      - path: apple/OfflineModel/llama.cpp-LICENSE.txt
         buildPhase: resources
-      - path: Shared/AudioOutputView.swift
-      - path: Shared/AudioOutputReader.swift
-      - path: Shared/HeadphoneChecksView.swift
-      - path: Shared/HeadphoneSamplePlayer.swift
-      - path: Shared/HeadphoneDirectory.swift
-      - path: Shared/HeadphoneDirectoryView.swift
-      - path: server/web/headphone-models.txt
+      - path: apple/Shared/Audio/AudioOutputView.swift
+      - path: apple/Shared/Audio/AudioOutputReader.swift
+      - path: apple/Shared/Audio/HeadphoneChecksView.swift
+      - path: apple/Shared/Audio/HeadphoneSamplePlayer.swift
+      - path: apple/Shared/Audio/ListeningAudioLabEngine.swift
+      - path: apple/Shared/Insights/HeadphoneFunLabViews.swift
+      - path: apple/Shared/Catalog/HeadphoneDirectory.swift
+      - path: apple/Shared/Catalog/HeadphoneDirectoryView.swift
+      - path: apple/Shared/Catalog/HeadphoneCatalogFunViews.swift
+      - path: apple/Shared/Insights/ListeningFunInsightsView.swift
+      - path: server/web/data/headphone-models.txt
         buildPhase: resources
-      - path: server/web/headphone-aliases.txt
+      - path: server/web/data/headphone-aliases.txt
         buildPhase: resources
       - *devicePhotoManifest
       - *deviceSpecManifest
       - *devicePhotoFolder
+      - *christmasTreeAsset
       - *localizedUI
-      - path: PodsStats/PrivacyInfo.xcprivacy
+      - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies: &desktopDependencies
       - package: ZIPFoundation
@@ -280,10 +307,10 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        MARKETING_VERSION: "3.2.0"
-        CURRENT_PROJECT_VERSION: "18"
+        MARKETING_VERSION: "3.3.0"
+        CURRENT_PROJECT_VERSION: "19"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
-        CODE_SIGN_ENTITLEMENTS: Config/PodsStatsMac.entitlements
+        CODE_SIGN_ENTITLEMENTS: apple/Config/PodsStatsMac.entitlements
         ASSETCATALOG_COMPILER_OPTIMIZATION: space
         SWIFT_VERSION: "5.0"
       configs: *releaseAppSizeConfigs
@@ -296,39 +323,49 @@ targets:
     type: application
     platform: visionOS
     sources:
-      - path: PodsStatsPlatform
-      - path: Shared/AppLock.swift
-      - path: Shared/AppLockView.swift
-      - path: Shared/FeedbackSupport.swift
-      - path: Shared/ReleaseHistorySupport.swift
-      - path: PodsStats/Stats.swift
-      - path: PodsStats/HealthExport.swift
-      - path: PodsStats/HealthKitReader.swift
-      - path: PodsStats/L10n.swift
-      - path: PodsStats/ListeningRhythmHeatmap.swift
-      - path: Shared/ListeningMilestones.swift
-      - path: Shared/ThemePalettes.swift
-      - path: Shared/WinterGlassEffects.swift
-      - path: Shared/ListeningAnalysisView.swift
-      - path: Shared/ListeningAnalysisOfflineModel.swift
-      - path: OfflineModel/PodsStatsOfflineModel.cpp
-      - path: OfflineModel/llama.cpp-LICENSE.txt
+      - path: apple/PodsStatsPlatform
+      - path: apple/Shared/Security/AppLock.swift
+      - path: apple/Shared/Security/AppLockView.swift
+      - path: apple/Shared/Security/PrivacyPolicyView.swift
+      - path: apple/Shared/System/FeedbackSupport.swift
+      - path: apple/Shared/System/ReleaseHistorySupport.swift
+      - path: apple/Shared/System/BuiltInReleaseCatalog.swift
+      - path: apple/PodsStats/Models/Stats.swift
+      - path: apple/PodsStats/Services/HealthExport.swift
+      - path: apple/PodsStats/Services/HealthKitReader.swift
+      - path: apple/PodsStats/App/L10n.swift
+      - path: apple/PodsStats/Views/Stats/ListeningRhythmHeatmap.swift
+      - path: apple/Shared/Insights/ListeningMilestones.swift
+      - path: apple/Shared/System/ThemePalettes.swift
+      - path: apple/Shared/System/ThemeLanguagePickers.swift
+      - path: apple/Shared/System/DisplayInsetsSettings.swift
+      - path: apple/Shared/System/WinterGlassEffects.swift
+      - path: apple/Shared/System/FestivalSnowOrnaments.swift
+      - path: apple/Shared/Insights/ListeningAnalysisView.swift
+      - path: apple/Shared/Insights/ListeningAnalysisOfflineModel.swift
+      - path: apple/OfflineModel/PodsStatsOfflineModel.cpp
+      - path: apple/OfflineModel/llama.cpp-LICENSE.txt
         buildPhase: resources
-      - path: Shared/AudioOutputView.swift
-      - path: Shared/AudioOutputReader.swift
-      - path: Shared/HeadphoneChecksView.swift
-      - path: Shared/HeadphoneSamplePlayer.swift
-      - path: Shared/HeadphoneDirectory.swift
-      - path: Shared/HeadphoneDirectoryView.swift
-      - path: server/web/headphone-models.txt
+      - path: apple/Shared/Audio/AudioOutputView.swift
+      - path: apple/Shared/Audio/AudioOutputReader.swift
+      - path: apple/Shared/Audio/HeadphoneChecksView.swift
+      - path: apple/Shared/Audio/HeadphoneSamplePlayer.swift
+      - path: apple/Shared/Audio/ListeningAudioLabEngine.swift
+      - path: apple/Shared/Insights/HeadphoneFunLabViews.swift
+      - path: apple/Shared/Catalog/HeadphoneDirectory.swift
+      - path: apple/Shared/Catalog/HeadphoneDirectoryView.swift
+      - path: apple/Shared/Catalog/HeadphoneCatalogFunViews.swift
+      - path: apple/Shared/Insights/ListeningFunInsightsView.swift
+      - path: server/web/data/headphone-models.txt
         buildPhase: resources
-      - path: server/web/headphone-aliases.txt
+      - path: server/web/data/headphone-aliases.txt
         buildPhase: resources
       - *devicePhotoManifest
       - *deviceSpecManifest
       - *devicePhotoFolder
+      - *christmasTreeAsset
       - *localizedUI
-      - path: PodsStats/PrivacyInfo.xcprivacy
+      - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies: *desktopDependencies
     settings:
@@ -344,10 +381,10 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        MARKETING_VERSION: "3.2.0"
-        CURRENT_PROJECT_VERSION: "18"
+        MARKETING_VERSION: "3.3.0"
+        CURRENT_PROJECT_VERSION: "19"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
-        CODE_SIGN_ENTITLEMENTS: Config/PodsStatsVision.entitlements
+        CODE_SIGN_ENTITLEMENTS: apple/Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"
         ASSETCATALOG_COMPILER_OPTIMIZATION: space
         SWIFT_VERSION: "5.0"

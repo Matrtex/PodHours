@@ -35,10 +35,10 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: clients/desktop/package-lock.json
 
       - name: Install desktop Electron dependencies
-        working-directory: desktop
+        working-directory: clients/desktop
         run: npm ci --no-audit --no-fund
 
       - name: Run repository integrity check

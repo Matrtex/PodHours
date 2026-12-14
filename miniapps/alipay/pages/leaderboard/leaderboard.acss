@@ -1,0 +1,4 @@
+/* 排行榜页面补充样式 */
+.board-metrics { margin-top: 12px; }
+.rank-num { width: 30px; text-align: center; font-size: 16px; font-weight: 800; color: var(--muted); }
+.rank-top { color: var(--accent); }

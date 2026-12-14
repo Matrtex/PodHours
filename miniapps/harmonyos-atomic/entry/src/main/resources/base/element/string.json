@@ -1,0 +1,12 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "PodHours 鸿蒙元服务轻应用模块" },
+    { "name": "EntryAbility_desc", "value": "耳机聆听统计与安全声级元服务" },
+    { "name": "EntryAbility_label", "value": "PodHours 轻听" },
+    { "name": "form_ability_label", "value": "PodHours 万能卡片" },
+    { "name": "form_ability_desc", "value": "在桌面快速查看耳机聆听负荷与打开元服务" },
+    { "name": "card_display_name", "value": "耳机聆听概览" },
+    { "name": "card_desc", "value": "展示近 7 天 WHO 声级负荷、安全聆听提示并一键进入报告" },
+    { "name": "perm_internet_reason", "value": "用于拉取公开榜单与加载完整网页工作台" }
+  ]
+}

@@ -1,0 +1,2 @@
+/* 工作台页面样式主要复用 app.wxss */
+.hero-title { background: linear-gradient(90deg, #eef2f6, #7ce8d3); -webkit-background-clip: text; color: transparent; }
