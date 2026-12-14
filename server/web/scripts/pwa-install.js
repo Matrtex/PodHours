@@ -12,9 +12,17 @@ export function installPWA() {
     const swUrl = document.querySelector('meta[name="podhours-sw-url"]')?.content || '/sw.js';
     const basePath = (document.querySelector('meta[name="podhours-base-path"]')?.content || '').replace(/\/+$/, '');
     const scope = basePath ? `${basePath}/` : '/';
+    if (navigator.serviceWorker.controller) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloaded) return;
+        reloaded = true;
+        window.location.reload();
+      });
+    }
     const registerSw = () => {
       navigator.serviceWorker
-        .register(swUrl, { scope })
+        .register(swUrl, { scope, updateViaCache: 'none' })
         .then(() => navigator.serviceWorker.ready)
         .then((reg) => {
           // 页面首屏与交互就绪后再温和补齐离线资源缓存，避免抢占 Cache Storage 锁与主线程网络

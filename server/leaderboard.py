@@ -433,6 +433,8 @@ def web_response(path, method, if_none_match, accept_encoding=""):
                 raw_data = stream.read()
                 if is_page:
                     raw_data = raw_data.replace(b'"/assets/', f'"/assets/{ASSET_TAG}/'.encode("ascii"))
+                elif path == "/sw.js":
+                    raw_data = raw_data.replace(b"__PODHOURS_ASSET_HASH__", ASSET_TAG.encode("ascii"))
                 data = gzip.compress(raw_data, compresslevel=4) if use_gzip else raw_data
                 if len(data) <= 524_288:
                     with _STATIC_CACHE_LOCK:

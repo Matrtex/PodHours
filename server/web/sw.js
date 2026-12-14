@@ -1,7 +1,7 @@
-// PodHours PWA 轻应用 Service Worker：离线壳缓存在本机，排行榜 /api 接口始终实时穿透网络。
-const CACHE_NAME = 'podhours-pwa-v3.4.0';
+// PodHours PWA 轻应用 Service Worker：静态哈希版本自动刷新，脚本与样式始终优先匹配同版本线上部署。
+const ASSET_HASH = '__PODHOURS_ASSET_HASH__'.startsWith('__') ? 'dev' : '__PODHOURS_ASSET_HASH__';
+const CACHE_NAME = `podhours-pwa-v3.4.0-${ASSET_HASH}`;
 const BASE_PATH = '__PODHOURS_BASE_PATH__'.startsWith('__') ? '' : '__PODHOURS_BASE_PATH__';
-// 独立服务端只响应 `/`，静态 Pages 站点 `/` 也会返回 index.html，统一用根路径作离线壳
 const APP_SHELL = `${BASE_PATH}/`;
 const CORE_PRECACHE = [APP_SHELL, `${BASE_PATH}/manifest.webmanifest`];
 
@@ -79,11 +79,31 @@ self.addEventListener('fetch', (event) => {
 
   const assetPrefix = `${BASE_PATH}/assets/`;
   if (url.pathname.startsWith(assetPrefix) || url.pathname === `${BASE_PATH}/manifest.webmanifest`) {
-    // 静态资源随 CACHE_NAME 版本号更替，命中缓存直接返回，避免每次导航在后台重复拉取数十个文件阻塞 Worker
+    const isVersionedAsset = url.pathname.startsWith(`${assetPrefix}v-`);
+    const isStaticMedia = /\.(?:png|webp|jpe?g|svg|ico|woff2?)$/i.test(url.pathname);
+    // 带内容哈希的路径与图片图标走缓存优先；未带哈希的 JS/CSS/清单一律走网络优先，防止新 HTML 配旧脚本引发水合冲突
+    if (isVersionedAsset || isStaticMedia) {
+      event.respondWith(
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => {});
+            }
+            return res;
+          });
+        })
+      );
+      return;
+    }
+
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((res) => {
+      fetch(request)
+        .then((res) => {
           if (res.ok) {
             const copy = res.clone();
             caches
@@ -92,8 +112,8 @@ self.addEventListener('fetch', (event) => {
               .catch(() => {});
           }
           return res;
-        });
-      })
+        })
+        .catch(async () => (await caches.match(request)) || Response.error())
     );
   }
 });

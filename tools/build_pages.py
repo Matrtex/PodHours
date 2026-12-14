@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -47,6 +48,16 @@ def copy_web_assets(assets_dir: Path) -> None:
             shutil.copy2(item, target)
 
 
+def compute_asset_hash() -> str:
+    """基于 server/web 全部静态文件生成稳定内容摘要，用于刷新 PWA Service Worker 缓存。"""
+    digest = hashlib.sha256()
+    for item in sorted(WEB_ROOT.rglob("*")):
+        if item.is_file() and item.name not in IGNORED_FILES:
+            digest.update(item.relative_to(WEB_ROOT).as_posix().encode("utf-8"))
+            digest.update(item.read_bytes())
+    return digest.hexdigest()[:10]
+
+
 def render_pages_html(
     source_html: str,
     *,
@@ -54,6 +65,7 @@ def render_pages_html(
     site_origin: str,
     api_origin: str,
     api_fallback: str = "",
+    asset_hash: str = "",
 ) -> str:
     """按目标挂载前缀与域名改写静态 HTML 的资源路径、站内 Clean URL 及元信息。"""
     site_url = f"{site_origin}{base_path}/" if site_origin else f"{base_path}/"
@@ -82,9 +94,10 @@ def render_pages_html(
         f'"url":{json.dumps(site_url)}',
     )
 
+    sw_href = f"{base_path}/sw.js?v={asset_hash}" if asset_hash else f"{base_path}/sw.js"
     meta_tags = [
         f'  <meta name="podhours-base-path" content="{html.escape(base_path, quote=True)}">',
-        f'  <meta name="podhours-sw-url" content="{html.escape(f"{base_path}/sw.js", quote=True)}">',
+        f'  <meta name="podhours-sw-url" content="{html.escape(sw_href, quote=True)}">',
     ]
     if api_origin:
         meta_tags.append(
@@ -123,6 +136,7 @@ def build_site(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     copy_web_assets(output_dir / "assets")
+    asset_hash = compute_asset_hash()
 
     source_html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
     rendered_html = render_pages_html(
@@ -131,6 +145,7 @@ def build_site(
         site_origin=norm_site,
         api_origin=norm_api,
         api_fallback=norm_fallback,
+        asset_hash=asset_hash,
     )
 
     (output_dir / "index.html").write_text(rendered_html, encoding="utf-8")
@@ -158,7 +173,12 @@ def build_site(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
     if (WEB_ROOT / "sw.js").is_file():
-        sw_text = (WEB_ROOT / "sw.js").read_text(encoding="utf-8").replace("__PODHOURS_BASE_PATH__", norm_base)
+        sw_text = (
+            (WEB_ROOT / "sw.js")
+            .read_text(encoding="utf-8")
+            .replace("__PODHOURS_BASE_PATH__", norm_base)
+            .replace("__PODHOURS_ASSET_HASH__", asset_hash)
+        )
         (output_dir / "sw.js").write_text(sw_text, encoding="utf-8")
     if cname.strip():
         (output_dir / "CNAME").write_text(f"{cname.strip()}\n", encoding="utf-8")
