@@ -225,31 +225,6 @@
   text-align: center;
 }
 
-.downloads-ios-flip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.downloads-circle-face {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.downloads-circle-face[hidden] {
-  display: none;
-}
-
-.downloads-inline-qr svg {
-  inline-size: 70px;
-  block-size: 70px;
-  display: block;
-  border-radius: 8px;
-}
-
 .downloads-secondary-row {
   display: flex;
   flex-wrap: wrap;
@@ -454,18 +429,10 @@
   color: var(--accent-ink);
 }
 
-.downloads-android-dialog {
-  max-inline-size: 460px;
-}
-
-.downloads-android-modal-body {
-  display: grid;
-  gap: 12px;
-}
-
-.downloads-modal-subhead {
+.downloads-group-heading {
   margin: 4px 0 0;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--muted);
 }
 

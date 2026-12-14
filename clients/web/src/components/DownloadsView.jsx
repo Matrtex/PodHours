@@ -1,4 +1,5 @@
-// 官网独立多平台下载页（参考微信官网双排入口、iOS 原地二维码、Android 32/64 位弹窗及 GitHub 生态矩）。
+// 官网独立多平台下载页（统一顶部平台矩阵点击并在下方详情卡就地展示、自动识别设备及 GitHub 生态矩）。
+import { APP_VERSION } from './SiteFooter.jsx';
 
 const REPO_URL = 'https://github.com/Matrtex/PodHours-PodsStats';
 const RELEASES_URL = `${REPO_URL}/releases`;
@@ -229,7 +230,7 @@ export default function DownloadsView({ assetBase = '/assets' }) {
           </div>
           <div className="downloads-hero-meta">
             <span id="downloads-latest-badge" className="downloads-version-pill">
-              v3.3.0
+              {`v${APP_VERSION}`}
             </span>
             <a
               className="button button-secondary button-small"
@@ -271,23 +272,8 @@ export default function DownloadsView({ assetBase = '/assets' }) {
               <span className="downloads-detected-pill" hidden>
                 当前设备
               </span>
-              {item.id === 'ios' ? (
-                <span className="downloads-ios-flip">
-                  <span className="downloads-circle-face downloads-ios-front">
-                    <span className="downloads-circle-icon">{item.icon}</span>
-                    <span className="downloads-circle-name">{item.name}</span>
-                  </span>
-                  <span className="downloads-circle-face downloads-ios-qr-face" hidden>
-                    <span id="downloads-ios-inline-qr" className="downloads-inline-qr" />
-                    <span className="downloads-circle-name">扫描二维码下载</span>
-                  </span>
-                </span>
-              ) : (
-                <>
-                  <span className="downloads-circle-icon">{item.icon}</span>
-                  <span className="downloads-circle-name">{item.name}</span>
-                </>
-              )}
+              <span className="downloads-circle-icon">{item.icon}</span>
+              <span className="downloads-circle-name">{item.name}</span>
               <span className="downloads-circle-sub">{item.badge}</span>
             </button>
           ))}
@@ -329,22 +315,6 @@ export default function DownloadsView({ assetBase = '/assets' }) {
           </a>
         ))}
       </div>
-
-      <dialog
-        id="downloads-android-dialog"
-        className="poster-dialog diag-dialog downloads-android-dialog"
-        aria-labelledby="downloads-android-title"
-      >
-        <header>
-          <h2 id="downloads-android-title">下载 Android 版（原生 64 位 &amp; 32 位）</h2>
-          <form method="dialog">
-            <button type="submit" className="button button-quiet" aria-label="关闭">
-              ×
-            </button>
-          </form>
-        </header>
-        <div id="downloads-android-modal-body" className="diag-body downloads-android-modal-body" />
-      </dialog>
     </section>
   );
 }

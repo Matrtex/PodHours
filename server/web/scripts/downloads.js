@@ -1,4 +1,4 @@
-// 官网独立下载中心交互控制：多平台图标矩阵、iOS 原地二维码、Android 32/64 位弹窗及智能直连下载。
+// 官网独立下载中心交互控制：全平台统一在下方详情卡就地展示、自动识别设备与智能直连下载。
 
 import { getReleaseOverview } from './changelog.js';
 import { inAndroidApp } from './audio-devices.js';
@@ -19,7 +19,7 @@ const REPO_URL = 'https://github.com/Matrtex/PodHours-PodsStats';
 const RELEASES_URL = `${REPO_URL}/releases`;
 
 function formatShortDate(entry) {
-  if (!entry) return '3.3.0';
+  if (!entry) return '3.4.0';
   if (entry.stage && /^\d{4}-\d{2}/.test(entry.stage)) return entry.stage.slice(2);
   return entry.stage || `v${entry.version}`;
 }
@@ -50,10 +50,11 @@ export function installHomePlatformBar() {
     dlBtn.disabled = true;
     try {
       const ov = await getReleaseOverview(false);
+      const fallbackVer = ov.installed || '3.4.0';
       const entry = ov.latest || {
-        version: ov.installed || '3.3.0',
-        tagName: `v${ov.installed || '3.3.0'}`,
-        url: `${RELEASES_URL}/tag/v${ov.installed || '3.3.0'}`,
+        version: fallbackVer,
+        tagName: `v${fallbackVer}`,
+        url: `${RELEASES_URL}/tag/v${fallbackVer}`,
         assets: [],
         isOnline: true,
       };
@@ -83,18 +84,14 @@ export function installDownloads() {
   const moreBtn = find('downloads-more-changelog');
   const detailCard = find('downloads-detail-card');
   const statusEl = find('downloads-probe-status');
-  const androidDialog = find('downloads-android-dialog');
-  const androidModalBody = find('downloads-android-modal-body');
-  const inlineQrMount = find('downloads-ios-inline-qr');
-  const iosBtn = find('downloads-circle-ios');
   const platformButtons = [...section.querySelectorAll('[data-dl-platform]')];
 
   let detectedEnv = detectClientEnvironment();
   const queryPlatform = new URLSearchParams(location.search).get('platform');
   const validPlatforms = new Set(platformButtons.map((b) => b.dataset.dlPlatform).filter(Boolean));
   let activePlatform = queryPlatform && validPlatforms.has(queryPlatform) ? queryPlatform : detectedEnv.platformId;
-  let iosQrFlipped = false;
-  let overview = { installed: '3.3.0', latest: null, recent: [] };
+  const initialVer = badgeEl?.textContent?.trim().replace(/^v/i, '') || '3.4.0';
+  let overview = { installed: initialVer, latest: null, recent: [] };
 
   function syncDetectedOrdering() {
     detectedEnv = detectClientEnvironment();
@@ -115,7 +112,7 @@ export function installDownloads() {
 
   function currentEntry() {
     if (overview.latest) return overview.latest;
-    const ver = overview.installed || '3.3.0';
+    const ver = overview.installed || initialVer;
     return { version: ver, tagName: `v${ver}`, url: `${RELEASES_URL}/tag/v${ver}`, assets: [], isOnline: true };
   }
 
@@ -154,83 +151,9 @@ export function installDownloads() {
     return btn;
   }
 
-  function syncIosQr(entry) {
-    const qrUrl = entry?.url || `${RELEASES_URL}/latest`;
-    if (inlineQrMount) {
-      inlineQrMount.replaceChildren(createQrSvgElement(qrUrl, { ariaLabel: t('iOS 下载二维码') }));
-    }
-    if (iosBtn) {
-      const front = iosBtn.querySelector('.downloads-ios-front');
-      const qrFace = iosBtn.querySelector('.downloads-ios-qr-face');
-      if (front && qrFace) {
-        front.hidden = iosQrFlipped;
-        qrFace.hidden = !iosQrFlipped;
-      }
-    }
-  }
-
-  function renderAndroidModal(entry) {
-    if (!androidModalBody) return;
-    const ver = entry.version || '3.3.0';
-    androidModalBody.replaceChildren();
-
-    const list = element('div', '', 'downloads-action-grid');
-    const preferAndroid32 = detectedEnv.platformId === 'android' && detectedEnv.bitness === '32';
-    list.append(
-      createAssetBtn(
-        t('下载 64 位安装包 (arm64-v8a)'),
-        t('适合主流智能手机设备 · 体积更精简'),
-        '-android-arm64-v8a-release.apk',
-        'PodHours-{ver}-android-arm64-v8a-release.apk',
-        !preferAndroid32
-      ),
-      createAssetBtn(
-        t('下载 32 位安装包 (armeabi-v7a)'),
-        t('适合较早面世的 32 位 Android 设备'),
-        '-android-armeabi-v7a-release.apk',
-        'PodHours-{ver}-android-armeabi-v7a-release.apk',
-        preferAndroid32
-      ),
-      createAssetBtn(
-        t('下载通用全架构版 (32 / 64 位)'),
-        t('包含 arm64-v8a / armeabi-v7a / x86 / x86_64 全指令集'),
-        '-android-universal-release.apk',
-        'PodHours-{ver}-android-universal-release.apk',
-        false
-      )
-    );
-
-    const liteHead = element('p', `${t('Android Lite 极简纯原生版')}（v${ver}）`, 'downloads-modal-subhead');
-    const liteRow = element('div', '', 'downloads-action-grid');
-    liteRow.append(
-      createAssetBtn(
-        t('Lite 64 位版 (arm64-v8a)'),
-        t('轻量化纯原生 · 零三方库'),
-        '-android-lite-arm64-v8a-release.apk',
-        'PodHours-{ver}-android-lite-arm64-v8a-release.apk',
-        false
-      ),
-      createAssetBtn(
-        t('Lite 32 位版 (armeabi-v7a)'),
-        t('适配 32 位旧设备'),
-        '-android-lite-armeabi-v7a-release.apk',
-        'PodHours-{ver}-android-lite-armeabi-v7a-release.apk',
-        false
-      ),
-      createLinkBtn(
-        t('前往 GitHub Release 查看 AAB'),
-        t('Google Play App Bundle 完整双架构分发'),
-        entry.url || RELEASES_URL,
-        false
-      )
-    );
-
-    androidModalBody.append(list, liteHead, liteRow);
-  }
-
   function renderUpdatesStrip() {
     const entry = currentEntry();
-    if (badgeEl) badgeEl.textContent = `v${entry.version || '3.3.0'}`;
+    if (badgeEl) badgeEl.textContent = `v${entry.version || initialVer}`;
     if (!updatesList) return;
     const rows = overview.recent.length ? overview.recent : [entry];
     updatesList.replaceChildren(
@@ -254,10 +177,11 @@ export function installDownloads() {
   function renderPlatformDetail() {
     if (!detailCard) return;
     const entry = currentEntry();
-    const ver = entry.version || '3.3.0';
+    const ver = entry.version || initialVer;
     const tagUrl = entry.url || `${RELEASES_URL}/tag/v${ver}`;
     const shaUrl = resolveNamedAsset(entry, 'SHA256SUMS.txt', 'SHA256SUMS.txt')?.url || tagUrl;
     const actions = element('div', '', 'downloads-action-grid');
+    const extraGroups = [];
     let heading = '';
     let desc = '';
     let req = '';
@@ -273,24 +197,41 @@ export function installDownloads() {
       req = `${t('适用系统：Android 6.0 及以上（16KB 内存页对齐）')} · v${ver}`;
       actions.append(
         createAssetBtn(
-          t('下载 64 位安装包'),
-          'arm64-v8a · 推荐主流设备',
+          t('下载 64 位安装包 (arm64-v8a)'),
+          t('适合主流智能手机设备 · 体积更精简'),
           '-android-arm64-v8a-release.apk',
           'PodHours-{ver}-android-arm64-v8a-release.apk',
           !preferAndroid32
         ),
         createAssetBtn(
-          t('下载 32 位安装包'),
-          'armeabi-v7a · 兼容老旧设备',
+          t('下载 32 位安装包 (armeabi-v7a)'),
+          t('适合较早面世的 32 位 Android 设备'),
           '-android-armeabi-v7a-release.apk',
           'PodHours-{ver}-android-armeabi-v7a-release.apk',
           preferAndroid32
         ),
         createAssetBtn(
-          t('下载通用全架构版'),
-          'Universal · 含全部 32/64 位指令集',
+          t('下载通用全架构版 (32 / 64 位)'),
+          t('包含 arm64-v8a / armeabi-v7a / x86 / x86_64 全指令集'),
           '-android-universal-release.apk',
           'PodHours-{ver}-android-universal-release.apk',
+          false
+        )
+      );
+      const liteRow = element('div', '', 'downloads-action-grid');
+      liteRow.append(
+        createAssetBtn(
+          t('Lite 64 位版 (arm64-v8a)'),
+          t('轻量化纯原生 · 零三方库'),
+          '-android-lite-arm64-v8a-release.apk',
+          'PodHours-{ver}-android-lite-arm64-v8a-release.apk',
+          false
+        ),
+        createAssetBtn(
+          t('Lite 32 位版 (armeabi-v7a)'),
+          t('适配 32 位旧设备'),
+          '-android-lite-armeabi-v7a-release.apk',
+          'PodHours-{ver}-android-lite-armeabi-v7a-release.apk',
           false
         ),
         createAssetBtn(
@@ -300,7 +241,12 @@ export function installDownloads() {
           'PodHours-{ver}-android-lite-universal-release.apk',
           false
         ),
-        createLinkBtn(t('更多包体（AAB / 校验码）'), 'GitHub Release', tagUrl, false)
+        createLinkBtn(t('更多包体（AAB / 校验码）'), t('Google Play App Bundle 完整双架构分发'), tagUrl, false),
+        createLinkBtn('SHA256SUMS.txt', t('校验文件完整性'), shaUrl, false)
+      );
+      extraGroups.push(
+        element('p', `${t('Android Lite 极简纯原生版')}（v${ver}）`, 'downloads-group-heading'),
+        liteRow
       );
     } else if (activePlatform === 'ios') {
       const preferTouch = detectedEnv.ruleKey === 'ipod-touch';
@@ -526,31 +472,27 @@ export function installDownloads() {
       top.append(qrBox);
     }
 
-    detailCard.append(top, actions);
+    detailCard.append(top, actions, ...extraGroups);
   }
 
-  function selectPlatform(platformId, { openAndroidPopup = false } = {}) {
-    if (platformId === 'ios' && activePlatform === 'ios') {
-      iosQrFlipped = !iosQrFlipped;
-    } else if (platformId === 'ios') {
-      iosQrFlipped = true;
-    }
+  function selectPlatform(platformId, { scrollToDetail = false } = {}) {
     activePlatform = platformId;
     for (const btn of platformButtons) {
       btn.setAttribute('aria-selected', String(btn.dataset.dlPlatform === activePlatform));
     }
-    syncIosQr(currentEntry());
     renderPlatformDetail();
-    if (openAndroidPopup && platformId === 'android' && androidDialog) {
-      renderAndroidModal(currentEntry());
-      if (!androidDialog.open) androidDialog.showModal();
+    if (scrollToDetail && detailCard) {
+      const rect = detailCard.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.78 || rect.bottom < 0) {
+        detailCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
   }
 
   for (const btn of platformButtons) {
     btn.addEventListener('click', () => {
       const pid = btn.dataset.dlPlatform;
-      if (pid) selectPlatform(pid, { openAndroidPopup: pid === 'android' });
+      if (pid) selectPlatform(pid, { scrollToDetail: true });
     });
   }
 
@@ -561,21 +503,19 @@ export function installDownloads() {
   async function refreshOverview() {
     overview = await getReleaseOverview(false);
     renderUpdatesStrip();
-    syncIosQr(currentEntry());
     renderPlatformDetail();
   }
 
   renderUpdatesStrip();
   syncDetectedOrdering();
-  syncIosQr(currentEntry());
-  selectPlatform(activePlatform, { openAndroidPopup: false });
+  selectPlatform(activePlatform);
   void refreshOverview();
 
   refineClientArchitecture((nextEnv) => {
     const wasOnDetected = activePlatform === detectedEnv.platformId;
     detectedEnv = nextEnv;
     syncDetectedOrdering();
-    if (!queryPlatform && wasOnDetected) selectPlatform(nextEnv.platformId, { openAndroidPopup: false });
+    if (!queryPlatform && wasOnDetected) selectPlatform(nextEnv.platformId);
     else renderPlatformDetail();
   });
 

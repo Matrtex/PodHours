@@ -540,6 +540,18 @@ PodsStats iOS / iPadOS / iPod touch 原生版|PodsStats for iOS, iPadOS & iPod t
 AdHoc 安装包 · 支持 iPhone / iPhone Duo / iPad|Ad-hoc IPA · iPhone / iPhone Duo / iPad|AdHoc 安裝包 · 支援 iPhone / iPhone Duo / iPad|حزمة AdHoc لأجهزة iPhone و iPhone Duo و iPad
 下载 iPod touch 专版 (iOS 15+ .ipa)|Download iPod touch Edition (iOS 15+ .ipa)|下載 iPod touch 專版 (iOS 15+ .ipa)|تنزيل إصدار iPod touch (iOS 15+)
 适配 iPod touch 第 7 代 4 英寸小屏与 3.5mm 有线耳机|Optimized for 4-inch iPod touch (7th gen) & 3.5mm wired headphones|適配 iPod touch 第 7 代 4 吋小螢幕與 3.5mm 有線耳機|مخصّص لشاشة iPod touch مقاس 4 بوصات ومنفذ 3.5mm
+PodHours Android 原生版（支持 64 位 & 32 位）|PodHours Native for Android (64-bit & 32-bit)|PodHours Android 原生版（支援 64 位元 & 32 位元）|PodHours الأصلي لنظام Android (64 و32 بت)
+适合主流智能手机设备 · 体积更精简|Recommended for modern smartphones · Compact APK|適合主流智慧型手機裝置 · 體積更精簡|موصى به للهواتف الحديثة · حجم أخف
+适合较早面世的 32 位 Android 设备|Compatible with legacy 32-bit Android devices|適合較早推出的 32 位元 Android 裝置|متوافق مع أجهزة Android الأقدم (32 بت)
+包含 arm64-v8a / armeabi-v7a / x86 / x86_64 全指令集|Includes arm64-v8a, armeabi-v7a, x86 & x86_64 ABIs|包含 arm64-v8a / armeabi-v7a / x86 / x86_64 全指令集|يشمل كافة المعماريات (arm64-v8a / armeabi-v7a / x86 / x86_64)
+Android Lite 极简纯原生版|Android Lite Minimal Native Edition|Android Lite 極簡純原生版|إصدار Android Lite الخفيف الأصلي
+Lite 64 位版 (arm64-v8a)|Lite 64-bit (arm64-v8a)|Lite 64 位元版 (arm64-v8a)|إصدار Lite 64 بت (arm64-v8a)
+Lite 32 位版 (armeabi-v7a)|Lite 32-bit (armeabi-v7a)|Lite 32 位元版 (armeabi-v7a)|إصدار Lite 32 بت (armeabi-v7a)
+轻量化纯原生 · 零三方库|Ultra-lightweight pure native · Zero third-party SDKs|輕量化純原生 · 零第三方程式庫|أصلي فائق الخفة · بدون مكتبات خارجية
+适配 32 位旧设备|Optimized for older 32-bit devices|適配 32 位元舊裝置|مخصّص لأجهزة 32 بت الأقدم
+更多包体（AAB / 校验码）|More Packages (AAB / Checksums)|更多安裝檔（AAB / 校驗碼）|المزيد من الحزم (AAB / التحقق)
+Google Play App Bundle 完整双架构分发|Dual-ABI Google Play App Bundle on Releases|Google Play App Bundle 完整雙架構分發|حزمة Google Play App Bundle ثنائية المعمارية
+校验文件完整性|Verify package checksums|校驗檔案完整性|التحقق من سلامة الملفات
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];
