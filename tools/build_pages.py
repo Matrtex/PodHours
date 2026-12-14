@@ -69,13 +69,15 @@ def render_pages_html(
 ) -> str:
     """按目标挂载前缀与域名改写静态 HTML 的资源路径、站内 Clean URL 及元信息。"""
     site_url = f"{site_origin}{base_path}/" if site_origin else f"{base_path}/"
+    version_seg = f"/v-{asset_hash}" if asset_hash else ""
+    asset_prefix = f"{base_path}/assets{version_seg}"
     og_image_url = (
-        f"{site_origin}{base_path}/assets/images/listening-hero.webp"
+        f"{site_origin}{asset_prefix}/images/listening-hero.webp"
         if site_origin
-        else f"{base_path}/assets/images/listening-hero.webp"
+        else f"{asset_prefix}/images/listening-hero.webp"
     )
 
-    rendered = ASSET_ATTR_RE.sub(lambda m: f"{m.group(1)}{base_path}/assets/", source_html)
+    rendered = ASSET_ATTR_RE.sub(lambda m: f"{m.group(1)}{asset_prefix}/", source_html)
 
     if base_path:
         rendered = ROUTE_HREF_RE.sub(
@@ -135,8 +137,9 @@ def build_site(
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    copy_web_assets(output_dir / "assets")
     asset_hash = compute_asset_hash()
+    versioned_assets = output_dir / "assets" / f"v-{asset_hash}"
+    copy_web_assets(versioned_assets)
 
     source_html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
     rendered_html = render_pages_html(
@@ -164,7 +167,7 @@ def build_site(
         for icon in manifest.get("icons", []):
             src = icon.get("src", "")
             if src.startswith("/assets/"):
-                icon["src"] = f"{norm_base}{src}"
+                icon["src"] = f"{norm_base}/assets/v-{asset_hash}/{src.removeprefix('/assets/')}"
         for sc in manifest.get("shortcuts", []):
             url = sc.get("url", "/")
             if url.startswith("/"):
