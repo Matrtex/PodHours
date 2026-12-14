@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('podHoursDesktop', {
   arch: process.arch,
   probeDisplayInsets: () => ipcRenderer.invoke('podhours-display:probe'),
   downloadUpdate: (payload) => ipcRenderer.invoke('podhours-update:download', payload),
+  sharePoster: (payload) => ipcRenderer.invoke('podhours-poster:share', payload),
   onDisplayInsets: (listener) => {
     if (typeof listener !== 'function') return () => {};
     const wrapped = (_event, payload) => listener(payload);

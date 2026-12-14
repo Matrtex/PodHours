@@ -80,7 +80,7 @@ final class ReportTab {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         alp.topMargin = NativeUi.dp(ctx, 12);
         actionRow.setLayoutParams(alp);
-        Button posterBtn = NativeUi.pillButton(ctx, theme, "保存海报", true, () -> host.exportPosterPng(report));
+        Button posterBtn = NativeUi.pillButton(ctx, theme, "分享海报", true, () -> host.exportPosterPng(report));
         Button csvBtn = NativeUi.pillButton(ctx, theme, "导出 CSV", false, () -> host.exportCsv(report));
         Button watchBtn = NativeUi.pillButton(ctx, theme, "同步手表", false, () -> host.syncToWearOs(report));
         addRowBtn(actionRow, posterBtn, false);

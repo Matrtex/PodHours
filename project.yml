@@ -60,6 +60,20 @@ targets:
         NSSupportsLiveActivities: true
         UILaunchScreen:
           UIColorName: LaunchBackground
+        LSApplicationQueriesSchemes:
+          - weixin
+          - wechat
+          - mqq
+          - mqqapi
+          - weibo
+          - sinaweibo
+          - xhsdiscover
+          - snssdk1128
+          - instagram
+          - instagram-stories
+          - twitter
+          - tg
+          - whatsapp
         NSHealthShareUsageDescription: "在本机读取耳机音频暴露、步数、运动、睡眠和心率数据，生成聆听及健康关联分析。确认加入公开排行榜后，仅分享昵称及各周期聆听分钟数。"
         NSPhotoLibraryAddUsageDescription: "用于将您主动保存的聆听报告与排名海报添加到照片。"
         NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"

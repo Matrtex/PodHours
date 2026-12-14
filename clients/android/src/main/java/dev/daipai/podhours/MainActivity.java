@@ -250,7 +250,10 @@ public final class MainActivity extends Activity {
                     fileSaver.saveBytes("podhours-report.csv", "text/csv", r.toCsv().getBytes(StandardCharsets.UTF_8));
                 }
                 @Override public void exportPosterPng(ListeningModels.Report r) {
-                    fileSaver.saveBytes("podhours-persona.png", "image/png", NativeChartsView.renderPosterPng(r, theme));
+                    byte[] png = NativeChartsView.renderPosterPng(r, theme);
+                    PosterShareSheet.show(MainActivity.this, theme, r, png, () ->
+                            fileSaver.saveBytes("podhours-persona.png", "image/png", png)
+                    );
                 }
                 @Override public void clearReport() {
                     currentReport = null;

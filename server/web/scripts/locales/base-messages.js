@@ -517,6 +517,21 @@ PodHours Windows 桌面版（支持 64 位 & 32 位）|PodHours Desktop for Wind
 下载 32 位安装包 (x86 .exe)|Download 32-bit Installer (.exe)|下載 32 位元安裝檔 (x86 .exe)|تنزيل مثبّت 32 بت (.exe)
 下载 32 位便携版 (x86 .exe)|Download 32-bit Portable (.exe)|下載 32 位元免安裝版 (x86 .exe)|تنزيل النسخة المحمولة 32 بت (.exe)
 榜单后端服务暂未就绪（请确认 API 域名反代已指向 PodHours 服务）。|Leaderboard backend unavailable (ensure your API subdomain proxies to PodHours server).|榜單後端服務尚未就緒（請確認 API 網域反向代理已指向 PodHours 服務）。|خادم لوحة الصدارة غير متصل حاليًا (تأكّد من توجيه نطاق API إلى خادم PodHours).
+复制海报|Copy Poster|複製海報|نسخ الملصق
+直接分享到平台|Share Directly to Platforms|直接分享到平台|مشاركة مباشرة إلى المنصات
+复制配文|Copy Caption|複製配文|نسخ النص
+分享海报到社交平台|Share poster to social platforms|分享海報到社群平台|مشاركة الملصق على المنصات الاجتماعية
+微信 / 朋友圈|WeChat / Moments|微信 / 朋友圈|WeChat / Moments
+小红书|RedNote (Xiaohongshu)|小紅書|RedNote
+微博|Weibo|微博|Weibo
+QQ / 空间|QQ / QZone|QQ / 空間|QQ / QZone
+抖音|Douyin / TikTok|抖音|Douyin
+高清海报已复制到剪贴板，可直接粘贴到任意应用。|HD poster copied to clipboard — paste it in any app.|高清海報已複製到剪貼簿，可直接貼上至任意應用。|تم نسخ الملصق عالي الدقة إلى الحافظة، يمكنك لصقه في أي تطبيق.
+当前浏览器不支持复制图片，请点击下载图片。|Image clipboard is unavailable here. Please download the image.|目前瀏覽器不支援複製圖片，請改為下載圖片。|نسخ الصور غير مدعوم في هذا المتصفح، يرجى تنزيل الصورة.
+分享配文已复制到剪贴板。|Caption copied to clipboard.|分享配文已複製到剪貼簿。|تم نسخ نص المشاركة إلى الحافظة.
+复制配文失败，请手动分享。|Failed to copy caption.|複製配文失敗，請手動分享。|تعذّر نسخ النص.
+已呼起系统分享，请选择对应平台发送高清海报。|System share sheet opened — choose your target app.|已開啟系統分享，請選擇目標平台發送高清海報。|تم فتح نافذة مشاركة النظام، اختر المنصة المطلوبة.
+系统分享暂不可用，可以下载图片或直接选择下方平台。|System share is unavailable. Download or choose a platform below.|系統分享暫不可用，請下載圖片或選擇下方平台。|مشاركة النظام غير متاحة، نزّل الصورة أو اختر منصة أدناه.
 `.trim().split('\n').map((row) => {
   const [source, en, hant, ar] = row.split('|');
   return [source, { 'zh-CN': source, en, 'zh-TW': hant, ar }];

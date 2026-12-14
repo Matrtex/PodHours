@@ -1,6 +1,19 @@
 // Electron 桌面主进程：自定义协议托管静态工作台、菜单栏、IPC 与本地 AI 桥接。
 
-const { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, session, shell } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeImage,
+  net,
+  protocol,
+  screen,
+  session,
+  shell,
+} = require('electron');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { generateDesktopInsight, probeDesktopAI } = require('./local-ai.cjs');
@@ -42,7 +55,19 @@ const apiRoute =
 const githubReleasesApi = 'https://api.github.com/repos/Matrtex/PodHours-PodsStats/releases?per_page=20';
 const assetRoute =
   /^\/assets\/(?:(?:styles|scripts|scripts\/locales|scripts\/vendor|data|images|images\/device-photos)\/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
-const pageRoutes = new Set(['/', '/import', '/report', '/catalog', '/tools', '/leaderboard']);
+const pageRoutes = new Set(['/', '/import', '/report', '/catalog', '/tools', '/leaderboard', '/downloads']);
+const trustedSocialShareHosts = new Set([
+  'service.weibo.com',
+  'x.com',
+  'twitter.com',
+  't.me',
+  'sns.qzone.qq.com',
+  'creator.xiaohongshu.com',
+  'www.xiaohongshu.com',
+  'creator.douyin.com',
+  'www.douyin.com',
+  'www.instagram.com',
+]);
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'podhours', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
@@ -435,6 +460,36 @@ app
 
       openExternal(releaseUrl);
       return { ok: true, mode: 'release', url: releaseUrl };
+    });
+    // 桌面端海报多平台直分享：原生将高清 PNG 写入系统图片剪贴板，并安全放行白名单社交平台发布页。
+    ipcMain.handle('podhours-poster:share', async (_event, payload) => {
+      try {
+        const b64 = String(payload?.pngBase64 || '').trim();
+        if (!b64 || b64.length > 20 * 1024 * 1024) {
+          return { copied: false, opened: false };
+        }
+        const img = nativeImage.createFromBuffer(Buffer.from(b64, 'base64'));
+        if (img.isEmpty()) {
+          return { copied: false, opened: false };
+        }
+        clipboard.writeImage(img);
+        let opened = false;
+        const rawUrl = String(payload?.openUrl || '').trim();
+        if (rawUrl) {
+          try {
+            const parsed = new URL(rawUrl);
+            if (parsed.protocol === 'https:' && trustedSocialShareHosts.has(parsed.hostname.toLowerCase())) {
+              openExternal(parsed.toString());
+              opened = true;
+            }
+          } catch {
+            // 忽略非法 URL
+          }
+        }
+        return { copied: true, opened };
+      } catch {
+        return { copied: false, opened: false };
+      }
     });
 
     openWorkspace();

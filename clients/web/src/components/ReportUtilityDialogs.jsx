@@ -10,6 +10,17 @@ const POSTER_THEMES = [
   ['christmas', '圣诞夜'],
 ];
 
+const POSTER_SOCIAL_TARGETS = [
+  ['wechat', '微信 / 朋友圈'],
+  ['xiaohongshu', '小红书'],
+  ['weibo', '微博'],
+  ['qq', 'QQ / 空间'],
+  ['douyin', '抖音'],
+  ['x', 'X'],
+  ['telegram', 'Telegram'],
+  ['instagram', 'Instagram'],
+];
+
 const LICENSES = [
   ['@zip.js/zip.js (2.25.1)', 'BSD 3-Clause'],
   ['saxes (6.0.0) & Lucide icons', 'ISC License'],
@@ -93,12 +104,33 @@ export default function ReportUtilityDialogs() {
               <input id="poster-include-fun" type="checkbox" defaultChecked />
               {' 附带勋章与时光机金句'}
             </label>
-            <button id="poster-download" type="button" className="button button-primary">
-              下载图片
-            </button>
-            <button id="poster-share" type="button" className="button button-secondary" hidden>
-              系统分享
-            </button>
+            <div className="poster-primary-actions">
+              <button id="poster-download" type="button" className="button button-primary">
+                下载图片
+              </button>
+              <button id="poster-copy" type="button" className="button button-secondary">
+                复制海报
+              </button>
+              <button id="poster-share" type="button" className="button button-secondary" hidden>
+                系统分享
+              </button>
+            </div>
+            <div className="poster-social-block">
+              <div className="poster-social-head">
+                <span>直接分享到平台</span>
+                <button id="poster-copy-caption" type="button" className="poster-caption-btn">
+                  复制配文
+                </button>
+              </div>
+              <div className="poster-social-grid" role="group" aria-label="分享海报到社交平台">
+                {POSTER_SOCIAL_TARGETS.map(([id, label]) => (
+                  <button key={id} type="button" className="poster-social-btn" data-poster-platform={id} disabled>
+                    <span className="poster-social-dot" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <p id="poster-status" className="status-message" role="status" />
           </div>
         </div>
@@ -192,7 +224,7 @@ export default function ReportUtilityDialogs() {
           <div className="diag-actions feedback-actions">
             <a
               className="button button-quiet button-small feedback-issues-link"
-              href="https://github.com/Matrtex/PodHours/issues"
+              href="https://github.com/Matrtex/PodHours-PodsStats/issues"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -204,7 +236,7 @@ export default function ReportUtilityDialogs() {
             <a
               id="feedback-submit"
               className="button button-primary button-small"
-              href="https://github.com/Matrtex/PodHours/issues/new?template=feedback.yml"
+              href="https://github.com/Matrtex/PodHours-PodsStats/issues/new?template=feedback.yml"
               target="_blank"
               rel="noopener noreferrer"
             >

@@ -125,24 +125,30 @@ struct ReportPosterActions: View {
     let image: ReportImage
     let title: String
     let preview: UIImage
+    var caption: String = ""
     @State private var saving = false
     @State private var saveNotice: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 8) { actions }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { actions }
+        VStack(spacing: 10) {
+            PosterSocialShareStrip(imageData: image.data, preview: preview, caption: caption) { msg in
+                saveNotice = msg
+            }
+            Group {
+                if typeSize.isAccessibilitySize {
                     VStack(spacing: 8) { actions }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { actions }
+                        VStack(spacing: 8) { actions }
+                    }
                 }
             }
         }
         .controlSize(.large)
         .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
         .background(.ultraThinMaterial)
         .overlay(alignment: .top) {
             Divider().opacity(0.6)
@@ -229,6 +235,7 @@ struct ShareReportView: View {
         let request: CardRequest
         let image: ReportImage
         let preview: UIImage
+        let caption: String
     }
 
     @State private var ratio = ShareCardRatio.story
@@ -365,7 +372,12 @@ struct ShareReportView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let activeCard {
-                    ReportPosterActions(image: activeCard.image, title: "PodsStats", preview: activeCard.preview)
+                    ReportPosterActions(
+                        image: activeCard.image,
+                        title: "PodsStats",
+                        preview: activeCard.preview,
+                        caption: activeCard.caption
+                    )
                 }
             }
             .navigationTitle(L10n.text("分享报告"))
@@ -439,7 +451,13 @@ struct ShareReportView: View {
         renderer.scale = 3
         guard !Task.isCancelled,
               let preview = renderer.uiImage, let data = preview.pngData() else { return }
+        let shareCaption = "🎧 \(headline) · \(persona.title) · \(Fmt.hm(targetReport.totalSeconds)) #PodHours"
         // 只展示与当前选项匹配的图片，切换隐私选项时不会分享上一张海报。
-        renderedCard = RenderedCard(request: request, image: ReportImage(data: data), preview: preview)
+        renderedCard = RenderedCard(
+            request: request,
+            image: ReportImage(data: data),
+            preview: preview,
+            caption: shareCaption
+        )
     }
 }

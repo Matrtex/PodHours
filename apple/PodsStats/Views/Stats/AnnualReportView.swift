@@ -16,6 +16,14 @@ struct AnnualReportView: View {
     @State private var sharing = false
     @State private var rank: Int?
     @State private var singlePageNotice: String?
+    @State private var quickSharePayload: QuickSharePayload?
+
+    private struct QuickSharePayload: Identifiable {
+        let id = UUID()
+        let data: Data
+        let image: UIImage
+        let caption: String
+    }
 
     private let engine = StatsEngine()
 
@@ -125,6 +133,14 @@ struct AnnualReportView: View {
                     heading: "年度报告"
                 )
             }
+        }
+        .sheet(item: $quickSharePayload) { payload in
+            PosterQuickShareSheet(
+                imageData: payload.data,
+                preview: payload.image,
+                title: "PodHours · \(year)",
+                caption: payload.caption
+            )
         }
         .alert(exporter.notice ?? singlePageNotice ?? "", isPresented: Binding(
             get: { exporter.notice != nil || singlePageNotice != nil },
@@ -335,11 +351,20 @@ struct AnnualReportView: View {
     }
 
     private func bottomStoryToolbar(current: AnnualSummary) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Button {
                 Task { await saveCurrentPageImage(current: current) }
             } label: {
                 Label(L10n.text("保存本页"), systemImage: "photo.badge.arrow.down")
+                    .frame(maxWidth: .infinity)
+            }
+            .listeningActionStyle()
+            .tint(.white)
+
+            Button {
+                shareCurrentPageImage(current: current)
+            } label: {
+                Label(L10n.text("分享本页"), systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
             }
             .listeningActionStyle()
@@ -356,17 +381,12 @@ struct AnnualReportView: View {
             .tint(Color(red: 0.48, green: 0.91, blue: 0.83))
             .disabled(exporter.isExporting)
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 16)
         .padding(.bottom, 12)
     }
 
     @MainActor
-    private func saveCurrentPageImage(current: AnnualSummary) async {
-        let access = await AppPermissions.requestPhotoAccess()
-        guard access == .authorized || access == .limited else {
-            singlePageNotice = L10n.text("未获准添加照片。请在系统设置中允许后重试。")
-            return
-        }
+    private func renderCurrentPagePoster(current: AnnualSummary) -> (data: Data, image: UIImage, caption: String)? {
         let slides = buildVideoSlides(report: current.report, top: current.top)
         let slide = slides[min(pageIndex, max(0, slides.count - 1))]
         let poster = VStack(alignment: .leading, spacing: 18) {
@@ -391,14 +411,35 @@ struct AnnualReportView: View {
 
         let renderer = ImageRenderer(content: poster)
         renderer.scale = 3
-        guard let data = renderer.uiImage?.pngData() else {
+        guard let uiImage = renderer.uiImage, let data = uiImage.pngData() else { return nil }
+        let caption = "🎧 PodHours \(year) · \(slide.title) · \(slide.secondaryValue) #PodHours"
+        return (data, uiImage, caption)
+    }
+
+    @MainActor
+    private func shareCurrentPageImage(current: AnnualSummary) {
+        guard let rendered = renderCurrentPagePoster(current: current) else {
+            singlePageNotice = L10n.text("无法生成本页图片。")
+            return
+        }
+        quickSharePayload = QuickSharePayload(data: rendered.data, image: rendered.image, caption: rendered.caption)
+    }
+
+    @MainActor
+    private func saveCurrentPageImage(current: AnnualSummary) async {
+        let access = await AppPermissions.requestPhotoAccess()
+        guard access == .authorized || access == .limited else {
+            singlePageNotice = L10n.text("未获准添加照片。请在系统设置中允许后重试。")
+            return
+        }
+        guard let rendered = renderCurrentPagePoster(current: current) else {
             singlePageNotice = L10n.text("无法生成本页图片。")
             return
         }
         do {
             try await PHPhotoLibrary.shared().performChanges {
                 let req = PHAssetCreationRequest.forAsset()
-                req.addResource(with: .photo, data: data, options: nil)
+                req.addResource(with: .photo, data: rendered.data, options: nil)
             }
             singlePageNotice = L10n.text("当前回顾页已保存到相册。")
         } catch {

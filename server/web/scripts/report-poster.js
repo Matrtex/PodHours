@@ -3,6 +3,7 @@
 import { formatDuration, formatNumber, languages, locale, localizeStatus, translate } from './locale.js';
 import { buildFunSummary } from './report-fun.js';
 import { getCachedChristmasTreeImage, loadChristmasTreeImage } from './christmas-tree-asset.js';
+import { buildPosterCaption, bindPosterShareControls } from './poster-share.js';
 
 const themes = {
   dusk: {
@@ -493,20 +494,34 @@ export function openReportPoster(report, bounds, download) {
   language.value = locale;
   language.dispatchEvent(new Event('input'));
   const downloadButton = byId('poster-download');
-  const shareButton = byId('poster-share');
   const status = byId('poster-status');
   const controller = new AbortController();
   const { signal } = controller;
   let png;
+  let caption = '';
   let revision = 0;
+
+  const shareControls = bindPosterShareControls({
+    dialog,
+    statusEl: status,
+    download,
+    signal,
+    getState: () => ({
+      png,
+      caption,
+      title: translate(copy.title, language.value),
+      language: language.value,
+      revision,
+    }),
+  });
 
   async function render() {
     const current = ++revision;
     png = undefined;
+    caption = '';
     localizeStatus(status, '');
     downloadButton.disabled = true;
-    shareButton.disabled = true;
-    shareButton.hidden = true;
+    shareControls.setReady(false, null);
     if (theme.value === 'christmas' && !getCachedChristmasTreeImage()) {
       await loadChristmasTreeImage();
       if (signal.aborted || current !== revision) return;
@@ -525,7 +540,9 @@ export function openReportPoster(report, bounds, download) {
       localizeStatus(status, '当前浏览器无法绘制海报。');
       return;
     }
-    // 预先生成图片，原生分享可直接接收这次点击的用户授权。
+    const profile = persona(report, posterCopy(language.value));
+    caption = buildPosterCaption(report, profile.title, language.value);
+    // 预先生成图片，原生分享与各社交平台直发可直接接收用户点击授权。
     canvas.toBlob((data) => {
       if (signal.aborted || current !== revision) return;
       if (!data) {
@@ -534,9 +551,7 @@ export function openReportPoster(report, bounds, download) {
       }
       png = new File([data], translate(copy.name, language.value), { type: 'image/png' });
       downloadButton.disabled = false;
-      const canShare = navigator.share && navigator.canShare?.({ files: [png] });
-      shareButton.hidden = !canShare;
-      shareButton.disabled = !canShare;
+      shareControls.setReady(true, png);
     }, 'image/png');
   }
 
@@ -547,21 +562,6 @@ export function openReportPoster(report, bounds, download) {
     'click',
     () => {
       if (png) download(png, png.name);
-    },
-    { signal }
-  );
-  shareButton.addEventListener(
-    'click',
-    async () => {
-      if (!png) return;
-      const current = revision;
-      try {
-        await navigator.share({ files: [png] });
-      } catch (error) {
-        if (error.name !== 'AbortError' && !signal.aborted && current === revision) {
-          localizeStatus(status, '系统分享暂不可用，可以下载图片。');
-        }
-      }
     },
     { signal }
   );
