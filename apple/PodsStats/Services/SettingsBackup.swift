@@ -94,8 +94,8 @@ struct SettingsBackup: Codable {
         winterFrost = defaults.object(forKey: WinterPreferences.frostKey) as? Bool ?? legacyScene
         winterSnowCap = defaults.object(forKey: WinterPreferences.snowCapKey) as? Bool ?? legacyScene
         autoHolidayTheme = defaults.object(forKey: ThemeChoice.autoHolidayKey) as? Bool ?? true
-        cardTransparency = preferences.cardTransparency
-        cardTintStrength = preferences.cardTintStrength
+        cardTransparency = defaults.object(forKey: "preferences.cardTransparency") as? Double ?? preferences.cardTransparency
+        cardTintStrength = defaults.object(forKey: "preferences.cardTintStrength") as? Double ?? preferences.cardTintStrength
         devices = preferences.exportDeviceSettings()
     }
 

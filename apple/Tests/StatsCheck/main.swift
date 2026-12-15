@@ -103,5 +103,41 @@ check("Jan1 combined avg dB 74.8", approx(library.avgDb(onDay: "2024-01-01") ?? 
 let allDaySessions = library.dailySessions.values.reduce(0) { $0 + $1.count }
 check("Sessions across days == 3", allDaySessions == 3, "got \(allDaySessions)")
 
+// 手动补记回归校验：复用原设备身份不重复拆设备、估算分贝不污染实测均值/高音量/分桶、排行榜排除补记
+if let a = airpods {
+    let manualSample = RawSample(
+        start: ts(6, 14),
+        end: ts(6, 15),
+        db: 95,
+        name: "已改名的 AirPods Pro",
+        mfr: "",
+        model: "AirPods Pro 2",
+        lid: "",
+        sourceName: "手动补记",
+        isManual: true,
+        deviceID: a.id
+    )
+    let withManual = engine.compute(samples: samples + [manualSample])
+    check("Manual keeps device count == 2", withManual.devices.count == 2, "got \(withManual.devices.count)")
+    let mergedAirpods = withManual.devices.first { $0.id == a.id }
+    check("Manual merges into existing AirPods", mergedAirpods != nil)
+    if let mergedAirpods {
+        check("Manual adds total 14400s", approx(mergedAirpods.totalSeconds, 14400), "got \(mergedAirpods.totalSeconds)")
+        check("Manual preserves measuredSeconds 10800s", approx(mergedAirpods.measuredSeconds, 10800),
+              "got \(mergedAirpods.measuredSeconds)")
+        check("Manual preserves avgDb 75.2 dB", approx(mergedAirpods.avgDb, 75.2, tol: 0.06),
+              "got \(mergedAirpods.avgDb)")
+        check("Manual preserves ge80Seconds 1830s", approx(mergedAirpods.ge80Seconds, 1830),
+              "got \(mergedAirpods.ge80Seconds)")
+    }
+    let fullRange = Date(timeIntervalSince1970: ts(1, 0))..<Date(timeIntervalSince1970: ts(7, 0))
+    let totalWithManual = engine.seconds(for: withManual.combined, in: fullRange, includeGaps: false, includeManual: true)
+    let totalWithoutManual = engine.seconds(for: withManual.combined, in: fullRange, includeGaps: false, includeManual: false)
+    check("Combined with manual == 15600s", approx(totalWithManual, 15600), "got \(totalWithManual)")
+    check("Leaderboard excludes manual == 12000s", approx(totalWithoutManual, 12000), "got \(totalWithoutManual)")
+    let manualBuckets = withManual.combined.library.volumeBuckets.reduce(0) { $0 + $1.seconds }
+    check("Manual excluded from volumeBuckets 12000s", approx(manualBuckets, 12000), "got \(manualBuckets)")
+}
+
 print(failures == 0 ? "ALL CHECKS PASSED" : "\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)

@@ -3,6 +3,7 @@ import SwiftUI
 /// 这里的入口以整份聆听记录为准。筛选后的分析与分享放在本期摘要内。
 struct ReportDestinations: View {
     let combined: DeviceStats?
+    var leaderboardCombined: DeviceStats? = nil
     let devices: [DeviceStats]
     let revision: UUID?
 
@@ -28,7 +29,7 @@ struct ReportDestinations: View {
                 ListeningActionLabel(title: L10n.text("健康关联分析"), symbol: "heart.text.square", tint: ListeningTheme.mint)
             }
             NavigationLink {
-                LeaderboardView(combined: combined)
+                LeaderboardView(combined: leaderboardCombined)
             } label: {
                 ListeningActionLabel(title: L10n.text("排行榜"), symbol: "trophy", tint: ListeningTheme.amber)
             }

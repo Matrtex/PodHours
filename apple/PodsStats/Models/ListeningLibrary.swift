@@ -37,6 +37,8 @@ struct ListeningLibrary {
     let includesWeek: Bool
     let gap: Int
     let stats: StatsEngine.Computed
+    /// 仅包含实测健康记录（排除手动补记）的汇总统计，供排行榜提交与自动同步使用。
+    let leaderboardCombined: DeviceStats?
     let anchorReport: DeviceStats?
     private(set) var organization: DeviceOrganization
     private(set) var devices: [DeviceStats]
@@ -44,13 +46,16 @@ struct ListeningLibrary {
     var combined: DeviceStats? { stats.combined.totalSeconds > 0 ? stats.combined : nil }
 
     init(source: ReportSource, observedAt: Date, coverageStart: Date? = nil, includesWeek: Bool = true,
-         gap: Int, stats: StatsEngine.Computed, organization: DeviceOrganization) {
+         gap: Int, stats: StatsEngine.Computed, leaderboardCombined: DeviceStats? = nil,
+         organization: DeviceOrganization) {
         self.source = source
         self.observedAt = observedAt
         self.coverageStart = coverageStart
         self.includesWeek = includesWeek
         self.gap = gap
         self.stats = stats
+        let resolvedLeaderboard = leaderboardCombined ?? (stats.combined.totalSeconds > 0 ? stats.combined : nil)
+        self.leaderboardCombined = (resolvedLeaderboard?.totalSeconds ?? 0) > 0 ? resolvedLeaderboard : nil
         self.organization = organization
         devices = organization.apply(to: stats.devices)
         // 首页、提醒和伴侣端共用后台计算的读取日或导出日快照。

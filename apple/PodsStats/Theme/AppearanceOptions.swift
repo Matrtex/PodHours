@@ -23,12 +23,11 @@ struct AppearanceOptions: View {
     @AppStorage("preferences.wallpaper") private var photo = Data()
     @AppStorage("preferences.wallpaperPages") private var pages = ""
     @AppStorage("preferences.auroraFlowPages") private var auroraFlowPages = ""
-    @AppStorage("preferences.cardTransparency") private var cardTransparency = 0.35
-    @AppStorage("preferences.cardTintStrength") private var cardTintStrength = 0.45
     @AppStorage(WinterPreferences.snowfallKey) private var winterSnowfall = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.frostKey) private var winterFrost = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.tiltKey) private var winterTilt = true
+    @EnvironmentObject private var preferences: Preferences
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSize
     @StateObject private var icons = AppIconSelection.shared
@@ -68,25 +67,25 @@ struct AppearanceOptions: View {
                     HStack {
                         Text(L10n.text("卡片透明度"))
                         Spacer()
-                        Text("\(Int((cardTransparency * 100).rounded()))%")
+                        Text("\(Int((preferences.cardTransparency * 100).rounded()))%")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(ListeningTheme.secondary)
                     }
-                    Slider(value: $cardTransparency, in: 0...1, step: 0.05)
+                    Slider(value: $preferences.cardTransparency, in: 0...1, step: 0.05)
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(L10n.text("卡片染色强度"))
                         Spacer()
-                        Text("\(Int((cardTintStrength * 100).rounded()))%")
+                        Text("\(Int((preferences.cardTintStrength * 100).rounded()))%")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(ListeningTheme.secondary)
                     }
-                    Slider(value: $cardTintStrength, in: 0...1, step: 0.05)
+                    Slider(value: $preferences.cardTintStrength, in: 0...1, step: 0.05)
                 }
                 Button(L10n.text("恢复默认玻璃参数")) {
-                    cardTransparency = 0.35
-                    cardTintStrength = 0.45
+                    preferences.cardTransparency = 0.35
+                    preferences.cardTintStrength = 0.45
                 }
             }
             Section(L10n.text("「极光流彩」动态背景")) {

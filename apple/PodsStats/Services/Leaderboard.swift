@@ -34,7 +34,7 @@ struct CloudListeningInsights: Decodable {
         let engine = StatsEngine(timeZone: TimeZone(secondsFromGMT: 0)!)
         let (period, start) = scope.period(now: now, engine: engine)
         guard periods[key]?.period == period, now > start, let last = stats.last, last > start else { return nil }
-        return engine.seconds(for: stats, in: start..<now, includeGaps: false)
+        return engine.seconds(for: stats, in: start..<now, includeGaps: false, includeManual: false)
     }
 }
 
@@ -57,7 +57,7 @@ private struct LeaderboardSubmission: Encodable, Equatable {
         let engine = StatsEngine(timeZone: TimeZone(secondsFromGMT: 0)!)
         results = Dictionary(uniqueKeysWithValues: LeaderboardScope.allCases.map { scope in
             let (period, start) = scope.period(now: now, engine: engine)
-            let seconds = engine.seconds(for: stats, in: start..<now, includeGaps: false)
+            let seconds = engine.seconds(for: stats, in: start..<now, includeGaps: false, includeManual: false)
             return (scope.rawValue, LeaderboardResult(period: period, minutes: Int(seconds / 60)))
         })
     }

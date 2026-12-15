@@ -29,6 +29,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
 
 struct StatsTabView: View {
     let combined: DeviceStats?
+    var leaderboardCombined: DeviceStats? = nil
     let devices: [DeviceStats]
     let anchor: Date
     let revision: UUID?
@@ -41,7 +42,7 @@ struct StatsTabView: View {
     @State private var through = Date()
     @State private var report: ReportSnapshot?
     @State private var day: Day?
-    @State private var showShare = false
+    @State private var shareSnapshot: ReportSnapshot?
     @AppStorage("preferences.statsOrder") private var statsOrder = ""
     @AppStorage("preferences.statsHidden") private var statsHidden = ""
     @Namespace private var periodSelection
@@ -64,7 +65,8 @@ struct StatsTabView: View {
         let coverageStart: Date?
     }
 
-    private struct ReportSnapshot {
+    private struct ReportSnapshot: Identifiable {
+        var id: Request { request }
         let request: Request
         let current: DeviceStats
         let lifetime: DeviceStats
@@ -78,15 +80,21 @@ struct StatsTabView: View {
         let request = device.map {
             Request(device: $0.id, range: bounds(device: $0), refresh: revision, period: period, coverageStart: coverageStart)
         }
+        let activeReport = report.flatMap { $0.request == request ? $0 : nil }
         return NavigationStack {
             ListeningPage(onRefresh: onRefresh, wallpaper: .report) {
                 ListeningHeading(title: L10n.text("聆听报告")) {
                     HStack(spacing: 8) {
                         if report != nil {
-                            Button { showShare = true } label: {
+                            Button {
+                                guard let current = activeReport else { return }
+                                shareSnapshot = current
+                            } label: {
                                 Image(systemName: "square.and.arrow.up")
                             }
                             .buttonStyle(ListeningCircleButtonStyle(size: 36, prominent: true))
+                            .disabled(activeReport == nil)
+                            .opacity(activeReport == nil ? 0.45 : 1)
                             .accessibilityLabel(L10n.text("分享报告"))
                         }
                         Button(action: openDataSource) {
@@ -132,7 +140,7 @@ struct StatsTabView: View {
                         Label(L10n.text("数据来源"), systemImage: "square.and.arrow.down")
                     }
                     .listeningActionStyle(prominent: true)
-                    ReportDestinations(combined: nil, devices: [], revision: revision)
+                    ReportDestinations(combined: nil, leaderboardCombined: nil, devices: [], revision: revision)
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -147,11 +155,9 @@ struct StatsTabView: View {
             .fullScreenCover(item: $day) { day in
                 DayDetailView(stats: day.stats, date: day.date)
             }
-            .sheet(isPresented: $showShare) {
-                if let report {
-                    ShareReportView(report: report.current, title: preferences.name(for: report.current),
-                                    lifetime: report.lifetime)
-                }
+            .sheet(item: $shareSnapshot) { snapshot in
+                ShareReportView(report: snapshot.current, title: preferences.name(for: snapshot.current),
+                                lifetime: snapshot.lifetime)
             }
         }
     }
@@ -209,7 +215,7 @@ struct StatsTabView: View {
     @ViewBuilder
     private var leaderboardStrip: some View {
         NavigationLink {
-            LeaderboardView(combined: combined)
+            LeaderboardView(combined: leaderboardCombined)
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "trophy.fill")
@@ -364,7 +370,7 @@ struct StatsTabView: View {
         let hiddenSet = Set(statsHidden.split(separator: ",").map(String.init))
         let visibleSections = StatsSection.ordered(statsOrder).filter { !hiddenSet.contains($0.rawValue) }
         reportSummary(report, isUpdating: isUpdating)
-        ReportDestinations(combined: combined, devices: devices, revision: revision)
+        ReportDestinations(combined: combined, leaderboardCombined: leaderboardCombined, devices: devices, revision: revision)
         if current.totalSeconds > 0 {
             ForEach(visibleSections) { section in
                 statsSectionView(section, report: report, range: range, days: days)
@@ -544,7 +550,7 @@ struct StatsTabView: View {
                 if isUpdating {
                     ProgressView().tint(ListeningTheme.accent)
                 } else if current.totalSeconds > 0 {
-                    Button { showShare = true } label: {
+                    Button { shareSnapshot = report } label: {
                         Label(L10n.text("分享海报"), systemImage: "square.and.arrow.up")
                     }
                     .listeningActionStyle(prominent: true)

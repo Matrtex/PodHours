@@ -108,12 +108,20 @@ struct HearingLimitLabView: View {
         stopAll()
         lockedResult = nil
         frequency = 6000
+        guard audio.startTone(frequency: 6000), audio.mode == .hearingTone, audio.failure == nil else {
+            sweeping = false
+            return
+        }
         sweeping = true
-        audio.startTone(frequency: 6000)
         sweepTask = Task {
             let start = Date()
             let duration = 18.0
             while !Task.isCancelled {
+                guard audio.mode == .hearingTone, audio.failure == nil else {
+                    sweeping = false
+                    sweepTask = nil
+                    return
+                }
                 let progress = min(1.0, Date().timeIntervalSince(start) / duration)
                 let current = 6000.0 * pow(20000.0 / 6000.0, progress)
                 frequency = (current / 50.0).rounded() * 50.0
@@ -129,6 +137,10 @@ struct HearingLimitLabView: View {
     }
 
     private func lockFrequency() {
+        guard audio.mode == .hearingTone, audio.failure == nil else {
+            stopAll()
+            return
+        }
         let locked = Int(frequency.rounded())
         stopAll()
         evaluateAge(freq: locked)

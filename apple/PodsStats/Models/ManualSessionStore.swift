@@ -15,18 +15,37 @@ struct ManualListeningSession: Codable, Identifiable, Equatable {
 
     var end: Date { start.addingTimeInterval(max(60, durationSeconds)) }
 
-    /// 转换为只读离线统计引擎使用的标准样本，不写入也不污染 Apple HealthKit。
-    func asRawSample() -> RawSample {
-        RawSample(
-            start: start.timeIntervalSince1970,
-            end: end.timeIntervalSince1970,
+    /// 转换为只读离线统计引擎使用的标准样本，不写入也不污染 Apple HealthKit 与实测音量统计。
+    func asRawSample(since coverageStart: Date? = nil, upTo now: Date = Date()) -> RawSample? {
+        let minStart = coverageStart?.timeIntervalSince1970 ?? -Double.infinity
+        let maxEnd = now.timeIntervalSince1970
+        let clippedStart = max(minStart, start.timeIntervalSince1970)
+        let clippedEnd = min(maxEnd, end.timeIntervalSince1970)
+        guard clippedEnd > clippedStart else { return nil }
+        return RawSample(
+            start: clippedStart,
+            end: clippedEnd,
             db: max(30, min(115, avgDb)),
             name: deviceName,
             mfr: "",
             model: model,
-            lid: deviceID.isEmpty ? "manual:\(deviceName)" : deviceID,
-            sourceName: L10n.text("手动补记")
+            lid: "",
+            sourceName: L10n.text("手动补记"),
+            isManual: true,
+            deviceID: deviceID.isEmpty ? nil : deviceID
         )
+    }
+}
+
+private struct AllowsManualSessionKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// 控制当前数据源是否允许手动补记（导入离线文件模式下关闭补记入口）。
+    var allowsManualSession: Bool {
+        get { self[AllowsManualSessionKey.self] }
+        set { self[AllowsManualSessionKey.self] = newValue }
     }
 }
 
@@ -42,8 +61,10 @@ final class ManualSessionStore: ObservableObject {
         sessions = Self.loadFromDefaults(key: storageKey)
     }
 
-    nonisolated static func snapshotSamples() -> [RawSample] {
-        loadFromDefaults(key: "listening.manualSessions.v1").map { $0.asRawSample() }
+    nonisolated static func snapshotSamples(since coverageStart: Date? = nil, upTo now: Date = Date()) -> [RawSample] {
+        loadFromDefaults(key: "listening.manualSessions.v1").compactMap {
+            $0.asRawSample(since: coverageStart, upTo: now)
+        }
     }
 
     nonisolated private static func loadFromDefaults(key: String) -> [ManualListeningSession] {

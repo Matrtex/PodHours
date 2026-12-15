@@ -80,6 +80,7 @@ struct ContentView: View {
     @State private var errorText: String? = nil
     @State private var lastLoadedAt: Date? = nil
     @State private var currentDay = Calendar.current.startOfDay(for: Date())
+    @State private var manualRevision = 0
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var preferences: Preferences
     @EnvironmentObject private var appLock: AppLock
@@ -114,6 +115,7 @@ struct ContentView: View {
         listeningTabs(combined: combined, devices: devices, rawDevices: rawDevices, anchor: anchor)
             .id("\(preferences.theme.rawValue)|\(preferences.autoHolidayTheme)|\(preferences.theme.resolvedEffective.rawValue)|\(preferences.language)|\(preferences.resolvedLanguage)|\(preferences.uiStyle.rawValue)")
             .focusedSceneValue(\.listeningTab, $tab)
+            .environment(\.allowsManualSession, source == .health)
             .tint(ListeningTheme.accent)
             .background { ListeningBackdrop(page: currentWallpaperPage).ignoresSafeArea() }
             .task(id: preferences.resolvedLanguage) {
@@ -208,6 +210,7 @@ struct ContentView: View {
                 if scenePhase == .active { _ = handleDayBoundaryIfNeeded() }
             }
             .onReceive(NotificationCenter.default.publisher(for: ManualSessionStore.didChangeNotification)) { _ in
+                manualRevision &+= 1
                 if source == .health { Task { await load() } }
             }
     }
@@ -282,7 +285,8 @@ struct ContentView: View {
                       selectedDay: $overviewDay, onRefresh: refresh, openDataSource: openDataSource)
                 .listeningBarBackground(for: .tabBar)
         case .reports:
-            StatsTabView(combined: combined, devices: devices, anchor: anchor,
+            StatsTabView(combined: combined, leaderboardCombined: data?.leaderboardCombined,
+                         devices: devices, anchor: anchor,
                          revision: data?.revision,
                          coverageStart: data?.coverageStart,
                          selectedID: $selectedDevice, onRefresh: refresh, openDataSource: openDataSource)
@@ -340,39 +344,45 @@ struct ContentView: View {
             UserDefaults.standard.removeObject(forKey: "health.readInProgress")
             loading = false
         }
-        // 授权或读取期间切换范围时，只提交最新选择下的结果。
+        // 授权、读取期间切换范围或新增/删除手动补记时，只提交最新状态下的结果。
         while source == .health && !Task.isCancelled {
             let gap = countedGap
             let days = healthHistoryDays
+            let manualVer = manualRevision
             do {
                 let readStart = ContinuousClock.now
                 let (healthRows, coverageStart) = try await reader.fetchWithCoverage(days: days)
-                let manualRows = ManualSessionStore.snapshotSamples()
+                let readAt = Date()
+                let manualRows = ManualSessionStore.snapshotSamples(since: coverageStart, upTo: readAt)
                 let rows = manualRows.isEmpty ? healthRows : (healthRows + manualRows)
                 let readMs = Int(readStart.duration(to: .now).components.seconds * 1000)
                     + Int(readStart.duration(to: .now).components.attoseconds / 1_000_000_000_000_000)
                 guard source == .health, !Task.isCancelled else { return }
-                if gap != countedGap || days != healthHistoryDays { continue }
-                let readAt = Date()
+                if gap != countedGap || days != healthHistoryDays || manualVer != manualRevision { continue }
                 let layout = organization
                 let computeStart = ContinuousClock.now
                 let (result, summary) = await Task.detached(priority: .userInitiated) {
                     let engine = StatsEngine()
                     let stats = engine.compute(samples: rows, countedGap: gap)
+                    // 排行榜仅统计 HealthKit 实测记录，避免手动补记影响榜单公平性。
+                    let measuredCombined = manualRows.isEmpty
+                        ? stats.combined
+                        : engine.compute(samples: healthRows, countedGap: gap).combined
                     let result = ListeningLibrary(source: .health, observedAt: readAt, coverageStart: coverageStart,
                                                   includesWeek: days == 0 || days >= 7, gap: gap,
-                                                  stats: stats, organization: layout)
+                                                  stats: stats, leaderboardCombined: measuredCombined,
+                                                  organization: layout)
                     let summary = ListeningReminder.Summary.latest(in: result, engine: engine)
                     return (result, summary)
                 }.value
                 let computeMs = Int(computeStart.duration(to: .now).components.seconds * 1000)
                     + Int(computeStart.duration(to: .now).components.attoseconds / 1_000_000_000_000_000)
                 guard source == .health, !Task.isCancelled else { return }
-                if gap != countedGap || days != healthHistoryDays { continue }
+                if gap != countedGap || days != healthHistoryDays || manualVer != manualRevision { continue }
                 library = result
                 lastLoadedAt = Date()
                 DiagnosticsLogger.shared.updateHealthMetrics(sampleCount: rows.count, readMs: readMs, computeMs: computeMs)
-                if days == 0 { LeaderboardSync.publish(result.stats.combined) }
+                if days == 0, let measured = result.leaderboardCombined { LeaderboardSync.publish(measured) }
                 errorText = nil
                 hasLoaded = true
                 await ListeningReminder.shared.updateSummary(summary)
@@ -384,7 +394,7 @@ struct ContentView: View {
                 DiagnosticsLogger.shared.record(.error, category: "HealthKit", error.localizedDescription)
                 hasLoaded = true
             }
-            if gap == countedGap && days == healthHistoryDays { return }
+            if gap == countedGap && days == healthHistoryDays && manualVer == manualRevision { return }
         }
     }
 

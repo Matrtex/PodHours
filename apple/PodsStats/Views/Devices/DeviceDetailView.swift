@@ -55,6 +55,7 @@ struct DeviceDetailView: View {
     let total: Double
     let showReport: (DeviceStats) -> Void
     @EnvironmentObject private var preferences: Preferences
+    @Environment(\.allowsManualSession) private var allowsManualSession
     @ObservedObject private var portfolio = DevicePortfolioStore.shared
     @State private var showingCatalog = false
     @State private var showingProduct = false
@@ -124,7 +125,9 @@ struct DeviceDetailView: View {
             )
         }
         .sheet(isPresented: $showingManualSession) {
-            ManualSessionSheet(devices: [device], defaultDevice: device)
+            if allowsManualSession {
+                ManualSessionSheet(devices: [device], defaultDevice: device)
+            }
         }
     }
 
@@ -200,11 +203,13 @@ struct DeviceDetailView: View {
             )
             ListeningSettingsDivider()
             VStack(spacing: 10) {
-                Button { showingManualSession = true } label: {
-                    Label(L10n.text("手动补记此耳机佩戴"), systemImage: "plus.circle")
-                        .frame(maxWidth: .infinity)
+                if allowsManualSession {
+                    Button { showingManualSession = true } label: {
+                        Label(L10n.text("手动补记此耳机佩戴"), systemImage: "plus.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .listeningActionStyle()
                 }
-                .listeningActionStyle()
 
                 Button { showingProduct = true } label: {
                     Label(L10n.text("编辑设备图片与参数"), systemImage: "photo.badge.plus")

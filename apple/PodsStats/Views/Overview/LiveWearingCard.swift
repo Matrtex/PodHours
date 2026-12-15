@@ -8,6 +8,7 @@ struct LiveWearingCard: View {
     @ObservedObject private var monitor = AudioRouteBatteryMonitor.shared
     @EnvironmentObject private var preferences: Preferences
     @Environment(\.horizontalSizeClass) private var horizontalSize
+    @Environment(\.allowsManualSession) private var allowsManualSession
 
     var body: some View {
         let wearing = monitor.activeDeviceName != nil
@@ -40,12 +41,14 @@ struct LiveWearingCard: View {
                             .lineLimit(1)
                     }
                     Spacer()
-                    Button(action: onOpenManual) {
-                        Label(L10n.text("补记"), systemImage: "plus.circle")
-                            .font(.caption.weight(.semibold))
+                    if allowsManualSession {
+                        Button(action: onOpenManual) {
+                            Label(L10n.text("补记"), systemImage: "plus.circle")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .listeningActionStyle()
+                        .buttonBorderShape(.capsule)
                     }
-                    .listeningActionStyle()
-                    .buttonBorderShape(.capsule)
                 }
 
                 if wearing {
@@ -173,6 +176,12 @@ struct ManualSessionSheet: View {
                     DatePicker(L10n.text("开始时间"), selection: $startDate, in: ...Date())
                     Stepper(L10n.format("佩戴时长 %lld 分钟", Int64(durationMinutes)),
                             value: $durationMinutes, in: 5...720, step: 5)
+                    if endsInFuture {
+                        Label(L10n.text("结束时间不能晚于当前时间，请调早开始时间或缩短佩戴时长。"),
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                     if !devices.isEmpty {
                         Picker(L10n.text("选择耳机"), selection: $selectedDeviceID) {
                             Text(L10n.text("手动输入耳机名称")).tag("")
@@ -260,8 +269,10 @@ struct ManualSessionSheet: View {
                     selectedDeviceID = defaultDevice.id
                 }
                 let cal = Calendar.current
+                let now = Date()
                 if !cal.isDateInToday(defaultDate) {
-                    startDate = cal.date(bySettingHour: 12, minute: 0, second: 0, of: defaultDate) ?? defaultDate
+                    let noon = cal.date(bySettingHour: 12, minute: 0, second: 0, of: defaultDate) ?? defaultDate
+                    startDate = min(noon, now.addingTimeInterval(-Double(durationMinutes * 60)))
                 }
             }
             .alert(L10n.text("保存失败，原有记录已保留。"), isPresented: $saveError) {
@@ -270,7 +281,12 @@ struct ManualSessionSheet: View {
         }
     }
 
+    private var endsInFuture: Bool {
+        startDate.addingTimeInterval(Double(durationMinutes * 60)) > Date()
+    }
+
     private var canSave: Bool {
+        guard !endsInFuture, startDate < Date() else { return false }
         if !selectedDeviceID.isEmpty { return true }
         return !customDeviceName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -291,6 +307,10 @@ struct ManualSessionSheet: View {
     }
 
     private func saveCurrent() {
+        let now = Date()
+        let durationSeconds = Double(durationMinutes * 60)
+        // 严格禁止提前统计尚未发生的未来佩戴时长。
+        guard startDate < now, startDate.addingTimeInterval(durationSeconds) <= now else { return }
         let matched = devices.first { $0.id == selectedDeviceID }
         let name = matched.map { preferences.name(for: $0) }
             ?? customDeviceName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -298,7 +318,7 @@ struct ManualSessionSheet: View {
         let entry = ManualListeningSession(
             id: editingID ?? UUID().uuidString,
             start: startDate,
-            durationSeconds: Double(durationMinutes * 60),
+            durationSeconds: durationSeconds,
             deviceID: matched?.id ?? "",
             deviceName: String(name.prefix(48)),
             model: matched.flatMap { preferences.model(for: $0) ?? $0.model } ?? "",

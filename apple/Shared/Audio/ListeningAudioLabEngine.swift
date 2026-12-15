@@ -118,19 +118,29 @@ final class ListeningAudioLabEngine: ObservableObject {
         UserDefaults.standard.set(true, forKey: Self.labUsedKey)
     }
 
-    func startTone(frequency: Double) {
+    @discardableResult
+    func startTone(frequency: Double) -> Bool {
         let clamped = max(2000, min(20000, frequency))
         markLabUsed()
+        if mode == .hearingTone, engine?.isRunning == true, failure == nil {
+            stateLock.withLock { st in
+                st.mode = .hearingTone
+                st.toneFreq = clamped
+                st.toneGain = 0.028
+            }
+            return true
+        }
+        if mode != .idle {
+            stop()
+        }
         stateLock.withLock { st in
             st.mode = .hearingTone
             st.toneFreq = clamped
             st.toneGain = 0.028
         }
-        if mode != .hearingTone {
-            if startAudioGraph(targetMode: .hearingTone) {
-                mode = .hearingTone
-            }
-        }
+        guard startAudioGraph(targetMode: .hearingTone) else { return false }
+        mode = .hearingTone
+        return true
     }
 
     func updateToneFrequency(_ frequency: Double) {
@@ -253,6 +263,7 @@ final class ListeningAudioLabEngine: ObservableObject {
             let audioEngine = AVAudioEngine()
             let sampleRate = 44100.0
             guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
+                stop()
                 failure = "无法初始化音频输出格式。"
                 return false
             }

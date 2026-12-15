@@ -8,6 +8,14 @@ import UserNotifications
 final class ListeningReminder: ObservableObject {
     static let shared = ListeningReminder()
     nonisolated static let scheduleID = "podsstats.daily-listening-reminder"
+    private static let fallbackDays = 14
+    private static var allScheduleIDs: [String] {
+        [scheduleID] + (0..<fallbackDays).map { "\(scheduleID).day.\($0)" }
+    }
+
+    nonisolated static func isReminderIdentifier(_ id: String) -> Bool {
+        id == scheduleID || id.hasPrefix("\(scheduleID).day.")
+    }
     private static let enabledKey = "preferences.listeningReminder.enabled"
     private static let timeKey = "preferences.listeningReminder.minuteOfDay"
     private static let includeSummaryKey = "preferences.listeningReminder.includeSummary"
@@ -93,18 +101,27 @@ final class ListeningReminder: ObservableObject {
             removeNotifications()
         }
         let pending = await center.pendingNotificationRequests()
-        let request = makeRequest(minuteOfDay)
+        let requests = makeRequests(minuteOfDay)
         failed = false
-        if !pending.contains(where: { matches($0, request) }) {
+        if !matches(pending, requests) {
             do {
-                try await center.add(request)
+                try await schedule(requests)
             } catch {
                 failed = true
-                // AI 替换失败时保留已排好的统计提醒；撤销摘要授权时必须清掉旧内容。
-                if request.content.userInfo[Self.summaryContentKey] == nil,
-                   pending.contains(where: { $0.identifier == Self.scheduleID
-                       && $0.content.userInfo[Self.summaryContentKey] as? Bool == true }) {
-                    center.removePendingNotificationRequests(withIdentifiers: [Self.scheduleID])
+                // AI 替换失败时保留已排好的统计提醒；撤销摘要授权时必须清掉旧摘要内容。
+                let targetIncludesSummary = requests.contains {
+                    ($0.content.userInfo[Self.summaryContentKey] as? Bool) == true
+                }
+                if !targetIncludesSummary {
+                    let staleSummaryIDs = pending
+                        .filter {
+                            Self.isReminderIdentifier($0.identifier)
+                                && ($0.content.userInfo[Self.summaryContentKey] as? Bool) == true
+                        }
+                        .map(\.identifier)
+                    if !staleSummaryIDs.isEmpty {
+                        center.removePendingNotificationRequests(withIdentifiers: staleSummaryIDs)
+                    }
                 }
                 return
             }
@@ -137,12 +154,12 @@ final class ListeningReminder: ObservableObject {
         do {
             try await requestAuthorizationIfNeeded()
             guard canSchedule else { return }
-            let request = makeRequest(minute)
-            try await center.add(request)
+            let requests = makeRequests(minute)
+            try await schedule(requests)
             saveMinute(minute)
             setEnabled(true)
             persistSummary()
-            if !matches(request, makeRequest(minute)) { refreshQueued = true }
+            if !matches(requests, makeRequests(minute)) { refreshQueued = true }
             prepareInsight()
         } catch {
             failed = true
@@ -197,8 +214,19 @@ final class ListeningReminder: ObservableObject {
     }
 
     private func removeNotifications() {
-        center.removePendingNotificationRequests(withIdentifiers: [Self.scheduleID])
-        center.removeDeliveredNotifications(withIdentifiers: [Self.scheduleID])
+        center.removePendingNotificationRequests(withIdentifiers: Self.allScheduleIDs)
+        center.removeDeliveredNotifications(withIdentifiers: Self.allScheduleIDs)
+    }
+
+    private func schedule(_ targets: [UNNotificationRequest]) async throws {
+        let targetIDs = Set(targets.map(\.identifier))
+        let obsoleteIDs = Self.allScheduleIDs.filter { !targetIDs.contains($0) }
+        if !obsoleteIDs.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: obsoleteIDs)
+        }
+        for request in targets {
+            try await center.add(request)
+        }
     }
 
     private func clearInsight() {
@@ -274,23 +302,54 @@ final class ListeningReminder: ObservableObject {
         minuteOfDay = value
     }
 
-    private func makeRequest(_ minute: Int) -> UNNotificationRequest {
+    private var genericBody: String {
+        L10n.text("打开 PodsStats 查看聆听时长、次数与音量。")
+    }
+
+    /// 摘要通知仅安排一次非重复触发，后续日期自动切换为通用提醒，避免连续多日未打开 App 时反复发送过期历史摘要。
+    private func makeRequests(_ minute: Int, now: Date = Date()) -> [UNNotificationRequest] {
+        let hour = minute / 60
+        let min = minute % 60
+        if includeSummary, let latestSummary, latestSummary.isRecent {
+            let calendar = Calendar.current
+            if let firstFire = calendar.nextDate(
+                after: now,
+                matching: DateComponents(hour: hour, minute: min),
+                matchingPolicy: .nextTime
+            ), firstFire.timeIntervalSince(latestSummary.readAt) <= 86_400 {
+                var requests: [UNNotificationRequest] = []
+                for offset in 0..<Self.fallbackDays {
+                    guard let fireDate = calendar.date(byAdding: .day, value: offset, to: firstFire) else { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = L10n.text("每日聆听总结")
+                    content.body = offset == 0 ? summaryBody : genericBody
+                    if offset == 0 {
+                        content.userInfo = [Self.summaryContentKey: true]
+                    }
+                    content.sound = .default
+                    let comps = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                    requests.append(UNNotificationRequest(
+                        identifier: "\(Self.scheduleID).day.\(offset)",
+                        content: content,
+                        trigger: trigger
+                    ))
+                }
+                if !requests.isEmpty { return requests }
+            }
+        }
         let content = UNMutableNotificationContent()
         content.title = L10n.text("每日聆听总结")
-        content.body = summaryBody
-        if includeSummary, latestSummary?.isRecent == true {
-            content.userInfo = [Self.summaryContentKey: true]
-        }
+        content.body = genericBody
         content.sound = .default
-        // 只指定本地时分，让系统随设备时区执行每日计划。
-        let time = DateComponents(hour: minute / 60, minute: minute % 60)
-        return UNNotificationRequest(identifier: Self.scheduleID, content: content,
-                                     trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: true))
+        let time = DateComponents(hour: hour, minute: min)
+        return [UNNotificationRequest(identifier: Self.scheduleID, content: content,
+                                      trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: true))]
     }
 
     var summaryBody: String {
         guard includeSummary, let latestSummary, latestSummary.isRecent else {
-            return L10n.text("打开 PodsStats 查看聆听时长、次数与音量。")
+            return genericBody
         }
         let date = latestSummary.readAt.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))
         if useAI, let insight, insightInput == ListeningReminderInsight(summary: latestSummary, locale: L10n.locale) {
@@ -307,11 +366,25 @@ final class ListeningReminder: ObservableObject {
                            latestSummary.day, duration, sessions, date)
     }
 
-    private func matches(_ pending: UNNotificationRequest, _ target: UNNotificationRequest) -> Bool {
+    private func matches(_ pending: [UNNotificationRequest], _ targets: [UNNotificationRequest]) -> Bool {
+        let existing = pending.filter { Self.isReminderIdentifier($0.identifier) }
+        guard existing.count == targets.count else { return false }
+        let byID = Dictionary(uniqueKeysWithValues: existing.map { ($0.identifier, $0) })
+        return targets.allSatisfy { target in
+            guard let item = byID[target.identifier] else { return false }
+            return matchesSingle(item, target)
+        }
+    }
+
+    private func matchesSingle(_ pending: UNNotificationRequest, _ target: UNNotificationRequest) -> Bool {
         guard pending.identifier == target.identifier,
               let current = pending.trigger as? UNCalendarNotificationTrigger,
               let expected = target.trigger as? UNCalendarNotificationTrigger else { return false }
-        return current.repeats && current.dateComponents.hour == expected.dateComponents.hour
+        return current.repeats == expected.repeats
+            && current.dateComponents.year == expected.dateComponents.year
+            && current.dateComponents.month == expected.dateComponents.month
+            && current.dateComponents.day == expected.dateComponents.day
+            && current.dateComponents.hour == expected.dateComponents.hour
             && current.dateComponents.minute == expected.dateComponents.minute
             && pending.content.title == target.content.title && pending.content.body == target.content.body
             && (pending.content.userInfo[Self.summaryContentKey] as? Bool)
@@ -329,12 +402,12 @@ final class ListeningReminderDelegate: NSObject, UIApplicationDelegate, UNUserNo
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.identifier == ListeningReminder.scheduleID ? [.banner, .list, .sound] : []
+        ListeningReminder.isReminderIdentifier(notification.request.identifier) ? [.banner, .list, .sound] : []
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
-        guard response.notification.request.identifier == ListeningReminder.scheduleID,
+        guard ListeningReminder.isReminderIdentifier(response.notification.request.identifier),
               response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
         await ListeningReminder.shared.requestSummary()
     }

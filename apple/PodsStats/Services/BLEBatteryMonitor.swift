@@ -22,6 +22,7 @@ final class AudioRouteBatteryMonitor: NSObject, ObservableObject {
     private var routeObserver: NSObjectProtocol?
     private var central: CBCentralManager?
     private var trackedPeripheral: CBPeripheral?
+    private var queryTimeoutTask: Task<Void, Never>?
     private let batteryServiceUUID = CBUUID(string: "180F")
     private let batteryLevelCharUUID = CBUUID(string: "2A19")
 
@@ -95,11 +96,37 @@ final class AudioRouteBatteryMonitor: NSObject, ObservableObject {
     }
 
     private func clearTrackedBattery() {
+        queryTimeoutTask?.cancel()
+        queryTimeoutTask = nil
         standardBatteryPercent = nil
         if let tracked = trackedPeripheral {
             tracked.delegate = nil
             central?.cancelPeripheralConnection(tracked)
             trackedPeripheral = nil
+        }
+    }
+
+    private func disconnectAndCleanup(_ peripheral: CBPeripheral, logFailure: String? = nil) {
+        if trackedPeripheral?.identifier == peripheral.identifier {
+            queryTimeoutTask?.cancel()
+            queryTimeoutTask = nil
+            trackedPeripheral = nil
+        }
+        peripheral.delegate = nil
+        central?.cancelPeripheralConnection(peripheral)
+        if let logFailure {
+            DiagnosticsLogger.shared.record(.warn, category: "AudioBLE", logFailure)
+        }
+    }
+
+    private func scheduleQueryTimeout(for peripheral: CBPeripheral) {
+        queryTimeoutTask?.cancel()
+        let targetID = peripheral.identifier
+        queryTimeoutTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled, let self,
+                  let current = self.trackedPeripheral, current.identifier == targetID else { return }
+            self.disconnectAndCleanup(current, logFailure: "标准 BLE 电量读取超时，已释放连接")
         }
     }
 
@@ -139,6 +166,7 @@ final class AudioRouteBatteryMonitor: NSObject, ObservableObject {
             }
             trackedPeripheral = target
             target.delegate = self
+            scheduleQueryTimeout(for: target)
             central.connect(target, options: nil)
         } else {
             clearTrackedBattery()
@@ -171,34 +199,68 @@ extension AudioRouteBatteryMonitor: CBCentralManagerDelegate, CBPeripheralDelega
     nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         Task { @MainActor in
             guard trackedPeripheral?.identifier == peripheral.identifier, matchesActiveRoute(peripheral) else {
-                peripheral.delegate = nil
-                central.cancelPeripheralConnection(peripheral)
+                disconnectAndCleanup(peripheral)
                 return
             }
             peripheral.discoverServices([batteryServiceUUID])
         }
     }
 
+    nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+        let message = error?.localizedDescription ?? "未知原因"
+        Task { @MainActor in
+            disconnectAndCleanup(peripheral, logFailure: "标准 BLE 耳机连接失败：\(message)")
+        }
+    }
+
+    nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        Task { @MainActor in
+            if trackedPeripheral?.identifier == peripheral.identifier {
+                queryTimeoutTask?.cancel()
+                queryTimeoutTask = nil
+                trackedPeripheral = nil
+            }
+            peripheral.delegate = nil
+        }
+    }
+
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        guard error == nil, let service = peripheral.services?.first(where: { $0.uuid == CBUUID(string: "180F") }) else { return }
+        guard error == nil, let service = peripheral.services?.first(where: { $0.uuid == CBUUID(string: "180F") }) else {
+            let reason = error?.localizedDescription ?? "未发现标准电池服务 (0x180F)"
+            Task { @MainActor in
+                self.disconnectAndCleanup(peripheral, logFailure: "BLE 服务发现失败：\(reason)")
+            }
+            return
+        }
         peripheral.discoverCharacteristics([CBUUID(string: "2A19")], for: service)
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         guard error == nil,
-              let levelChar = service.characteristics?.first(where: { $0.uuid == CBUUID(string: "2A19") }) else { return }
+              let levelChar = service.characteristics?.first(where: { $0.uuid == CBUUID(string: "2A19") }) else {
+            let reason = error?.localizedDescription ?? "未发现电量特征 (0x2A19)"
+            Task { @MainActor in
+                self.disconnectAndCleanup(peripheral, logFailure: "BLE 特征发现失败：\(reason)")
+            }
+            return
+        }
         peripheral.readValue(for: levelChar)
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard error == nil, characteristic.uuid == CBUUID(string: "2A19"),
-              let byte = characteristic.value?.first else { return }
+              let byte = characteristic.value?.first else {
+            let reason = error?.localizedDescription ?? "电量数据为空"
+            Task { @MainActor in
+                self.disconnectAndCleanup(peripheral, logFailure: "BLE 电量读取失败：\(reason)")
+            }
+            return
+        }
         let percent = max(0, min(100, Int(byte)))
         Task { @MainActor in
             // 仅当回传结果仍对应当前正在追踪且与当前路由匹配的蓝牙耳机时才写入，读取完成后断开轻量 GATT 连接以省电。
             guard self.trackedPeripheral?.identifier == peripheral.identifier, self.matchesActiveRoute(peripheral) else {
-                peripheral.delegate = nil
-                self.central?.cancelPeripheralConnection(peripheral)
+                self.disconnectAndCleanup(peripheral)
                 return
             }
             self.standardBatteryPercent = percent
@@ -206,7 +268,7 @@ extension AudioRouteBatteryMonitor: CBCentralManagerDelegate, CBPeripheralDelega
                 DevicePortfolioStore.shared.recordBattery(deviceName: deviceName, percent: percent)
             }
             DiagnosticsLogger.shared.record(.info, category: "AudioBLE", "读取标准 BLE 耳机电量：\(percent)%")
-            self.central?.cancelPeripheralConnection(peripheral)
+            self.disconnectAndCleanup(peripheral)
         }
     }
 }

@@ -85,6 +85,11 @@ struct CloudAISettingsView: View {
                             #endif
                             .autocorrectionDisabled()
                     }
+                    if store.keychainSaveFailed {
+                        Label(L10n.text("钥匙串写入失败，已保留原密钥"), systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
                 }
             }
 
@@ -149,12 +154,18 @@ struct ListeningChatSection: View {
     let onOpenCloudSettings: () -> Void
 
     @ObservedObject private var cloudStore = CloudAISettingsStore.shared
-    @State private var messages: [CloudAIChatMessage] = []
+    // 严格隔离云端与本机对话历史，避免切换到云端时将此前本机私密问答一并上传。
+    @State private var cloudMessages: [CloudAIChatMessage] = []
+    @State private var localMessages: [CloudAIChatMessage] = []
     @State private var draft = ""
     @State private var sending = false
     @State private var errorText: String?
     @State private var preferCloud = true
     @State private var currentTask: Task<Void, Never>?
+
+    private var activeMessages: [CloudAIChatMessage] {
+        activeUsesCloud ? cloudMessages : localMessages
+    }
 
     private var quickQuestions: [String] {
         [
@@ -180,11 +191,15 @@ struct ListeningChatSection: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                if !messages.isEmpty {
+                if !activeMessages.isEmpty {
                     Button(L10n.text("清空")) {
                         currentTask?.cancel()
                         sending = false
-                        messages.removeAll()
+                        if activeUsesCloud {
+                            cloudMessages.removeAll()
+                        } else {
+                            localMessages.removeAll()
+                        }
                         errorText = nil
                     }
                     .font(.caption)
@@ -232,9 +247,9 @@ struct ListeningChatSection: View {
                 .padding(.vertical, 2)
             }
 
-            if !messages.isEmpty {
+            if !activeMessages.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(messages) { message in
+                    ForEach(activeMessages) { message in
                         messageBubble(message)
                     }
                 }
@@ -289,6 +304,11 @@ struct ListeningChatSection: View {
             }
         }
         .onDisappear { currentTask?.cancel() }
+        .onChange(of: activeUsesCloud) { _ in
+            currentTask?.cancel()
+            sending = false
+            errorText = nil
+        }
     }
 
     private func messageBubble(_ message: CloudAIChatMessage) -> some View {
@@ -320,11 +340,17 @@ struct ListeningChatSection: View {
         guard !cleaned.isEmpty, !sending, hasAnyEngine else { return }
         draft = ""
         errorText = nil
-        messages.append(CloudAIChatMessage(role: .user, content: cleaned))
+        let useCloud = activeUsesCloud
+        let userMessage = CloudAIChatMessage(role: .user, content: cleaned)
+        if useCloud {
+            cloudMessages.append(userMessage)
+        } else {
+            localMessages.append(userMessage)
+        }
         sending = true
 
-        let snapshotHistory = messages
-        let useCloud = activeUsesCloud
+        // 云端请求仅携带云端独立会话历史，本机对话记录绝不外发。
+        let snapshotHistory = useCloud ? cloudMessages : localMessages
         let cloudConfig = cloudStore.config
         let locale = L10n.locale
 
@@ -355,7 +381,12 @@ struct ListeningChatSection: View {
                     providerLabel = "Qwen2.5-0.5B-Instruct"
                 }
                 guard !Task.isCancelled else { return }
-                messages.append(CloudAIChatMessage(role: .assistant, content: answer, providerLabel: providerLabel))
+                let replyMessage = CloudAIChatMessage(role: .assistant, content: answer, providerLabel: providerLabel)
+                if useCloud {
+                    cloudMessages.append(replyMessage)
+                } else {
+                    localMessages.append(replyMessage)
+                }
             } catch is CancellationError {
                 return
             } catch {

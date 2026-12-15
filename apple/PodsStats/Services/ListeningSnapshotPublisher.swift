@@ -51,12 +51,34 @@ struct ListeningSnapshotPublisher {
                 let effectiveThemeRaw = preferences.theme.resolvedEffective.rawValue
                 snapshot.themeRaw = effectiveThemeRaw
                 ListeningSnapshot.saveAppTheme(effectiveThemeRaw)
-                snapshot.headphones = library.devices.prefix(ListeningSnapshot.watchHeadphoneLimit).map {
+                let todayKey = engine.dayKey(day)
+                let limit = ListeningSnapshot.watchHeadphoneLimit
+                var selectedDevices: [DeviceStats] = []
+                var seenIDs = Set<String>()
+                func appendCandidate(_ item: DeviceStats) {
+                    guard selectedDevices.count < limit, seenIDs.insert(item.id).inserted else { return }
+                    selectedDevices.append(item)
+                }
+                // 优先收录今日有佩戴记录的耳机（按今日时长降序），防止 Siri 查询今日最常用耳机时漏掉新设备。
+                let todayActive = library.devices
+                    .filter { ($0.library.dailyTotals[todayKey] ?? 0) > 0 }
+                    .sorted {
+                        let lhs = $0.library.dailyTotals[todayKey, default: 0]
+                        let rhs = $1.library.dailyTotals[todayKey, default: 0]
+                        return lhs != rhs ? lhs > rhs : $0.totalSeconds > $1.totalSeconds
+                    }
+                for item in todayActive { appendCandidate(item) }
+                if let featuredID = snapshot.featuredHeadphoneID,
+                   let featured = library.devices.first(where: { $0.id == featuredID }) {
+                    appendCandidate(featured)
+                }
+                for item in library.devices { appendCandidate(item) }
+                snapshot.headphones = selectedDevices.sorted { $0.totalSeconds > $1.totalSeconds }.map {
                     let devMonth = $0.monthly.first { $0.month == monthPrefix }?.seconds ?? 0
                     return ListeningSnapshot.Headphone(
                         id: $0.id,
                         name: preferences.name(for: $0),
-                        todaySeconds: $0.library.dailyTotals[engine.dayKey(day), default: 0],
+                        todaySeconds: $0.library.dailyTotals[todayKey, default: 0],
                         totalSeconds: $0.totalSeconds,
                         dailySeconds: includesWeek ? recentTotals(for: $0.library) : nil,
                         monthSeconds: devMonth,

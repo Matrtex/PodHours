@@ -166,19 +166,28 @@ private enum CloudAIKeychain {
         return value
     }
 
-    static func save(_ value: String) {
+    @discardableResult
+    static func save(_ value: String) -> Bool {
         let baseQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account
         ]
-        SecItemDelete(baseQuery as CFDictionary)
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let data = trimmed.data(using: .utf8) else { return }
+        if trimmed.isEmpty {
+            let status = SecItemDelete(baseQuery as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
+        guard let data = trimmed.data(using: .utf8) else { return false }
+        // 优先原地原子更新，避免先删除后写入失败时导致原有密钥永久丢失。
+        let updateAttributes: [String: Any] = [kSecValueData as String: data]
+        let updateStatus = SecItemUpdate(baseQuery as CFDictionary, updateAttributes as CFDictionary)
+        if updateStatus == errSecSuccess { return true }
+        guard updateStatus == errSecItemNotFound else { return false }
         var insert = baseQuery
         insert[kSecValueData as String] = data
         insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(insert as CFDictionary, nil)
+        return SecItemAdd(insert as CFDictionary, nil) == errSecSuccess
     }
 }
 
@@ -189,6 +198,9 @@ final class CloudAISettingsStore: ObservableObject {
     @Published var config: CloudAIConfig {
         didSet { persist() }
     }
+    @Published private(set) var keychainSaveFailed = false
+
+    private var lastPersistedKey: String
 
     private enum Keys {
         static let enabled = "cloudAI.enabled.v1"
@@ -200,20 +212,29 @@ final class CloudAISettingsStore: ObservableObject {
     private init() {
         let d = UserDefaults.standard
         let proto = CloudAIProtocol(rawValue: d.string(forKey: Keys.apiProtocol) ?? "") ?? .openAICompatible
+        let loadedKey = CloudAIKeychain.load()
+        lastPersistedKey = loadedKey.trimmingCharacters(in: .whitespacesAndNewlines)
         config = CloudAIConfig(
             enabled: d.bool(forKey: Keys.enabled),
             apiProtocol: proto,
             baseURL: d.string(forKey: Keys.baseURL) ?? "",
             model: d.string(forKey: Keys.model) ?? "",
-            apiKey: CloudAIKeychain.load()
+            apiKey: loadedKey
         )
     }
 
     func applyPreset(_ preset: CloudAIPreset) {
-        config.apiProtocol = preset.apiProtocol
-        config.baseURL = preset.baseURL
-        config.model = preset.defaultModel
-        config.enabled = true
+        // 切换至不同服务商主机时自动清空原有 API Key，防止凭据误发给其他第三方终结点。
+        let oldHost = URL(string: config.trimmedBaseURL)?.host?.lowercased()
+        let newHost = URL(string: preset.baseURL)?.host?.lowercased()
+        let keepKey = oldHost != nil && oldHost == newHost
+        config = CloudAIConfig(
+            enabled: true,
+            apiProtocol: preset.apiProtocol,
+            baseURL: preset.baseURL,
+            model: preset.defaultModel,
+            apiKey: keepKey ? config.apiKey : ""
+        )
     }
 
     func clearAll() {
@@ -226,7 +247,17 @@ final class CloudAISettingsStore: ObservableObject {
         d.set(config.apiProtocol.rawValue, forKey: Keys.apiProtocol)
         d.set(config.trimmedBaseURL, forKey: Keys.baseURL)
         d.set(config.trimmedModel, forKey: Keys.model)
-        CloudAIKeychain.save(config.apiKey)
+        let nextKey = config.trimmedKey
+        if nextKey == lastPersistedKey {
+            if keychainSaveFailed { keychainSaveFailed = false }
+            return
+        }
+        if CloudAIKeychain.save(nextKey) {
+            lastPersistedKey = nextKey
+            keychainSaveFailed = false
+        } else {
+            keychainSaveFailed = true
+        }
     }
 }
 
