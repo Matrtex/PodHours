@@ -169,13 +169,23 @@ final class ToolsTab {
                         freqTv.setText(String.format(Locale.US, "高频听力极限与听觉年龄测验：%,d Hz", hz));
                     }),
                     () -> activity.runOnUiThread(() -> {
+                        if (!sweepRunning) return;
                         sweepRunning = false;
                         ageResultTv.setText(ToolsFunLabSection.evaluateHearingAge(20000));
                         ageResultTv.setVisibility(View.VISIBLE);
                         labStatus.setText("自动扫频已完成");
+                    }),
+                    () -> activity.runOnUiThread(() -> {
+                        sweepRunning = false;
+                        ageResultTv.setVisibility(View.GONE);
+                        labStatus.setText("音频输出初始化失败，请确认耳机连接和系统音量后重试");
                     }));
         });
         Button lockBtn = NativeUi.pillButton(activity, theme, "我听不见了 / 定格", false, () -> {
+            if (!sweepRunning || !audioLab.isPlaying()) {
+                labStatus.setText("请先启动自动扫频，在听不见声音时再点击定格");
+                return;
+            }
             audioLab.stop();
             sweepRunning = false;
             ageResultTv.setText(ToolsFunLabSection.evaluateHearingAge(hearingFreq));
@@ -230,6 +240,8 @@ final class ToolsTab {
 
     void release() {
         handler.removeCallbacksAndMessages(null);
+        // 离开工具页移除倒计时时同步停止音频引擎，避免音景定时关闭失效后继续常驻播放
+        audioLab.stop();
         breakRunning = false;
         sweepRunning = false;
         noiseRunning[0] = false;
@@ -309,7 +321,7 @@ final class ToolsTab {
 
     private String describeAudioOutput() {
         AudioOutputs out = new AudioOutputs(audioManager);
-        AudioDeviceInfo hp = out.listeningDevice();
+        AudioDeviceInfo hp = out.activeHeadphone();
         String dev = hp != null && hp.getProductName() != null ? hp.getProductName().toString().trim() : "扬声器 / 未识别外接耳机";
         return "本机：" + AudioOutputs.host() + "\n当前耳机路由：" + dev + "（可用输出 " + out.available.size() + " 项）";
     }

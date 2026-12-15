@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -41,6 +42,7 @@ final class CatalogTab {
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AtomicInteger filterSeq = new AtomicInteger(0);
+    private volatile boolean released;
     private Runnable pendingSearch;
 
     private List<CatalogRepository.Device> allDevices = new ArrayList<>();
@@ -188,22 +190,28 @@ final class CatalogTab {
         rv.setAdapter(adapter);
         root.addView(rv);
 
-        loader.execute(() -> {
-            List<CatalogRepository.Device> loaded = repo.loadAll();
-            activity.runOnUiThread(() -> {
-                allDevices = loaded;
-                applyFilter();
+        try {
+            loader.execute(() -> {
+                List<CatalogRepository.Device> loaded = repo.loadAll();
+                activity.runOnUiThread(() -> {
+                    if (released || activity.isFinishing() || activity.isDestroyed()) return;
+                    allDevices = loaded;
+                    applyFilter();
+                });
             });
-        });
+        } catch (RejectedExecutionException ignored) { }
         return root;
     }
 
     void release() {
-        if (pendingSearch != null) mainHandler.removeCallbacks(pendingSearch);
+        released = true;
+        filterSeq.incrementAndGet();
+        mainHandler.removeCallbacksAndMessages(null);
         loader.shutdownNow();
     }
 
     private void applyFilter() {
+        if (released || loader.isShutdown()) return;
         final int seq = filterSeq.incrementAndGet();
         final String q = query;
         final String cat = selectedCat;
@@ -213,23 +221,26 @@ final class CatalogTab {
         final Set<String> cabSnap = cabinetSet;
         final List<CatalogRepository.Device> src = allDevices;
         // 1,777 款设备筛选放后台线程执行，保持 120Hz 高刷 UI 线程零阻塞
-        loader.execute(() -> {
-            List<CatalogRepository.Device> next = new ArrayList<>();
-            for (CatalogRepository.Device d : src) {
-                if (!"all".equals(cat) && !cat.equals(d.categoryKey)) continue;
-                if (favOnly && !favSnap.contains(d.name)) continue;
-                if (cabOnly && !cabSnap.contains(d.name)) continue;
-                if (!q.isEmpty() && !d.searchHaystack.contains(q)) continue;
-                next.add(d);
-            }
-            mainHandler.post(() -> {
-                if (seq != filterSeq.get()) return;
-                visible.clear();
-                visible.addAll(next);
-                if (countTv != null) countTv.setText("匹配 " + visible.size() + " / " + src.size() + " 款设备");
-                if (adapter != null) adapter.notifyDataSetChanged();
+        try {
+            loader.execute(() -> {
+                List<CatalogRepository.Device> next = new ArrayList<>();
+                for (CatalogRepository.Device d : src) {
+                    if (released) return;
+                    if (!"all".equals(cat) && !cat.equals(d.categoryKey)) continue;
+                    if (favOnly && !favSnap.contains(d.name)) continue;
+                    if (cabOnly && !cabSnap.contains(d.name)) continue;
+                    if (!q.isEmpty() && !d.searchHaystack.contains(q)) continue;
+                    next.add(d);
+                }
+                mainHandler.post(() -> {
+                    if (released || seq != filterSeq.get() || activity.isFinishing() || activity.isDestroyed()) return;
+                    visible.clear();
+                    visible.addAll(next);
+                    if (countTv != null) countTv.setText("匹配 " + visible.size() + " / " + src.size() + " 款设备");
+                    if (adapter != null) adapter.notifyDataSetChanged();
+                });
             });
-        });
+        } catch (RejectedExecutionException ignored) { }
     }
 
     private void showDetail(CatalogRepository.Device d) {
@@ -271,7 +282,7 @@ final class CatalogTab {
 
         boolean isFav = favs.contains(d.name);
         boolean inCompare = isInCompare(d.name);
-        new AlertDialog.Builder(activity)
+        WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setView(scroll)
                 .setNegativeButton(inCompare ? "移出横评" : "＋ 加入横评", (dlg, w) -> toggleCompare(d))
                 .setNeutralButton(isFav ? "取消收藏" : "收藏设备", (dlg, w) -> {
@@ -280,7 +291,7 @@ final class CatalogTab {
                     applyFilter();
                 })
                 .setPositiveButton("关闭", null)
-                .show();
+                .show());
     }
 
     private boolean isInCompare(String name) {

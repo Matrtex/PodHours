@@ -66,13 +66,15 @@ final class ReportTab {
 
         double totalMin = report.totalSeconds / 60.0;
         double dailyMin = report.activeDays > 0 ? totalMin / report.activeDays : 0;
+        boolean hasDb = report.avgDb > 0.0;
         headCard.addView(NativeUi.metricGrid(ctx, theme, new String[][] {
                 { ListeningModels.formatMinutes(totalMin), "累计聆听时长" },
                 { ListeningModels.formatMinutes(dailyMin), "活跃日均时长" },
-                { String.format(Locale.US, "%.1f dB", report.avgDb), "平均声级 · 峰值 " + report.peakDb + " dB" },
+                { hasDb ? String.format(Locale.US, "%.1f dB", report.avgDb) : "—",
+                        hasDb ? ("平均声级 · 峰值 " + report.peakDb + " dB") : "无实测分贝（仅统计时长）" },
                 { report.activeDays + " 天", "连续 " + report.currentStreak + " 天 · 最长 " + report.bestStreak + " 天" },
                 { String.valueOf(report.sessionCount), "聆听会话片段" },
-                { report.highDbPct + "%", "高音量占比（≥80 dB）" }
+                { hasDb ? (report.highDbPct + "%") : "—", "高音量占比（≥80 dB）" }
         }));
 
         LinearLayout actionRow = new LinearLayout(ctx);
@@ -92,8 +94,8 @@ final class ReportTab {
         // 2. 近 7 天 WHO 声级负荷
         LinearLayout whoCard = NativeUi.card(ctx, theme);
         whoCard.addView(NativeUi.heading(ctx, theme, "近 7 天 WHO 声级负荷", 16));
-        int whoColor = report.whoPct < 60 ? theme.accent : (report.whoPct < 100 ? theme.warn : theme.danger);
-        TextView whoVal = NativeUi.heading(ctx, theme, report.whoPct + "%", 28);
+        int whoColor = !hasDb ? theme.muted : (report.whoPct < 60 ? theme.accent : (report.whoPct < 100 ? theme.warn : theme.danger));
+        TextView whoVal = NativeUi.heading(ctx, theme, hasDb ? (report.whoPct + "%") : "暂无实测声级", 28);
         whoVal.setTextColor(whoColor);
         whoVal.setPadding(0, NativeUi.dp(ctx, 6), 0, NativeUi.dp(ctx, 6));
         whoCard.addView(whoVal);

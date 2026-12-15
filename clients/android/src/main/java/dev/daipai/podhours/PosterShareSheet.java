@@ -8,7 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -54,23 +53,17 @@ final class PosterShareSheet {
 
     private PosterShareSheet() {}
 
-    /** 打开海报预览与多平台直分享弹窗。 */
+    /** 打开海报预览与多平台直分享弹窗（由调用方在后台线程准备好海报 Uri 与预览图，主线程零磁盘与解码卡顿）。 */
     static void show(
             Activity activity,
             NativeTheme theme,
             ListeningModels.Report report,
-            byte[] pngBytes,
+            Uri posterUri,
+            Bitmap previewBitmap,
             Runnable onSaveFile
     ) {
-        if (pngBytes == null || pngBytes.length == 0) {
+        if (posterUri == null) {
             Toast.makeText(activity, "海报生成失败，请重试", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Uri posterUri;
-        try {
-            posterUri = PosterFileProvider.writeAndGetUri(activity, "podhours-persona.png", pngBytes);
-        } catch (Exception e) {
-            Toast.makeText(activity, "无法准备分享图片：" + e.getMessage(), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -87,10 +80,9 @@ final class PosterShareSheet {
         sub.setPadding(0, NativeUi.dp(activity, 4), 0, NativeUi.dp(activity, 12));
         root.addView(sub);
 
-        Bitmap bmp = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.length);
-        if (bmp != null) {
+        if (previewBitmap != null) {
             ImageView preview = new ImageView(activity);
-            preview.setImageBitmap(bmp);
+            preview.setImageBitmap(previewBitmap);
             preview.setAdjustViewBounds(true);
             preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
             LinearLayout.LayoutParams imgLp = new LinearLayout.LayoutParams(
@@ -149,10 +141,10 @@ final class PosterShareSheet {
         root.addView(bottomRow);
 
         scroll.addView(root);
-        new AlertDialog.Builder(activity)
+        WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setView(scroll)
                 .setNegativeButton("关闭", null)
-                .show();
+                .show());
     }
 
     private static Button buildPlatformButton(

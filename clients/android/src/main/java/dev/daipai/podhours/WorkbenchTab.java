@@ -187,9 +187,10 @@ final class WorkbenchTab {
         } else {
             reportBannerCard.setVisibility(View.VISIBLE);
             reportBannerText.setText(String.format(Locale.CHINA,
-                    "%s · 累计 %s · 平均 %.1f dB · 活跃 %d 天",
+                    "%s · 累计 %s · %s · 活跃 %d 天",
                     report.sourceLabel, ListeningModels.formatMinutes(report.totalSeconds / 60.0),
-                    report.avgDb, report.activeDays));
+                    report.avgDb > 0.0 ? String.format(Locale.US, "平均 %.1f dB", report.avgDb) : "无实测分贝",
+                    report.activeDays));
         }
     }
 

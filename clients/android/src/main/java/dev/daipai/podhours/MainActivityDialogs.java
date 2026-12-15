@@ -68,13 +68,13 @@ final class MainActivityDialogs {
         TextView content = createOutputText(theme, scheme);
         content.setText(summaryText);
         if (publicOutputs != null) publicOutputs.dismiss();
-        publicOutputs = new AlertDialog.Builder(activity)
+        publicOutputs = WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setTitle(R.string.audio_outputs)
                 .setView(content)
                 .setNegativeButton(R.string.changelog_action, (dialog, which) -> showChangelog(theme, scheme))
                 .setNeutralButton(R.string.feedback_action, (dialog, which) -> openGitHubFeedback())
                 .setPositiveButton(android.R.string.ok, null)
-                .show();
+                .show());
     }
 
     String installedVersionName() {
@@ -121,12 +121,12 @@ final class MainActivityDialogs {
         }
 
         if (changelogDialog != null) changelogDialog.dismiss();
-        changelogDialog = new AlertDialog.Builder(activity)
+        changelogDialog = WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setTitle(R.string.changelog_title)
                 .setView(scroll)
                 .setNeutralButton(R.string.changelog_github, (dialog, which) -> openExternalUri(ReleaseHistoryClient.RELEASES_PAGE))
                 .setPositiveButton(R.string.close, null)
-                .show();
+                .show());
     }
 
     private String sourceLabel(String source) {
@@ -261,21 +261,21 @@ final class MainActivityDialogs {
                     } else {
                         builder.setNegativeButton("稍后", null);
                     }
-                    builder.show();
+                    WorkspaceLock.trackDialog(activity, builder.show());
                 } else if (userInitiated) {
                     if (result.status == ReleaseHistoryClient.UpdateCheck.STATUS_UP_TO_DATE) {
-                        new AlertDialog.Builder(activity)
+                        WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                                 .setTitle("已是最新版本")
                                 .setMessage("当前 PodHours v" + installed + " 已是最新版本（" + sourceLabel(result.source) + "）。")
                                 .setNeutralButton("查看更新日志", (d, w) -> showChangelog(theme, scheme))
                                 .setPositiveButton("好", null)
-                                .show();
+                                .show());
                     } else {
-                        new AlertDialog.Builder(activity)
+                        WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                                 .setTitle("检查更新失败")
                                 .setMessage("未能连接更新服务器与 GitHub，请稍后重试。")
                                 .setPositiveButton("好", null)
-                                .show();
+                                .show());
                     }
                 }
             });

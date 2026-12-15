@@ -48,22 +48,22 @@ final class WearReportSync {
                     else {
                         String[] names = new String[nearby.size()];
                         for (int index = 0; index < names.length; index++) names[index] = nearby.get(index).getDisplayName();
-                        dialog = new AlertDialog.Builder(activity)
+                        dialog = WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                                 .setTitle(R.string.watch_sync_choose)
                                 .setItems(names, (dialog, index) -> confirm(nearby.get(index), summary))
                                 .setNegativeButton(android.R.string.cancel, null)
-                                .show();
+                                .show());
                     }
                 });
     }
 
     private void confirm(Node watch, WearSummary summary) {
-        dialog = new AlertDialog.Builder(activity)
+        dialog = WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setTitle(R.string.watch_sync_confirm_title)
                 .setMessage(activity.getString(R.string.watch_sync_consent, watch.getDisplayName(), summary.start, summary.end))
                 .setPositiveButton(R.string.watch_sync_send, (dialog, button) -> send(watch, summary))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show());
     }
 
     private void send(Node watch, WearSummary summary) {

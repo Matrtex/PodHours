@@ -11,6 +11,9 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -27,6 +30,10 @@ public final class LeaderboardClient {
     private static final String KEY_TOKEN = "entry_token";
     private static final String KEY_NICKNAME = "nickname";
     private static final String KEY_AUTO_SYNC = "auto_sync";
+    // 统一串行化全部榜单写操作（参榜、自动同步、退出删除），彻底消除跨线程池并发竞态
+    private static final ExecutorService MUTATION_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final Object MUTATION_LOCK = new Object();
+    private static final AtomicLong OPT_OUT_EPOCH = new AtomicLong(0L);
 
     public static final class Entry {
         public final int rank;
@@ -79,6 +86,30 @@ public final class LeaderboardClient {
         prefs(context).edit().putBoolean(KEY_AUTO_SYNC, enabled).apply();
     }
 
+    public static long currentMutationEpoch() {
+        return OPT_OUT_EPOCH.get();
+    }
+
+    /** 将参榜或退出操作提交到全局唯一串行写队列，避免自动同步与退出删除并发打架。 */
+    public static void runSerialized(Runnable task) {
+        if (task != null) MUTATION_EXECUTOR.execute(task);
+    }
+
+    /** 在统一串行队列中执行自动同步：退出或关闭开关后立即放弃，绝不重新生成凭据上榜。 */
+    public static void enqueueAutoSync(
+            Context context, String nickname, int weekMin, int monthMin, int yearMin, long capturedEpoch) {
+        final Context appCtx = context.getApplicationContext();
+        MUTATION_EXECUTOR.execute(() -> {
+            synchronized (MUTATION_LOCK) {
+                if (OPT_OUT_EPOCH.get() != capturedEpoch) return;
+                if (!autoSyncEnabled(appCtx) || savedToken(appCtx).isEmpty()) return;
+                try {
+                    submitEntryLocked(appCtx, nickname, weekMin, monthMin, yearMin, false);
+                } catch (Exception ignored) { }
+            }
+        });
+    }
+
     public static BoardResult fetchBoard(String period) throws Exception {
         JSONObject board = requestJson("GET", "/api/v2/board/" + period, null, null);
         JSONObject insights = null;
@@ -111,11 +142,20 @@ public final class LeaderboardClient {
         StringBuilder sb = new StringBuilder(72);
         for (int i = 0; i < 72; i++) sb.append(alphabet.charAt(rng.nextInt(alphabet.length())));
         String generated = sb.toString();
-        prefs(context).edit().putString(KEY_TOKEN, generated).apply();
+        prefs(context).edit().putString(KEY_TOKEN, generated).commit();
         return generated;
     }
 
     public static void submitEntry(Context context, String nickname, int weekMin, int monthMin, int yearMin) throws Exception {
+        synchronized (MUTATION_LOCK) {
+            submitEntryLocked(context.getApplicationContext(), nickname, weekMin, monthMin, yearMin, true);
+        }
+    }
+
+    private static void submitEntryLocked(
+            Context context, String nickname, int weekMin, int monthMin, int yearMin, boolean allowCreateToken) throws Exception {
+        String token = allowCreateToken ? ensureToken(context) : savedToken(context);
+        if (token.isEmpty()) return;
         JSONObject periodsObj = requestJson("GET", "/api/v2/periods", null, null).optJSONObject("periods");
         if (periodsObj == null) throw new Exception("无法获取当前榜单周期");
         JSONObject results = new JSONObject()
@@ -125,16 +165,21 @@ public final class LeaderboardClient {
         JSONObject payload = new JSONObject()
                 .put("nickname", nickname)
                 .put("results", results);
-        String token = ensureToken(context);
         requestJson("PUT", "/api/v2/entry", payload.toString(), token);
-        prefs(context).edit().putString(KEY_NICKNAME, nickname).apply();
+        prefs(context).edit().putString(KEY_NICKNAME, nickname).commit();
     }
 
     public static void deleteEntry(Context context) throws Exception {
-        String token = savedToken(context);
-        if (token.isEmpty()) return;
-        requestJson("DELETE", "/api/v2/entry", null, token);
-        prefs(context).edit().remove(KEY_TOKEN).putBoolean(KEY_AUTO_SYNC, false).apply();
+        Context appCtx = context.getApplicationContext();
+        // 优先推进退出代数并关闭自动同步，确保队列中待执行的自动同步立即作废
+        OPT_OUT_EPOCH.incrementAndGet();
+        prefs(appCtx).edit().putBoolean(KEY_AUTO_SYNC, false).commit();
+        synchronized (MUTATION_LOCK) {
+            String token = savedToken(appCtx);
+            if (token.isEmpty()) return;
+            requestJson("DELETE", "/api/v2/entry", null, token);
+            prefs(appCtx).edit().remove(KEY_TOKEN).putBoolean(KEY_AUTO_SYNC, false).commit();
+        }
     }
 
     private static JSONObject requestJson(String method, String path, String body, String token) throws Exception {

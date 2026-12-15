@@ -312,9 +312,13 @@ public final class ReleaseHistoryClient {
             String mainUniversalUrl = "";
             String mainArm64Url = "";
             String mainArm32Url = "";
+            String mainX8664Url = "";
+            String mainX86Url = "";
             String liteUniversalUrl = "";
             String liteArm64Url = "";
             String liteArm32Url = "";
+            String liteX8664Url = "";
+            String liteX86Url = "";
             JSONArray assets = item.optJSONArray("assets");
             if (assets != null) {
                 for (int j = 0; j < assets.length(); j++) {
@@ -325,19 +329,18 @@ public final class ReleaseHistoryClient {
                     if (!assetUrl.startsWith("https://github.com/")) continue;
                     if (assetName.endsWith("-android-arm64-v8a-release.apk")) mainArm64Url = assetUrl;
                     else if (assetName.endsWith("-android-armeabi-v7a-release.apk")) mainArm32Url = assetUrl;
+                    else if (assetName.endsWith("-android-x86_64-release.apk")) mainX8664Url = assetUrl;
+                    else if (assetName.endsWith("-android-x86-release.apk")) mainX86Url = assetUrl;
                     else if (assetName.endsWith("-android-universal-release.apk")) mainUniversalUrl = assetUrl;
                     else if (assetName.endsWith("-android-lite-arm64-v8a-release.apk")) liteArm64Url = assetUrl;
                     else if (assetName.endsWith("-android-lite-armeabi-v7a-release.apk")) liteArm32Url = assetUrl;
+                    else if (assetName.endsWith("-android-lite-x86_64-release.apk")) liteX8664Url = assetUrl;
+                    else if (assetName.endsWith("-android-lite-x86-release.apk")) liteX86Url = assetUrl;
                     else if (assetName.endsWith("-android-lite-universal-release.apk")) liteUniversalUrl = assetUrl;
                 }
             }
-            boolean prefer64 = NativeAccel.is64BitDevice();
-            String mainApkUrl = prefer64
-                    ? firstNonEmpty(mainArm64Url, mainUniversalUrl)
-                    : firstNonEmpty(mainArm32Url, mainUniversalUrl);
-            String liteApkUrl = prefer64
-                    ? firstNonEmpty(liteArm64Url, liteUniversalUrl)
-                    : firstNonEmpty(liteArm32Url, liteUniversalUrl);
+            String mainApkUrl = selectApkForDeviceAbi(mainArm64Url, mainArm32Url, mainX8664Url, mainX86Url, mainUniversalUrl);
+            String liteApkUrl = selectApkForDeviceAbi(liteArm64Url, liteArm32Url, liteX8664Url, liteX86Url, liteUniversalUrl);
             if (mainApkUrl.isEmpty()) {
                 mainApkUrl = RELEASES_PAGE + "/download/" + tag + "/PodHours-" + version + "-android-universal-release.apk";
             }
@@ -347,6 +350,31 @@ public final class ReleaseHistoryClient {
             list.add(new RawRelease(version, stage, name, body, htmlUrl, mainApkUrl, liteApkUrl));
         }
         return list;
+    }
+
+    /** 严格按设备 Build.SUPPORTED_ABIS 优先顺序选择匹配架构 APK，x86/x86_64 绝不误选 ARM 安装包。 */
+    private static String selectApkForDeviceAbi(
+            String arm64Url, String arm32Url, String x8664Url, String x86Url, String universalUrl) {
+        String[] abis = Build.SUPPORTED_ABIS;
+        if (abis != null) {
+            for (String raw : abis) {
+                if (raw == null) continue;
+                String abi = raw.trim().toLowerCase(Locale.ROOT);
+                if ("arm64-v8a".equals(abi)) {
+                    return firstNonEmpty(arm64Url, universalUrl);
+                }
+                if ("armeabi-v7a".equals(abi)) {
+                    return firstNonEmpty(arm32Url, universalUrl);
+                }
+                if ("x86_64".equals(abi)) {
+                    return firstNonEmpty(x8664Url, universalUrl);
+                }
+                if ("x86".equals(abi)) {
+                    return firstNonEmpty(x86Url, universalUrl);
+                }
+            }
+        }
+        return universalUrl == null ? "" : universalUrl;
     }
 
     private static String firstNonEmpty(String primary, String fallback) {

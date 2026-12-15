@@ -126,11 +126,11 @@ final class AppleHealthFastScanner {
         }
         if (end <= start) return;
 
-        double db = 68.0;
+        double db = Double.NaN;
         if (findAttr(buf, tagStart, tagEnd, ATTR_VALUE, range)) {
-            db = FastDateMath.parseAsciiDouble(buf, range[0], range[1], 68.0);
+            db = FastDateMath.parseAsciiDouble(buf, range[0], range[1], Double.NaN);
         }
-        if (db <= 0.0 || db > 180.0) return;
+        if (!Double.isFinite(db) || db <= 0.0 || db > 180.0) return;
 
         String src = "Apple Audio";
         if (findAttr(buf, tagStart, tagEnd, ATTR_SOURCE, range) && range[1] > 0) {
@@ -181,15 +181,15 @@ final class AppleHealthFastScanner {
         int nLen = name.length;
         int i = tagStart + TAG_RECORD.length;
         while (i < tagEnd) {
-            while (i < tagEnd && buf[i] <= ' ') i++;
+            while (i < tagEnd && isAsciiWhitespace(buf[i])) i++;
             if (i >= tagEnd || buf[i] == '/' || buf[i] == '>') return false;
             int kStart = i;
-            while (i < tagEnd && buf[i] != '=' && buf[i] > ' ' && buf[i] != '>') i++;
+            while (i < tagEnd && buf[i] != '=' && !isAsciiWhitespace(buf[i]) && buf[i] != '>') i++;
             int kLen = i - kStart;
-            while (i < tagEnd && buf[i] <= ' ') i++;
+            while (i < tagEnd && isAsciiWhitespace(buf[i])) i++;
             if (i >= tagEnd || buf[i] != '=') continue;
             i++;
-            while (i < tagEnd && buf[i] <= ' ') i++;
+            while (i < tagEnd && isAsciiWhitespace(buf[i])) i++;
             if (i >= tagEnd) return false;
             byte q = buf[i];
             if (q != '"' && q != '\'') continue;
@@ -227,11 +227,11 @@ final class AppleHealthFastScanner {
         return null;
     }
 
-    /** 按需解码常见 XML 实体并驻留字符串，避免海量重复耳机名对象分配。 */
+    /** 按需解码常见 XML 实体并驻留字符串，仅裁剪 ASCII 空白避免误裁 UTF-8 中文多字节序列。 */
     private static String internDecode(byte[] buf, int off, int len, Map<String, String> pool) {
         int end = off + len;
-        while (off < end && buf[off] <= ' ') off++;
-        while (end > off && buf[end - 1] <= ' ') end--;
+        while (off < end && isAsciiWhitespace(buf[off])) off++;
+        while (end > off && isAsciiWhitespace(buf[end - 1])) end--;
         int cleanLen = end - off;
         if (cleanLen <= 0) return "";
         String raw = new String(buf, off, cleanLen, StandardCharsets.UTF_8);
@@ -240,6 +240,10 @@ final class AppleHealthFastScanner {
         String decoded = raw.indexOf('&') >= 0 ? unescapeXml(raw) : raw;
         if (pool.size() < 256) pool.put(raw, decoded);
         return decoded;
+    }
+
+    private static boolean isAsciiWhitespace(byte b) {
+        return b == ' ' || b == '\t' || b == '\r' || b == '\n';
     }
 
     private static String unescapeXml(String s) {

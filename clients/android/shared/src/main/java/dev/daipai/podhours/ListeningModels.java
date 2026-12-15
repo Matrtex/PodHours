@@ -34,11 +34,17 @@ public final class ListeningModels {
         public final double db;
         public final String device;
         public final String source;
+        public final boolean measured;
 
         public Session(long startMs, long endMs, double db, String device, String source) {
+            this(startMs, endMs, db, device, source, Double.isFinite(db) && db > 0.0 && db <= 180.0);
+        }
+
+        public Session(long startMs, long endMs, double db, String device, String source, boolean measured) {
             this.startMs = startMs;
             this.endMs = endMs;
-            this.db = db;
+            this.measured = measured && Double.isFinite(db) && db > 0.0 && db <= 180.0;
+            this.db = this.measured ? db : Double.NaN;
             this.device = device == null || device.isEmpty() ? "未知耳机" : device;
             this.source = source == null ? "" : source;
         }
@@ -133,9 +139,10 @@ public final class ListeningModels {
 
         public WearSummary toWearSummary() {
             if (totalSeconds < 1 || activeDays < 1 || sessionCount < 1) return null;
+            String avgVal = avgDb > 0.0 ? String.valueOf(Math.round(avgDb)) : "null";
             String json = "{\"start\":\"" + startDay + "\",\"end\":\"" + endDay
                     + "\",\"seconds\":" + totalSeconds + ",\"activeDays\":" + activeDays
-                    + ",\"sessions\":" + sessionCount + ",\"averageDb\":" + Math.round(avgDb) + "}";
+                    + ",\"sessions\":" + sessionCount + ",\"averageDb\":" + avgVal + "}";
             return WearSummary.read(json);
         }
 
@@ -151,7 +158,7 @@ public final class ListeningModels {
                 FastDateMath.appendLocalDateTime(sb, FastDateMath.toLocalMillis(s.startMs, tz, hasDst, rawOff));
                 sb.append(',');
                 FastDateMath.appendLocalDateTime(sb, FastDateMath.toLocalMillis(s.endMs, tz, hasDst, rawOff));
-                sb.append(',').append(mins).append(',').append(s.db).append(",\"");
+                sb.append(',').append(mins).append(',').append(s.measured ? String.valueOf(s.db) : "").append(",\"");
                 appendCsvEscaped(sb, s.device);
                 sb.append("\",\"");
                 appendCsvEscaped(sb, s.source);
@@ -236,9 +243,50 @@ public final class ListeningModels {
         double value;
     }
 
+    private static final long SESSION_BREAK_MS = 180_000L;
+
+    private static long overlapMs(long aStart, long aEnd, long bStart, long bEnd) {
+        long lo = Math.max(aStart, bStart);
+        long hi = Math.min(aEnd, bEnd);
+        return hi > lo ? (hi - lo) : 0L;
+    }
+
+    /** 按时间轴并集去重与重叠裁剪，避免多文件或双设备同时段播放重复累加时长。 */
+    private static List<Session> deduplicateTimeline(List<Session> input) {
+        List<Session> sorted = new ArrayList<>(input.size());
+        for (int i = 0; i < input.size(); i++) {
+            Session s = input.get(i);
+            if (s != null && s.endMs > s.startMs) sorted.add(s);
+        }
+        Collections.sort(sorted, (a, b) -> {
+            int cmp = Long.compare(a.startMs, b.startMs);
+            if (cmp != 0) return cmp;
+            if (a.measured != b.measured) return a.measured ? -1 : 1;
+            cmp = Long.compare(a.endMs, b.endMs);
+            if (cmp != 0) return cmp;
+            double da = a.measured ? a.db : -1.0;
+            double db = b.measured ? b.db : -1.0;
+            return Double.compare(db, da);
+        });
+        List<Session> out = new ArrayList<>(sorted.size());
+        long cursor = Long.MIN_VALUE;
+        for (int i = 0; i < sorted.size(); i++) {
+            Session s = sorted.get(i);
+            if (s.endMs <= cursor) continue;
+            long clippedStart = Math.max(s.startMs, cursor);
+            if (clippedStart >= s.endMs) continue;
+            if (clippedStart == s.startMs) {
+                out.add(s);
+            } else {
+                out.add(new Session(clippedStart, s.endMs, s.db, s.device, s.source, s.measured));
+            }
+            cursor = s.endMs;
+        }
+        return out;
+    }
+
     public static Report buildReport(List<Session> input, String sourceLabel, boolean isSample) {
-        List<Session> rows = new ArrayList<>(input);
-        Collections.sort(rows, (a, b) -> Long.compare(a.startMs, b.startMs));
+        List<Session> rows = deduplicateTimeline(input);
 
         TimeZone tz = TimeZone.getDefault();
         boolean hasDst = tz.useDaylightTime();
@@ -249,42 +297,56 @@ public final class ListeningModels {
         long trendStartDay = endLocalDay - 13L;
         double[] trendMins = new double[14];
 
-        // 预先算出 UTC 当前自然周/月/年精确毫秒边界，循环内仅做 3 次整数比较，彻底替代十万次 Calendar 调用
+        // 预先算出 UTC 当前自然周/月/年精确毫秒边界，并按当前时刻封顶防未来数据污染榜单
         Calendar utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         int curYear = utcCal.get(Calendar.YEAR);
         int curMonth = utcCal.get(Calendar.MONTH) + 1;
         long yearStartMs = FastDateMath.daysFromCivil(curYear, 1, 1) * DAY_MS;
-        long yearEndMs = FastDateMath.daysFromCivil(curYear + 1, 1, 1) * DAY_MS;
+        long yearEndMs = Math.min(FastDateMath.daysFromCivil(curYear + 1, 1, 1) * DAY_MS, nowMs);
         long monthStartMs = FastDateMath.daysFromCivil(curYear, curMonth, 1) * DAY_MS;
-        long monthEndMs = (curMonth == 12 ? FastDateMath.daysFromCivil(curYear + 1, 1, 1)
-                : FastDateMath.daysFromCivil(curYear, curMonth + 1, 1)) * DAY_MS;
+        long monthEndMs = Math.min((curMonth == 12 ? FastDateMath.daysFromCivil(curYear + 1, 1, 1)
+                : FastDateMath.daysFromCivil(curYear, curMonth + 1, 1)) * DAY_MS, nowMs);
         long todayUtcDay = FastDateMath.floorDiv(nowMs, DAY_MS);
         int utcDow = FastDateMath.dayOfWeek(todayUtcDay); // 0=Sun..6=Sat
         int daysFromMon = (utcDow == 0) ? 6 : (utcDow - 1);
         long weekStartMs = (todayUtcDay - daysFromMon) * DAY_MS;
-        long weekEndMs = weekStartMs + 7L * DAY_MS;
+        long weekEndMs = Math.min(weekStartMs + 7L * DAY_MS, nowMs);
 
         Map<String, DoubleBox> devices = new HashMap<>(16);
         float[] hours = new float[24];
-        double totalMin = 0, energy = 0, peak = 0, highMin = 0, nightMin = 0, weekDose = 0;
-        double weekM = 0, monthM = 0, yearM = 0;
+        double totalMin = 0, measuredMin = 0, energy = 0, peak = 0, highMin = 0, nightMin = 0, weekDose = 0;
+        long weekMs = 0, monthMs = 0, yearMs = 0;
         long weekCutMs = endRef - 7L * DAY_MS;
 
-        // 利用已排序特性单遍 O(n) 统计活跃天数与连续打卡（零 HashMap / 零 Date / 零 SimpleDateFormat）
         int activeDays = 0;
         int bestStreak = 0;
         int curRun = 0;
         long lastDay = Long.MIN_VALUE;
+        int sessionCount = 0;
+        long prevEndMs = Long.MIN_VALUE;
 
         for (int i = 0; i < rows.size(); i++) {
             Session s = rows.get(i);
-            double min = (s.endMs - s.startMs) / 60000.0;
-            if (min <= 0.0) continue;
+            long spanMs = s.endMs - s.startMs;
+            if (spanMs <= 0L) continue;
+            double min = spanMs / 60_000.0;
+
+            if (prevEndMs == Long.MIN_VALUE || (s.startMs - prevEndMs) > SESSION_BREAK_MS) {
+                sessionCount++;
+            }
+            prevEndMs = s.endMs;
 
             totalMin += min;
-            energy += min * dbToEnergy(s.db);
-            if (s.db > peak) peak = s.db;
-            if (s.db >= 80.0) highMin += min;
+            if (s.measured) {
+                measuredMin += min;
+                energy += min * dbToEnergy(s.db);
+                if (s.db > peak) peak = s.db;
+                if (s.db >= 80.0) highMin += min;
+                long recentMs = overlapMs(s.startMs, s.endMs, weekCutMs, endRef);
+                if (recentMs > 0L) {
+                    weekDose += (recentMs / 3_600_000.0) / whoAllowedHours(s.db);
+                }
+            }
 
             DoubleBox devBox = devices.get(s.device);
             if (devBox == null) {
@@ -293,38 +355,41 @@ public final class ListeningModels {
             }
             devBox.value += min;
 
-            long localMs = FastDateMath.toLocalMillis(s.startMs, tz, hasDst, rawOff);
-            long day = FastDateMath.floorDiv(localMs, DAY_MS);
-            if (day != lastDay) {
-                activeDays++;
-                curRun = (lastDay != Long.MIN_VALUE && day == lastDay + 1L) ? (curRun + 1) : 1;
-                if (curRun > bestStreak) bestStreak = curRun;
-                lastDay = day;
-            }
-            if (day >= trendStartDay && day <= endLocalDay) {
-                trendMins[(int) (day - trendStartDay)] += min;
+            // 按本地自然小时边界逐段切分，确保跨小时、跨午夜记录精准归入各自然日与时段
+            long cursor = s.startMs;
+            while (cursor < s.endMs) {
+                long localMs = FastDateMath.toLocalMillis(cursor, tz, hasDst, rawOff);
+                long day = FastDateMath.floorDiv(localMs, DAY_MS);
+                long localHourStart = FastDateMath.floorDiv(localMs, 3_600_000L) * 3_600_000L;
+                long stepMs = Math.max(1L, (localHourStart + 3_600_000L) - localMs);
+                long sliceEnd = Math.min(s.endMs, cursor + stepMs);
+                double sliceMin = (sliceEnd - cursor) / 60_000.0;
+
+                if (day > lastDay) {
+                    activeDays++;
+                    curRun = (lastDay != Long.MIN_VALUE && day == lastDay + 1L) ? (curRun + 1) : 1;
+                    if (curRun > bestStreak) bestStreak = curRun;
+                    lastDay = day;
+                }
+                if (day >= trendStartDay && day <= endLocalDay) {
+                    trendMins[(int) (day - trendStartDay)] += sliceMin;
+                }
+                int h = (int) ((localMs - day * DAY_MS) / 3_600_000L);
+                if (h >= 0 && h < 24) {
+                    hours[h] += (float) sliceMin;
+                    if (h >= 23 || h < 5) nightMin += sliceMin;
+                }
+                cursor = sliceEnd;
             }
 
-            int h = (int) ((localMs - day * DAY_MS) / 3_600_000L);
-            if (h >= 0 && h < 24) {
-                hours[h] += (float) min;
-                if (h >= 23 || h < 5) nightMin += min;
-            }
-
-            if (s.startMs >= weekCutMs) {
-                weekDose += (min / 60.0) / whoAllowedHours(s.db);
-            }
-            if (s.startMs >= yearStartMs && s.startMs < yearEndMs) {
-                yearM += min;
-                if (s.startMs >= monthStartMs && s.startMs < monthEndMs) monthM += min;
-            }
-            if (s.startMs >= weekStartMs && s.startMs < weekEndMs) {
-                weekM += min;
-            }
+            // 排行榜周期按精确 UTC 区间重叠裁剪，后文向下取整为分钟
+            yearMs += overlapMs(s.startMs, s.endMs, yearStartMs, yearEndMs);
+            monthMs += overlapMs(s.startMs, s.endMs, monthStartMs, monthEndMs);
+            weekMs += overlapMs(s.startMs, s.endMs, weekStartMs, weekEndMs);
         }
 
-        double avgDb = totalMin > 0 ? Math.round((10.0 * Math.log10(energy / totalMin)) * 10.0) / 10.0 : 0.0;
-        int highPct = totalMin > 0 ? (int) Math.round((highMin / totalMin) * 100.0) : 0;
+        double avgDb = measuredMin > 0 ? Math.round((10.0 * Math.log10(energy / measuredMin)) * 10.0) / 10.0 : 0.0;
+        int highPct = measuredMin > 0 ? (int) Math.round((highMin / measuredMin) * 100.0) : 0;
         int whoPct = (int) Math.round(weekDose * 100.0);
 
         List<DeviceStat> devList = new ArrayList<>(devices.size());
@@ -342,7 +407,7 @@ public final class ListeningModels {
         }
 
         String persona = nightMin > totalMin * 0.25 ? "深夜声波漫游者"
-                : (avgDb <= 68 ? "轻声细腻护耳家" : (totalMin >= 18000 ? "重度沉浸发烧友" : "全天候节律聆听者"));
+                : (measuredMin > 0 && avgDb <= 68 ? "轻声细腻护耳家" : (totalMin >= 18000 ? "重度沉浸发烧友" : "全天候节律聆听者"));
 
         List<Achievement> ach = Arrays.asList(
                 new Achievement("初次聆听", "导入第一段音频记录", !rows.isEmpty()),
@@ -350,8 +415,8 @@ public final class ListeningModels {
                 new Achievement("三百小时达人", "累计聆听 300 小时", totalMin >= 18000),
                 new Achievement("七日连听", "连续 7 天保持聆听", bestStreak >= 7),
                 new Achievement("月度坚持", "连续 30 天保持聆听", bestStreak >= 30),
-                new Achievement("温柔耳朵", "平均声级不超过 70 dB", totalMin > 0 && avgDb <= 70),
-                new Achievement("安全守护周", "近 7 天 WHO 负荷 < 100%", totalMin > 0 && whoPct < 100),
+                new Achievement("温柔耳朵", "平均声级不超过 70 dB", measuredMin > 0 && avgDb <= 70),
+                new Achievement("安全守护周", "近 7 天 WHO 负荷 < 100%", measuredMin > 0 && whoPct < 100),
                 new Achievement("夜猫子电台", "深夜累计聆听 10 小时", nightMin >= 600),
                 new Achievement("多设备玩家", "使用过 3 款以上耳机", devices.size() >= 3),
                 new Achievement("长时专注", "活跃天数达到 60 天", activeDays >= 60)
@@ -362,8 +427,8 @@ public final class ListeningModels {
         String sDay = FastDateMath.formatIsoDay(startLocalDay);
         String eDay = FastDateMath.formatIsoDay(endLocalDay);
         return new Report(sourceLabel, isSample, sDay, eDay, Math.round(totalMin * 60.0),
-                activeDays, rows.size(), avgDb, Math.round(peak * 10.0) / 10.0, highPct, whoPct,
-                curRun, bestStreak, (int) Math.round(weekM), (int) Math.round(monthM), (int) Math.round(yearM),
+                activeDays, sessionCount, avgDb, Math.round(peak * 10.0) / 10.0, highPct, whoPct,
+                curRun, bestStreak, (int) (weekMs / 60_000L), (int) (monthMs / 60_000L), (int) (yearMs / 60_000L),
                 persona, devList, trend14, hours, ach, rows);
     }
 }

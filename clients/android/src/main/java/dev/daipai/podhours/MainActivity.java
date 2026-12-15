@@ -3,6 +3,8 @@ package dev.daipai.podhours;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
@@ -28,7 +30,15 @@ import java.util.concurrent.Executors;
  */
 public final class MainActivity extends Activity {
     private static final int OPEN_HEALTH_FILE = 40;
+    private static final String KEY_ACTIVE_TAB = "podhours_active_tab";
+    private static final String ACTION_VIEW_HC_USAGE = "android.intent.action.VIEW_PERMISSION_USAGE";
+    private static final String ACTION_HC_RATIONALE = "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE";
     private static final String[] TAB_NAMES = { "工作台", "报告", "设备", "工具", "榜单" };
+
+    // 进程级内存态保留（绝不落盘），防止切换主题、高刷或玻璃通透度触发 recreate() 时丢失当前已导入报告
+    private static ListeningModels.Report retainedReport;
+    private static HealthConnectBridge.Summary retainedHealthSummary;
+    private static int retainedActiveTab;
 
     private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
     private AudioManager audioManager;
@@ -58,6 +68,7 @@ public final class MainActivity extends Activity {
     private WorkbenchTab workbenchTab;
     private CatalogTab catalogTab;
     private ToolsTab toolsTab;
+    private LeaderboardTab leaderboardTab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +77,12 @@ public final class MainActivity extends Activity {
         safeArea = new DisplaySafeArea(this);
         playbackMeter = new PlaybackMeter(this, audioManager);
         healthBridge = new HealthConnectBridge(this);
-        healthSummary = healthBridge.initialStatus();
+        currentReport = retainedReport;
+        healthSummary = retainedHealthSummary != null ? retainedHealthSummary : healthBridge.initialStatus();
+        int initialTab = savedInstanceState != null
+                ? savedInstanceState.getInt(KEY_ACTIVE_TAB, retainedActiveTab)
+                : retainedActiveTab;
+        if (initialTab < 0 || initialTab >= TAB_NAMES.length) initialTab = 0;
         aiBridge = new LocalAiBridge(this);
         wearSync = new WearReportSync(this);
         fileSaver = new ReportFileSaver(this);
@@ -80,6 +96,7 @@ public final class MainActivity extends Activity {
                 this::showPublicOutputs, () -> {
                     playbackMeter.stop();
                     audioLab.stop();
+                    wearSync.close();
                 });
         workspaceLock.configureTabs(TAB_NAMES, () -> {
             if (contentHost != null) switchTab(activeTab);
@@ -96,10 +113,39 @@ public final class MainActivity extends Activity {
         playbackMeter.setListener(status -> runOnUiThread(() -> {
             if (workbenchTab != null) workbenchTab.bindMeter(status);
         }));
-        switchTab(0);
+        switchTab(initialTab);
+        if (handleHealthPrivacyIntent(getIntent())) {
+            return;
+        }
         if (ReleaseHistoryClient.autoCheckEnabled(this)) {
             dialogs.checkForUpdates(theme.id, theme.dark ? "dark" : "light", false);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleHealthPrivacyIntent(intent);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_ACTIVE_TAB, activeTab);
+        retainedActiveTab = activeTab;
+        retainedReport = currentReport;
+        retainedHealthSummary = healthSummary;
+    }
+
+    /** 响应 Android 14+ Health Connect 权限隐私说明 Intent，直接展示隐私政策与只读权限说明。 */
+    private boolean handleHealthPrivacyIntent(Intent intent) {
+        if (intent == null) return false;
+        String action = intent.getAction();
+        boolean isPrivacy = ACTION_VIEW_HC_USAGE.equals(action) || ACTION_HC_RATIONALE.equals(action);
+        if (!isPrivacy) return false;
+        PrivacyPolicyContent.showDialog(this, false);
+        return true;
     }
 
     private void configureWindow() {
@@ -177,8 +223,10 @@ public final class MainActivity extends Activity {
 
     private void switchTab(int index) {
         activeTab = index;
+        retainedActiveTab = index;
         if (toolsTab != null && index != 3) toolsTab.release();
         if (catalogTab != null && index != 2) { catalogTab.release(); catalogTab = null; }
+        if (leaderboardTab != null && index != 4) { leaderboardTab.release(); leaderboardTab = null; }
         contentHost.removeAllViews();
 
         for (int i = 0; i < bottomNav.getChildCount(); i++) {
@@ -210,6 +258,7 @@ public final class MainActivity extends Activity {
                 @Override public void readHealthConnect() {
                     healthBridge.readSummary(s -> {
                         healthSummary = s;
+                        retainedHealthSummary = s;
                         if (workbenchTab != null) workbenchTab.bindHealth(s);
                     });
                 }
@@ -221,16 +270,40 @@ public final class MainActivity extends Activity {
                 @Override public void openWorkbenchTab() { switchTab(0); }
                 @Override public void syncToWearOs(ListeningModels.Report r) { wearSync.chooseWatch(r.toWearSummary()); }
                 @Override public void exportCsv(ListeningModels.Report r) {
-                    fileSaver.saveBytes("podhours-report.csv", "text/csv", r.toCsv().getBytes(StandardCharsets.UTF_8));
+                    Toast.makeText(MainActivity.this, "正在生成 CSV 报告…", Toast.LENGTH_SHORT).show();
+                    ioPool.execute(() -> {
+                        byte[] bytes = r.toCsv().getBytes(StandardCharsets.UTF_8);
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            fileSaver.saveBytes("podhours-report.csv", "text/csv", bytes);
+                        });
+                    });
                 }
                 @Override public void exportPosterPng(ListeningModels.Report r) {
-                    byte[] png = NativeChartsView.renderPosterPng(r, theme);
-                    PosterShareSheet.show(MainActivity.this, theme, r, png, () ->
-                            fileSaver.saveBytes("podhours-persona.png", "image/png", png)
-                    );
+                    Toast.makeText(MainActivity.this, "正在渲染聆听人格海报…", Toast.LENGTH_SHORT).show();
+                    final NativeTheme themeSnap = theme;
+                    ioPool.execute(() -> {
+                        try {
+                            byte[] png = NativeChartsView.renderPosterPng(r, themeSnap);
+                            if (png == null || png.length == 0) throw new IllegalStateException("empty png");
+                            Uri uri = PosterFileProvider.writeAndGetUri(MainActivity.this, "podhours-persona.png", png);
+                            Bitmap preview = BitmapFactory.decodeByteArray(png, 0, png.length);
+                            runOnUiThread(() -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                PosterShareSheet.show(MainActivity.this, themeSnap, r, uri, preview, () ->
+                                        fileSaver.saveBytes("podhours-persona.png", "image/png", png));
+                            });
+                        } catch (Exception err) {
+                            runOnUiThread(() -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                Toast.makeText(MainActivity.this, "海报准备失败：" + err.getMessage(), Toast.LENGTH_LONG).show();
+                            });
+                        }
+                    });
                 }
                 @Override public void clearReport() {
                     currentReport = null;
+                    retainedReport = null;
                     switchTab(0);
                 }
             });
@@ -242,7 +315,8 @@ public final class MainActivity extends Activity {
             toolsTab = new ToolsTab(this, theme, audioManager, audioLab);
             contentHost.addView(toolsTab.build());
         } else {
-            contentHost.addView(new LeaderboardTab(this, theme).build(currentReport));
+            leaderboardTab = new LeaderboardTab(this, theme);
+            contentHost.addView(leaderboardTab.build(currentReport));
         }
     }
 
@@ -278,7 +352,9 @@ public final class MainActivity extends Activity {
         ioPool.execute(() -> {
             ListeningModels.Report r = ListeningModels.buildReport(ListeningModels.generateSample(), "180 天示例数据", true);
             runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
                 currentReport = r;
+                retainedReport = r;
                 switchTab(1);
             });
         });
@@ -291,6 +367,7 @@ public final class MainActivity extends Activity {
             return;
         }
         currentReport = ListeningModels.buildReport(sessions, "Android 本机佩戴记录", false);
+        retainedReport = currentReport;
         maybeAutoSyncLeaderboard(currentReport);
         switchTab(1);
     }
@@ -298,12 +375,9 @@ public final class MainActivity extends Activity {
     private void maybeAutoSyncLeaderboard(ListeningModels.Report r) {
         if (r == null || r.isSample || !LeaderboardClient.autoSyncEnabled(this)) return;
         String nick = LeaderboardClient.savedNickname(this);
-        if (nick.isEmpty()) return;
-        ioPool.execute(() -> {
-            try {
-                LeaderboardClient.submitEntry(this, nick, r.weekMinutes, r.monthMinutes, r.yearMinutes);
-            } catch (Exception ignored) { }
-        });
+        if (nick.isEmpty() || LeaderboardClient.savedToken(this).isEmpty()) return;
+        long epoch = LeaderboardClient.currentMutationEpoch();
+        LeaderboardClient.enqueueAutoSync(this, nick, r.weekMinutes, r.monthMinutes, r.yearMinutes, epoch);
     }
 
     private void showPublicOutputs() {
@@ -333,7 +407,9 @@ public final class MainActivity extends Activity {
                     ListeningModels.Report rep = ListeningModels.buildReport(rows, name, false);
                     maybeAutoSyncLeaderboard(rep);
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         currentReport = rep;
+                        retainedReport = rep;
                         switchTab(1);
                     });
                 } catch (Exception err) {
@@ -353,7 +429,10 @@ public final class MainActivity extends Activity {
         audioLab.stop();
         if (toolsTab != null) toolsTab.release();
         if (catalogTab != null) catalogTab.release();
+        if (leaderboardTab != null) leaderboardTab.release();
         ioPool.shutdownNow();
+        fileSaver.close();
+        healthBridge.close();
         dialogs.dismissAll();
         wearSync.close();
         workspaceLock.close();

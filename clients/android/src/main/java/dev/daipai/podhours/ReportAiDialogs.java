@@ -17,6 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -90,17 +91,26 @@ final class ReportAiDialogs {
             enableBox.setChecked(true);
             urlInput.setText("");
             modelInput.setText("");
-            statusTv.setText("已切换自定义模式：请自选协议并输入任意终结点 URL 与模型名。");
+            keyInput.setText("");
+            statusTv.setText("已切换自定义模式并清空原 API Key：请自选协议并输入终结点 URL 与模型名。");
         });
         presetRow.addView(customBtn);
 
         for (CloudAiClient.Preset preset : CloudAiClient.PRESETS) {
             Button btn = NativeUi.pillButton(ctx, theme, preset.name, false, () -> {
+                String oldHost = CloudAiClient.extractHost(urlInput.getText().toString());
+                String newHost = CloudAiClient.extractHost(preset.baseUrl);
+                boolean hostChanged = oldHost.isEmpty() || !oldHost.equals(newHost);
                 enableBox.setChecked(true);
                 protoSpinner.setSelection(preset.protocol.ordinal());
                 urlInput.setText(preset.baseUrl);
                 modelInput.setText(preset.model);
-                statusTv.setText("已填入 " + preset.name + " 预设，补充 API Key 后即可保存或测试。");
+                if (hostChanged) {
+                    keyInput.setText("");
+                    statusTv.setText("已切换至 " + preset.name + " 并自动清空原 API Key，请填入对应密钥后再测试或保存。");
+                } else {
+                    statusTv.setText("已填入 " + preset.name + " 预设，补充 API Key 后即可保存或测试。");
+                }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, NativeUi.dp(ctx, 36));
             lp.leftMargin = NativeUi.dp(ctx, 6);
@@ -145,7 +155,7 @@ final class ReportAiDialogs {
 
         scroll.addView(box);
 
-        new AlertDialog.Builder(ctx)
+        WorkspaceLock.trackDialog(ctx, new AlertDialog.Builder(ctx)
                 .setTitle("自定义云端 AI 终结点")
                 .setView(scroll)
                 .setPositiveButton("保存", (dialog, which) -> {
@@ -156,15 +166,19 @@ final class ReportAiDialogs {
                             modelInput.getText().toString(),
                             keyInput.getText().toString()
                     );
-                    client.saveConfig(next);
-                    if (onSaved != null) onSaved.run();
+                    try {
+                        client.saveConfig(next);
+                        if (onSaved != null) onSaved.run();
+                    } catch (Exception err) {
+                        Toast.makeText(ctx, "保存失败：" + err.getMessage(), Toast.LENGTH_LONG).show();
+                    }
                 })
                 .setNeutralButton("清除密钥", (dialog, which) -> {
                     client.clearConfig();
                     if (onSaved != null) onSaved.run();
                 })
                 .setNegativeButton("取消", null)
-                .show();
+                .show());
     }
 
     static void showChatDialog(Context ctx, NativeTheme theme, CloudAiClient client,
@@ -216,7 +230,7 @@ final class ReportAiDialogs {
                             chatScroll.post(() -> chatScroll.fullScroll(ScrollView.FOCUS_DOWN));
                         });
                     } else {
-                        String offline = localAi.analyze(report).summary
+                        String offline = localAi.answerQuestion(report, q)
                                 + "\n\n提示：在报告页点击「配置云端 AI」填入自定义终结点即可体验完整多轮大模型对话。";
                         history.add(new CloudAiClient.ChatMessage("assistant", offline, "本机离线"));
                         MAIN.post(() -> {
@@ -262,11 +276,11 @@ final class ReportAiDialogs {
         inputRow.addView(sendBtn);
         root.addView(inputRow);
 
-        new AlertDialog.Builder(ctx)
+        WorkspaceLock.trackDialog(ctx, new AlertDialog.Builder(ctx)
                 .setTitle("对话式聆听分析")
                 .setView(root)
                 .setNegativeButton("关闭", null)
-                .show();
+                .show());
     }
 
     private static TextView appendBubble(Context ctx, NativeTheme theme, LinearLayout container,

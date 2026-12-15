@@ -176,11 +176,11 @@ final class CatalogFunDialogs {
         body.addView(inspectBtn);
 
         scroll.addView(body);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog dialog = WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setTitle("🎲 今天戴哪副")
                 .setView(scroll)
                 .setPositiveButton("关闭", null)
-                .show();
+                .show());
         inspectBtn.setOnClickListener(v -> {
             if (picked[0] != null) {
                 dialog.dismiss();
@@ -227,12 +227,12 @@ final class CatalogFunDialogs {
         }
         hScroll.addView(row);
 
-        new AlertDialog.Builder(activity)
+        WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setTitle("多设备参数横评（" + queue.size() + " 款）")
                 .setView(hScroll)
                 .setNeutralButton("清空对比栏", (dlg, w) -> onClear.run())
                 .setPositiveButton("关闭", null)
-                .show();
+                .show());
     }
 
     /** 构建设备详情弹窗里的「我的耳机柜」状态标签与备注编辑块。 */

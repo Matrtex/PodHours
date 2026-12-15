@@ -2,6 +2,9 @@ package dev.daipai.podhours;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -11,9 +14,14 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -132,6 +140,9 @@ final class CloudAiClient {
     }
 
     private static final String PREF_NAME = "podhours_cloud_ai";
+    private static final String KEY_ALIAS = "podhours.cloudai.apikey.v1";
+    private static final String KEY_API_PLAIN = "apiKey";
+    private static final String KEY_API_ENC = "apiKeyEnc";
     private final SharedPreferences prefs;
 
     CloudAiClient(Context context) {
@@ -139,27 +150,111 @@ final class CloudAiClient {
     }
 
     Config loadConfig() {
+        String apiKey = loadProtectedApiKey();
         return new Config(
                 prefs.getBoolean("enabled", false),
                 Protocol.fromId(prefs.getString("protocol", Protocol.OPENAI.id)),
                 prefs.getString("baseUrl", ""),
                 prefs.getString("model", ""),
-                prefs.getString("apiKey", "")
+                apiKey
         );
     }
 
     void saveConfig(Config cfg) {
-        prefs.edit()
+        SharedPreferences.Editor editor = prefs.edit()
                 .putBoolean("enabled", cfg.enabled)
                 .putString("protocol", cfg.protocol.id)
                 .putString("baseUrl", cfg.baseUrl)
                 .putString("model", cfg.model)
-                .putString("apiKey", cfg.apiKey)
-                .apply();
+                .remove(KEY_API_PLAIN);
+        if (cfg.apiKey.isEmpty()) {
+            editor.remove(KEY_API_ENC);
+        } else {
+            String encrypted = encryptApiKey(cfg.apiKey);
+            if (encrypted != null) {
+                editor.putString(KEY_API_ENC, encrypted);
+            } else {
+                throw new IllegalStateException("AndroidKeyStore 不可用，无法安全保存 API Key");
+            }
+        }
+        editor.apply();
     }
 
     void clearConfig() {
         prefs.edit().clear().apply();
+    }
+
+    /** 使用 AndroidKeyStore AES-256-GCM 保护 API Key；自动迁移旧版明文配置并删除明文键。 */
+    private String loadProtectedApiKey() {
+        String enc = prefs.getString(KEY_API_ENC, "");
+        if (!enc.isEmpty()) {
+            String decrypted = decryptApiKey(enc);
+            if (decrypted != null) return decrypted;
+        }
+        String legacyPlain = prefs.getString(KEY_API_PLAIN, "");
+        if (!legacyPlain.isEmpty()) {
+            String migrated = encryptApiKey(legacyPlain);
+            if (migrated != null) {
+                prefs.edit().putString(KEY_API_ENC, migrated).remove(KEY_API_PLAIN).apply();
+            }
+            return legacyPlain;
+        }
+        return "";
+    }
+
+    private static SecretKey getOrCreateKey(boolean create) throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        SecretKey existing = (SecretKey) ks.getKey(KEY_ALIAS, null);
+        if (existing != null || !create) return existing;
+        KeyGenerator gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        gen.init(new KeyGenParameterSpec.Builder(
+                KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return gen.generateKey();
+    }
+
+    private static String encryptApiKey(String plain) {
+        try {
+            SecretKey key = getOrCreateKey(true);
+            if (key == null) return null;
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, key);
+            byte[] iv = cipher.getIV();
+            byte[] cipherText = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(cipherText, Base64.NO_WRAP);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static String decryptApiKey(String encoded) {
+        try {
+            int sep = encoded.indexOf(':');
+            if (sep <= 0 || sep >= encoded.length() - 1) return null;
+            SecretKey key = getOrCreateKey(false);
+            if (key == null) return null;
+            byte[] iv = Base64.decode(encoded.substring(0, sep), Base64.NO_WRAP);
+            byte[] cipherText = Base64.decode(encoded.substring(sep + 1), Base64.NO_WRAP);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv));
+            return new String(cipher.doFinal(cipherText), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    static String extractHost(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return "";
+        try {
+            String host = URI.create(raw.trim()).getHost();
+            return host == null ? "" : host.toLowerCase(Locale.ROOT);
+        } catch (Exception ignored) {
+            return "";
+        }
     }
 
     static boolean isValidEndpointUrl(String raw) {
@@ -186,7 +281,7 @@ final class CloudAiClient {
         String topDev = report.devices.isEmpty() ? "常用耳机" : report.devices.get(0).name;
         return String.format(
                 Locale.US,
-                "TotalMinutes=%.1f, ActiveDays=%d, DailyAvgMinutes=%.1f, Sessions=%d, AvgDb=%.1f, PeakDb=%d, HighDbPct=%d%%, WhoPct=%d%%, BestStreak=%dd, PrimaryDevice=%s, DeviceCount=%d",
+                "TotalMinutes=%.1f, ActiveDays=%d, DailyAvgMinutes=%.1f, Sessions=%d, AvgDb=%.1f, PeakDb=%.1f, HighDbPct=%d%%, WhoPct=%d%%, BestStreak=%dd, PrimaryDevice=%s, DeviceCount=%d",
                 totalMin, report.activeDays, dailyMin, report.sessionCount, report.avgDb, report.peakDb,
                 report.highDbPct, report.whoPct, report.bestStreak, topDev, report.devices.size()
         );

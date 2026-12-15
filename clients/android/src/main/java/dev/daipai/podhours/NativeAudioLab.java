@@ -12,6 +12,7 @@ import java.util.Random;
 final class NativeAudioLab {
     private static final int SAMPLE_RATE = 44100;
     private volatile boolean playing;
+    private volatile long generation;
     private volatile float[] trackLevels = { 0.35f, 0.45f, 0.25f, 0.0f, 0.15f }; // wind, rain, fire, train, pink
     private volatile float masterFade = 1.0f;
     private Thread worker;
@@ -20,16 +21,39 @@ final class NativeAudioLab {
     interface FreqCallback { void onFreq(int hz); }
 
     synchronized void stop() {
+        generation++;
         playing = false;
-        if (track != null) {
-            try { track.stop(); } catch (Exception ignored) { }
-            try { track.release(); } catch (Exception ignored) { }
-            track = null;
-        }
+        releaseTrackQuietly(track);
+        track = null;
         if (worker != null) {
             worker.interrupt();
             worker = null;
         }
+    }
+
+    private synchronized boolean attachTrack(long myGen, AudioTrack at) {
+        if (generation != myGen || !playing) {
+            releaseTrackQuietly(at);
+            return false;
+        }
+        track = at;
+        return true;
+    }
+
+    /** 仅释放当前代次线程自身的 AudioTrack，绝不调用全局 stop() 误杀已启动的新播放任务。 */
+    private synchronized void finishWorker(long myGen, AudioTrack at) {
+        releaseTrackQuietly(at);
+        if (generation == myGen) {
+            playing = false;
+            if (track == at) track = null;
+            if (worker == Thread.currentThread()) worker = null;
+        }
+    }
+
+    private static void releaseTrackQuietly(AudioTrack at) {
+        if (at == null) return;
+        try { at.stop(); } catch (Exception ignored) { }
+        try { at.release(); } catch (Exception ignored) { }
     }
 
     boolean isPlaying() {
@@ -65,27 +89,30 @@ final class NativeAudioLab {
         }, onDone);
     }
 
-    /** 18 秒 6,000 Hz → 20,000 Hz 自动指数爬升高频扫频（实时流式合成，可随时 stop 定格）。 */
-    synchronized void startHearingSweep(int minHz, int maxHz, int durationSec, FreqCallback onFreq, Runnable onDone) {
+    /** 18 秒 6,000 Hz → 20,000 Hz 自动指数爬升高频扫频（实时流式合成，可随时 stop 定格；初始化失败触发 onError）。 */
+    synchronized void startHearingSweep(int minHz, int maxHz, int durationSec,
+                                        FreqCallback onFreq, Runnable onDone, Runnable onError) {
         stop();
+        final long myGen = ++generation;
         playing = true;
         worker = new Thread(() -> {
             int minBuf = AudioTrack.getMinBufferSize(
                     SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-            AudioTrack at = buildStreamTrack(Math.max(minBuf, 8192));
+            AudioTrack at = minBuf > 0 ? buildStreamTrack(Math.max(minBuf, 8192)) : null;
             if (at == null) {
-                playing = false;
-                if (onDone != null) onDone.run();
+                finishWorker(myGen, null);
+                if (onError != null) onError.run();
                 return;
             }
-            synchronized (NativeAudioLab.this) { track = at; }
+            if (!attachTrack(myGen, at)) return;
             short[] pcm = new short[2048];
             int totalFrames = SAMPLE_RATE * Math.max(4, durationSec);
             int frameCursor = 0;
             double phase = 0;
+            boolean failed = false;
             try {
                 at.play();
-                while (playing && frameCursor < totalFrames && !Thread.currentThread().isInterrupted()) {
+                while (playing && generation == myGen && frameCursor < totalFrames && !Thread.currentThread().isInterrupted()) {
                     double progress = Math.min(1.0, (double) frameCursor / totalFrames);
                     double curFreq = minHz * Math.pow((double) maxHz / minHz, progress);
                     if (onFreq != null) onFreq.onFreq((int) Math.round(curFreq));
@@ -97,14 +124,21 @@ final class NativeAudioLab {
                         pcm[i] = s;
                         pcm[i + 1] = s;
                     }
-                    at.write(pcm, 0, pcm.length);
-                    frameCursor += pcm.length / 2;
+                    int written = at.write(pcm, 0, pcm.length);
+                    if (written < 0) {
+                        failed = true;
+                        break;
+                    }
+                    frameCursor += written / 2;
                 }
             } catch (Exception ignored) {
+                failed = (generation == myGen);
             } finally {
-                boolean completed = playing && frameCursor >= totalFrames;
-                stop();
-                if (completed && onDone != null) onDone.run();
+                boolean stillActive = playing && generation == myGen;
+                boolean completed = stillActive && !failed && frameCursor >= totalFrames;
+                finishWorker(myGen, at);
+                if (failed && onError != null) onError.run();
+                else if (completed && onDone != null) onDone.run();
             }
         }, "podhours-sweep");
         worker.start();
@@ -165,25 +199,26 @@ final class NativeAudioLab {
     /** 5 轨冬日音景实时数学混音（雪夜风 / 窗外雨 / 温暖壁炉 / 深夜列车 / 护耳粉噪）。 */
     synchronized void startWhiteNoise() {
         stop();
+        final long myGen = ++generation;
         playing = true;
         masterFade = 1.0f;
         worker = new Thread(() -> {
             int minBuf = AudioTrack.getMinBufferSize(
                     SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
             int bufSize = Math.max(minBuf, 8192);
-            AudioTrack at = buildStreamTrack(bufSize);
+            AudioTrack at = minBuf > 0 ? buildStreamTrack(bufSize) : null;
             if (at == null) {
-                playing = false;
+                finishWorker(myGen, null);
                 return;
             }
-            synchronized (NativeAudioLab.this) { track = at; }
+            if (!attachTrack(myGen, at)) return;
             short[] pcm = new short[2048];
             Random rng = new Random();
             double b0 = 0, b1 = 0, b2 = 0, lpWind = 0, lpFire = 0, lpTrain = 0, lfo = 0, lastWhite = 0;
             double lfoStep = 2.0 * Math.PI * 0.16 / SAMPLE_RATE;
             try {
                 at.play();
-                while (playing && !Thread.currentThread().isInterrupted()) {
+                while (playing && generation == myGen && !Thread.currentThread().isInterrupted()) {
                     float[] lv = trackLevels;
                     float fade = masterFade;
                     for (int i = 0; i < pcm.length; i += 2) {
@@ -215,11 +250,11 @@ final class NativeAudioLab {
                         pcm[i] = sample;
                         pcm[i + 1] = sample;
                     }
-                    at.write(pcm, 0, pcm.length);
+                    if (at.write(pcm, 0, pcm.length) < 0) break;
                 }
             } catch (Exception ignored) {
             } finally {
-                stop();
+                finishWorker(myGen, at);
             }
         }, "podhours-noise");
         worker.start();
@@ -231,6 +266,7 @@ final class NativeAudioLab {
 
     private synchronized void playGenerated(double durationSec, Generator gen, Runnable onDone) {
         stop();
+        final long myGen = ++generation;
         playing = true;
         worker = new Thread(() -> {
             int frames = (int) Math.round(SAMPLE_RATE * durationSec);
@@ -241,27 +277,29 @@ final class NativeAudioLab {
                 pcm[i * 2] = (short) Math.max(-32767, Math.min(32767, lr[0] * 32767.0));
                 pcm[i * 2 + 1] = (short) Math.max(-32767, Math.min(32767, lr[1] * 32767.0));
             }
-            AudioTrack at = buildStreamTrack(Math.max(4096, AudioTrack.getMinBufferSize(
-                    SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)));
+            int minBuf = AudioTrack.getMinBufferSize(
+                    SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+            AudioTrack at = minBuf > 0 ? buildStreamTrack(Math.max(4096, minBuf)) : null;
             if (at == null) {
-                playing = false;
-                if (onDone != null) onDone.run();
+                finishWorker(myGen, null);
                 return;
             }
-            synchronized (NativeAudioLab.this) { track = at; }
+            if (!attachTrack(myGen, at)) return;
+            boolean completed = false;
             try {
                 at.play();
                 int offset = 0;
-                while (playing && offset < pcm.length) {
+                while (playing && generation == myGen && offset < pcm.length) {
                     int count = Math.min(2048, pcm.length - offset);
                     int written = at.write(pcm, offset, count);
                     if (written <= 0) break;
                     offset += written;
                 }
+                completed = playing && generation == myGen && offset >= pcm.length;
             } catch (Exception ignored) {
             } finally {
-                stop();
-                if (onDone != null) onDone.run();
+                finishWorker(myGen, at);
+                if (completed && onDone != null) onDone.run();
             }
         }, "podhours-tone");
         worker.start();

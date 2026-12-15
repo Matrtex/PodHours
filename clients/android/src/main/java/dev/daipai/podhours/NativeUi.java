@@ -285,11 +285,11 @@ final class NativeUi {
         body.addView(actionRow(activity, theme, "前往 GitHub 提交意见反馈", onOpenFeedback));
 
         scroll.addView(body);
-        new AlertDialog.Builder(activity)
+        WorkspaceLock.trackDialog(activity, new AlertDialog.Builder(activity)
                 .setTitle("外观、高刷与异形屏设置")
                 .setView(scroll)
                 .setPositiveButton("完成", null)
-                .show();
+                .show());
     }
 
     private static Switch settingSwitch(Context ctx, NativeTheme theme, String label, boolean checked) {

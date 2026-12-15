@@ -65,6 +65,10 @@ final class PlaybackMeter {
     private double segmentDbWeighted;
     private String activeDevice = "";
     private double estimatedDb = 66.0;
+    // 内存缓存已保存记录与累计秒数，避免每秒定时采样在主线程重复解析最多 500 条 JSON
+    private JSONArray cachedSessions;
+    private int cachedCount;
+    private long cachedSavedSeconds;
 
     PlaybackMeter(Context context, AudioManager audio) {
         this.context = context.getApplicationContext();
@@ -91,7 +95,7 @@ final class PlaybackMeter {
         if (!running) return;
         handler.removeCallbacks(sampleTask);
         accumulate(SystemClock.elapsedRealtime());
-        flushSegment();
+        flushSegment(activeDevice);
         running = false;
         playing = false;
         emit();
@@ -100,43 +104,45 @@ final class PlaybackMeter {
     void clearAll() {
         stop();
         activeMillis = 0;
+        cachedSessions = new JSONArray();
+        cachedCount = 0;
+        cachedSavedSeconds = 0;
         prefs().edit().remove(KEY_SESSIONS).apply();
         emit();
     }
 
     Status currentStatus() {
         refreshDeviceSnapshot();
-        JSONArray stored = readStoredJson();
-        long savedSeconds = 0;
-        for (int i = 0; i < stored.length(); i++) {
-            JSONObject row = stored.optJSONObject(i);
-            if (row == null) continue;
-            long delta = row.optLong("end", 0) - row.optLong("start", 0);
-            if (delta > 0) savedSeconds += delta / 1000L;
-        }
-        return new Status(running, playing, activeMillis / 1000L, activeDevice, estimatedDb, stored.length(), savedSeconds);
+        ensureCacheLoaded();
+        return new Status(running, playing, activeMillis / 1000L, activeDevice, estimatedDb, cachedCount, cachedSavedSeconds);
     }
 
     List<ListeningModels.Session> exportSessions() {
-        flushSegment();
-        JSONArray stored = readStoredJson();
-        List<ListeningModels.Session> list = new ArrayList<>(stored.length());
-        for (int i = 0; i < stored.length(); i++) {
-            JSONObject o = stored.optJSONObject(i);
+        flushSegment(activeDevice);
+        ensureCacheLoaded();
+        List<ListeningModels.Session> list = new ArrayList<>(cachedSessions.length());
+        for (int i = 0; i < cachedSessions.length(); i++) {
+            JSONObject o = cachedSessions.optJSONObject(i);
             if (o == null) continue;
             long s = o.optLong("start", 0);
             long e = o.optLong("end", 0);
-            double db = o.optDouble("db", 68.0);
+            boolean measured = o.optBoolean("measured", false);
+            double db = measured ? o.optDouble("db", Double.NaN) : Double.NaN;
             if (s > 0 && e > s) {
-                list.add(new ListeningModels.Session(s, e, db, o.optString("name", "Android 耳机"), o.optString("source", "Android 本机记录")));
+                list.add(new ListeningModels.Session(
+                        s, e, db, o.optString("name", "Android 耳机"),
+                        o.optString("source", "Android 本机记录"), measured));
             }
         }
         return list;
     }
 
     private void refreshDeviceSnapshot() {
-        if (audio == null) return;
-        AudioDeviceInfo hp = new AudioOutputs(audio).listeningDevice();
+        if (audio == null) {
+            activeDevice = "";
+            return;
+        }
+        AudioDeviceInfo hp = new AudioOutputs(audio).activeHeadphone();
         if (hp != null) {
             String prod = hp.getProductName() == null ? "" : hp.getProductName().toString().trim();
             activeDevice = prod.isEmpty() ? "蓝牙 / 有线耳机" : prod;
@@ -151,13 +157,16 @@ final class PlaybackMeter {
 
     private void sample() {
         long now = SystemClock.elapsedRealtime();
-        String prev = activeDevice;
-        refreshDeviceSnapshot();
-        if (playing && !prev.equals(activeDevice)) flushSegment();
+        String prevDevice = activeDevice;
+        // 先将本周期播放计入旧设备，再刷新新路由并按需落盘，避免切耳机后旧记录归属错位
         accumulate(now);
-        boolean activeAudio = audio != null && audio.isMusicActive();
-        if (!activeAudio && playing) flushSegment();
-        playing = activeAudio;
+        refreshDeviceSnapshot();
+        boolean hasHeadphone = !activeDevice.isEmpty();
+        boolean activeHeadphoneAudio = audio != null && hasHeadphone && audio.isMusicActive();
+        if (playing && (!activeHeadphoneAudio || !prevDevice.equals(activeDevice))) {
+            flushSegment(prevDevice);
+        }
+        playing = activeHeadphoneAudio;
         if (playing && segmentStartEpoch == 0) segmentStartEpoch = System.currentTimeMillis();
         sampledAt = now;
         emit();
@@ -172,30 +181,54 @@ final class PlaybackMeter {
         segmentDbWeighted += estimatedDb * delta;
     }
 
-    private void flushSegment() {
+    private void flushSegment(String deviceName) {
         if (segmentActiveMs >= MIN_PERSIST_MS && segmentStartEpoch > 0) {
             long endEpoch = segmentStartEpoch + segmentActiveMs;
             double avgDb = Math.round((segmentDbWeighted / segmentActiveMs) * 10.0) / 10.0;
-            String dev = activeDevice.isEmpty() ? AudioOutputs.host() + " 耳机" : activeDevice;
-            JSONArray array = readStoredJson();
+            String dev = (deviceName == null || deviceName.isEmpty()) ? AudioOutputs.host() + " 耳机" : deviceName;
+            ensureCacheLoaded();
             try {
-                array.put(new JSONObject()
+                // 本机音量比例换算为估算参考分贝，显式标记 measured=false 避免混入实测健康分析
+                cachedSessions.put(new JSONObject()
                         .put("start", segmentStartEpoch)
                         .put("end", endEpoch)
                         .put("db", avgDb)
+                        .put("measured", false)
                         .put("name", dev)
                         .put("source", "Android 本机记录 (" + Build.MODEL + ")"));
-                if (array.length() > MAX_STORED_SESSIONS) {
+                if (cachedSessions.length() > MAX_STORED_SESSIONS) {
                     JSONArray trimmed = new JSONArray();
-                    for (int i = array.length() - MAX_STORED_SESSIONS; i < array.length(); i++) trimmed.put(array.get(i));
-                    array = trimmed;
+                    for (int i = cachedSessions.length() - MAX_STORED_SESSIONS; i < cachedSessions.length(); i++) {
+                        trimmed.put(cachedSessions.get(i));
+                    }
+                    cachedSessions = trimmed;
                 }
-                prefs().edit().putString(KEY_SESSIONS, array.toString()).apply();
+                recomputeCacheTotals();
+                prefs().edit().putString(KEY_SESSIONS, cachedSessions.toString()).apply();
             } catch (JSONException ignored) { }
         }
         segmentStartEpoch = 0;
         segmentActiveMs = 0;
         segmentDbWeighted = 0;
+    }
+
+    private void ensureCacheLoaded() {
+        if (cachedSessions != null) return;
+        cachedSessions = readStoredJson();
+        recomputeCacheTotals();
+    }
+
+    private void recomputeCacheTotals() {
+        long seconds = 0;
+        int len = cachedSessions == null ? 0 : cachedSessions.length();
+        for (int i = 0; i < len; i++) {
+            JSONObject row = cachedSessions.optJSONObject(i);
+            if (row == null) continue;
+            long delta = row.optLong("end", 0) - row.optLong("start", 0);
+            if (delta > 0) seconds += delta / 1000L;
+        }
+        cachedCount = len;
+        cachedSavedSeconds = seconds;
     }
 
     private void emit() {

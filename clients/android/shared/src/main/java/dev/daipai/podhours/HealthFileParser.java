@@ -9,7 +9,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringReader;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -29,7 +29,11 @@ import org.json.JSONObject;
  */
 public final class HealthFileParser {
     private static final long MAX_SPAN_MS = 86_400_000L;
-    private static final int MAX_TEXT_BYTES = 16 * 1024 * 1024;
+    private static final int MAX_JSON_BYTES = 64 * 1024 * 1024;
+    private static final String[] AUDIO_TYPE_HINTS = {
+            "headphone", "audio", "sound", "noise", "decibel", "earphone", "listen", "hearing", "exposure",
+            "音频", "耳机", "声级", "分贝", "听力", "聆听"
+    };
 
     private static final String[] DATE_FORMATS = {
             "yyyy-MM-dd HH:mm:ss Z",
@@ -76,12 +80,12 @@ public final class HealthFileParser {
             boolean isZip = lower.endsWith(".zip") || (n >= 2 && head[0] == 'P' && head[1] == 'K');
             if (isZip) return parseZip(in);
             if (lower.endsWith(".xml") || (n >= 1 && head[0] == '<')) return AppleHealthFastScanner.scan(in);
-            String text = readBoundedText(in);
-            String trimmed = text.trim();
-            if (lower.endsWith(".json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
-                return parseJsonText(trimmed);
+            int firstByte = firstNonWhitespaceByte(in);
+            boolean looksJson = lower.endsWith(".json") || firstByte == '{' || firstByte == '[';
+            if (looksJson) {
+                return parseJsonText(readJsonText(in));
             }
-            return parseCsvText(trimmed);
+            return parseCsvStream(in);
         }
     }
 
@@ -95,9 +99,9 @@ public final class HealthFileParser {
                 if (name.endsWith("export.xml") || name.endsWith(".xml")) {
                     all.addAll(AppleHealthFastScanner.scan(zis));
                 } else if (name.endsWith(".json")) {
-                    all.addAll(parseJsonText(readBoundedText(zis)));
+                    all.addAll(parseJsonText(readJsonText(zis)));
                 } else if (name.endsWith(".csv")) {
-                    all.addAll(parseCsvText(readBoundedText(zis)));
+                    all.addAll(parseCsvStream(zis));
                 }
                 zis.closeEntry();
             }
@@ -107,10 +111,18 @@ public final class HealthFileParser {
 
     private static List<ListeningModels.Session> parseJsonText(String text) {
         List<ListeningModels.Session> out = new ArrayList<>();
+        String trimmed = stripBom(text == null ? "" : text).trim();
+        if (trimmed.isEmpty()) return out;
         TimeZone localTz = TimeZone.getDefault();
         try {
-            if (text.startsWith("[")) collectJsonArray(new JSONArray(text), out, 0, localTz);
-            else if (text.startsWith("{")) collectJsonObject(new JSONObject(text), out, 0, localTz);
+            if (trimmed.startsWith("[")) {
+                collectJsonArray(new JSONArray(trimmed), out, 0, localTz);
+            } else if (trimmed.startsWith("{")) {
+                JSONObject root = new JSONObject(trimmed);
+                ListeningModels.Session single = normalizeJson(root, localTz);
+                if (single != null) out.add(single);
+                else collectJsonObject(root, out, 0, localTz);
+            }
         } catch (Exception ignored) { }
         return out;
     }
@@ -146,6 +158,15 @@ public final class HealthFileParser {
     }
 
     private static ListeningModels.Session normalizeJson(JSONObject obj, TimeZone tz) {
+        // 先校验记录类型与单位，防止步数、心率、睡眠等普通健康记录混入耳机音频统计
+        String recordType = firstStr(obj, "type", "dataType", "dataTypeName", "recordType", "metric", "category", "kind");
+        boolean hasAudioType = isAudioTypeText(recordType);
+        if (!recordType.isEmpty() && !hasAudioType) return null;
+
+        String unit = firstStr(obj, "unit", "units", "valueUnit");
+        boolean hasDbUnit = isDecibelUnit(unit);
+        if (!unit.isEmpty() && !hasDbUnit && !hasAudioType) return null;
+
         long start = parseTime(firstStr(obj, "start", "startDate", "startTime", "start_time", "beginTime", "timestamp"), tz);
         long end = parseTime(firstStr(obj, "end", "endDate", "endTime", "end_time", "stopTime"), tz);
         if (end <= start && start > 0) {
@@ -155,26 +176,36 @@ public final class HealthFileParser {
             else if (secs > 0) end = start + Math.round(secs * 1000.0);
         }
         if (start <= 0 || end <= start) return null;
-        double db = parseDouble(firstStr(obj, "db", "decibel", "avgDb", "soundLevel", "level"), -1);
-        if (db < 0) {
-            String valStr = obj.optString("value", "");
+
+        double db = parseDouble(firstStr(obj, "db", "decibel", "avgDb", "soundLevel", "audioExposure", "soundPressure"), Double.NaN);
+        boolean hasExplicitDbField = Double.isFinite(db);
+        if (!hasExplicitDbField) {
+            String valStr = obj.optString("value", "").trim();
             if (valStr.startsWith("{")) {
-                try { db = parseDouble(firstStr(new JSONObject(valStr), "avgDb", "db", "decibel"), 68.0); }
-                catch (Exception e) { db = 68.0; }
-            } else {
-                db = parseDouble(valStr, 68.0);
+                try {
+                    db = parseDouble(firstStr(new JSONObject(valStr), "avgDb", "db", "decibel", "soundLevel"), Double.NaN);
+                    hasExplicitDbField = Double.isFinite(db);
+                } catch (Exception ignored) { }
+            } else if ((hasAudioType || hasDbUnit) && !valStr.isEmpty()) {
+                db = parseDouble(valStr, Double.NaN);
             }
         }
-        if (db <= 0 || db > 180) return null;
-        String dev = firstStr(obj, "name", "device", "deviceName", "deviceCode", "model", "headphone");
+        boolean hasHeadphoneField = !firstStr(obj, "headphone", "earphone").isEmpty();
+        // 无明确音频类型、分贝单位、分贝字段或耳机字段时拒绝普通健康对象
+        if (!hasExplicitDbField && !hasAudioType && !hasDbUnit && !hasHeadphoneField) return null;
+
+        boolean measured = Double.isFinite(db) && db > 0.0 && db <= 180.0;
+        if (hasExplicitDbField && !measured) return null;
+        double cleanDb = measured ? Math.round(db * 10.0) / 10.0 : Double.NaN;
+        String dev = firstStr(obj, "name", "device", "deviceName", "deviceCode", "model", "headphone", "earphone");
         return new ListeningModels.Session(start, Math.min(end, start + MAX_SPAN_MS),
-                Math.round(db * 10.0) / 10.0, dev.isEmpty() ? "未知耳机" : dev, obj.optString("source", "JSON"));
+                cleanDb, dev.isEmpty() ? "未知耳机" : dev, obj.optString("source", "JSON"), measured);
     }
 
-    /** 线性 O(n) 无正则 CSV 流式解析（兼顾三星双表头与引号逗号转义，复用单行缓冲零正则分配）。 */
-    private static List<ListeningModels.Session> parseCsvText(String text) throws IOException {
+    /** 线性 O(n) 无正则 CSV 流式解析（兼顾三星双表头与超大文件无截断，复用单行缓冲零正则分配）。 */
+    private static List<ListeningModels.Session> parseCsvStream(InputStream in) throws IOException {
         List<ListeningModels.Session> out = new ArrayList<>();
-        BufferedReader br = new BufferedReader(new StringReader(text));
+        BufferedReader br = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 65536);
         List<String> firstRow = new ArrayList<>(16);
         List<String> secondRow = new ArrayList<>(16);
         List<String> rowBuf = new ArrayList<>(16);
@@ -208,35 +239,80 @@ public final class HealthFileParser {
 
         int cStart = findCol(header, "start", "begin", "time", "开始");
         int cEnd = findCol(header, "end", "stop", "结束");
-        int cDb = findCol(header, "db", "decibel", "sound", "分贝", "value");
-        int cDev = findCol(header, "device", "headphone", "name", "model", "耳机", "设备");
-        int cDur = findCol(header, "duration", "minutes", "seconds", "时长");
+        int cType = findCol(header, "datatype", "recordtype", "type", "metric", "category", "类型");
+        int cUnit = findCol(header, "unit", "单位");
+        int cDbExplicit = findCol(header, "db", "decibel", "sound", "audio", "分贝", "声级", "音量");
+        int cValue = findCol(header, "value", "数值");
+        int cHeadphone = findCol(header, "headphone", "earphone", "耳机");
+        int cDev = cHeadphone >= 0 ? cHeadphone : findCol(header, "device", "name", "model", "设备");
+
+        // 精准区分时长列单位，避免 seconds 字段被按分钟放大 60 倍
+        int cDurMs = findCol(header, "durationms", "millis", "毫秒");
+        int cDurSec = findCol(header, "durationsec", "seconds", "sec", "秒");
+        int cDurMin = findCol(header, "durationmin", "minutes", "min", "分钟");
+        int cDur;
+        double durMultiplier;
+        if (cDurMs >= 0) {
+            cDur = cDurMs;
+            durMultiplier = 1.0;
+        } else if (cDurSec >= 0) {
+            cDur = cDurSec;
+            durMultiplier = 1000.0;
+        } else if (cDurMin >= 0) {
+            cDur = cDurMin;
+            durMultiplier = 60_000.0;
+        } else {
+            cDur = findCol(header, "duration", "时长");
+            durMultiplier = 60_000.0;
+        }
+
         if (cStart < 0) return out;
+        // 缺少任何音频/耳机特征列的通用 CSV（例如步数、心率导出表）直接跳过，避免污染报告
+        if (cDbExplicit < 0 && cType < 0 && cUnit < 0 && cHeadphone < 0) return out;
 
         if (secondIsData) {
-            appendCsvSession(secondRow, cStart, cEnd, cDb, cDev, cDur, localTz, out);
+            appendCsvSession(secondRow, cStart, cEnd, cType, cUnit, cDbExplicit, cValue, cDev, cDur, durMultiplier, localTz, out);
         }
         while ((line = br.readLine()) != null) {
             if (isBlank(line)) continue;
             parseCsvLine(line, rowBuf, cellBuf);
-            appendCsvSession(rowBuf, cStart, cEnd, cDb, cDev, cDur, localTz, out);
+            appendCsvSession(rowBuf, cStart, cEnd, cType, cUnit, cDbExplicit, cValue, cDev, cDur, durMultiplier, localTz, out);
         }
         return out;
     }
 
-    private static void appendCsvSession(List<String> row, int cStart, int cEnd, int cDb, int cDev, int cDur,
+    private static void appendCsvSession(List<String> row, int cStart, int cEnd, int cType, int cUnit,
+                                         int cDbExplicit, int cValue, int cDev, int cDur, double durMultiplier,
                                          TimeZone tz, List<ListeningModels.Session> out) {
+        String typeStr = cell(row, cType);
+        boolean hasAudioType = isAudioTypeText(typeStr);
+        if (cType >= 0 && !typeStr.isEmpty() && !hasAudioType) return;
+
+        String unitStr = cell(row, cUnit);
+        boolean hasDbUnit = isDecibelUnit(unitStr);
+        if (cUnit >= 0 && !unitStr.isEmpty() && !hasDbUnit && !hasAudioType) return;
+
         long start = parseTime(cell(row, cStart), tz);
         long end = cEnd >= 0 ? parseTime(cell(row, cEnd), tz) : 0;
         if (end <= start && cDur >= 0 && start > 0) {
             double dur = parseDouble(cell(row, cDur), 0);
-            if (dur > 0) end = start + Math.round(dur * 60_000.0);
+            if (dur > 0) end = start + Math.round(dur * durMultiplier);
         }
         if (start <= 0 || end <= start) return;
-        double db = cDb >= 0 ? parseDouble(cell(row, cDb), 68.0) : 68.0;
+
+        double db = Double.NaN;
+        if (cDbExplicit >= 0) {
+            db = parseDouble(cell(row, cDbExplicit), Double.NaN);
+        } else if (cValue >= 0 && (hasAudioType || hasDbUnit)) {
+            db = parseDouble(cell(row, cValue), Double.NaN);
+        }
+        if (cDbExplicit < 0 && !hasAudioType && !hasDbUnit && cDev < 0) return;
+
+        boolean measured = Double.isFinite(db) && db > 0.0 && db <= 180.0;
+        double cleanDb = measured ? Math.round(db * 10.0) / 10.0 : Double.NaN;
         String dev = cDev >= 0 ? cell(row, cDev) : "CSV Audio";
         out.add(new ListeningModels.Session(start, Math.min(end, start + MAX_SPAN_MS),
-                db, dev.isEmpty() ? "CSV Audio" : dev, "CSV"));
+                cleanDb, dev.isEmpty() ? "CSV Audio" : dev, "CSV", measured));
     }
 
     private static void parseCsvLine(String line, List<String> out, StringBuilder sb) {
@@ -340,14 +416,48 @@ public final class HealthFileParser {
         return 0L;
     }
 
-    private static String readBoundedText(InputStream in) throws IOException {
+    private static boolean isAudioTypeText(String raw) {
+        if (raw == null || raw.isEmpty()) return false;
+        String lower = raw.toLowerCase(Locale.ROOT);
+        for (String hint : AUDIO_TYPE_HINTS) {
+            if (lower.contains(hint)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isDecibelUnit(String raw) {
+        if (raw == null || raw.isEmpty()) return false;
+        String lower = raw.toLowerCase(Locale.ROOT);
+        return lower.contains("db") || lower.contains("decibel") || lower.contains("分贝");
+    }
+
+    private static int firstNonWhitespaceByte(BufferedInputStream in) throws IOException {
+        in.mark(256);
+        int b;
+        int scanned = 0;
+        try {
+            while (scanned < 256 && (b = in.read()) != -1) {
+                scanned++;
+                if (scanned <= 3 && (b == 0xEF || b == 0xBB || b == 0xBF)) continue;
+                if (b == ' ' || b == '\t' || b == '\r' || b == '\n') continue;
+                return b;
+            }
+            return -1;
+        } finally {
+            in.reset();
+        }
+    }
+
+    private static String readJsonText(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(16384);
         byte[] buf = new byte[16384];
         int read;
         int total = 0;
         while ((read = in.read(buf)) > 0) {
             total += read;
-            if (total > MAX_TEXT_BYTES) break;
+            if (total > MAX_JSON_BYTES) {
+                throw new IOException("JSON 文件体积超过 64 MB，请拆分为较小文件后重试");
+            }
             out.write(buf, 0, read);
         }
         return new String(out.toByteArray(), StandardCharsets.UTF_8);

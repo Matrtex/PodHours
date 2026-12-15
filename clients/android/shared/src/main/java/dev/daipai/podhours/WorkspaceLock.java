@@ -28,10 +28,15 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
 import javax.crypto.SecretKey;
@@ -41,6 +46,7 @@ public final class WorkspaceLock {
     private static final int DEVICE_REQUEST = 736;
     private static final int[] BACKGROUND_CHOICES = {0, 30, 60, 300, 900, -1};
     private static final int[] SESSION_CHOICES = {0, 60, 300, 900, 1800, 3600};
+    private static final Map<Activity, List<WeakReference<AlertDialog>>> TRACKED_DIALOGS = new WeakHashMap<>();
     private final Activity activity;
     private final SharedPreferences preferences;
     private final KeyguardManager keyguard;
@@ -168,6 +174,47 @@ public final class WorkspaceLock {
 
     private boolean enabled() { return hasPin() || hasDevice(); }
 
+    /** 登记独立业务弹窗（如 AI 对话、海报预览、设备详情），锁定或切后台时统一关闭防信息外泄。 */
+    public static AlertDialog trackDialog(android.content.Context context, AlertDialog dlg) {
+        if (dlg == null || !(context instanceof Activity)) return dlg;
+        Activity host = (Activity) context;
+        SharedPreferences sp = host.getSharedPreferences("workspace_lock", Activity.MODE_PRIVATE);
+        if ((sp.contains("pin") || sp.getBoolean("device", false)) && dlg.getWindow() != null) {
+            dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+        synchronized (TRACKED_DIALOGS) {
+            List<WeakReference<AlertDialog>> list = TRACKED_DIALOGS.get(host);
+            if (list == null) {
+                list = new ArrayList<>();
+                TRACKED_DIALOGS.put(host, list);
+            }
+            list.add(new WeakReference<>(dlg));
+        }
+        return dlg;
+    }
+
+    public static void dismissTrackedDialogs(Activity host) {
+        if (host == null) return;
+        List<AlertDialog> toDismiss = new ArrayList<>();
+        synchronized (TRACKED_DIALOGS) {
+            List<WeakReference<AlertDialog>> list = TRACKED_DIALOGS.get(host);
+            if (list == null) return;
+            Iterator<WeakReference<AlertDialog>> it = list.iterator();
+            while (it.hasNext()) {
+                AlertDialog dlg = it.next().get();
+                if (dlg == null || !dlg.isShowing()) {
+                    it.remove();
+                } else {
+                    toDismiss.add(dlg);
+                    it.remove();
+                }
+            }
+        }
+        for (AlertDialog dlg : toDismiss) {
+            try { dlg.dismiss(); } catch (Exception ignored) { }
+        }
+    }
+
     public void background() {
         if (dialog != null) dialog.dismiss();
         if (backgroundedAt < 0) backgroundedAt = SystemClock.elapsedRealtime();
@@ -187,6 +234,7 @@ public final class WorkspaceLock {
         cancelPrompt();
         openSettingsAfterUnlock = false;
         if (dialog != null) dialog.dismiss();
+        dismissTrackedDialogs(activity);
     }
 
     private void checkSession() {
@@ -203,6 +251,7 @@ public final class WorkspaceLock {
         cancelPrompt();
         openSettingsAfterUnlock = false;
         if (dialog != null) dialog.dismiss();
+        dismissTrackedDialogs(activity);
         onLocked.run();
         handler.removeCallbacks(sessionTimer);
         locked = true;

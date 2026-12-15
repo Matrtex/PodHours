@@ -109,8 +109,8 @@ public final class FastDateMath {
     /** 直接从 UTF-8 字节切片解析 Apple 健康日期（如 "2026-12-01 08:30:00 +0800" 或 ISO-8601），零 String 与 Calendar 分配。 */
     public static long parseIsoBytes(byte[] buf, int off, int len, TimeZone localTz) {
         int end = off + len;
-        while (off < end && buf[off] <= ' ') off++;
-        while (end > off && buf[end - 1] <= ' ') end--;
+        while (off < end && (buf[off] & 0xFF) <= ' ') off++;
+        while (end > off && (buf[end - 1] & 0xFF) <= ' ') end--;
         int n = end - off;
         if (n < 19) return 0L;
         byte sep1 = buf[off + 4];
@@ -221,8 +221,8 @@ public final class FastDateMath {
     /** 零分配 ASCII 浮点数解析（支持正负号与常规小数，异常或科学计数法返回 fallback）。 */
     public static double parseAsciiDouble(byte[] buf, int off, int len, double fallback) {
         int end = off + len;
-        while (off < end && buf[off] <= ' ') off++;
-        while (end > off && buf[end - 1] <= ' ') end--;
+        while (off < end && (buf[off] & 0xFF) <= ' ') off++;
+        while (end > off && (buf[end - 1] & 0xFF) <= ' ') end--;
         if (off >= end) return fallback;
         boolean neg = false;
         if (buf[off] == '-') {

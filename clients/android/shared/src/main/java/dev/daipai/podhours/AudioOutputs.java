@@ -49,15 +49,28 @@ public final class AudioOutputs {
         if (media.size() > 1) return null;
         AudioDeviceInfo selected = null;
         for (AudioDeviceInfo device : media.isEmpty() ? available : media) {
-            switch (device.getType()) {
-                case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET,
-                        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET,
-                        AudioDeviceInfo.TYPE_USB_HEADSET -> {
-                    if (selected != null) return null;
-                    selected = device;
-                }
+            if (isHeadphoneType(device.getType())) {
+                if (selected != null) return null;
+                selected = device;
             }
         }
         return selected;
+    }
+
+    /** 返回当前实际处于媒体路由中的外接耳机设备；使用手机外放扬声器时返回 null。 */
+    public AudioDeviceInfo activeHeadphone() {
+        List<AudioDeviceInfo> candidates = !media.isEmpty() ? media : available;
+        for (AudioDeviceInfo device : candidates) {
+            if (isHeadphoneType(device.getType())) return device;
+        }
+        return null;
+    }
+
+    private static boolean isHeadphoneType(int type) {
+        return type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                || type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                || type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES
+                || type == AudioDeviceInfo.TYPE_WIRED_HEADSET
+                || type == AudioDeviceInfo.TYPE_USB_HEADSET;
     }
 }
