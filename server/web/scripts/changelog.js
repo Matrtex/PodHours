@@ -280,6 +280,7 @@ export function installChangelogUI() {
   const searchInput = find('changelog-search');
   const filterAllBtn = find('changelog-filter-all');
   const filterMajorBtn = find('changelog-filter-major');
+  const envBox = find('changelog-env-box') || dialog.querySelector('.feedback-env-box');
   const envSummary = find('changelog-env-summary');
   const statusEl = find('changelog-status');
   const triggers = [find('open-changelog'), find('open-changelog-badge'), find('open-changelog-btn')].filter(Boolean);
@@ -287,8 +288,11 @@ export function installChangelogUI() {
   let mode = 'all';
 
   function updateSummary() {
-    if (!envSummary) return;
-    envSummary.textContent = `v${currentVersion()} · PodHours ${detectPlatformLabel()} · ${sourceLabelText()}`;
+    const appShell = isAppShell();
+    if (envBox) envBox.hidden = !appShell;
+    if (appShell && envSummary) {
+      envSummary.textContent = `v${currentVersion()} · PodHours ${detectPlatformLabel()} · ${sourceLabelText()}`;
+    }
   }
 
   function render() {
@@ -415,18 +419,17 @@ export function installChangelogUI() {
   }
 
   function ensureUpdateControls() {
-    if (updateControlsMounted) return;
+    // 网页端每次刷新即获取最新静态资源，仅桌面与原生应用壳展示安装版本、检查更新及自动检查开关。
+    if (updateControlsMounted || !isAppShell()) return;
     const body = dialog.querySelector('.changelog-body');
-    const envBox = dialog.querySelector('.feedback-env-box');
     if (!body || !envBox) return;
     updateControlsMounted = true;
 
-    const appShell = isAppShell();
     const bar = element('div', undefined, 'changelog-update-bar');
     bar.style.display = 'flex';
     bar.style.flexWrap = 'wrap';
     bar.style.alignItems = 'center';
-    bar.style.justifyContent = appShell ? 'space-between' : 'flex-end';
+    bar.style.justifyContent = 'space-between';
     bar.style.gap = '10px';
     bar.style.marginBottom = '10px';
 
@@ -448,25 +451,20 @@ export function installChangelogUI() {
     });
 
     actions.append(downloadUpdateBtn, checkUpdateBtn);
-    // 仅桌面与原生应用壳提供开机自动检查更新开关，纯网页端每次打开即为最新资源无需此选项。
-    if (appShell) {
-      const label = document.createElement('label');
-      label.className = 'tool-checkbox';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = isAutoCheckEnabled();
-      cb.addEventListener('change', () => setAutoCheckEnabled(cb.checked));
-      autoCheckLabelSpan = element('span', t('进入应用自动检查更新'));
-      label.append(cb, autoCheckLabelSpan);
-      bar.append(label, actions);
-    } else {
-      autoCheckLabelSpan = null;
-      bar.append(actions);
-    }
+    const label = document.createElement('label');
+    label.className = 'tool-checkbox';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = isAutoCheckEnabled();
+    cb.addEventListener('change', () => setAutoCheckEnabled(cb.checked));
+    autoCheckLabelSpan = element('span', t('进入应用自动检查更新'));
+    label.append(cb, autoCheckLabelSpan);
+    bar.append(label, actions);
     envBox.after(bar);
   }
 
   async function runUpdateCheck(userInitiated) {
+    if (!isAppShell()) return;
     ensureUpdateControls();
     if (userInitiated) {
       if (!dialog.open) {

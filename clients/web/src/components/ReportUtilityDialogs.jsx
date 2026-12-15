@@ -381,9 +381,9 @@ export default function ReportUtilityDialogs() {
           </form>
         </header>
         <div className="diag-body changelog-body">
-          <div className="feedback-env-box">
+          <div id="changelog-env-box" className="feedback-env-box" hidden>
             <span className="feedback-env-label">当前安装版本</span>
-            <strong id="changelog-env-summary">v3.2.0 · PodHours Web</strong>
+            <strong id="changelog-env-summary">v3.4.0 · PodHours Desktop</strong>
           </div>
           <div className="changelog-toolbar">
             <div className="menu-search-wrap changelog-search-wrap">
