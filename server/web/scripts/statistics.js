@@ -30,8 +30,18 @@ function union(rows) {
   return timeline;
 }
 
+function measuredDbValue(row) {
+  return Number.isFinite(row.db) && row.measured !== false ? row.db : null;
+}
+
 export function buildLibrary(rows, exportDate) {
-  rows.sort((a, b) => a.start - b.start || a.end - b.end || compareText(a.identifier, b.identifier) || a.db - b.db);
+  rows.sort(
+    (a, b) =>
+      a.start - b.start ||
+      a.end - b.end ||
+      compareText(a.identifier ?? '', b.identifier ?? '') ||
+      (measuredDbValue(b) ?? -1) - (measuredDbValue(a) ?? -1)
+  );
   const latestByIdentifier = new Map();
   for (const row of rows) {
     if (row.identifier) latestByIdentifier.set(row.identifier, row);
@@ -45,7 +55,7 @@ export function buildLibrary(rows, exportDate) {
     const portion = {
       start: row.start,
       end: row.end,
-      db: row.db,
+      db: measuredDbValue(row),
       name: info.name,
       deviceId: info.id,
       source: row.source,
@@ -82,8 +92,8 @@ function* clip(timeline, start, end) {
 function* withGaps(timeline, maximumGap) {
   let previous;
   for (const row of timeline) {
-    // 估算空档只增加收听时长，不参与来源和音量。
-    if (previous?.name === row.name && row.start > previous.end && row.start - previous.end <= maximumGap) {
+    // 估算空档按唯一设备身份 deviceId 匹配，只增加收听时长，不参与来源和音量。
+    if (previous?.deviceId === row.deviceId && row.start > previous.end && row.start - previous.end <= maximumGap) {
       yield { start: previous.end, end: row.start, db: null, name: row.name, deviceId: row.deviceId, source: '' };
     }
     yield row;
@@ -169,7 +179,7 @@ function reportRows(library, options) {
 
 function appendSession(sessions, row, duration) {
   let currentSession = sessions.at(-1);
-  if (!currentSession || row.start - currentSession.end > 180_000) {
+  if (!currentSession || currentSession.deviceId !== row.deviceId || row.start - currentSession.end > 180_000) {
     currentSession = { start: row.start, end: row.start, duration: 0, deviceName: row.name, deviceId: row.deviceId };
     sessions.push(currentSession);
   }
@@ -192,7 +202,7 @@ export function daySessions(library, options) {
 }
 
 export function createReport(library, options = {}) {
-  const { start = -Infinity, end = Infinity, gapSeconds = 60, includeSessions = false } = options;
+  const { deviceId = '', start = -Infinity, end = Infinity, gapSeconds = 60, includeSessions = false } = options;
   const dailyTotals = Object.create(null);
   const monthly = Object.create(null);
   const hourlyTotals = Object.create(null);
@@ -212,11 +222,11 @@ export function createReport(library, options = {}) {
     first ??= row.start;
     last = row.end;
     totalSeconds += duration;
-    if (row.db !== null) {
+    if (row.source) add(sourceTotals, row.source, duration);
+    if (Number.isFinite(row.db)) {
       measuredSeconds += duration;
       energy += duration * 10 ** (row.db / 10);
       if (row.db >= 80) loudSeconds += duration;
-      if (row.source) add(sourceTotals, row.source, duration);
       const bucket = BUCKET_LIMITS.findIndex((limit) => row.db < limit);
       volumeBuckets[bucket < 0 ? 5 : bucket].seconds += duration;
     }
@@ -242,18 +252,22 @@ export function createReport(library, options = {}) {
   const reportEnd = Number.isFinite(end) ? end - 1 : last === null ? null : last - 1;
   const span =
     reportStart === null || reportEnd === null ? 0 : localDayNumber(reportEnd) - localDayNumber(reportStart) + 1;
-  const devices =
+  const scopedDevices = (
     start === -Infinity && end === Infinity && gapSeconds === 60
       ? library.summaries
       : library.summaries.map((device) => ({
           ...device,
           totalSeconds: totalWithGaps(clip(library.devices.get(device.id).timeline, start, end), gapSeconds * 1000),
-        }));
+        }))
+  )
+    .filter((device) => (!deviceId || device.id === deviceId) && device.totalSeconds > 0)
+    .sort((a, b) => b.totalSeconds - a.totalSeconds || compareText(a.id, b.id));
   return {
     first,
     last,
     totalSeconds,
     measuredSeconds,
+    selectedDeviceId: deviceId,
     exportDate: library.exportDate,
     avgDb: measuredSeconds ? 10 * Math.log10(energy / measuredSeconds) : null,
     ge80Percent: measuredSeconds ? (loudSeconds / measuredSeconds) * 100 : 0,
@@ -269,7 +283,8 @@ export function createReport(library, options = {}) {
     weekdayTotals,
     sourceTotals,
     volumeBuckets,
-    devices,
+    devices: scopedDevices,
+    allDevices: library.summaries,
     longestDay: largest(dailyTotals, 'day'),
     longestStreak: streak(days),
     bestMonth: largest(monthly, 'month'),

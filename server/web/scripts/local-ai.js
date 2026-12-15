@@ -28,10 +28,13 @@ function buildPrompts(report, meta, scores) {
   const systemPrompt = isZh
     ? '你是 PodHours 本机隐私护耳顾问。请严格根据提供的汇总指标，用简洁自然的中文输出 3 条个性化聆听洞察（节律习惯、听力安全、护耳建议），不要编造未提供的数据，总字数控制在 160 字以内，非医疗诊断。'
     : 'You are PodHours on-device listening analyst. Based strictly on the summary stats, provide 3 concise personalized insights (habits, hearing safety, practical tips) under 120 words. Never invent data; non-medical advice.';
+  const hasDb = Number.isFinite(meta.avgDb);
   const userPrompt = [
     `Total: ${formatDuration(meta.totalSeconds)}, ActiveDays: ${meta.activeDays}, DailyAvg: ${meta.dailyHours.toFixed(1)}h`,
     `Sessions: ${meta.sessionCount}, LongestSession: ${meta.longestHours.toFixed(1)}h, LongestStreak: ${meta.streakDays}d`,
-    `AvgVolume: ${meta.avgDb.toFixed(1)} dB, >=80dB Share: ${meta.ge80Percent.toFixed(1)}%, LateNightShare: ${(meta.nightShare * 100).toFixed(0)}%`,
+    hasDb
+      ? `AvgVolume: ${meta.avgDb.toFixed(1)} dB, >=80dB Share: ${meta.ge80Percent.toFixed(1)}%, LateNightShare: ${(meta.nightShare * 100).toFixed(0)}%`
+      : `AvgVolume: Unmeasured, LateNightShare: ${(meta.nightShare * 100).toFixed(0)}%`,
     `PrimaryHeadphone: ${meta.topDevice || 'Unknown'}, DeviceCount: ${meta.deviceCount}`,
     `LocalNeuralScores (0-100): HearingHealth=${scores[0]}, RhythmStability=${scores[1]}, Immersion=${scores[2]}`,
   ].join('\n');
@@ -43,15 +46,20 @@ function composeStructuredInsight(meta, scores) {
   const lines = [];
   const totalTxt = formatDuration(meta.totalSeconds);
   const dailyTxt = formatDuration(meta.dailyHours * 3600);
-  const avgDbTxt = `${meta.avgDb.toFixed(1)} dB`;
-  const ge80Txt = `${meta.ge80Percent.toFixed(1)}%`;
+  const hasDb = Number.isFinite(meta.avgDb);
+  const avgDbTxt = hasDb ? `${meta.avgDb.toFixed(1)} dB` : '—';
+  const ge80Txt = hasDb ? `${meta.ge80Percent.toFixed(1)}%` : '—';
   const nightPct = `${Math.round(meta.nightShare * 100)}%`;
 
   if (locale.startsWith('zh')) {
     lines.push(
       `1. 聆听节奏与沉浸度（${immersionScore}/100）：统计期内累计聆听 ${totalTxt}（日均 ${dailyTxt}，活跃 ${meta.activeDays} 天），主力设备为「${meta.topDevice || '未命名耳机'}」${meta.streakDays >= 7 ? `，最长连续打卡 ${meta.streakDays} 天，听歌习惯非常稳定。` : '。'}`
     );
-    if (healthScore >= 75) {
+    if (!hasDb) {
+      lines.push(
+        `2. 声级评估：当前记录未包含实测分贝值，因此不参与高音量与 WHO 暴露估算；日常佩戴建议将媒体音量控制在 60% 以下。`
+      );
+    } else if (healthScore >= 75) {
       lines.push(
         `2. 护耳健康评估（${healthScore}/100 · 优秀）：能量加权均量 ${avgDbTxt}，≥80 dB 占比仅 ${ge80Txt}，整体声压负荷温和，继续保持当前舒适音量即可。`
       );
@@ -83,7 +91,11 @@ function composeStructuredInsight(meta, scores) {
   lines.push(
     `1. Listening Rhythm (${immersionScore}/100): You logged ${totalTxt} across ${meta.activeDays} active days (${dailyTxt}/day), led by ${meta.topDevice || 'your primary headphones'}${meta.streakDays >= 7 ? ` with a ${meta.streakDays}-day streak.` : '.'}`
   );
-  if (healthScore >= 75) {
+  if (!hasDb) {
+    lines.push(
+      `2. Hearing Health: No measured decibel data is available in this scope; keeping daily media volume below 60% is a safe baseline.`
+    );
+  } else if (healthScore >= 75) {
     lines.push(
       `2. Hearing Health (${healthScore}/100 · Safe): Energy-weighted average is ${avgDbTxt} with only ${ge80Txt} at ≥80 dB — a comfortable, ear-friendly acoustic load.`
     );
@@ -127,6 +139,8 @@ export function installLocalAI() {
   const metaEl = document.getElementById('local-ai-engine-meta');
 
   let currentReport = null;
+  let reportVersion = 0;
+  let runAbortController = null;
   let capabilities = null;
   let busy = false;
   let lastText = '';
@@ -185,6 +199,11 @@ export function installLocalAI() {
 
   async function runGeneration() {
     if (!currentReport || busy) return;
+    const myVersion = reportVersion;
+    const reportSnap = currentReport;
+    runAbortController?.abort();
+    const controller = new AbortController();
+    runAbortController = controller;
     busy = true;
     panel.dataset.aiBusy = 'true';
     if (generateBtn) generateBtn.disabled = true;
@@ -195,14 +214,16 @@ export function installLocalAI() {
 
     try {
       const caps = await ensureProbe();
+      if (myVersion !== reportVersion || controller.signal.aborted) return;
       const pref = prefSelect?.value || 'auto';
-      const { vector, meta } = extractFeatureVector(currentReport);
+      const { vector, meta } = extractFeatureVector(reportSnap);
 
       // 第一步：优先在可用硬件（NPU / GPU / CPU）上跑轻量神经特征评分
       const neural = await computeNeuralScores(vector, caps, pref);
+      if (myVersion !== reportVersion || controller.signal.aborted) return;
       renderScores(neural.scores);
 
-      const { systemPrompt, userPrompt } = buildPrompts(currentReport, meta, neural.scores);
+      const { systemPrompt, userPrompt } = buildPrompts(reportSnap, meta, neural.scores);
       chatPanel.setContext({ meta, scores: neural.scores, summaryText: userPrompt });
       let finalText = '';
       let engineDesc = neural.backend;
@@ -221,13 +242,16 @@ export function installLocalAI() {
           systemPrompt,
           messages: [{ role: 'user', content: userPrompt }],
           maxTokens: 760,
+          signal: controller.signal,
           onDelta: (partial) => {
+            if (myVersion !== reportVersion || controller.signal.aborted) return;
             if (outputEl) {
               outputEl.textContent = partial;
               outputEl.hidden = false;
             }
           },
         });
+        if (myVersion !== reportVersion || controller.signal.aborted) return;
         finalText = cloudRes.text;
         engineDesc = `${cloudConfig.protocol.toUpperCase()} · ${cloudRes.model}`;
         totalMs = cloudRes.elapsedMs;
@@ -241,6 +265,7 @@ export function installLocalAI() {
           userPrompt,
           preferredBackend: pref,
         });
+        if (myVersion !== reportVersion || controller.signal.aborted) return;
         if (desktopRes?.ok && desktopRes.text) {
           finalText = desktopRes.text;
           engineDesc = `${desktopRes.engine} · ${desktopRes.accelerator}`;
@@ -252,6 +277,7 @@ export function installLocalAI() {
       if (!finalText && caps.builtInLLM && pref !== 'cpu') {
         try {
           const llmRes = await runBuiltInLLM(caps.builtInLLM, systemPrompt, userPrompt);
+          if (myVersion !== reportVersion || controller.signal.aborted) return;
           if (llmRes?.text) {
             finalText = llmRes.text;
             engineDesc = `${llmRes.backend} + ${neural.backend}`;
@@ -261,6 +287,8 @@ export function installLocalAI() {
           // 降级到神经特征驱动的本地结构化深度解读
         }
       }
+
+      if (myVersion !== reportVersion || controller.signal.aborted) return;
 
       // 第四步：全平台保底 — 使用本机硬件神经评分结果驱动深度结构化解读（离线 100% 稳定）
       if (!finalText) {
@@ -292,15 +320,19 @@ export function installLocalAI() {
       if (statusEl) statusEl.hidden = true;
       logDiag('local-ai', 'insight generated', { engine: engineDesc, ms: totalMs, scores: neural.scores });
     } catch (error) {
+      if (myVersion !== reportVersion || error?.name === 'AbortError' || controller.signal.aborted) return;
       if (statusEl) {
         statusEl.hidden = false;
         statusEl.textContent = t('本机推理暂时不可用，请重试。');
       }
       logDiag('local-ai', 'inference failed', { message: String(error?.message || error) });
     } finally {
-      busy = false;
-      panel.dataset.aiBusy = 'false';
-      if (generateBtn) generateBtn.disabled = false;
+      if (runAbortController === controller) {
+        runAbortController = null;
+        busy = false;
+        panel.dataset.aiBusy = 'false';
+        if (generateBtn) generateBtn.disabled = false;
+      }
     }
   }
 
@@ -351,6 +383,12 @@ export function installLocalAI() {
 
   return {
     setReport(report) {
+      reportVersion += 1;
+      runAbortController?.abort();
+      runAbortController = null;
+      busy = false;
+      panel.dataset.aiBusy = 'false';
+      if (generateBtn) generateBtn.disabled = false;
       currentReport = report;
       lastText = '';
       if (outputEl) outputEl.hidden = true;
@@ -359,9 +397,12 @@ export function installLocalAI() {
       if (copyBtn) copyBtn.hidden = true;
       if (statusEl) statusEl.hidden = true;
       if (report) {
-        const { vector, meta } = extractFeatureVector(report);
+        const { meta } = extractFeatureVector(report);
+        const healthEst = Number.isFinite(meta.avgDb)
+          ? Math.max(35, Math.min(100, Math.round(100 - Math.max(0, meta.avgDb - 65) * 1.8 - meta.ge80Percent * 0.45)))
+          : 80;
         const quickScores = [
-          Math.max(35, Math.min(100, Math.round(100 - Math.max(0, meta.avgDb - 65) * 1.8 - meta.ge80Percent * 0.45))),
+          healthEst,
           Math.max(40, Math.min(100, 58 + Math.min(35, meta.streakDays * 2))),
           Math.max(45, Math.min(100, Math.round(52 + Math.min(48, meta.dailyHours * 18)))),
         ];

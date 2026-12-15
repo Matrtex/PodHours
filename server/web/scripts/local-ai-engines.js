@@ -31,8 +31,9 @@ function clamp01(v) {
 
 export function extractFeatureVector(report) {
   const dailyHours = (report.dailyAvgSeconds || 0) / 3600;
-  const avgDb = Number.isFinite(report.avgDb) ? report.avgDb : 68;
-  const ge80 = (report.ge80Percent || 0) / 100;
+  const hasMeasuredDb = Number.isFinite(report.avgDb) && (report.measuredSeconds ?? 1) > 0;
+  const avgDbForModel = hasMeasuredDb ? report.avgDb : 68;
+  const ge80 = hasMeasuredDb ? (report.ge80Percent || 0) / 100 : 0;
   const longestHours = (report.longestSessionSeconds || 0) / 3600;
   const hourly = report.hourlyTotals || {};
   let totalH = 0;
@@ -47,13 +48,17 @@ export function extractFeatureVector(report) {
   const weekendAvg = ((wd[0] || 0) + (wd[6] || 0)) / 2;
   const weekdayAvg = ((wd[1] || 0) + (wd[2] || 0) + (wd[3] || 0) + (wd[4] || 0) + (wd[5] || 0)) / 5;
   const weekendBias = weekdayAvg > 0 ? clamp01((weekendAvg - weekdayAvg) / (weekdayAvg + 1)) : 0;
-  const deviceCount = (report.devices || []).length;
+  // 严格按当前筛选范围与所选设备提取有效设备，避免选中耳机或日期筛选后 AI 仍读到全量旧排名
+  const scopedDevices = (report.devices || [])
+    .filter((d) => (!report.selectedDeviceId || d.id === report.selectedDeviceId) && d.totalSeconds > 0)
+    .sort((a, b) => b.totalSeconds - a.totalSeconds);
+  const deviceCount = scopedDevices.length;
   const streakDays = report.longestStreak?.days || 0;
 
   return {
     vector: new Float32Array([
       clamp01(dailyHours / 4),
-      clamp01((avgDb - 55) / 35),
+      clamp01((avgDbForModel - 55) / 35),
       clamp01(ge80),
       clamp01(longestHours / 3),
       clamp01(nightShare),
@@ -63,14 +68,14 @@ export function extractFeatureVector(report) {
     ]),
     meta: {
       dailyHours,
-      avgDb,
-      ge80Percent: report.ge80Percent || 0,
+      avgDb: hasMeasuredDb ? report.avgDb : null,
+      ge80Percent: hasMeasuredDb ? report.ge80Percent || 0 : 0,
       longestHours,
       nightShare,
       weekendBias,
       deviceCount,
       streakDays,
-      topDevice: report.devices?.[0]?.name || '',
+      topDevice: scopedDevices[0]?.name || '',
       totalSeconds: report.totalSeconds || 0,
       activeDays: report.activeDayCount || 0,
       sessionCount: report.sessionCount || 0,

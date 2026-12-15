@@ -1,150 +1,66 @@
 // 自定义云端 AI 终结点配置存储、6 大主流协议流式客户端、18 个常见预设与离线对话兜底。
 
 import { formatDuration, locale, t } from './locale.js';
+export { CLOUD_AI_PRESETS } from './cloud-ai-presets.js';
 
 const CLOUD_CONFIG_KEY = 'podhours.web.ai.cloudConfig.v1';
+const CLOUD_SESSION_API_KEY = 'podhours.web.ai.sessionApiKey.v1';
+let desktopReqSeq = 0;
 
 export const SUPPORTED_PROTOCOLS = ['openai', 'openai_responses', 'anthropic', 'gemini', 'azure_openai', 'ollama'];
-
-export const CLOUD_AI_PRESETS = [
-  {
-    id: 'openai',
-    name: 'OpenAI (Chat)',
-    protocol: 'openai',
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4o-mini',
-  },
-  {
-    id: 'openai_resp',
-    name: 'OpenAI (Responses)',
-    protocol: 'openai_responses',
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4.1-mini',
-  },
-  {
-    id: 'anthropic',
-    name: 'Claude (Anthropic)',
-    protocol: 'anthropic',
-    baseUrl: 'https://api.anthropic.com/v1',
-    model: 'claude-3-7-sonnet-latest',
-  },
-  {
-    id: 'gemini',
-    name: 'Google Gemini',
-    protocol: 'gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    model: 'gemini-2.5-flash',
-  },
-  {
-    id: 'deepseek',
-    name: 'DeepSeek',
-    protocol: 'openai',
-    baseUrl: 'https://api.deepseek.com/v1',
-    model: 'deepseek-chat',
-  },
-  {
-    id: 'openrouter',
-    name: 'OpenRouter',
-    protocol: 'openai',
-    baseUrl: 'https://openrouter.ai/api/v1',
-    model: 'openai/gpt-4o-mini',
-  },
-  { id: 'xai', name: 'xAI (Grok)', protocol: 'openai', baseUrl: 'https://api.x.ai/v1', model: 'grok-3-mini' },
-  {
-    id: 'groq',
-    name: 'Groq',
-    protocol: 'openai',
-    baseUrl: 'https://api.groq.com/openai/v1',
-    model: 'llama-3.3-70b-versatile',
-  },
-  {
-    id: 'mistral',
-    name: 'Mistral',
-    protocol: 'openai',
-    baseUrl: 'https://api.mistral.ai/v1',
-    model: 'mistral-small-latest',
-  },
-  {
-    id: 'azure',
-    name: 'Azure OpenAI',
-    protocol: 'azure_openai',
-    baseUrl:
-      'https://YOUR-RESOURCE.openai.azure.com/openai/deployments/gpt-4o-mini/chat/completions?api-version=2024-10-21',
-    model: 'gpt-4o-mini',
-  },
-  {
-    id: 'dashscope',
-    name: '通义千问',
-    protocol: 'openai',
-    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-    model: 'qwen-plus',
-  },
-  {
-    id: 'moonshot',
-    name: 'Kimi (Moonshot)',
-    protocol: 'openai',
-    baseUrl: 'https://api.moonshot.cn/v1',
-    model: 'moonshot-v1-8k',
-  },
-  {
-    id: 'zhipu',
-    name: '智谱 GLM',
-    protocol: 'openai',
-    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-    model: 'glm-4-flash',
-  },
-  {
-    id: 'siliconflow',
-    name: '硅基流动',
-    protocol: 'openai',
-    baseUrl: 'https://api.siliconflow.cn/v1',
-    model: 'Qwen/Qwen2.5-7B-Instruct',
-  },
-  {
-    id: 'doubao',
-    name: '火山方舟 · 豆包',
-    protocol: 'openai',
-    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
-    model: 'doubao-1-5-pro-32k-250115',
-  },
-  {
-    id: 'hunyuan',
-    name: '腾讯混元',
-    protocol: 'openai',
-    baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1',
-    model: 'hunyuan-turbo',
-  },
-  {
-    id: 'ollama',
-    name: 'Ollama (原生)',
-    protocol: 'ollama',
-    baseUrl: 'http://127.0.0.1:11434',
-    model: 'qwen2.5:7b',
-  },
-  {
-    id: 'lmstudio',
-    name: 'LM Studio (本机)',
-    protocol: 'openai',
-    baseUrl: 'http://127.0.0.1:1234/v1',
-    model: 'local-model',
-  },
-];
 
 export function defaultCloudAIConfig() {
   return { enabled: false, protocol: 'openai', baseUrl: '', model: '', apiKey: '' };
 }
 
+export function extractEndpointHost(raw) {
+  try {
+    return new URL(String(raw || '').trim()).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 export function loadCloudAIConfig() {
   try {
     const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-    if (!raw) return defaultCloudAIConfig();
-    const parsed = JSON.parse(raw);
+    const parsed = raw ? JSON.parse(raw) : null;
+    // API Key 仅存当前标签页 sessionStorage，避免明文长期滞留 localStorage；自动迁移并清除旧版明文
+    let sessionKey = '';
+    try {
+      sessionKey = String(sessionStorage.getItem(CLOUD_SESSION_API_KEY) || '').trim();
+    } catch {
+      // 忽略受限环境
+    }
+    const legacyKey = String(parsed?.apiKey || '').trim();
+    if (!sessionKey && legacyKey) {
+      sessionKey = legacyKey;
+      try {
+        sessionStorage.setItem(CLOUD_SESSION_API_KEY, legacyKey);
+      } catch {
+        // 忽略
+      }
+    }
+    if (parsed && 'apiKey' in parsed) {
+      const sanitized = {
+        enabled: Boolean(parsed.enabled),
+        protocol: SUPPORTED_PROTOCOLS.includes(parsed.protocol) ? parsed.protocol : 'openai',
+        baseUrl: String(parsed.baseUrl || '').trim(),
+        model: String(parsed.model || '').trim(),
+      };
+      try {
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(sanitized));
+      } catch {
+        // 忽略
+      }
+    }
+    if (!parsed) return { ...defaultCloudAIConfig(), apiKey: sessionKey };
     return {
-      enabled: Boolean(parsed?.enabled),
-      protocol: SUPPORTED_PROTOCOLS.includes(parsed?.protocol) ? parsed.protocol : 'openai',
-      baseUrl: String(parsed?.baseUrl || '').trim(),
-      model: String(parsed?.model || '').trim(),
-      apiKey: String(parsed?.apiKey || '').trim(),
+      enabled: Boolean(parsed.enabled),
+      protocol: SUPPORTED_PROTOCOLS.includes(parsed.protocol) ? parsed.protocol : 'openai',
+      baseUrl: String(parsed.baseUrl || '').trim(),
+      model: String(parsed.model || '').trim(),
+      apiKey: sessionKey,
     };
   } catch {
     return defaultCloudAIConfig();
@@ -160,9 +76,22 @@ export function saveCloudAIConfig(config) {
     apiKey: String(config?.apiKey || '').trim(),
   };
   try {
-    localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(clean));
+    // 非敏感配置落盘，API Key 严格仅保留在当前会话 sessionStorage
+    const persisted = {
+      enabled: clean.enabled,
+      protocol: clean.protocol,
+      baseUrl: clean.baseUrl,
+      model: clean.model,
+    };
+    localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(persisted));
   } catch {
     // 忽略无痕模式或存储配额限制
+  }
+  try {
+    if (clean.apiKey) sessionStorage.setItem(CLOUD_SESSION_API_KEY, clean.apiKey);
+    else sessionStorage.removeItem(CLOUD_SESSION_API_KEY);
+  } catch {
+    // 忽略
   }
   return clean;
 }
@@ -170,6 +99,11 @@ export function saveCloudAIConfig(config) {
 export function clearCloudAIConfig() {
   try {
     localStorage.removeItem(CLOUD_CONFIG_KEY);
+  } catch {
+    // 忽略
+  }
+  try {
+    sessionStorage.removeItem(CLOUD_SESSION_API_KEY);
   } catch {
     // 忽略
   }
@@ -409,11 +343,35 @@ export async function requestCloudAI({ config, systemPrompt, messages, maxTokens
   const req = buildPayload(config, systemPrompt, messages, maxTokens, wantStream);
 
   if (useDesktopProxy) {
-    const res = await window.PodHoursLocalAI.cloudRequest({
-      url: req.url,
-      headers: req.headers,
-      body: JSON.stringify(req.body),
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    const requestId = `cloud-${++desktopReqSeq}`;
+    let onAbort;
+    const abortPromise = new Promise((_, reject) => {
+      onAbort = () => {
+        window.PodHoursLocalAI.abortCloudRequest?.(requestId);
+        reject(new DOMException('Aborted', 'AbortError'));
+      };
+      signal?.addEventListener('abort', onAbort, { once: true });
     });
+    let res;
+    try {
+      res = await Promise.race([
+        window.PodHoursLocalAI.cloudRequest({
+          requestId,
+          url: req.url,
+          headers: req.headers,
+          body: JSON.stringify(req.body),
+        }),
+        abortPromise,
+      ]);
+    } finally {
+      if (onAbort) signal?.removeEventListener('abort', onAbort);
+    }
+    if (signal?.aborted || res?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     const elapsedMs = Math.max(1, Math.round(performance.now() - started));
     if (!res?.ok) {
       throw new Error(res?.error || t('云端 AI 请求失败，请检查终结点与网络。'));
@@ -463,12 +421,13 @@ export async function requestCloudAI({ config, systemPrompt, messages, maxTokens
   return { text, elapsedMs: Math.max(1, Math.round(performance.now() - started)), model: config.model };
 }
 
-export async function testCloudConnection(config) {
+export async function testCloudConnection(config, { signal } = {}) {
   return requestCloudAI({
     config: { ...config, enabled: true },
     systemPrompt: 'Reply with only OK.',
     messages: [{ role: 'user', content: 'ping' }],
     maxTokens: 20,
+    signal,
   });
 }
 
@@ -493,12 +452,15 @@ export function answerOfflineQuestion(question, meta, scores) {
   const [healthScore, rhythmScore, immersionScore] = scores;
   const totalTxt = formatDuration(meta.totalSeconds);
   const dailyTxt = formatDuration(meta.dailyHours * 3600);
-  const avgDb = meta.avgDb.toFixed(1);
-  const ge80 = meta.ge80Percent.toFixed(1);
+  const avgDb = Number.isFinite(meta.avgDb) ? meta.avgDb.toFixed(1) : null;
+  const ge80 = Number.isFinite(meta.avgDb) ? meta.ge80Percent.toFixed(1) : null;
   const nightPct = Math.round(meta.nightShare * 100);
 
   if (locale.startsWith('zh')) {
     if (/(听力|安全|音量|分贝|护耳|耳鸣|噪音|who|db)/.test(q)) {
+      if (!avgDb) {
+        return `当前记录仅包含有效佩戴时长（${totalTxt}），未包含实测分贝数据，无法计算准确声压负荷。建议导入含实测分贝的健康包，日常将媒体音量保持在 60% 以下。`;
+      }
       return `当前报告平均声压为 ${avgDb} dB，≥80 dB 占比 ${ge80}%，本机护耳健康指数 ${healthScore}/100。${
         healthScore >= 75
           ? '目前声压负荷温和，继续保持舒适音量即可。'
@@ -515,10 +477,13 @@ export function answerOfflineQuestion(question, meta, scores) {
     if (/(耳机|设备|主力|轮换|哪个|哪副)/.test(q)) {
       return `统计期内共涉及 ${meta.deviceCount} 副设备，主力耳机为「${meta.topDevice || '常用耳机'}」，总聆听 ${totalTxt}（日均 ${dailyTxt}）。多副耳机（如入耳式与头戴式）轮换佩戴能有效缓解耳道压迫感。`;
     }
-    return `基于本机统计：累计聆听 ${totalTxt}（活跃 ${meta.activeDays} 天，日均 ${dailyTxt}），平均音量 ${avgDb} dB，最长单次 ${meta.longestHours.toFixed(1)} 小时，综合评分：护耳 ${healthScore} / 节律 ${rhythmScore} / 沉浸 ${immersionScore}。如需更自由的多轮深度分析，可点击上方「自定义云端 AI」填入你的终结点与模型。`;
+    return `基于本机统计：累计聆听 ${totalTxt}（活跃 ${meta.activeDays} 天，日均 ${dailyTxt}），${avgDb ? `平均音量 ${avgDb} dB，` : '无实测分贝数据，'}最长单次 ${meta.longestHours.toFixed(1)} 小时，综合评分：护耳 ${healthScore} / 节律 ${rhythmScore} / 沉浸 ${immersionScore}。如需更自由的多轮深度分析，可点击上方「自定义云端 AI」填入你的终结点与模型。`;
   }
 
   if (/(safe|hearing|volume|loud|db|ear|who|plan)/.test(q)) {
+    if (!avgDb) {
+      return `This report includes ${totalTxt} of listening time without measured decibel values, so acoustic load cannot be estimated precisely.`;
+    }
     return `Average level is ${avgDb} dB (${ge80}% at ≥80 dB) with a Hearing Health score of ${healthScore}/100. ${
       healthScore >= 75
         ? 'Your acoustic load looks gentle and ear-friendly.'
@@ -528,5 +493,5 @@ export function answerOfflineQuestion(question, meta, scores) {
   if (/(night|sleep|habit|rhythm|schedule)/.test(q)) {
     return `Late-night listening (22:00–05:00) is ${nightPct}% with a rhythm stability score of ${rhythmScore}/100 and a ${meta.streakDays}-day streak. Taking a 5-minute break every hour keeps ears comfortable.`;
   }
-  return `Summary: ${totalTxt} across ${meta.activeDays} active days (${dailyTxt}/day), average ${avgDb} dB, primary device ${meta.topDevice || 'Headphones'}, scores ${healthScore}/${rhythmScore}/${immersionScore}. Configure a custom cloud AI endpoint above for full conversational analysis.`;
+  return `Summary: ${totalTxt} across ${meta.activeDays} active days (${dailyTxt}/day), ${avgDb ? `average ${avgDb} dB, ` : ''}primary device ${meta.topDevice || 'Headphones'}, scores ${healthScore}/${rhythmScore}/${immersionScore}. Configure a custom cloud AI endpoint above for full conversational analysis.`;
 }

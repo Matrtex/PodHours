@@ -24,7 +24,17 @@ function dispatchCompareIfNeeded() {
   const pkResults = find('pk-results');
   const pkVerdict = find('pk-verdict');
   if (activeReportTab !== 'compare' || !requestCompareFn || !isCompareEligible()) return;
-  if (!pkFirst?.value || !pkSecond?.value || pkFirst.value === pkSecond.value) return;
+  if (!pkFirst?.value || !pkSecond?.value) return;
+  if (pkFirst.value === pkSecond.value) {
+    // 选到同一副耳机时主动清空上一轮对比结果，避免界面继续展示旧数据
+    compareDirty = false;
+    if (pkVerdict) {
+      pkVerdict.textContent = '';
+      pkVerdict.hidden = true;
+    }
+    pkResults?.replaceChildren(element('p', t('请选择两副不同的耳机进行对比。'), 'muted'));
+    return;
+  }
   if (!compareDirty && pkResults?.children.length) return;
   compareDirty = false;
   if (pkVerdict) pkVerdict.hidden = true;
@@ -149,17 +159,24 @@ function renderTimeMachine(report) {
   const whoFillNode = find('report-who-fill');
   const whoHintNode = find('report-who-hint');
   if (whoPctNode && whoFillNode && whoHintNode) {
-    const avgDb = Number.isFinite(report.avgDb) ? report.avgDb : 65;
-    const weeklyBudgetHours = 40 * 2 ** ((80 - avgDb) / 3);
-    const weeklyActualHours = (report.dailyAvgSeconds * 7) / 3600;
-    const loadPct = Math.min(100, Math.round((weeklyActualHours / Math.max(0.5, weeklyBudgetHours)) * 100));
-    whoPctNode.textContent = `${loadPct}%`;
-    whoFillNode.style.width = `${Math.max(4, loadPct)}%`;
-    whoFillNode.className = `who-safety-fill ${loadPct >= 85 ? 'is-danger' : loadPct >= 55 ? 'is-warn' : 'is-safe'}`;
-    whoHintNode.textContent =
-      loadPct >= 85
-        ? t('本周或当前周期暴露负荷偏高，建议适度降低音量。')
-        : t('基于 WHO 模型的平均声暴露负荷处于安全范围。');
+    if (!Number.isFinite(report.avgDb) || !report.measuredSeconds) {
+      whoPctNode.textContent = '—';
+      whoFillNode.style.width = '0%';
+      whoFillNode.className = 'who-safety-fill is-safe';
+      whoHintNode.textContent = t('当前记录不包含实测分贝数据，暂无法计算 WHO 声暴露负荷。');
+    } else {
+      const avgDb = report.avgDb;
+      const weeklyBudgetHours = 40 * 2 ** ((80 - avgDb) / 3);
+      const weeklyActualHours = (report.dailyAvgSeconds * 7) / 3600;
+      const loadPct = Math.min(100, Math.round((weeklyActualHours / Math.max(0.5, weeklyBudgetHours)) * 100));
+      whoPctNode.textContent = `${loadPct}%`;
+      whoFillNode.style.width = `${Math.max(4, loadPct)}%`;
+      whoFillNode.className = `who-safety-fill ${loadPct >= 85 ? 'is-danger' : loadPct >= 55 ? 'is-warn' : 'is-safe'}`;
+      whoHintNode.textContent =
+        loadPct >= 85
+          ? t('本周或当前周期暴露负荷偏高，建议适度降低音量。')
+          : t('基于 WHO 模型的平均声暴露负荷处于安全范围。');
+    }
   }
 }
 
@@ -407,6 +424,7 @@ export function receiveDeviceCompare(firstReport, secondReport) {
   if (!latestReport) return;
   const pkFirst = find('pk-first');
   const pkSecond = find('pk-second');
+  if (!pkFirst?.value || !pkSecond?.value || pkFirst.value === pkSecond.value) return;
   const firstLabel = pkFirst?.selectedOptions[0]?.textContent || '';
   const secondLabel = pkSecond?.selectedOptions[0]?.textContent || '';
   compareDirty = false;

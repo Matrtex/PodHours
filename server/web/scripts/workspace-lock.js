@@ -13,15 +13,17 @@ import {
 } from './device-unlock.js';
 
 const key = 'podhours.workspace.lock.v1';
+const lockSignalKey = 'podhours.workspace.lock.signal';
 const backgroundOptions = [0, 30, 60, 300, 900, -1];
 const sessionOptions = [0, 60, 300, 900, 1800, 3600];
-const allTabs = ['import', 'report', 'catalog', 'tools', 'leaderboard'];
+const allTabs = ['import', 'report', 'catalog', 'tools', 'leaderboard', 'downloads'];
 const tabCopyKeys = {
   import: 'tabImport',
   report: 'tabReport',
   catalog: 'tabCatalog',
   tools: 'tabTools',
   leaderboard: 'tabLeaderboard',
+  downloads: 'tabDownloads',
 };
 const copy = {
   settings: ['应用锁', 'App lock', '應用程式鎖'],
@@ -50,6 +52,7 @@ const copy = {
   tabCatalog: ['设备目录', 'Catalog', '裝置目錄'],
   tabTools: ['耳机工具', 'Headphone tools', '耳機工具'],
   tabLeaderboard: ['排行榜', 'Leaderboard', '排行榜'],
+  tabDownloads: ['下载', 'Downloads', '下載'],
   openTab: ['前往「{n}」', 'Open {n}', '前往「{n}」'],
   all: ['整个应用', 'Entire app', '整個應用程式'],
   workspace: ['仅聆听工作台', 'Listening workspace only', '僅聆聽工作台'],
@@ -137,6 +140,7 @@ export function installWorkspaceLock() {
   const locked = () => enabled() && unlockedAt === null;
 
   function getProtectedTabs() {
+    if (configuration.scope === 'all') return allTabs.slice();
     if (Array.isArray(configuration.protectedTabs)) {
       const valid = allTabs.filter((id) => configuration.protectedTabs.includes(id));
       if (valid.length > 0) return valid;
@@ -151,7 +155,7 @@ export function installWorkspaceLock() {
 
   function firstUnlockedPublicTab() {
     const protectedSet = new Set(getProtectedTabs());
-    const preferredOrder = ['tools', 'catalog', 'leaderboard', 'import', 'report'];
+    const preferredOrder = ['tools', 'catalog', 'leaderboard', 'downloads', 'import', 'report'];
     for (const id of preferredOrder) {
       if (protectedSet.has(id)) continue;
       const navLink = document.getElementById(`${id}-nav`);
@@ -179,12 +183,19 @@ export function installWorkspaceLock() {
     sync();
   }
 
-  function lock() {
+  function lock(broadcast = true) {
     pending?.abort();
     pending = undefined;
     unlockedAt = null;
     error = undefined;
     if (dialog.open) dialog.close();
+    if (broadcast && enabled()) {
+      try {
+        localStorage.setItem(lockSignalKey, String(Date.now()));
+      } catch {
+        // 忽略受限存储环境
+      }
+    }
     sync();
   }
 
@@ -454,7 +465,7 @@ export function installWorkspaceLock() {
             'session',
             sessionOptions.map((seconds) => [seconds, duration(seconds, true)])
           ),
-          button('now', lock)
+          button('now', () => lock(true))
         );
       }
     }
@@ -484,6 +495,47 @@ export function installWorkspaceLock() {
       if (enabled() && hiddenAt !== null && grace >= 0 && Date.now() - hiddenAt >= grace * 1000) lock();
       hiddenAt = null;
     }
+    sync();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.storageArea !== localStorage) return;
+    if (event.key === lockSignalKey) {
+      if (enabled()) lock(false);
+      return;
+    }
+    if (event.key !== key && event.key !== null) return;
+    const prevEnabled = enabled();
+    const prevPin = JSON.stringify(configuration.pin || null);
+    const prevDevice = JSON.stringify(configuration.device || null);
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) {
+        configuration = {};
+      } else {
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Invalid lock settings');
+        configuration = saved;
+      }
+      unavailable = false;
+    } catch {
+      unavailable = true;
+      lock(false);
+      return;
+    }
+    const nextEnabled = enabled();
+    const credChanged =
+      JSON.stringify(configuration.pin || null) !== prevPin ||
+      JSON.stringify(configuration.device || null) !== prevDevice;
+    if (nextEnabled && (!prevEnabled || credChanged)) {
+      // 其他标签页开启锁或修改凭据时，本标签页立即落锁，防止多页签绕过
+      lock(false);
+      return;
+    }
+    if (!nextEnabled) {
+      unlockedAt = null;
+      if (dialog.open && mode === 'unlock') dialog.close();
+    }
+    if (dialog.open && mode === 'settings') render();
     sync();
   });
   window.addEventListener(viewEvent, sync);

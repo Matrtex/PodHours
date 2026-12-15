@@ -8,6 +8,7 @@ import {
   buildConversationSystemPrompt,
   clearCloudAIConfig,
   CLOUD_AI_PRESETS,
+  extractEndpointHost,
   isCloudAIReady,
   loadCloudAIConfig,
   requestCloudAI,
@@ -49,9 +50,28 @@ export function installAIChatPanel() {
 
   let config = loadCloudAIConfig();
   let context = null; // { meta, scores, summaryText }
-  let history = [];
+  // 严格隔离云端与本机对话历史，切换至云端时绝不携带此前本机私密问答
+  const histories = { cloud: [], local: [] };
+  let contextVersion = 0;
+  let configVersion = 0;
   let busy = false;
   let abortController = null;
+  let testAbortController = null;
+
+  function activeEngine() {
+    return (chatModeSelect?.value || 'cloud') === 'cloud' && isCloudAIReady(config) ? 'cloud' : 'local';
+  }
+
+  function activeHistory() {
+    return histories[activeEngine()];
+  }
+
+  function bumpConfigVersion() {
+    configVersion += 1;
+    testAbortController?.abort();
+    testAbortController = null;
+    if (testBtn) testBtn.disabled = false;
+  }
 
   const PROTOCOL_HINTS = {
     openai: { url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
@@ -136,13 +156,15 @@ export function installAIChatPanel() {
     customBtn.className = 'button button-quiet button-small ai-preset-pill ai-preset-custom';
     customBtn.textContent = t('完全自定义');
     customBtn.addEventListener('click', () => {
-      if (enabledInput) enabledInput.checked = true;
+      bumpConfigVersion();
+      if (enabledInput) enabledInput.checked = false;
       if (baseUrlInput) {
         baseUrlInput.value = '';
         baseUrlInput.focus();
       }
       if (modelInput) modelInput.value = '';
-      showConfigStatus(t('已切换为自定义模式：请自选协议并输入任意自定义终结点地址与模型名称。'));
+      if (apiKeyInput) apiKeyInput.value = '';
+      showConfigStatus(t('已切换为自定义模式并清空原 API Key：请填写自定义终结点、模型与密钥后保存。'));
     });
 
     presetsWrap.replaceChildren(
@@ -153,15 +175,21 @@ export function installAIChatPanel() {
         btn.className = 'button button-quiet button-small ai-preset-pill';
         btn.textContent = t(preset.name);
         btn.addEventListener('click', () => {
-          config = saveCloudAIConfig({
-            ...readFormIntoConfig(),
-            enabled: true,
-            protocol: preset.protocol,
-            baseUrl: preset.baseUrl,
-            model: preset.model,
-          });
-          syncFormFromConfig();
-          showConfigStatus(t('已填入 {name} 预设，请补充 API Key 后保存或测试连接。', { name: t(preset.name) }));
+          bumpConfigVersion();
+          const currentHost = extractEndpointHost(baseUrlInput?.value || '');
+          const nextHost = extractEndpointHost(preset.baseUrl);
+          const hostChanged = !currentHost || currentHost !== nextHost;
+          if (protocolSelect) protocolSelect.value = preset.protocol;
+          if (baseUrlInput) baseUrlInput.value = preset.baseUrl;
+          if (modelInput) modelInput.value = preset.model;
+          if (hostChanged && apiKeyInput) apiKeyInput.value = '';
+          if (enabledInput && hostChanged) enabledInput.checked = false;
+          updateProtocolHints();
+          showConfigStatus(
+            hostChanged
+              ? t('已填入 {name} 预设并清空原 API Key，请填入新密钥并保存后生效。', { name: t(preset.name) })
+              : t('已填入 {name} 预设，确认参数后点击保存即可生效。', { name: t(preset.name) })
+          );
         });
         return btn;
       })
@@ -213,9 +241,10 @@ export function installAIChatPanel() {
 
   function renderMessages() {
     if (!chatMessagesEl) return;
-    chatMessagesEl.hidden = history.length === 0;
+    const list = activeHistory();
+    chatMessagesEl.hidden = list.length === 0;
     chatMessagesEl.replaceChildren(
-      ...history.map((item) => {
+      ...list.map((item) => {
         const row = document.createElement('div');
         row.className = `ai-chat-bubble ai-chat-bubble-${item.role}`;
         if (item.meta) {
@@ -266,37 +295,46 @@ export function installAIChatPanel() {
     }
     showChatStatus('');
 
-    history.push({ role: 'user', content: question });
+    const myCtxVer = contextVersion;
+    const engineKey = activeEngine();
+    const useCloud = engineKey === 'cloud';
+    const targetHistory = histories[engineKey];
+    const ctxSnap = context;
+    const cloudConfigSnap = { ...config };
+
+    targetHistory.push({ role: 'user', content: question });
     const assistantMsg = { role: 'assistant', content: '', meta: '', streaming: true };
-    history.push(assistantMsg);
+    targetHistory.push(assistantMsg);
     renderMessages();
 
     busy = true;
     if (aiPanelEl) aiPanelEl.dataset.aiBusy = 'true';
     if (chatSendBtn) chatSendBtn.disabled = true;
     if (chatStopBtn) chatStopBtn.hidden = false;
-    abortController = new AbortController();
-
-    const useCloud = (chatModeSelect?.value || 'cloud') === 'cloud' && isCloudAIReady(config);
+    const controller = new AbortController();
+    abortController = controller;
 
     try {
       if (useCloud) {
-        const systemPrompt = buildConversationSystemPrompt(context.summaryText);
-        const turnMessages = history
+        const systemPrompt = buildConversationSystemPrompt(ctxSnap.summaryText);
+        // 仅携带云端独立历史，本机对话永不发送至第三方云端终结点
+        const turnMessages = targetHistory
           .filter((m) => !m.streaming && m.content)
           .slice(-12)
           .map((m) => ({ role: m.role, content: m.content }));
         const reply = await requestCloudAI({
-          config,
+          config: cloudConfigSnap,
           systemPrompt,
           messages: turnMessages,
           maxTokens: 900,
-          signal: abortController.signal,
+          signal: controller.signal,
           onDelta: (partial) => {
+            if (myCtxVer !== contextVersion || controller.signal.aborted) return;
             assistantMsg.content = partial;
             renderMessages();
           },
         });
+        if (myCtxVer !== contextVersion || controller.signal.aborted) return;
         assistantMsg.content = reply.text;
         assistantMsg.meta = t('云端 AI · {model} · {ms} ms', {
           model: reply.model,
@@ -310,17 +348,19 @@ export function installAIChatPanel() {
         let backendLabel = t('本机离线问答');
         if (typeof window.PodHoursLocalAI?.generate === 'function') {
           const desktopRes = await window.PodHoursLocalAI.generate({
-            systemPrompt: buildConversationSystemPrompt(context.summaryText),
+            systemPrompt: buildConversationSystemPrompt(ctxSnap.summaryText),
             userPrompt: question,
             preferredBackend: 'auto',
           });
+          if (myCtxVer !== contextVersion || controller.signal.aborted) return;
           if (desktopRes?.ok && desktopRes.text) {
             localAnswer = desktopRes.text;
             backendLabel = `${desktopRes.engine} · ${desktopRes.accelerator}`;
           }
         }
+        if (myCtxVer !== contextVersion || controller.signal.aborted) return;
         if (!localAnswer) {
-          localAnswer = answerOfflineQuestion(question, context.meta, context.scores);
+          localAnswer = answerOfflineQuestion(question, ctxSnap.meta, ctxSnap.scores);
         }
         assistantMsg.content = localAnswer;
         assistantMsg.meta = backendLabel;
@@ -328,25 +368,38 @@ export function installAIChatPanel() {
         renderMessages();
       }
     } catch (error) {
+      if (myCtxVer !== contextVersion) return;
       assistantMsg.streaming = false;
-      if (error?.name === 'AbortError') {
-        if (!assistantMsg.content) history.pop();
+      if (error?.name === 'AbortError' || controller.signal.aborted) {
+        if (!assistantMsg.content) {
+          const idx = targetHistory.indexOf(assistantMsg);
+          if (idx >= 0) targetHistory.splice(idx, 1);
+        }
         renderMessages();
         showChatStatus(t('已停止生成'));
       } else {
-        if (!assistantMsg.content) history.pop();
+        if (!assistantMsg.content) {
+          const idx = targetHistory.indexOf(assistantMsg);
+          if (idx >= 0) targetHistory.splice(idx, 1);
+        }
         renderMessages();
         showChatStatus(String(error?.message || t('对话请求失败，请检查云端终结点配置。')), true);
       }
     } finally {
-      busy = false;
-      if (aiPanelEl) aiPanelEl.dataset.aiBusy = 'false';
-      abortController = null;
-      if (chatSendBtn) chatSendBtn.disabled = false;
-      if (chatStopBtn) chatStopBtn.hidden = true;
+      if (abortController === controller) {
+        busy = false;
+        if (aiPanelEl) aiPanelEl.dataset.aiBusy = 'false';
+        abortController = null;
+        if (chatSendBtn) chatSendBtn.disabled = false;
+        if (chatStopBtn) chatStopBtn.hidden = true;
+      }
     }
   }
 
+  for (const field of [enabledInput, protocolSelect, baseUrlInput, modelInput, apiKeyInput]) {
+    field?.addEventListener('input', bumpConfigVersion);
+    field?.addEventListener('change', bumpConfigVersion);
+  }
   protocolSelect?.addEventListener('change', updateProtocolHints);
 
   toggleBtn?.addEventListener('click', () => {
@@ -357,10 +410,11 @@ export function installAIChatPanel() {
   });
 
   saveBtn?.addEventListener('click', () => {
+    bumpConfigVersion();
     config = saveCloudAIConfig(readFormIntoConfig());
     syncFormFromConfig();
     const msg = isCloudAIReady(config)
-      ? t('已保存自定义终结点，现在可使用云端智能分析与对话式分析。')
+      ? t('已保存自定义终结点（API Key 仅保存在当前标签页会话），现在可使用云端智能分析与对话式分析。')
       : t('配置已保存（需勾选启用并填写有效 URL 与模型名后生效）。');
     showConfigStatus(msg);
     showGlassToast(msg);
@@ -368,28 +422,48 @@ export function installAIChatPanel() {
 
   testBtn?.addEventListener('click', async () => {
     const candidate = readFormIntoConfig();
+    bumpConfigVersion();
+    const myVer = configVersion;
+    const controller = new AbortController();
+    testAbortController = controller;
     showConfigStatus(t('正在测试自定义终结点连接…'));
     if (testBtn) testBtn.disabled = true;
     try {
-      const res = await testCloudConnection(candidate);
-      config = saveCloudAIConfig({ ...candidate, enabled: true });
-      syncFormFromConfig();
-      showConfigStatus(t('连接成功 · {model} · 耗时 {ms} ms', { model: res.model, ms: formatNumber(res.elapsedMs) }));
+      const res = await testCloudConnection(candidate, { signal: controller.signal });
+      // 测试期间若用户已修改、切换或清除配置，丢弃过期的测试结果，绝不覆盖或重新启用云端
+      if (myVer !== configVersion || controller.signal.aborted) return;
+      showConfigStatus(
+        t('连接成功 · {model} · 耗时 {ms} ms（如需启用请勾选并点击「保存」）', {
+          model: res.model,
+          ms: formatNumber(res.elapsedMs),
+        })
+      );
     } catch (error) {
+      if (myVer !== configVersion || error?.name === 'AbortError' || controller.signal.aborted) return;
       showConfigStatus(String(error?.message || t('连接测试失败')), true);
     } finally {
-      if (testBtn) testBtn.disabled = false;
+      if (testAbortController === controller) {
+        testAbortController = null;
+        if (testBtn) testBtn.disabled = false;
+      }
     }
   });
 
   clearBtn?.addEventListener('click', () => {
+    bumpConfigVersion();
+    abortController?.abort();
+    histories.cloud = [];
     config = clearCloudAIConfig();
     syncFormFromConfig();
+    renderMessages();
     showConfigStatus(t('已清除自定义终结点与 API Key。'));
   });
 
   chatModeSelect?.addEventListener('change', () => {
     chatModeSelect.dataset.userPicked = 'true';
+    abortController?.abort();
+    renderMessages();
+    showChatStatus('');
   });
 
   chatSendBtn?.addEventListener('click', () => void sendQuestion(chatInput?.value || ''));
@@ -407,7 +481,7 @@ export function installAIChatPanel() {
 
   chatClearBtn?.addEventListener('click', () => {
     abortController?.abort();
-    history = [];
+    histories[activeEngine()] = [];
     renderMessages();
     showChatStatus('');
   });
@@ -427,8 +501,16 @@ export function installAIChatPanel() {
       return config;
     },
     setContext(nextContext) {
+      contextVersion += 1;
+      abortController?.abort();
+      abortController = null;
+      busy = false;
+      if (aiPanelEl) aiPanelEl.dataset.aiBusy = 'false';
+      if (chatSendBtn) chatSendBtn.disabled = false;
+      if (chatStopBtn) chatStopBtn.hidden = true;
       context = nextContext;
-      history = [];
+      histories.cloud = [];
+      histories.local = [];
       renderMessages();
       showChatStatus('');
       if (chatBox) chatBox.hidden = !nextContext;

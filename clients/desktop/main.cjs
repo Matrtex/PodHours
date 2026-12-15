@@ -377,7 +377,22 @@ app
       return { cleared: true };
     });
     // 桌面端自定义云端 AI 终结点代理：保持渲染进程 CSP 铁壁的同时绕过跨域限制，仅放行 https 与本地/局域网 http
+    const activeCloudRequests = new Map();
+    ipcMain.handle('podhours-ai:cloud-abort', (_event, requestId) => {
+      const key = String(requestId || '');
+      const controller = activeCloudRequests.get(key);
+      if (controller) {
+        controller.abort();
+        activeCloudRequests.delete(key);
+        return true;
+      }
+      return false;
+    });
     ipcMain.handle('podhours-ai:cloud-request', async (_event, payload) => {
+      const reqId = String(payload?.requestId || '');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
+      if (reqId) activeCloudRequests.set(reqId, controller);
       try {
         const rawUrl = String(payload?.url || '').trim();
         const parsed = new URL(rawUrl);
@@ -416,7 +431,7 @@ app
           headers: safeHeaders,
           body: rawBody,
           credentials: 'omit',
-          signal: AbortSignal.timeout(60000),
+          signal: controller.signal,
         });
         const text = await upstream.text();
         if (text.length > 2 * 1024 * 1024) {
@@ -427,7 +442,13 @@ app
         }
         return { ok: true, json: JSON.parse(text) };
       } catch (err) {
+        if (controller.signal.aborted) {
+          return { ok: false, aborted: true, error: '请求已取消' };
+        }
         return { ok: false, error: String(err?.message || '云端终结点连接失败') };
+      } finally {
+        clearTimeout(timeoutId);
+        if (reqId) activeCloudRequests.delete(reqId);
       }
     });
     ipcMain.handle('podhours-display:probe', (event) => {

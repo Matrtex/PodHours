@@ -1,25 +1,29 @@
 // PodHours PWA 轻应用 Service Worker：静态哈希版本自动刷新，脚本与样式始终优先匹配同版本线上部署。
 const ASSET_HASH = '__PODHOURS_ASSET_HASH__'.startsWith('__') ? 'dev' : '__PODHOURS_ASSET_HASH__';
-const CACHE_NAME = `podhours-pwa-v3.4.1-${ASSET_HASH}`;
+const CACHE_PREFIX = 'podhours-pwa-';
+const CACHE_NAME = `${CACHE_PREFIX}v3.4.2-${ASSET_HASH}`;
 const BASE_PATH = '__PODHOURS_BASE_PATH__'.startsWith('__') ? '' : '__PODHOURS_BASE_PATH__';
 const APP_SHELL = `${BASE_PATH}/`;
 const CORE_PRECACHE = [APP_SHELL, `${BASE_PATH}/manifest.webmanifest`];
 
 self.addEventListener('install', (event) => {
+  // 核心预缓存失败时中止安装，避免损坏的新 SW 顶掉可用旧缓存
   event.waitUntil(
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(CORE_PRECACHE))
-      .catch(() => {})
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
+  // 仅清理 PodHours 自身前缀的旧缓存，避免误删同源其他应用缓存
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k)))
+      )
       .then(() => self.clients.claim())
   );
 });
@@ -56,8 +60,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // 实时接口与健康探针永不进缓存，避免排行榜数据陈旧或跨源状态误判
-  if (url.pathname.startsWith('/api/') || url.pathname === '/healthz') return;
+  // 实时接口与健康探针永不进缓存（兼容根路径与子路径部署）
+  const relPath =
+    BASE_PATH && (url.pathname === BASE_PATH || url.pathname.startsWith(`${BASE_PATH}/`))
+      ? url.pathname.slice(BASE_PATH.length) || '/'
+      : url.pathname;
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname === '/healthz' ||
+    relPath.startsWith('/api/') ||
+    relPath === '/healthz'
+  ) {
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(

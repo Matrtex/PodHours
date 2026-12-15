@@ -22,6 +22,8 @@ let rankingRequest = 0;
 let autoSyncSeq = 0;
 let activeAutoReqId = '';
 let autoSyncController;
+let autoPutController;
+let inFlightAutoPromise = null;
 let ranking;
 let rankingBusy = false;
 
@@ -319,13 +321,14 @@ function syncEnrollmentControls() {
   }
 }
 
-function createCredential() {
-  const credential = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
-    byte.toString(16).padStart(2, '0')
-  ).join('');
-  // 先保存凭据再提交，避免提交成功后丢失榜单删除权限。
-  localStorage.setItem(credentialKey, credential);
-  return credential;
+function generateCredential() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function assertStorageWritable() {
+  const probeKey = `${credentialKey}.probe`;
+  localStorage.setItem(probeKey, '1');
+  localStorage.removeItem(probeKey);
 }
 
 async function joinBoard(event) {
@@ -338,25 +341,28 @@ async function joinBoard(event) {
   find('ranking-delete').disabled = true;
   localizeStatus(feedback, '正在提交…');
   try {
-    let credential;
-    try {
-      credential = getCredential() || createCredential();
-    } catch {
-      localizeStatus(feedback, '浏览器无法保存参榜凭据。请允许本地存储后重试。');
-      return;
+    const existingCredential = getCredential();
+    if (!existingCredential) {
+      try {
+        assertStorageWritable();
+      } catch {
+        localizeStatus(feedback, '浏览器无法保存参榜凭据。请允许本地存储后重试。');
+        return;
+      }
     }
-    try {
-      localStorage.setItem(nicknameKey, nickname);
-    } catch {}
-    syncEnrollmentControls();
+    const credential = existingCredential || generateCredential();
     await api('/api/v2/entry', {
       method: 'PUT',
       headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname, results: ranking }),
     });
+    // 仅在服务端确认参榜成功后落盘凭据与昵称，避免失败后误显已参榜或触发自动提交
     try {
+      if (!existingCredential) localStorage.setItem(credentialKey, credential);
+      localStorage.setItem(nicknameKey, nickname);
       localStorage.setItem(lastSyncSigKey, buildSyncSignature(nickname, ranking));
     } catch {}
+    syncEnrollmentControls();
     localizeStatus(feedback, '已更新公开榜单。');
     find('ranking-consent').checked = false;
     refreshBoard();
@@ -381,13 +387,17 @@ async function joinBoard(event) {
 async function leaveBoard() {
   const credential = getCredential();
   if (!canPreview() || !credential || rankingBusy || !confirm(t('退出排行榜并删除此浏览器提交的公开条目？'))) return;
-  autoSyncController?.abort();
+  autoSyncSeq += 1;
   activeAutoReqId = '';
+  autoSyncController?.abort();
+  autoPutController?.abort();
   rankingBusy = true;
   find('ranking-delete').disabled = true;
   find('ranking-submit').disabled = true;
   const feedback = find('ranking-feedback');
   try {
+    // 等待在途自动同步 PUT 中止或结束后再执行 DELETE，避免旧请求重新写回已删除条目
+    if (inFlightAutoPromise) await inFlightAutoPromise.catch(() => {});
     await api('/api/v2/entry', { method: 'DELETE', headers: { Authorization: `Bearer ${credential}` } });
   } catch {
     localizeStatus(feedback, '暂时无法退出排行榜，请稍后重试。');
@@ -438,28 +448,52 @@ async function submitAutoRanking(results, reqId) {
     document.documentElement.classList.contains('workspace-restricted')
   )
     return;
-  const credential = getCredential();
-  const nickname = getSavedNickname() || (await hydrateNicknameFromEntry());
-  if (!credential || !nickname || !results || !Object.values(results).some(({ minutes }) => minutes > 0)) return;
-  const sig = buildSyncSignature(nickname, results);
-  try {
-    if (localStorage.getItem(lastSyncSigKey) === sig) return;
-  } catch {}
-  try {
-    await api('/api/v2/entry', {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname, results }),
-    });
+  autoPutController?.abort();
+  const putController = new AbortController();
+  autoPutController = putController;
+  const task = (async () => {
+    const credential = getCredential();
+    const nickname = getSavedNickname() || (await hydrateNicknameFromEntry());
+    if (
+      reqId !== activeAutoReqId ||
+      putController.signal.aborted ||
+      !isAutoSyncEnabled() ||
+      !credential ||
+      !nickname ||
+      !results ||
+      !Object.values(results).some(({ minutes }) => minutes > 0)
+    )
+      return;
+    const sig = buildSyncSignature(nickname, results);
     try {
-      localStorage.setItem(lastSyncSigKey, sig);
+      if (localStorage.getItem(lastSyncSigKey) === sig) return;
     } catch {}
-    logDiag('INFO', 'LeaderboardAutoSync', `已自动同步最新公开榜单（昵称：${nickname}）`);
-    const feedback = find('ranking-feedback');
-    if (feedback && isBoardVisible()) localizeStatus(feedback, '已自动更新公开榜单。');
-    refreshBoard();
-  } catch (error) {
-    logDiag('WARN', 'LeaderboardAutoSync', `自动更新公开榜单失败：${error?.message || 'network'}`);
+    try {
+      await api('/api/v2/entry', {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname, results }),
+        signal: putController.signal,
+      });
+      if (reqId !== activeAutoReqId || putController.signal.aborted || !getCredential()) return;
+      try {
+        localStorage.setItem(lastSyncSigKey, sig);
+      } catch {}
+      logDiag('INFO', 'LeaderboardAutoSync', '已自动同步最新公开榜单');
+      const feedback = find('ranking-feedback');
+      if (feedback && isBoardVisible()) localizeStatus(feedback, '已自动更新公开榜单。');
+      refreshBoard();
+    } catch (error) {
+      if (putController.signal.aborted || error?.name === 'AbortError') return;
+      logDiag('WARN', 'LeaderboardAutoSync', `自动更新公开榜单失败：${error?.message || 'network'}`);
+    }
+  })();
+  inFlightAutoPromise = task;
+  try {
+    await task;
+  } finally {
+    if (autoPutController === putController) autoPutController = undefined;
+    if (inFlightAutoPromise === task) inFlightAutoPromise = null;
   }
 }
 
@@ -484,8 +518,10 @@ async function scheduleAutoSync(source) {
 export function setRankingSource(source) {
   if (inAndroidApp) return;
   worker = source;
-  autoSyncController?.abort();
+  autoSyncSeq += 1;
   activeAutoReqId = '';
+  autoSyncController?.abort();
+  autoPutController?.abort();
   resetPreview();
   find('ranking-form').hidden = !source;
   find('ranking-import-link').hidden = Boolean(source);
@@ -535,6 +571,10 @@ export function installLeaderboard() {
       localizeStatus(feedback, '已开启自动更新：后续每次导入健康数据将自动更新榜单。');
       if (worker) void scheduleAutoSync(worker);
     } else {
+      autoSyncSeq += 1;
+      activeAutoReqId = '';
+      autoSyncController?.abort();
+      autoPutController?.abort();
       localizeStatus(feedback, '已关闭自动更新：后续仅在手动点击发布时更新榜单。');
     }
   });

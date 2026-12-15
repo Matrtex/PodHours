@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('PodHoursLocalAI', {
   probe: () => ipcRenderer.invoke('podhours-ai:probe'),
   generate: (payload) => ipcRenderer.invoke('podhours-ai:generate', payload),
   cloudRequest: (payload) => ipcRenderer.invoke('podhours-ai:cloud-request', payload),
+  abortCloudRequest: (requestId) => ipcRenderer.invoke('podhours-ai:cloud-abort', requestId),
   pickModel: () => ipcRenderer.invoke('podhours-ai:pick-model'),
   clearModel: () => ipcRenderer.invoke('podhours-ai:clear-model'),
 });

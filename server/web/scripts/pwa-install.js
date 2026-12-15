@@ -1,6 +1,26 @@
+// 注册 PWA Service Worker 并在普通浏览器中提供轻量“安装轻应用 / 添加到桌面”入口。
+
+import { showGlassToast } from './liquid-ui.js';
 import { t } from './locale.js';
 
-// 注册 PWA Service Worker 并在普通浏览器中提供轻量“安装轻应用 / 添加到桌面”入口。
+// 按需加载的离线解析与示例模块，首次打开即主动加入离线缓存，确保断网后可正常导入与查看示例报告
+const OFFLINE_LAZY_MODULES = [
+  './import.js',
+  './statistics.js',
+  './vendor-health-parsers.js',
+  './vendor/saxes.js',
+  './vendor/zip.js',
+  './sample-data.js',
+  './cloud-ai-presets.js',
+];
+
+function hasActiveReportOrImport() {
+  const banner = document.getElementById('loaded-report-banner');
+  const progress = document.getElementById('import-progress');
+  const reportView = document.getElementById('report');
+  return Boolean((banner && !banner.hidden) || (progress && !progress.hidden) || (reportView && !reportView.hidden));
+}
+
 export function installPWA() {
   if (window.podHoursDesktop || window.PodHoursAndroid || window.PodHoursHarmony) return;
 
@@ -13,10 +33,18 @@ export function installPWA() {
     const basePath = (document.querySelector('meta[name="podhours-base-path"]')?.content || '').replace(/\/+$/, '');
     const scope = basePath ? `${basePath}/` : '/';
     if (navigator.serviceWorker.controller) {
-      let reloaded = false;
+      let handledUpdate = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloaded) return;
-        reloaded = true;
+        if (handledUpdate) return;
+        handledUpdate = true;
+        // 内存中存在活跃报告或正在导入时绝不强刷，避免丢失用户未导出的本地报告
+        if (hasActiveReportOrImport()) {
+          showGlassToast(t('新版本已就绪，将在下次刷新页面后生效（当前报告不受影响）。'), {
+            tone: 'ok',
+            duration: 4800,
+          });
+          return;
+        }
         window.location.reload();
       });
     }
@@ -25,15 +53,16 @@ export function installPWA() {
         .register(swUrl, { scope, updateViaCache: 'none' })
         .then(() => navigator.serviceWorker.ready)
         .then((reg) => {
-          // 页面首屏与交互就绪后再温和补齐离线资源缓存，避免抢占 Cache Storage 锁与主线程网络
+          // 页面首屏与交互就绪后，温和补齐已加载资源与按需离线导入/Worker 模块缓存
           const queuePrecache = () => {
-            const urls = performance.getEntriesByType('resource').map((entry) => entry.name);
-            reg.active?.postMessage({ type: 'podhours-precache', urls });
+            const loadedUrls = performance.getEntriesByType('resource').map((entry) => entry.name);
+            const lazyUrls = OFFLINE_LAZY_MODULES.map((rel) => new URL(rel, import.meta.url).href);
+            reg.active?.postMessage({ type: 'podhours-precache', urls: [...loadedUrls, ...lazyUrls] });
           };
           if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(queuePrecache, { timeout: 1500 });
+            window.requestIdleCallback(queuePrecache, { timeout: 800 });
           } else {
-            window.setTimeout(queuePrecache, 600);
+            window.setTimeout(queuePrecache, 200);
           }
         })
         .catch(() => {

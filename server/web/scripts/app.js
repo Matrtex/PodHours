@@ -114,7 +114,7 @@ function renderReport(value) {
         : undefined;
     find('wear-sync-button').hidden = !watchSummary || !window.PodHoursWear?.postMessage;
   }
-  const selectedDevice = value.devices.find(({ id }) => id === deviceFilter.value);
+  const selectedDevice = (value.allDevices || value.devices).find(({ id }) => id === deviceFilter.value);
   find('report-title').textContent = selectedDevice
     ? `${deviceName(selectedDevice.id, selectedDevice.name)} · ${t('聆听报告')}`
     : t('聆听报告');
@@ -125,9 +125,10 @@ function renderReport(value) {
   find('active-days').textContent = formatNumber(value.activeDayCount, { style: 'unit', unit: 'day' });
   find('daily-average').textContent = duration(value.dailyAvgSeconds);
   find('average-volume').textContent = level(value.avgDb);
-  find('high-volume').textContent = Number.isFinite(value.ge80Percent)
-    ? formatNumber(value.ge80Percent / 100, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
-    : '—';
+  find('high-volume').textContent =
+    value.measuredSeconds > 0 && Number.isFinite(value.ge80Percent)
+      ? formatNumber(value.ge80Percent / 100, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      : '—';
   find('session-count').textContent = formatNumber(value.sessionCount);
   find('longest-session').textContent = duration(value.longestSessionSeconds);
   find('report-empty').hidden = value.totalSeconds > 0;
@@ -193,7 +194,7 @@ function renderReport(value) {
 }
 
 function saveDeviceName(alias) {
-  const device = report?.devices.find(({ id }) => id === deviceFilter.value);
+  const device = (report?.allDevices || report?.devices || []).find(({ id }) => id === deviceFilter.value);
   if (!device) return;
   if (alias && alias !== device.name) deviceAliases.set(device.id, alias);
   else deviceAliases.delete(device.id);
@@ -203,6 +204,14 @@ function saveDeviceName(alias) {
 }
 
 function filterReport() {
+  dateEnd.setCustomValidity('');
+  if (dateStart.value && dateEnd.value && dateEnd.value < dateStart.value) {
+    // 非法日期范围提前返回，不把当前报告锁死在 inert / pendingReport 状态
+    dateEnd.setCustomValidity(t('结束日期必须晚于或等于开始日期。'));
+    find('report-range').textContent = dateEnd.validationMessage;
+    dateEnd.reportValidity();
+    return;
+  }
   // 筛选变化时立即停用上一份报告的导出和手表同步，避免旧结果带上新日期。
   requestId += 1;
   dayRequest += 1;
@@ -213,13 +222,6 @@ function filterReport() {
   find('export-csv').disabled = true;
   find('export-image').disabled = true;
   find('report-content').inert = true;
-  dateEnd.setCustomValidity('');
-  if (dateStart.value && dateEnd.value && dateEnd.value < dateStart.value) {
-    dateEnd.setCustomValidity(t('结束日期必须晚于或等于开始日期。'));
-    find('report-range').textContent = dateEnd.validationMessage;
-    dateEnd.reportValidity();
-    return;
-  }
   find('report-range').textContent = '…';
   worker?.postMessage({
     type: 'report',
@@ -317,6 +319,10 @@ function attachWorkerHandlers(current, { sampleMode = false, startedAt = perform
         clearImport();
         importStatus(data.message);
       } else if (data.operation === 'report' && data.requestId === requestId) {
+        pendingReport = false;
+        find('report-content').inert = false;
+        find('export-csv').disabled = !report?.totalSeconds;
+        find('export-image').disabled = !report?.totalSeconds;
         find('report-range').textContent = t(data.message);
       } else if (data.operation === 'day' && data.requestId === dayRequest) {
         find('day-sessions').replaceChildren(element('li', t(data.message)));
@@ -464,7 +470,7 @@ find('banner-clear-import')?.addEventListener('click', () => {
 });
 deviceFilter.addEventListener('change', filterReport);
 find('device-rename').addEventListener('click', () => {
-  const device = report?.devices.find(({ id }) => id === deviceFilter.value);
+  const device = (report?.allDevices || report?.devices || []).find(({ id }) => id === deviceFilter.value);
   if (!device) return;
   deviceAliasInput.value = deviceName(device.id, device.name);
   deviceAliasInput.setCustomValidity('');
@@ -555,7 +561,7 @@ window.addEventListener(localeEvent, () => {
     const day = find('calendar-chart').querySelector('[aria-pressed="true"]')?.dataset.day;
     const all = deviceFilter.options[0];
     all.textContent = t('全部耳机');
-    const devices = new Map(report.devices.map((device) => [device.id, device]));
+    const devices = new Map((report.allDevices || report.devices).map((device) => [device.id, device]));
     for (const option of deviceFilter.options) {
       const device = devices.get(option.value);
       if (device) option.textContent = deviceName(device.id, device.name);

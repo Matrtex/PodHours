@@ -46,10 +46,11 @@ export function buildDiagnosticSnapshot() {
   const mem = performance?.memory?.usedJSHeapSize
     ? `${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MB`
     : 'N/A';
+  const safeUrl = `${location.origin}${location.pathname}`;
   const lines = [
     '=== PodHours Web 诊断报告 ===',
     `时间: ${new Date().toISOString()}`,
-    `地址: ${location.href}`,
+    `地址: ${safeUrl}`,
     `设备屏幕: ${window.innerWidth}×${window.innerHeight} @ DPR ${window.devicePixelRatio || 1}`,
     `内核UA: ${navigator.userAgent}`,
     `WebAudio: ${typeof window.AudioContext === 'function' ? '支持' : '不支持'} | WebAuthn: ${typeof window.PublicKeyCredential === 'function' ? '支持' : '不支持'}`,

@@ -195,7 +195,7 @@ self.addEventListener('message', async ({ data }) => {
       self.postMessage({ type: 'ranking', requestId, results: rankingResults(library, data) });
     }
   } catch (error) {
-    const malformed = type === 'import' && !(error instanceof ImportError);
+    const malformed = type === 'import' && !(error instanceof ImportError) && !error?.isUserVisible;
     const message = malformed ? '无法读取该健康导出文件。' : error.message;
     self.postMessage({ type: 'error', operation: type, requestId, message });
   }
