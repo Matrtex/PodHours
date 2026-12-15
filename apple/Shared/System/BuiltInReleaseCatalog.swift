@@ -31,6 +31,13 @@ enum BuiltInReleaseCatalog {
     static func entries(for lang: String) -> [Seed] {
         [
             Seed(
+                version: "3.4.1",
+                stage: "2026-12",
+                isMajor: false,
+                title: title341[lang] ?? title341["en"]!,
+                bullets: bullets341[lang] ?? bullets341["en"]!
+            ),
+            Seed(
                 version: "3.4.0",
                 stage: "2026-12",
                 isMajor: false,
@@ -116,6 +123,38 @@ enum BuiltInReleaseCatalog {
             ),
         ]
     }
+
+    private static let title341: [String: String] = [
+        "zh-Hans": "iPad 专属桌面与大屏图标适配、海报直分享、Android 稳定性修复与网页精简打磨",
+        "zh-Hant": "iPad 專屬桌面與大螢幕圖示適配、海報直分享、Android 穩定性修復與網頁精簡打磨",
+        "en": "Dedicated iPad App Icons & Big-Screen UI, Poster Social Sharing, Android Crash Fix & Web Polish",
+        "ja": "iPad 専用アイコン＆大画面最適化・ポスター直接共有・Android 起動修正・Web 改善",
+        "ko": "iPad 전용 아이콘 및 대화면 최적화, 포스터 직접 공유, Android 크래시 수정 및 웹 개선",
+        "fr": "Icônes iPad dédiées, partage social de posters, correctif Android et raffinements Web",
+        "de": "Dedizierte iPad-App-Icons, Poster-Direktteilung, Android-Crashfix & Web-Feinschliff",
+        "es": "Iconos dedicados para iPad, compartir pósters directo, corrección en Android y mejoras Web",
+        "pt-BR": "Ícones dedicados no iPad, compartilhamento direto de pôsteres, correção no Android e polimento Web",
+        "ru": "Отдельные иконки для iPad, прямая публикация постеров, исправление Android и улучшения Web",
+        "ar": "أيقونات مخصّصة لـ iPad، مشاركة مباشرة للملصقات، إصلاح بدء Android وتحسينات الويب",
+    ]
+
+    private static let bullets341: [String: [String]] = [
+        "zh-Hans": [
+            "为 iPad 新增 133 款独立大屏桌面图标集（SDF 抗锯齿与 CFBundleIcons~ipad 自动分流），并全面优化 iPad 应用内星环、设备卡、设置与目录图标尺寸；修正 iPad 全屏展示并新增 iPod touch (iOS 15+) 专版。",
+            "全端支持将聆听海报直接分享至微信、小红书、微博、QQ、抖音、X、Telegram 与 Instagram；修复 Android 主端与 Lite 冷启动闪退。",
+            "修复亮色模式 Web 设备目录四角暗角、统一 /downloads 详情展示、引入哈希资产防缓存撕裂并移除纯网页端多余检查更新选项。",
+        ],
+        "zh-Hant": [
+            "為 iPad 新增 133 款獨立大螢幕桌面圖示集並最佳化 App 內各處圖示比例，修正 iPad 全螢幕顯示並新增 iPod touch (iOS 15+) 專版。",
+            "全端支援海報直分享至各大社群平台，並修復 Android 主端與 Lite 冷啟動閃退問題。",
+            "修復淺色模式 Web 目錄四角暗角、啟用雜湊快取防撕裂並移除純網頁端多餘的檢查更新選項。",
+        ],
+        "en": [
+            "Added 133 standalone SDF-antialiased iPad app icons (CFBundleIcons~ipad split) and scaled in-app icons across iPadOS layouts; fixed full-screen iPad framing and added an iPod touch (iOS 15+) build target.",
+            "Enabled direct report poster sharing to WeChat, Xiaohongshu, Weibo, QQ, Douyin, X, Telegram, and Instagram; fixed Android & Lite cold-start crashes.",
+            "Fixed clipped corners on light-mode Web catalog cards, unified /downloads detail panels, introduced hashed static assets, and removed browser-irrelevant update check controls.",
+        ],
+    ]
 
     private static let title340: [String: String] = [
         "zh-Hans": "多协议云端 AI 对话、24 枚 Watch 质感勋章、32/64 位双架构与自动更新直连下载",

@@ -1,6 +1,6 @@
 // PodHours PWA 轻应用 Service Worker：静态哈希版本自动刷新，脚本与样式始终优先匹配同版本线上部署。
 const ASSET_HASH = '__PODHOURS_ASSET_HASH__'.startsWith('__') ? 'dev' : '__PODHOURS_ASSET_HASH__';
-const CACHE_NAME = `podhours-pwa-v3.4.0-${ASSET_HASH}`;
+const CACHE_NAME = `podhours-pwa-v3.4.1-${ASSET_HASH}`;
 const BASE_PATH = '__PODHOURS_BASE_PATH__'.startsWith('__') ? '' : '__PODHOURS_BASE_PATH__';
 const APP_SHELL = `${BASE_PATH}/`;
 const CORE_PRECACHE = [APP_SHELL, `${BASE_PATH}/manifest.webmanifest`];

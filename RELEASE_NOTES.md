@@ -1,3 +1,31 @@
+## PodsStats 3.4.1
+
+### 简体中文
+- **iPad 专属桌面图标与大屏精细化适配**：
+  - 为 iPad 新增独立桌面图标集（`AppIconPad`、3 款精选配色与 129 款多色变体，支持浅色 / 深色 / 着墨外观），基于 `1024x1024` SDF 抗锯齿与 `2x2` 有序抖动算法收细头梁与声波比例并扩大留白，编译期通过 `CFBundleIcons` 与 `CFBundleIcons~ipad` 自动分流映射；
+  - 结合 `horizontalSizeClass` 同步优化 iPad 应用内首页星环舞台、设备卡片、设置/工具图标槽位及设备目录缩略图；修复 iPad 全屏铺满展示，并新增 **iPod touch (iOS 15+)** 专版构建目标与 **iPhone Duo** 双栏实机画廊。
+- **全端海报社交直分享与 Android 稳定性加固**：
+  - 支持将聆听报告海报一键直分享至微信、小红书、微博、QQ、抖音、X、Telegram 与 Instagram；
+  - 修复 Android 主端与 Android Lite 冷启动闪退问题，并纳入 Android 模拟器自动化烟测门禁。
+- **Web 工作台缓存防护、样式修正与界面精简**：
+  - 静态站点导出启用内容哈希资产前缀及网络优先 PWA Service Worker 缓存策略，彻底消除新旧资源混用造成的缓存撕裂；
+  - 统一 `/downloads` 全平台下载卡下方就地展开交互；修复亮色模式下 Web 设备目录卡片受 `content-visibility: auto` 直角裁切导致的四角阴影暗角，并柔化浅色投影质感；
+  - 移除纯 Web 端更新日志弹窗中多余的「当前安装版本」「检查更新」及「进入应用自动检查更新」选项，修正无桥接鸿蒙系统浏览器的宿主误判，并同步发布完整 GitHub Wiki 使用手册。
+
+### English
+- **Dedicated iPad App Icons & Large-Screen Visual Refinements**:
+  - Added a dedicated iPad app icon pipeline (`AppIconPad`, 3 featured styles, and 129 color variants supporting Light/Dark/Tinted appearances) powered by `1024x1024` SDF anti-aliasing and `2x2` ordered dithering with wider optical margins and slimmer proportions, automatically split between `CFBundleIcons` and `CFBundleIcons~ipad` at build time;
+  - Scaled in-app icons, Star Halo hero stages, settings rows, and headphone directory thumbnails for regular width layouts on iPadOS, fixed full-screen iPad display framing, added **iPod touch (iOS 15+)** target builds, and shipped **iPhone Duo** landscape dual-pane screenshots.
+- **Cross-Platform Poster Direct Sharing & Android Cold-Start Fix**:
+  - Added one-tap poster sharing to WeChat, Xiaohongshu, Weibo, QQ, Douyin, X, Telegram, and Instagram across Apple, Android, Desktop, and Web clients;
+  - Resolved cold-start crashes on both the main Android app and Android Lite, backed by automated Android Emulator smoke checks in CI.
+- **Web Cache Integrity, Light-Mode Polish & UI Streamlining**:
+  - Introduced content-hashed asset prefixes and network-first Service Worker caching for static deployments to eliminate stale bundle mismatches;
+  - Unified `/downloads` to expand all platform cards inline; fixed clipped dark corners around light-mode catalog cards caused by `content-visibility: auto` paint containment and softened light-mode card shadows;
+  - Removed redundant installed-version banners, manual update checks, and launch auto-check toggles on pure Web browsers, fixed HarmonyOS system-browser detection, and published the full bilingual GitHub Wiki.
+
+---
+
 ## PodsStats 3.4.0
 
 ### 简体中文

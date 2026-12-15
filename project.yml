@@ -52,8 +52,8 @@ targets:
         CFBundleDisplayName: PodsStats
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
-        CFBundleShortVersionString: "3.4.0"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "3.4.1"
+        CFBundleVersion: "21"
         CFBundleURLTypes:
           - CFBundleURLName: com.erdong97.podsstats.today
             CFBundleURLSchemes: [podsstats]
@@ -158,8 +158,8 @@ targets:
     info:
       path: apple/PodsStatsWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "3.4.0"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "3.4.1"
+        CFBundleVersion: "21"
         ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -215,8 +215,8 @@ targets:
       path: apple/PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
-        CFBundleShortVersionString: "3.4.0"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "3.4.1"
+        CFBundleVersion: "21"
         ITSAppUsesNonExemptEncryption: NO
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.erdong97.podsstats
@@ -249,8 +249,8 @@ targets:
     info:
       path: apple/PodsStatsWatchWidgets/Info.plist
       properties:
-        CFBundleShortVersionString: "3.4.0"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "3.4.1"
+        CFBundleVersion: "21"
         ITSAppUsesNonExemptEncryption: NO
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -334,8 +334,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        MARKETING_VERSION: "3.4.0"
-        CURRENT_PROJECT_VERSION: "20"
+        MARKETING_VERSION: "3.4.1"
+        CURRENT_PROJECT_VERSION: "21"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.mac
         CODE_SIGN_ENTITLEMENTS: apple/Config/PodsStatsMac.entitlements
         ASSETCATALOG_COMPILER_OPTIMIZATION: space
@@ -411,8 +411,8 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        MARKETING_VERSION: "3.4.0"
-        CURRENT_PROJECT_VERSION: "20"
+        MARKETING_VERSION: "3.4.1"
+        CURRENT_PROJECT_VERSION: "21"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
         CODE_SIGN_ENTITLEMENTS: apple/Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"
@@ -454,8 +454,8 @@ targets:
       properties:
         CFBundleDisplayName: PodsStats Touch
         CFBundleDevelopmentRegion: zh-Hans
-        CFBundleShortVersionString: "3.4.0"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "3.4.1"
+        CFBundleVersion: "21"
         ITSAppUsesNonExemptEncryption: NO
         UIRequiresFullScreen: true
         UILaunchScreen:

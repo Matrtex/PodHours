@@ -1,6 +1,6 @@
 {
   "name": "podhours-web-react",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "private": true,
   "type": "module",
   "description": "PodHours React 19 + Vite 前端源码工程（构建产物与预渲染首页输出到 ../server/web）",

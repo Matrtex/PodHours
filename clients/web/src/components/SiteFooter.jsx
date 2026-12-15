@@ -1,5 +1,5 @@
 // 节日快捷悬浮按钮、无障碍播报区与站点页脚
-export const APP_VERSION = '3.4.0';
+export const APP_VERSION = '3.4.1';
 
 export default function SiteFooter({ assetBase = '/assets' }) {
   return (

@@ -1,6 +1,41 @@
 // 各版本更新日志静态数据（与 changelog.js 视图渲染解耦）
 export const changelogData = [
   {
+    version: '3.4.1',
+    major: false,
+    stage: '2026-12',
+    titles: {
+      'zh-CN': 'iPad 专属桌面与大屏图标适配、海报直分享、Android 冷启动修复与网页精简打磨',
+      'zh-TW': 'iPad 專屬桌面與大螢幕圖示適配、海報直分享、Android 冷啟動修復與網頁精簡打磨',
+      en: 'Dedicated iPad App Icons & Big-Screen UI, Poster Social Sharing, Android Crash Fix & Web Polish',
+      ja: 'iPad 専用アイコン＆大画面最適化・ポスター直接共有・Android 起動修正・Web 改善',
+      ko: 'iPad 전용 아이콘 및 대화면 최적화, 포스터 직접 공유, Android 크래시 수정 및 웹 개선',
+      fr: 'Icônes iPad dédiées, partage social de posters, correctif Android et raffinements Web',
+      de: 'Dedizierte iPad-App-Icons, Poster-Direktteilung, Android-Crashfix & Web-Feinschliff',
+      es: 'Iconos dedicados para iPad, compartir pósters directo, corrección en Android y mejoras Web',
+      'pt-BR': 'Ícones dedicados no iPad, compartilhamento direto de pôsteres, correção no Android e polimento Web',
+      ru: 'Отдельные иконки для iPad, прямая публикация постеров, исправление Android и улучшения Web',
+      ar: 'أيقونات مخصّصة لـ iPad، مشاركة مباشرة للملصقات، إصلاح بدء Android وتحسينات الويب',
+    },
+    items: {
+      'zh-CN': [
+        'iPad 专属桌面图标与大屏适配：新增 133 款 iPad 独立大屏图标集（SDF 抗锯齿 + 2x2 抖动，CFBundleIcons~ipad 自动分流）与 App 内大屏图标尺寸优化，修正 iPad 全屏显示并新增 iPod touch (iOS 15+) 专版。',
+        '全端海报直分享与 Android 稳定修复：支持将报告海报直接分享至微信、小红书、微博、QQ、抖音、X、Telegram 与 Instagram；修复 Android 主端及 Lite 冷启动闪退并接入模拟器烟测。',
+        'Web 视觉与体验优化：修复亮色模式设备目录卡片四角直角裁剪暗角、统一 /downloads 下方详情卡、启用哈希缓存防撕裂，并移除网页端多余的当前安装版本与检查更新选项。',
+      ],
+      'zh-TW': [
+        'iPad 專屬桌面圖示與大螢幕適配：新增 133 款 iPad 獨立圖示集與 App 內大螢幕圖示比例優化，修正 iPad 全螢幕並新增 iPod touch (iOS 15+) 專版。',
+        '全端海報直分享與 Android 修復：支援將報告海報直分享至主流社群平台，並修復 Android 主端與 Lite 冷啟動閃退問題。',
+        'Web 體驗精修：修復淺色模式設備目錄卡片四角陰影暗角、啟用雜湊快取防撕裂，並移除網頁端多餘的版本檢查項目。',
+      ],
+      en: [
+        'Dedicated iPad App Icons & Big-Screen UI: shipped 133 standalone iPad icon assets (SDF anti-aliased & CFBundleIcons~ipad split) plus scaled in-app icons, fixed iPad full-screen layout, and added an iPod touch (iOS 15+) target.',
+        'Poster Direct Sharing & Android Stability: enabled direct poster sharing to WeChat, Xiaohongshu, Weibo, QQ, Douyin, X, Telegram, and Instagram; resolved cold-start crashes on Android and Android Lite with CI smoke tests.',
+        'Web Visual & Cache Polish: fixed clipped dark corners on light-mode catalog cards, unified /downloads detail panels, enabled hashed assets against cache tearing, and removed desktop-only update check UI on pure browsers.',
+      ],
+    },
+  },
+  {
     version: '3.4.0',
     major: false,
     stage: '2026-12',
