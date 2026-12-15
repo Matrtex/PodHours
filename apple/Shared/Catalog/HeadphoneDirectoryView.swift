@@ -286,7 +286,7 @@ struct HeadphoneDirectoryView: View {
 private struct DirectoryRowThumbnail: View {
     let photo: HeadphoneCatalog.Photo?
     let symbol: String
-    var maxPixelSize: CGFloat = 96
+    var maxPixelSize: Int = 96
     @State private var image: CGImage?
 
     var body: some View {
@@ -306,7 +306,7 @@ private struct DirectoryRowThumbnail: View {
                 Image(systemName: symbol)
             }
         }
-        .task(id: "\(photo?.file ?? "")|\(Int(maxPixelSize))") {
+        .task(id: "\(photo?.file ?? "")|\(maxPixelSize)") {
             guard let photo else {
                 image = nil
                 return
