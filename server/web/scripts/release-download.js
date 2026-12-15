@@ -88,19 +88,71 @@ export function sanitizeReleaseAssets(rawAssets) {
 
 let refinedBitnessHint = '';
 let refinedArchHint = '';
+let refinedGpuHint = '';
+let cachedGlRenderer;
 let hintPromise = null;
 
-/** 尝试通过浏览器 High-Entropy Client Hints 精确校验 32/64 位与 CPU 架构（仅在支持浏览器本地执行，零外发）。 */
+function probeWebGLRenderer() {
+  if (cachedGlRenderer !== undefined) return cachedGlRenderer;
+  cachedGlRenderer = '';
+  try {
+    if (typeof document === 'undefined') return cachedGlRenderer;
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return cachedGlRenderer;
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const raw = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    cachedGlRenderer = String(raw || '');
+  } catch {
+    cachedGlRenderer = '';
+  }
+  return cachedGlRenderer;
+}
+
+/** 根据客户端架构信号、Client Hints 与本地 GPU 渲染器识别 Mac 真实芯片架构（忽略 UA 中冻结的 Intel 字样）。 */
+export function resolveMacArchitecture(deskArch = '', clientArch = '', gpuProbe = '') {
+  if (deskArch === 'arm64') return 'arm64';
+  if (deskArch === 'x64' || deskArch === 'ia32') return 'x64';
+  if (clientArch === 'arm') return 'arm64';
+  if (clientArch === 'x86') return 'x64';
+  const gpu = String(gpuProbe || '');
+  if (/\b(?:Intel|AMD|Radeon|NVIDIA|GeForce|Iris|UHD|HD Graphics)\b/i.test(gpu)) {
+    return 'x64';
+  }
+  if (/\bApple\b/i.test(gpu)) {
+    return 'arm64';
+  }
+  return 'arm64';
+}
+
+/** 尝试通过浏览器 High-Entropy Client Hints 或 WebGPU 信息精确校验 32/64 位与 CPU 架构（仅本地执行，零外发）。 */
 export function refineClientArchitecture(onUpdate) {
-  if (!navigator.userAgentData?.getHighEntropyValues) return;
-  hintPromise ??= navigator.userAgentData
-    .getHighEntropyValues(['bitness', 'architecture'])
-    .then((hints) => {
-      refinedBitnessHint = String(hints?.bitness || '');
-      refinedArchHint = String(hints?.architecture || '');
-      if (typeof onUpdate === 'function') onUpdate(detectClientEnvironment());
-    })
-    .catch(() => {});
+  if (navigator.userAgentData?.getHighEntropyValues) {
+    hintPromise ??= navigator.userAgentData
+      .getHighEntropyValues(['bitness', 'architecture'])
+      .then((hints) => {
+        refinedBitnessHint = String(hints?.bitness || '');
+        refinedArchHint = String(hints?.architecture || '');
+      })
+      .catch(() => {});
+  } else if (
+    !refinedGpuHint &&
+    navigator.gpu?.requestAdapter &&
+    /Macintosh|MacIntel/i.test(navigator.userAgent || '')
+  ) {
+    hintPromise ??= navigator.gpu
+      .requestAdapter()
+      .then((adapter) => {
+        const info = adapter?.info;
+        if (info) {
+          refinedGpuHint = [info.vendor, info.architecture, info.description].filter(Boolean).join(' ');
+        }
+      })
+      .catch(() => {});
+  }
+  hintPromise?.then(() => {
+    if (typeof onUpdate === 'function') onUpdate(detectClientEnvironment());
+  });
 }
 
 /** 统一检测当前访客或桌面客户端的操作系统、位宽（32/64位）与最佳匹配发布资产规则。 */
@@ -129,9 +181,25 @@ export function detectClientEnvironment() {
     return { platformId: 'linux', ruleKey: 'linux', bitness: '64', labelKey: 'Linux x64' };
   }
 
+  if (/iPod/i.test(ua)) {
+    return { platformId: 'ios', ruleKey: 'ipod-touch', bitness: '64', labelKey: 'iPod touch (iOS 15+)' };
+  }
+
+  if (
+    !deskPlatform &&
+    (/iPhone|iPad/i.test(ua) ||
+      (/Macintosh|MacIntel/i.test(`${ua} ${platform}`) && (navigator.maxTouchPoints || 0) > 1))
+  ) {
+    return { platformId: 'ios', ruleKey: 'ios', bitness: '64', labelKey: 'iPhone / iPad (iOS)' };
+  }
+
   if (deskPlatform === 'darwin' || (!deskPlatform && /Macintosh|MacIntel/i.test(`${ua} ${platform}`))) {
-    const isIntel = deskArch === 'x64' || (!deskArch && (refinedArchHint === 'x86' || /\bIntel\b/i.test(ua)));
-    return isIntel
+    const macArch = resolveMacArchitecture(
+      deskArch,
+      refinedArchHint,
+      `${probeWebGLRenderer()} ${refinedGpuHint}`.trim()
+    );
+    return macArch === 'x64'
       ? { platformId: 'macos', ruleKey: 'macos-x64', bitness: '64', labelKey: 'macOS Intel (x64)' }
       : { platformId: 'macos', ruleKey: 'macos-arm64', bitness: '64', labelKey: 'macOS Apple Silicon' };
   }
@@ -145,14 +213,6 @@ export function detectClientEnvironment() {
     return is32
       ? { platformId: 'android', ruleKey: 'android-32', bitness: '32', labelKey: 'Android 32 位' }
       : { platformId: 'android', ruleKey: 'android-64', bitness: '64', labelKey: 'Android 64 位' };
-  }
-
-  if (/iPod/i.test(ua)) {
-    return { platformId: 'ios', ruleKey: 'ipod-touch', bitness: '64', labelKey: 'iPod touch (iOS 15+)' };
-  }
-
-  if (/iPhone|iPad/i.test(ua)) {
-    return { platformId: 'ios', ruleKey: 'ios', bitness: '64', labelKey: 'iPhone / iPad (iOS)' };
   }
 
   if (/HarmonyOS|OpenHarmony/i.test(ua)) {
