@@ -1,7 +1,7 @@
 // 在线更新日志弹窗与版本检查（优先读取服务端，失败自动回退 GitHub 与内置目录）。
 
 import { element, find } from './elements.js';
-import { inAndroidApp } from './audio-devices.js';
+import { inAndroidApp, inHarmonyApp, inNativeApp } from './audio-devices.js';
 import { showGlassToast } from './liquid-ui.js';
 import { locale, localeEvent, t } from './locale.js';
 import { changelogData } from './changelog-data.js';
@@ -21,8 +21,11 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const AUTO_CHECK_KEY = 'podhours.web.autoCheckUpdates';
 const DISMISSED_UPDATE_KEY = 'podhours.web.dismissedUpdate';
 
+const inDesktopApp =
+  Boolean(window.podHoursDesktop) || location.protocol === 'podhours:' || /Electron/i.test(navigator.userAgent);
+
 function isAppShell() {
-  return inAndroidApp || /Electron|HarmonyOS|OpenHarmony/i.test(navigator.userAgent);
+  return inNativeApp || inDesktopApp;
 }
 
 function isAutoCheckEnabled() {
@@ -78,8 +81,9 @@ function currentVersion() {
 }
 
 function detectPlatformLabel() {
+  if (inHarmonyApp) return 'HarmonyOS';
   if (inAndroidApp) return 'Android';
-  if (/Electron/i.test(navigator.userAgent)) {
+  if (inDesktopApp) {
     return /Mac/i.test(navigator.platform || navigator.userAgent) ? 'Desktop (macOS)' : 'Desktop (Electron)';
   }
   return 'Web';
@@ -417,22 +421,14 @@ export function installChangelogUI() {
     if (!body || !envBox) return;
     updateControlsMounted = true;
 
+    const appShell = isAppShell();
     const bar = element('div', undefined, 'changelog-update-bar');
     bar.style.display = 'flex';
     bar.style.flexWrap = 'wrap';
     bar.style.alignItems = 'center';
-    bar.style.justifyContent = 'space-between';
+    bar.style.justifyContent = appShell ? 'space-between' : 'flex-end';
     bar.style.gap = '10px';
     bar.style.marginBottom = '10px';
-
-    const label = document.createElement('label');
-    label.className = 'tool-checkbox';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = isAutoCheckEnabled();
-    cb.addEventListener('change', () => setAutoCheckEnabled(cb.checked));
-    autoCheckLabelSpan = element('span', t('进入应用自动检查更新'));
-    label.append(cb, autoCheckLabelSpan);
 
     const actions = element('div');
     actions.style.display = 'flex';
@@ -452,7 +448,21 @@ export function installChangelogUI() {
     });
 
     actions.append(downloadUpdateBtn, checkUpdateBtn);
-    bar.append(label, actions);
+    // 仅桌面与原生应用壳提供开机自动检查更新开关，纯网页端每次打开即为最新资源无需此选项。
+    if (appShell) {
+      const label = document.createElement('label');
+      label.className = 'tool-checkbox';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isAutoCheckEnabled();
+      cb.addEventListener('change', () => setAutoCheckEnabled(cb.checked));
+      autoCheckLabelSpan = element('span', t('进入应用自动检查更新'));
+      label.append(cb, autoCheckLabelSpan);
+      bar.append(label, actions);
+    } else {
+      autoCheckLabelSpan = null;
+      bar.append(actions);
+    }
     envBox.after(bar);
   }
 

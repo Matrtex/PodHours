@@ -342,7 +342,8 @@ export default function ReportUtilityDialogs() {
             <p className="muted">
               ① 公开排行榜：仅当您主动加入时上传自定义昵称、本地随机凭据与 UTC
               周/月/年汇总分钟数（不含耳机型号与明细），可随时一键退出删除；② 更新日志与检查更新：仅只读拉取公开 GitHub
-              Releases 版本信息，可在设置中关闭自动检查；③ 意见反馈：仅在您手动提交 GitHub Issue 时附带脱敏运行环境。
+              Releases 版本信息（桌面/App 端可在更新窗口关闭启动自动检查）；③ 意见反馈：仅在您手动提交 GitHub Issue
+              时附带脱敏运行环境。
             </p>
           </section>
           <section className="license-card">
