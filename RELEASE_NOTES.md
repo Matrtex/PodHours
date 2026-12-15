@@ -1,3 +1,23 @@
+## PodsStats 3.4.2
+
+### 简体中文
+- **全端三轮代码审查安全与隐私全面加固（累计修复 75 项缺陷）**：
+  - **云端 AI 与密钥保护**：iOS / Android / Web 切换云端 AI 服务商预设时自动清空原 API Key 且不误启用；严格隔离本机与云端对话历史，不再将本机问答上下文发往云端；Web 端 API Key 迁出 `localStorage` 仅存当前会话 `sessionStorage` 并自动清理旧版明文；Android 引入 Keystore AES-GCM 加密存储密钥，iOS 改用事务型 Keychain 更新防密钥丢失；桌面端补齐云端 AI 主进程请求取消能力。
+  - **数据解析与统计准确性全面校正**：
+    - iOS：严禁手动补记污染公开排行榜实测时长与能量平均音量统计，修正未来时长、重复设备拆分、加载期刷新丢失、历史范围越界、听力测试播放失败仍出满分页、BLE 断开清理、每日通知重发过期摘要及外观备份不同步等 16 项问题；
+    - Android：修复云端 AI 格式化崩溃（`%d` 格式化 `double`）、目录切页线程池闪退、CSV 秒/分/毫秒单位错算与时间轴去重、非音频记录误入、UTF-8 中文耳机名截断、跨日跨小时归属、Health Connect 翻页与步数聚合、仅耳机路由计入佩戴、音频线程竞争、应用锁独立弹窗穿透、硬件加密密钥存储与更新包 CPU 架构精准匹配等 30 项问题；
+    - Web / PWA / 排行榜：修复 CSV 单位映射与音量百分比误当分贝、过滤非音频健康数据、隔离估算与实测分贝、支持真实 TSV 解析与大型 ZIP 超限显式报错、修正跨设备会话与同名不同设备空档误合并、按设备/日期范围重排去零并与 AI 对话范围一致、消除排行榜退出与自动同步竞态及日志昵称泄露、支持应用锁跨标签页即时同步并纳入 `/downloads`、改进 PWA 非打断更新与首访按需模块预缓存、修复非法日期锁死报告与双耳机同选残留旧结果、诊断报告 URL 脱敏及 Apple Silicon Mac 架构识别。
+
+### English
+- **Three-Round Cross-Platform Security, Privacy & Reliability Hardening (75 Issues Fixed)**:
+  - **Cloud AI & Credential Safety**: Switching cloud AI presets on iOS, Android, and Web now clears any previous API Key instead of carrying it across providers; local and cloud chat histories are strictly isolated; Web moves API Keys out of `localStorage` into per-tab `sessionStorage` with automatic legacy cleanup; Android encrypts API Keys via Android Keystore AES-GCM; iOS uses atomic Keychain updates; Electron supports true main-process request cancellation.
+  - **Data Parsing & Statistics Integrity**:
+    - **iOS (16 fixes)**: Excluded manual sessions from public leaderboard totals and measured dB averages, blocked future-dated logs, fixed duplicate device splits, queued refreshes during HealthKit loads, fixed hearing-test failure handling, BLE cleanup, stale repeating reminders, and appearance backup sync.
+    - **Android (30 fixes)**: Fixed Cloud AI `double`/`%d` formatting crashes, catalog executor crashes, CSV duration scaling and timeline deduplication, non-audio record filtering, UTF-8 XML device name truncation, midnight/UTC boundary clipping, Health Connect pagination and step aggregation, headphone-only playback routing, audio thread races, app-lock dialog coverage, and ABI-accurate update selection.
+    - **Web / PWA / Leaderboard (29 fixes)**: Fixed CSV unit mapping, volume-percentage vs dB separation, measured-only acoustics, true TSV parsing, explicit oversized/overflow ZIP errors, device-scoped session/gap boundaries and AI feature alignment, leaderboard leave-vs-autosync race and nickname log scrubbing, cross-tab App Lock sync including `/downloads`, non-disruptive PWA updates and lazy worker precaching, invalid date range recovery, identical-device compare reset, diagnostic URL redaction, and Apple Silicon Mac detection.
+
+---
+
 ## PodsStats 3.4.1
 
 ### 简体中文

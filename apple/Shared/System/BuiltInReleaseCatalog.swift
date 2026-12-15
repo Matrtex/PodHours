@@ -31,6 +31,13 @@ enum BuiltInReleaseCatalog {
     static func entries(for lang: String) -> [Seed] {
         [
             Seed(
+                version: "3.4.2",
+                stage: "2026-12",
+                isMajor: false,
+                title: title342[lang] ?? title342["en"]!,
+                bullets: bullets342[lang] ?? bullets342["en"]!
+            ),
+            Seed(
                 version: "3.4.1",
                 stage: "2026-12",
                 isMajor: false,
@@ -123,6 +130,38 @@ enum BuiltInReleaseCatalog {
             ),
         ]
     }
+
+    private static let title342: [String: String] = [
+        "zh-Hans": "全端三轮代码审查安全加固：AI 密钥隔离、统计与解析精度修正及跨端稳定性提升",
+        "zh-Hant": "全端三輪程式碼審查安全加固：AI 金鑰隔離、統計與解析精度修正及跨端穩定性提升",
+        "en": "Cross-Platform Audit Hardening: AI Credential Safety, Parsing & Stats Accuracy & Stability",
+        "ja": "全プラットフォーム監査強化：AI キー保護・解析および統計精度修正・安定性向上",
+        "ko": "전 플랫폼 코드 감사 보안 강화: AI 키 격리, 파싱·통계 정확도 개선 및 안정성 향상",
+        "fr": "Durcissement multi-plateforme : sécurité des clés IA, précision d'analyse et stabilité",
+        "de": "Plattformübergreifendes Audit-Update: KI-Schlüsselschutz, Analysepräzision & Stabilität",
+        "es": "Refuerzo integral de auditoría: claves IA aisladas, precisión de análisis y estabilidad",
+        "pt-BR": "Reforço multiplataforma: isolamento de chaves IA, precisão de análise e estabilidade",
+        "ru": "Аудит безопасности всех платформ: защита ключей ИИ, точность расчётов и стабильность",
+        "ar": "تعزيز الأمان عبر جميع المنصات: عزل مفاتيح الذكاء الاصطناعي ودقة التحليل والاستقرار",
+    ]
+
+    private static let bullets342: [String: [String]] = [
+        "zh-Hans": [
+            "云端 AI 安全加固：全端切换服务商预设自动清空原 API Key，本机与云端对话历史彻底隔离，补齐 Keychain 原子写入、Android Keystore 加密、Web 会话态存储与桌面端中止取消。",
+            "iOS 与 Android 46 项深度修复：严禁手动补记与估算分贝污染榜单及实测声级，修复听力测试失败误判、Health Connect 翻页与步数聚合、耳机路由校验、目录切页闪退与音频线程竞态。",
+            "Web / PWA 29 项加固：修复 CSV/TSV 单位与非音频过滤、大包防静默截断、设备/日期筛选与 AI 一致性、榜单退出竞态与日志脱敏、应用锁跨页签联动、非打断 PWA 更新与 Apple Silicon 识别。",
+        ],
+        "zh-Hant": [
+            "雲端 AI 安全加固：全端切換服務商預設自動清空原 API Key，本機與雲端對話歷史徹底隔離，補齊 Keychain 原子寫入與工作階段金鑰保護。",
+            "iOS 與 Android 46 項深度修復：排除手動補記與估算分貝對榜單及實測音量的干擾，修正聽力測試、Health Connect 翻頁聚合與音訊執行緒競態。",
+            "Web / PWA 29 項加固：修正 CSV/TSV 單位與非音訊過濾、大包超限顯式提示、跨頁籤應用鎖同步、非打斷 PWA 更新與 Apple Silicon 識別。",
+        ],
+        "en": [
+            "Cloud AI & Credential Safety: switching presets clears prior API keys across all platforms, local/cloud chat histories are strictly isolated, and storage uses atomic Keychain / Keystore / sessionStorage.",
+            "iOS & Android (46 fixes): excluded manual logs and estimated dB from measured acoustics and leaderboards, fixed hearing-test error handling, Health Connect pagination, headphone-only tracking, and crashes.",
+            "Web & PWA (29 fixes): fixed CSV/TSV unit mapping, non-audio filtering, explicit oversized ZIP errors, scoped AI analytics, leaderboard leave races, cross-tab App Lock, safe PWA updates, and Apple Silicon detection.",
+        ],
+    ]
 
     private static let title341: [String: String] = [
         "zh-Hans": "iPad 专属桌面与大屏图标适配、海报直分享、Android 稳定性修复与网页精简打磨",

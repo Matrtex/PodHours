@@ -1,6 +1,41 @@
 // 各版本更新日志静态数据（与 changelog.js 视图渲染解耦）
 export const changelogData = [
   {
+    version: '3.4.2',
+    major: false,
+    stage: '2026-12',
+    titles: {
+      'zh-CN': '全端三轮代码审查安全加固：AI 密钥隔离、解析统计校正与 PWA/应用锁全面强化',
+      'zh-TW': '全端三輪程式碼審查安全加固：AI 金鑰隔離、解析統計校正與 PWA/應用鎖全面強化',
+      en: 'Cross-Platform Audit Hardening: AI Credential Safety, Parsing Accuracy & PWA/App Lock Polish',
+      ja: '全プラットフォーム監査強化：AI キー保護・解析精度改善・PWA／アプリロック強化',
+      ko: '전 플랫폼 감사 보안 강화: AI 키 격리, 파싱 정확도 개선 및 PWA·앱 잠금 강화',
+      fr: 'Audit multi-plateforme : sécurité IA, précision des statistiques et renforcement PWA/Verrouillage',
+      de: 'Plattform-Audit: KI-Schlüsselschutz, Analysepräzision & PWA/App-Sperre verbessert',
+      es: 'Auditoría integral: seguridad de claves IA, precisión de datos y mejoras de PWA/bloqueo',
+      'pt-BR': 'Auditoria multiplataforma: proteção de chaves IA, precisão de dados e reforço de PWA',
+      ru: 'Аудит всех платформ: защита ключей ИИ, точность данных и усиление PWA/блокировки',
+      ar: 'تعزيز أمان شامل: عزل مفاتيح الذكاء الاصطناعي ودقة التحليل وتقوية PWA وقفل التطبيق',
+    },
+    items: {
+      'zh-CN': [
+        '云端 AI 与密钥隔离：全端切换服务商预设自动清空原 API Key，本机与云端对话历史严格分离；Web 改用 sessionStorage 存密钥并清理旧明文，Android 启用 Keystore AES-GCM 加密，桌面端支持主进程中止请求。',
+        'iOS（16 项）与 Android（30 项）深度修复：手动补记与估算分贝不再污染排行榜及实测音量分析，修复听力测试失败误判、Cloud AI 格式化崩溃、目录线程池闪退、Health Connect 翻页与步数聚合、耳机专属路由计时与更新包架构匹配。',
+        'Web / PWA / 排行榜（29 项）：修正 CSV/TSV 单位映射、音量百分比隔离、非音频过滤与大包显式告警，修正设备/日期筛选重排与 AI 一致性、榜单退出竞态与日志脱敏、应用锁跨页签同步含下载页、非打断 PWA 更新与首访离线预缓存，以及 Apple Silicon Mac 架构识别。',
+      ],
+      'zh-TW': [
+        '雲端 AI 與金鑰隔離：全端切換服務商預設自動清空原 API Key，本機與雲端對話歷史嚴格分離；Web 改用 sessionStorage 並自動清理舊明文。',
+        'iOS 與 Android 46 項深度修復：排除手動補記與估算分貝干擾榜單及實測音量，修復聽力測試失敗誤判、Health Connect 翻頁聚合與目錄閃退。',
+        'Web / PWA 29 項加固：修正 CSV/TSV 單位與非音訊過濾、跨頁籤應用鎖同步（含下載頁）、非打斷 PWA 更新、診斷 URL 脫敏與 Apple Silicon 識別。',
+      ],
+      en: [
+        'AI & Credential Hardening: switching cloud presets clears prior API keys across platforms and isolates local vs cloud chat histories; Web migrates keys to sessionStorage, Android encrypts via Keystore AES-GCM, and Electron supports request cancellation.',
+        'iOS (16) & Android (30) Fixes: excluded manual logs and estimated dB from measured acoustics and leaderboards; fixed Cloud AI formatting crashes, catalog executor races, Health Connect pagination, headphone-only routing, and ABI matching.',
+        'Web / PWA / Leaderboard (29): fixed CSV/TSV units, non-audio filtering, oversized ZIP errors, scoped AI stats, leaderboard leave races, cross-tab App Lock with /downloads, non-disruptive PWA updates, diagnostic URL redaction, and Apple Silicon detection.',
+      ],
+    },
+  },
+  {
     version: '3.4.1',
     major: false,
     stage: '2026-12',
