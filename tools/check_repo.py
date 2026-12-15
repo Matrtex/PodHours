@@ -182,6 +182,7 @@ def check_python_syntax() -> None:
         ROOT / "tools" / "build_miniapp_targets.py",
         ROOT / "tools" / "extract_release_notes.py",
         ROOT / "tools" / "make_icon.py",
+        ROOT / "tools" / "patch_ipad_icons.py",
         ROOT / "tools" / "check_repo.py",
     )
     for py_file in scripts:

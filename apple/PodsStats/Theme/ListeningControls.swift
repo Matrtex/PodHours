@@ -286,13 +286,15 @@ struct ListeningCircleButtonStyle: ButtonStyle {
     var prominent: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.horizontalSizeClass) private var horizontalSize
 
     func makeBody(configuration: Configuration) -> some View {
         let isDark = colorScheme == .dark
+        let resolvedSize = horizontalSize == .regular ? max(size, min(44, size + 6)) : size
         configuration.label
-            .font(.system(size: size * 0.42, weight: .semibold))
+            .font(.system(size: resolvedSize * 0.43, weight: .semibold))
             .foregroundStyle(prominent ? Color.white : ListeningTheme.text)
-            .frame(width: size, height: size)
+            .frame(width: resolvedSize, height: resolvedSize)
             .background {
                 if prominent {
                     Circle().fill(ListeningTheme.accent)

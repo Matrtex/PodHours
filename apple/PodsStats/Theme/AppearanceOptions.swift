@@ -30,6 +30,7 @@ struct AppearanceOptions: View {
     @AppStorage(WinterPreferences.snowCapKey) private var winterSnowCap = WinterPreferences.defaultEnabled
     @AppStorage(WinterPreferences.tiltKey) private var winterTilt = true
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @StateObject private var icons = AppIconSelection.shared
     @State private var selection: PhotosPickerItem?
     @State private var error: String?
@@ -120,16 +121,26 @@ struct AppearanceOptions: View {
             }
             if UIApplication.shared.supportsAlternateIcons {
                 Section(L10n.text("应用图标")) {
-                    icon("默认", name: nil)
-                    icon("翡翠绿", name: "AppIconJade")
-                    icon("墨黑", name: "AppIconInk")
-                    icon("暮紫", name: "AppIconPlum")
+                    if horizontalSize == .regular {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 12)], spacing: 12) {
+                            iconGridCard("默认", name: nil)
+                            iconGridCard("翡翠绿", name: "AppIconJade")
+                            iconGridCard("墨黑", name: "AppIconInk")
+                            iconGridCard("暮紫", name: "AppIconPlum")
+                        }
+                        .padding(.vertical, 6)
+                    } else {
+                        icon("默认", name: nil)
+                        icon("翡翠绿", name: "AppIconJade")
+                        icon("墨黑", name: "AppIconInk")
+                        icon("暮紫", name: "AppIconPlum")
+                    }
                     NavigationLink {
                         AppIconGallery(icons: icons)
                     } label: {
                         HStack {
                             if let name = icons.activeIcon, name.hasPrefix("PodIcon") {
-                                AppIconPreview(name: name, size: 36)
+                                AppIconPreview(name: name, size: horizontalSize == .regular ? 44 : 36)
                             }
                             Text(L10n.text("浏览图标分类"))
                             Spacer()
@@ -194,11 +205,43 @@ struct AppearanceOptions: View {
         .disabled(icons.isSwitching)
         .accessibilityAddTraits(icons.activeIcon == name ? .isSelected : [])
     }
+
+    private func iconGridCard(_ title: String, name: String?) -> some View {
+        let selected = icons.activeIcon == name
+        return Button { icons.select(name) { error = $0 } } label: {
+            VStack(spacing: 8) {
+                AppIconPreview(name: name, size: 58)
+                    .overlay(alignment: .bottomTrailing) {
+                        if selected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 19, weight: .semibold))
+                                .foregroundStyle(.white, ListeningTheme.accent)
+                                .offset(x: 4, y: 4)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                Text(L10n.text(title))
+                    .font(.subheadline.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(ListeningTheme.text)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(
+                (selected ? ListeningTheme.accent.opacity(0.12) : Color.primary.opacity(0.04)),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(icons.isSwitching)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
 }
 
 @MainActor
 private struct AppIconGallery: View {
     @ObservedObject var icons: AppIconSelection
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @State private var error: String?
 
     private let families = ["红色", "暖色", "绿色", "青色", "蓝色", "紫色"]
@@ -209,9 +252,11 @@ private struct AppIconGallery: View {
         ListeningPage {
             ForEach(Array(families.enumerated()), id: \.offset) { index, family in
                 let start = index * iconsPerFamily
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: horizontalSize == .regular ? 12 : 8) {
                     Text(L10n.text(family)).font(.headline).accessibilityAddTraits(.isHeader)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 8)], spacing: 8) {
+                    let minCell: CGFloat = horizontalSize == .regular ? 78 : 56
+                    let gridSpacing: CGFloat = horizontalSize == .regular ? 12 : 8
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: minCell), spacing: gridSpacing)], spacing: gridSpacing) {
                         ForEach(start..<min(start + iconsPerFamily, iconCount), id: \.self) { icon in
                             choice(
                                 String(format: "PodIcon%03d", icon + 1),
@@ -235,17 +280,19 @@ private struct AppIconGallery: View {
 
     private func choice(_ name: String, label: String) -> some View {
         let selected = icons.activeIcon == name
+        let isRegular = horizontalSize == .regular
+        let iconSize: CGFloat = isRegular ? 64 : 48
         return Button { icons.select(name) { error = $0 } } label: {
-            AppIconPreview(name: name, size: 48)
+            AppIconPreview(name: name, size: iconSize)
                 .overlay(alignment: .bottomTrailing) {
                     if selected {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(size: isRegular ? 20 : 18, weight: .semibold))
                             .foregroundStyle(.white, .black)
                             .accessibilityHidden(true)
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 56)
+                .frame(maxWidth: .infinity, minHeight: isRegular ? 76 : 56)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -258,6 +305,7 @@ private struct AppIconGallery: View {
 private struct AppIconPreview: View {
     let name: String?
     let size: CGFloat
+    @Environment(\.horizontalSizeClass) private var horizontalSize
 
     private var colors: (Color, Color) {
         switch name {
@@ -296,24 +344,26 @@ private struct AppIconPreview: View {
 
     var body: some View {
         let pair = colors
+        let isPad = horizontalSize == .regular
         ZStack {
             LinearGradient(colors: [pair.0, pair.1], startPoint: .top, endPoint: .bottom)
             RadialGradient(
-                colors: [Color(red: 216 / 255, green: 249 / 255, blue: 255 / 255).opacity(0.18), .clear],
-                center: UnitPoint(x: 0.5, y: 0.12),
+                colors: [Color(red: 216 / 255, green: 249 / 255, blue: 255 / 255).opacity(isPad ? 0.24 : 0.18), .clear],
+                center: UnitPoint(x: 0.5, y: 0.10),
                 startRadius: 1,
-                endRadius: size * 0.52
+                endRadius: size * (isPad ? 0.62 : 0.52)
             )
+            // 大屏预览与 iPad 桌面图同步收细头梁和声波并扩大四周留白。
             Image(systemName: "headphones")
-                .font(.system(size: size * 0.48, weight: .semibold))
+                .font(.system(size: size * (isPad ? 0.41 : 0.48), weight: isPad ? .regular : .semibold))
                 .foregroundStyle(.white.opacity(0.95))
             Image(systemName: "waveform")
-                .font(.system(size: size * 0.22, weight: .bold))
+                .font(.system(size: size * (isPad ? 0.17 : 0.22), weight: isPad ? .semibold : .bold))
                 .foregroundStyle(.white.opacity(0.76))
-                .offset(y: size * 0.08)
+                .offset(y: size * (isPad ? 0.068 : 0.08))
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: size * (isPad ? 0.215 : 0.22), style: .continuous))
         .accessibilityHidden(true)
     }
 }

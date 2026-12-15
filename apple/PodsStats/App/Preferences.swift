@@ -343,6 +343,7 @@ struct HeadphoneIcon: View {
     var appearance: DeviceColor = .automatic
     var showsLocalPhoto = true
     var fallbackToAudioMark = false
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @AppStorage(HeadphonePhotoStore.revisionKey) private var photoRevision = ""
     @State private var localPhoto: UIImage?
     @State private var loadedDevice: String?
@@ -359,12 +360,16 @@ struct HeadphoneIcon: View {
     }
 
     var body: some View {
+        let isRegular = horizontalSize == .regular
+        let glyphSize = isRegular ? size * 1.12 : size
+        let boxPadding: CGFloat = isRegular ? 28 : 22
+        let boxCorner: CGFloat = isRegular ? 14 : 12
         let tint = appearance.color(for: "\(device.displayName) \(model ?? device.model)")
         let icon = model.map(Fmt.symbol) ?? "headphones"
         let photo = showsLocalPhoto && loadedDevice == device.id
             ? (localPhoto ?? HeadphonePhotoStore.cachedImage(for: device.id, revision: photoRevision))
             : nil
-        let targetPixels = Int(max(96, (size + 22) * 3))
+        let targetPixels = Int(max(112, (glyphSize + boxPadding) * 3))
         let catalogProduct = photo == nil ? model.flatMap(HeadphoneCatalog.product(for:)) : nil
         let catalogPhoto = catalogProduct?.photo
         let catalogImage = photo == nil ? (loadedCatalogImage ?? catalogPhoto?.cachedImage(maxPixelSize: targetPixels)) : nil
@@ -385,13 +390,13 @@ struct HeadphoneIcon: View {
                 ReportAudioMark()
             } else {
                 Image(systemName: UIImage(systemName: icon) == nil ? "headphones" : icon)
-                    .font(.system(size: size, weight: .medium))
+                    .font(.system(size: glyphSize, weight: .medium))
                     .foregroundStyle(tint)
             }
         }
-        .frame(width: size + 22, height: size + 22)
-        .background(usesAudioMark ? Color.clear : photoBackground, in: RoundedRectangle(cornerRadius: 12))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(width: glyphSize + boxPadding, height: glyphSize + boxPadding)
+        .background(usesAudioMark ? Color.clear : photoBackground, in: RoundedRectangle(cornerRadius: boxCorner))
+        .clipShape(RoundedRectangle(cornerRadius: boxCorner))
         .accessibilityHidden(true)
         .task(id: "\(device.id)|\(photoRevision)|\(catalogPhoto?.file ?? "")") {
             if showsLocalPhoto, !device.id.isEmpty {

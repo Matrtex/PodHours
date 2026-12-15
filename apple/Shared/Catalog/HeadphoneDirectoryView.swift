@@ -7,6 +7,9 @@ struct HeadphoneDirectoryView: View {
     private let onSelect: ((String) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
+#if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSize
+#endif
     @State private var query = ""
     @State private var customModel: String
     @State private var brand: String?
@@ -228,7 +231,12 @@ struct HeadphoneDirectoryView: View {
     }
 
     private func productLabel(_ product: HeadphoneCatalog.Product) -> some View {
-        Label {
+#if os(iOS)
+        let isPad = horizontalSize == .regular
+#else
+        let isPad = false
+#endif
+        return Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name).foregroundStyle(.primary)
                 Text(product.form.title).font(.caption).foregroundStyle(.secondary)
@@ -237,8 +245,8 @@ struct HeadphoneDirectoryView: View {
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
         } icon: {
-            DirectoryRowThumbnail(photo: product.photo, symbol: product.symbol)
-                .frame(width: 44, height: 38)
+            DirectoryRowThumbnail(photo: product.photo, symbol: product.symbol, maxPixelSize: isPad ? 144 : 96)
+                .frame(width: isPad ? 60 : 44, height: isPad ? 50 : 38)
                 .accessibilityHidden(true)
         }
     }
@@ -278,10 +286,11 @@ struct HeadphoneDirectoryView: View {
 private struct DirectoryRowThumbnail: View {
     let photo: HeadphoneCatalog.Photo?
     let symbol: String
+    var maxPixelSize: CGFloat = 96
     @State private var image: CGImage?
 
     var body: some View {
-        let resolved = image ?? photo?.cachedImage(maxPixelSize: 96)
+        let resolved = image ?? photo?.cachedImage(maxPixelSize: maxPixelSize)
         Group {
             if let resolved {
                 Image(decorative: resolved, scale: 1)
@@ -297,16 +306,16 @@ private struct DirectoryRowThumbnail: View {
                 Image(systemName: symbol)
             }
         }
-        .task(id: photo?.file ?? "") {
+        .task(id: "\(photo?.file ?? "")|\(Int(maxPixelSize))") {
             guard let photo else {
                 image = nil
                 return
             }
-            if let cached = photo.cachedImage(maxPixelSize: 96) {
+            if let cached = photo.cachedImage(maxPixelSize: maxPixelSize) {
                 image = cached
                 return
             }
-            let decoded = await photo.loadImageAsync(maxPixelSize: 96)
+            let decoded = await photo.loadImageAsync(maxPixelSize: maxPixelSize)
             if !Task.isCancelled {
                 image = decoded
             }
@@ -435,6 +444,9 @@ private struct HeadphoneDirectoryProductView: View {
     let product: HeadphoneCatalog.Product
     @Binding var isFavorite: Bool
     @Environment(\.dismiss) private var dismiss
+#if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSize
+#endif
 
     var body: some View {
         List {

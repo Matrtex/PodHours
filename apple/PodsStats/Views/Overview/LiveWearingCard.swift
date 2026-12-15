@@ -7,18 +7,21 @@ struct LiveWearingCard: View {
     let onOpenManual: () -> Void
     @ObservedObject private var monitor = AudioRouteBatteryMonitor.shared
     @EnvironmentObject private var preferences: Preferences
+    @Environment(\.horizontalSizeClass) private var horizontalSize
 
     var body: some View {
         let wearing = monitor.activeDeviceName != nil
+        let isRegular = horizontalSize == .regular
+        let badgeSize: CGFloat = isRegular ? 40 : 34
         if wearing || !preferences.autoHideLiveWearing {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+                HStack(spacing: isRegular ? 12 : 10) {
                     Image(systemName: wearing ? "beats.headphones" : "headphones")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(size: isRegular ? 18 : 15, weight: .semibold))
                         .foregroundStyle(wearing ? ListeningTheme.mint : ListeningTheme.secondary)
-                        .frame(width: 34, height: 34)
+                        .frame(width: badgeSize, height: badgeSize)
                         .background((wearing ? ListeningTheme.mint : ListeningTheme.secondary).opacity(0.14),
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: isRegular ? 12 : 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(L10n.text("正在佩戴"))

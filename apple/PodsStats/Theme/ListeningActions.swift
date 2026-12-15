@@ -18,14 +18,17 @@ struct ListeningActionLabel: View {
     let title: String
     let symbol: String
     let tint: Color
+    @Environment(\.horizontalSizeClass) private var horizontalSize
 
     var body: some View {
-        HStack(spacing: 8) {
+        let isRegular = horizontalSize == .regular
+        let iconBox: CGFloat = isRegular ? 38 : 32
+        HStack(spacing: isRegular ? 10 : 8) {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: isRegular ? 18 : 16, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
-                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                .frame(width: iconBox, height: iconBox)
+                .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: isRegular ? 11 : 10))
                 .accessibilityHidden(true)
             Text(title)
                 .font(.subheadline.weight(.semibold))
@@ -38,7 +41,7 @@ struct ListeningActionLabel: View {
                 .foregroundStyle(ListeningTheme.secondary)
                 .accessibilityHidden(true)
         }
-        .frame(minHeight: 38)
+        .frame(minHeight: isRegular ? 44 : 38)
         .listeningTintedTile(tint, padding: 12, cornerRadius: 19)
         .contentShape(Rectangle())
     }

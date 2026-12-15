@@ -15,6 +15,7 @@ struct DevicesView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @AppStorage("preferences.deviceSort") private var sort = DeviceSort.duration
     @State private var sheet: DeviceSheet?
     @State private var viewMode: DevicesViewMode = .list
@@ -262,17 +263,18 @@ struct DevicesView: View {
     @ViewBuilder
     private func devicesHeroStage(combined: DeviceStats, devicesList: [DeviceStats], deviceSeconds: Double) -> some View {
         let showRing = !preferences.minimalEffects && preferences.homeMotion != .minimal
+        let isPad = horizontalSize == .regular
         VStack(spacing: 16) {
             ZStack {
                 StarHaloRing(
                     tint: ListeningTheme.mint,
                     highlight: ListeningTheme.blue,
                     animated: showRing,
-                    size: 184
+                    size: isPad ? 216 : 184
                 )
                 VStack(spacing: 6) {
                     Image(systemName: "music.note")
-                        .font(.system(size: 32, weight: .semibold))
+                        .font(.system(size: isPad ? 38 : 32, weight: .semibold))
                         .foregroundStyle(ListeningTheme.mint)
                     MatrixDurationDisplay(
                         seconds: combined.totalSeconds,
@@ -312,7 +314,7 @@ struct DevicesView: View {
                                             .font(.caption.weight(.bold).monospacedDigit())
                                             .foregroundStyle(ListeningTheme.secondary)
                                     }
-                                    HeadphoneIcon(device: device, model: model, size: 52, appearance: appearance)
+                                    HeadphoneIcon(device: device, model: model, size: isPad ? 60 : 52, appearance: appearance)
                                     Text(preferences.name(for: device))
                                         .font(.headline)
                                         .lineLimit(1)
@@ -321,7 +323,7 @@ struct DevicesView: View {
                                         .foregroundStyle(tint)
                                 }
                                 .padding(15)
-                                .frame(width: 244)
+                                .frame(width: isPad ? 280 : 244)
                                 .background(
                                     LinearGradient(
                                         colors: [tint.opacity(0.14), ListeningTheme.surface.opacity(0.45)],
@@ -436,7 +438,12 @@ struct DevicesView: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 layout {
-                    HeadphoneIcon(device: d, model: model, size: 28, appearance: appearance)
+                    HeadphoneIcon(
+                        device: d,
+                        model: model,
+                        size: horizontalSize == .regular ? 34 : 28,
+                        appearance: appearance
+                    )
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(preferences.name(for: d)).font(.headline)

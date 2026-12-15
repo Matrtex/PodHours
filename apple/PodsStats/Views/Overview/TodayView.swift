@@ -232,11 +232,13 @@ struct TodayView: View {
             AnnualReportView(combined: combined, devices: library.devices, revision: library.revision)
         } label: {
             HStack(spacing: 12) {
+                let badgeSize: CGFloat = horizontalSize == .regular ? 40 : 34
                 Image(systemName: "waveform.path.ecg")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: horizontalSize == .regular ? 18 : 15, weight: .semibold))
                     .foregroundStyle(ListeningTheme.accent)
-                    .frame(width: 34, height: 34)
-                    .background(ListeningTheme.accentFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .frame(width: badgeSize, height: badgeSize)
+                    .background(ListeningTheme.accentFill,
+                                in: RoundedRectangle(cornerRadius: horizontalSize == .regular ? 12 : 10, style: .continuous))
                 Text(L10n.text("年度收听报告"))
                     .font(.subheadline.weight(.semibold))
                 Spacer()
@@ -305,24 +307,25 @@ struct TodayView: View {
             }
 
             // 居中高清设备实物图 + 首页动效舞台（音乐声波 / 星环粒子 / 极简静态）
+            let isPad = horizontalSize == .regular
             if showStarRing {
                 ZStack {
                     StarHaloRing(
                         tint: accent,
                         highlight: highlight,
                         animated: true,
-                        size: topDeviceToday != nil ? 148 : 132
+                        size: topDeviceToday != nil ? (isPad ? 184 : 148) : (isPad ? 156 : 132)
                     )
                     if let topDeviceToday {
                         HeadphoneIcon(
                             device: topDeviceToday,
                             model: preferences.model(for: topDeviceToday),
-                            size: 54,
+                            size: isPad ? 64 : 54,
                             appearance: preferences.appearance(topDeviceToday)
                         )
                     } else {
                         Image(systemName: "headphones")
-                            .font(.system(size: 32, weight: .semibold))
+                            .font(.system(size: isPad ? 42 : 32, weight: .semibold))
                             .foregroundStyle(LinearGradient(colors: [accent, highlight], startPoint: .topLeading, endPoint: .bottomTrailing))
                     }
                 }
@@ -339,14 +342,14 @@ struct TodayView: View {
                         .frame(maxWidth: .infinity)
                 }
             } else if let topDeviceToday {
-                HStack(spacing: 16) {
+                HStack(spacing: isPad ? 22 : 16) {
                     if showWave {
                         AudioSpectrumBars(tint: accent, highlight: highlight, active: isToday)
                     }
                     HeadphoneIcon(
                         device: topDeviceToday,
                         model: preferences.model(for: topDeviceToday),
-                        size: 52,
+                        size: isPad ? 62 : 52,
                         appearance: preferences.appearance(topDeviceToday)
                     )
                     if showWave {

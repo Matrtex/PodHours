@@ -131,6 +131,10 @@ targets:
         outputFiles:
           - "$(TARGET_TEMP_DIR)/libPodsStatsLlama.a"
         basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Split iPhone and iPad app icon mappings
+        script: python3 "$SRCROOT/tools/patch_ipad_icons.py" "${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+        basedOnDependencyAnalysis: false
     scheme:
       build:
         targets:

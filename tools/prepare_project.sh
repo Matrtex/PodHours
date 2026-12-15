@@ -33,6 +33,12 @@ python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIcon.app
 python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIconJade.appiconset/icon-1024.png jade
 python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIconInk.appiconset/icon-1024.png ink
 python3 tools/make_icon.py apple/PodsStats/Resources/Assets.xcassets/AppIconPlum.appiconset/icon-1024.png plum
+python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconPad.appiconset/icon-1024.png
+python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconPad.appiconset/icon-dark.png ink
+python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconPad.appiconset/icon-tinted.png tinted
+python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconJadePad.appiconset/icon-1024.png jade
+python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconInkPad.appiconset/icon-1024.png ink
+python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconPlumPad.appiconset/icon-1024.png plum
 python3 tools/make_icon.py --variants apple/PodsStats/Resources/Assets.xcassets
 python3 tools/make_icon.py apple/PodsStatsWatch/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 mac_icon="apple/PodsStats/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"

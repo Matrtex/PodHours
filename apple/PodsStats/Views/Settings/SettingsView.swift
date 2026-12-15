@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject private var preferences: Preferences
     @EnvironmentObject private var releaseHistory: AppReleaseHistory
     @Environment(\.openURL) private var openURL
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @ObservedObject private var logger = DiagnosticsLogger.shared
     @ObservedObject private var cloudAI = CloudAISettingsStore.shared
     @Binding var requestingPermissions: Bool
@@ -325,11 +326,13 @@ struct SettingsView: View {
     }
 
     private func settingsIcon(_ symbol: String, tint: Color) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 16, weight: .semibold))
+        let isRegular = horizontalSize == .regular
+        let boxSize: CGFloat = isRegular ? 38 : 32
+        return Image(systemName: symbol)
+            .font(.system(size: isRegular ? 18 : 16, weight: .semibold))
             .foregroundStyle(tint)
-            .frame(width: 32, height: 32)
-            .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
+            .frame(width: boxSize, height: boxSize)
+            .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: isRegular ? 10 : 8))
             .accessibilityHidden(true)
     }
 

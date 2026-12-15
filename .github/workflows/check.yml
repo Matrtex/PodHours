@@ -59,7 +59,7 @@ jobs:
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
             case "$file" in
-              apple/*|project.yml|tools/prepare_project.sh|tools/make_icon.py)
+              apple/*|project.yml|tools/prepare_project.sh|tools/make_icon.py|tools/patch_ipad_icons.py)
                 apple=true
                 ;;
               clients/android/*)
@@ -147,6 +147,7 @@ jobs:
             -derivedDataPath build/TouchDD \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" \
             build
+          python3 tools/patch_ipad_icons.py --verify build/DD/Build/Products/Debug-iphoneos/PodsStats.app/Info.plist
 
   android-check:
     name: Android Compile Check
