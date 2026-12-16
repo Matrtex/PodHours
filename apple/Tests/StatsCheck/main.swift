@@ -139,5 +139,35 @@ if let a = airpods {
     check("Manual excluded from volumeBuckets 12000s", approx(manualBuckets, 12000), "got \(manualBuckets)")
 }
 
+// 跨午夜暂停空档一致性校验：完整报告与分日报告/seconds 相加必须完全相等
+let midnightSamples: [RawSample] = [
+    sample(ts(10, 23, 59, 40), ts(10, 23, 59, 50), 68, name: airPodsName, model: airPodsModel, lid: "AAAA"),
+    sample(ts(11, 0, 0, 10), ts(11, 0, 0, 30), 68, name: airPodsName, model: airPodsModel, lid: "AAAA"),
+]
+let midnightComputed = engine.compute(samples: midnightSamples, countedGap: 60)
+let day10Range = Date(timeIntervalSince1970: ts(10, 0))..<Date(timeIntervalSince1970: ts(11, 0))
+let day11Range = Date(timeIntervalSince1970: ts(11, 0))..<Date(timeIntervalSince1970: ts(12, 0))
+let day10Report = engine.report(for: midnightComputed.combined, in: day10Range)
+let day11Report = engine.report(for: midnightComputed.combined, in: day11Range)
+check("Midnight full == 50s", approx(midnightComputed.combined.totalSeconds, 50),
+      "got \(midnightComputed.combined.totalSeconds)")
+check("Midnight day10 report == 20s", approx(day10Report.totalSeconds, 20), "got \(day10Report.totalSeconds)")
+check("Midnight day11 report == 30s", approx(day11Report.totalSeconds, 30), "got \(day11Report.totalSeconds)")
+check("Midnight split sum == full", approx(day10Report.totalSeconds + day11Report.totalSeconds, midnightComputed.combined.totalSeconds))
+check("Midnight seconds day10 == 20s", approx(engine.seconds(for: midnightComputed.combined, in: day10Range), 20))
+check("Midnight seconds day11 == 30s", approx(engine.seconds(for: midnightComputed.combined, in: day11Range), 30))
+
+// 同名不同厂商/型号设备：不得补算跨设备暂停空档，也不得合并为同一次会话
+let sameNameSamples: [RawSample] = [
+    RawSample(start: ts(12, 10, 0, 0), end: ts(12, 10, 5, 0), db: 66, name: "Pro", mfr: "Apple Inc.", model: "A1", lid: "L1"),
+    RawSample(start: ts(12, 10, 5, 30), end: ts(12, 10, 10, 30), db: 68, name: "Pro", mfr: "Sony", model: "S1", lid: "L2"),
+]
+let sameNameComputed = engine.compute(samples: sameNameSamples, countedGap: 60)
+check("Same-name different-model devices == 2", sameNameComputed.devices.count == 2, "got \(sameNameComputed.devices.count)")
+check("Cross-device gap not counted (600s)", approx(sameNameComputed.combined.totalSeconds, 600),
+      "got \(sameNameComputed.combined.totalSeconds)")
+check("Cross-device sessions not merged == 2", sameNameComputed.combined.sessionCount == 2,
+      "got \(sameNameComputed.combined.sessionCount)")
+
 print(failures == 0 ? "ALL CHECKS PASSED" : "\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)

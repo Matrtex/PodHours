@@ -104,11 +104,12 @@ actor ListeningOfflineModel {
             let language = Locale(identifier: "en_US").localizedString(forIdentifier: locale.identifier) ?? locale.identifier
             instruction = "Summarize listening statistics in \(language) in two or three short sentences. Use only the aggregated facts given to you. Do not infer content, devices, or health conditions."
         }
+        let safeUserInput = Self.boundedUTF8(aggregates, maxBytes: 3600)
         let prompt = """
             <|im_start|>system
             \(instruction)<|im_end|>
             <|im_start|>user
-            \(aggregates)<|im_end|>
+            \(safeUserInput)<|im_end|>
             <|im_start|>assistant
 
             """
@@ -121,6 +122,20 @@ actor ListeningOfflineModel {
         } onCancel: {
             job.cancel()
         }
+    }
+
+    private static func boundedUTF8(_ text: String, maxBytes: Int) -> String {
+        guard text.utf8.count > maxBytes, maxBytes > 16 else { return text }
+        var end = text.startIndex
+        var count = 0
+        for idx in text.indices {
+            let next = text.index(after: idx)
+            let bytes = text[idx..<next].utf8.count
+            if count + bytes > maxBytes - 3 { break }
+            count += bytes
+            end = next
+        }
+        return String(text[..<end]) + "…"
     }
 
     private func modelURL() throws -> URL {

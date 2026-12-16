@@ -104,8 +104,10 @@ struct StatsEngine {
         var end: TimeInterval
         var db: Double
         var name: String
+        var deviceID: String = ""
         var source: String?
         var isManual: Bool = false
+        var isGap: Bool = false
     }
 
     struct Computed {
@@ -117,18 +119,21 @@ struct StatsEngine {
         var name: String
         var manufacturer: String
         var model: String
+        // 仅当名称/厂商/型号三者全为空时用 localIdentifier 区分不同无名设备，避免混为一谈且兼容多端同步。
+        var fallbackLocalID: String
 
         init(_ row: RawSample) {
             name = row.name
             manufacturer = row.mfr
             model = row.model
+            fallbackLocalID = (row.name.isEmpty && row.mfr.isEmpty && row.model.isEmpty) ? row.lid : ""
         }
 
         /// 无损还原由 Identity.id 编码生成的原始设备标识，确保补记与原 HealthKit 设备归并为同一台。
         init?(decodingID rawID: String) {
             var fields: [String] = []
             var idx = rawID.startIndex
-            while idx < rawID.endIndex && fields.count < 3 {
+            while idx < rawID.endIndex && fields.count < 4 {
                 guard let colon = rawID[idx...].firstIndex(of: ":"),
                       let byteCount = Int(rawID[idx..<colon]), byteCount >= 0 else { return nil }
                 let contentStart = rawID.index(after: colon)
@@ -138,14 +143,16 @@ struct StatsEngine {
                 fields.append(String(rawID[contentStart..<contentEnd]))
                 idx = contentEnd
             }
-            guard fields.count == 3, idx == rawID.endIndex else { return nil }
+            guard (fields.count == 3 || fields.count == 4), idx == rawID.endIndex else { return nil }
             name = fields[0]
             manufacturer = fields[1]
             model = fields[2]
+            fallbackLocalID = fields.count == 4 ? fields[3] : ""
         }
 
         var id: String {
-            [name, manufacturer, model].map { "\($0.utf8.count):\($0)" }.joined()
+            let parts = fallbackLocalID.isEmpty ? [name, manufacturer, model] : [name, manufacturer, model, fallbackLocalID]
+            return parts.map { "\($0.utf8.count):\($0)" }.joined()
         }
 
         var title: String { name.isEmpty ? (model.isEmpty ? "未知耳机" : model) : name }
@@ -188,7 +195,7 @@ struct StatsEngine {
             let subtitle = [identity.manufacturer, identity.model].filter { !$0.isEmpty }.joined(separator: " · ")
             var device = DeviceStats(id: identity.id, displayName: identity.title, subtitle: subtitle, model: identity.model)
             device.countedGap = countedGap
-            return analyze(device, timeline: union(rows.map { portion($0, name: identity.title) }))
+            return analyze(device, timeline: union(rows.map { portion($0, identity: identity) }))
         }.sorted {
             if $0.totalSeconds != $1.totalSeconds { return $0.totalSeconds > $1.totalSeconds }
             return $0.id < $1.id
@@ -196,7 +203,7 @@ struct StatsEngine {
 
         // 全部耳机共用一条时间轴，重叠样本只计一次。
         let all = samples.map { row in
-            portion(row, name: resolveIdentity(row).title)
+            portion(row, identity: resolveIdentity(row))
         }
         var allDevices = DeviceStats(id: "", displayName: "全部耳机", subtitle: "")
         allDevices.countedGap = countedGap
@@ -204,25 +211,28 @@ struct StatsEngine {
         return Computed(devices: devices, combined: combined)
     }
 
-    private func portion(_ row: RawSample, name: String) -> Portion {
+    private func portion(_ row: RawSample, identity: Identity) -> Portion {
         let manual = row.isManual == true
         // 手动补记的分贝为估算值，剥离实测音量属性以免污染能量均量与高音量健康评估。
         return Portion(start: row.start, end: row.end, db: manual ? .nan : row.db,
-                       name: name, source: row.sourceName, isManual: manual)
+                       name: identity.title, deviceID: identity.id, source: row.sourceName, isManual: manual)
     }
 
     func merged(_ primary: DeviceStats, with others: [DeviceStats]) -> DeviceStats {
         var device = DeviceStats(id: primary.id, displayName: primary.displayName, subtitle: primary.subtitle,
                                  model: primary.model)
         device.countedGap = primary.countedGap
-        let timeline = ([primary] + others).flatMap(\.timeline).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+        let timeline = ([primary] + others).flatMap(\.timeline).filter { !$0.isGap }.map { item in
+            Portion(start: item.start, end: item.end, db: item.db, name: primary.displayName,
+                    deviceID: primary.id, source: item.source, isManual: item.isManual)
+        }.sorted { ($0.start, $0.end) < ($1.start, $1.end) }
         return analyze(device, timeline: union(timeline))
     }
 
     /// union 和区间裁剪都保持时间片有序且互不重叠，结束时间也严格递增。
     /// 跳过所有恰好在起点或更早结束的记录，避免切换到最近日期时遍历整段历史。
-    private func overlapping(_ timeline: [Portion], start: TimeInterval, end: TimeInterval) -> ArraySlice<Portion> {
-        guard start < end else { return timeline.prefix(0) }
+    private func overlappingRange(_ timeline: [Portion], start: TimeInterval, end: TimeInterval) -> Range<Int> {
+        guard start < end else { return timeline.startIndex..<timeline.startIndex }
         var lower = timeline.startIndex
         var upper = timeline.endIndex
         while lower < upper {
@@ -233,30 +243,60 @@ struct StatsEngine {
                 upper = middle
             }
         }
-        return timeline[lower...].prefix { $0.start < end }
+        var stop = lower
+        while stop < timeline.endIndex && timeline[stop].start < end {
+            stop += 1
+        }
+        return lower..<stop
+    }
+
+    /// 先在左右各扩展 1 条边界邻居的时间窗内补齐暂停空档，再裁剪到目标区间，确保跨午夜暂停分日统计与完整报告严格一致。
+    private func clippedWithGaps(_ timeline: [Portion], start: TimeInterval, end: TimeInterval,
+                                 maximumGap: Int) -> [Portion] {
+        guard start < end, !timeline.isEmpty else { return [] }
+        let range = overlappingRange(timeline, start: start, end: end)
+        let scanStart = maximumGap > 0 ? max(timeline.startIndex, range.lowerBound - 1) : range.lowerBound
+        let scanEnd = maximumGap > 0 ? min(timeline.endIndex, range.upperBound + 1) : range.upperBound
+        var result: [Portion] = []
+        for item in withCountedGaps(timeline[scanStart..<scanEnd], maximum: maximumGap) {
+            let clippedStart = max(start, item.start)
+            let clippedEnd = min(end, item.end)
+            if clippedEnd > clippedStart {
+                result.append(Portion(start: clippedStart, end: clippedEnd, db: item.db,
+                                      name: item.name, deviceID: item.deviceID, source: item.source,
+                                      isManual: item.isManual, isGap: item.isGap))
+            }
+        }
+        return result
     }
 
     func report(for device: DeviceStats, in range: Range<Date>) -> DeviceStats {
         let start = range.lowerBound.timeIntervalSince1970
         let end = range.upperBound.timeIntervalSince1970
-        // 区间边界先裁剪，再按实际结束时间合并会话。
-        let clipped = overlapping(device.timeline, start: start, end: end).map {
-            Portion(start: max(start, $0.start), end: min(end, $0.end), db: $0.db,
-                    name: $0.name, source: $0.source, isManual: $0.isManual)
-        }
+        let clipped = clippedWithGaps(device.timeline, start: start, end: end, maximumGap: device.countedGap)
         var report = DeviceStats(id: device.id, displayName: device.displayName, subtitle: device.subtitle, model: device.model)
         report.countedGap = device.countedGap
-        return analyze(report, timeline: clipped)
+        return analyze(report, timeline: clipped, insertGaps: false)
     }
 
     func seconds(for device: DeviceStats, in range: Range<Date>, includeGaps: Bool = true,
                  includeManual: Bool = true) -> Double {
         let start = range.lowerBound.timeIntervalSince1970
         let end = range.upperBound.timeIntervalSince1970
-        let clipped = overlapping(device.timeline, start: start, end: end)
-        let gap = includeGaps ? device.countedGap : 0
+        guard start < end else { return 0 }
+        if includeGaps {
+            let portions = clippedWithGaps(device.timeline, start: start, end: end, maximumGap: device.countedGap)
+            var duration = 0.0
+            for portion in portions {
+                if !includeManual && portion.isManual { continue }
+                duration += portion.end - portion.start
+            }
+            return duration
+        }
+        let slice = device.timeline[overlappingRange(device.timeline, start: start, end: end)]
         var duration = 0.0
-        for portion in withCountedGaps(clipped, maximum: gap) {
+        for portion in slice {
+            if portion.isGap { continue }
             if !includeManual && portion.isManual { continue }
             duration += min(end, portion.end) - max(start, portion.start)
         }
@@ -270,29 +310,33 @@ struct StatsEngine {
             let start = max(end, portion.start)
             if portion.end > start {
                 result.append(Portion(start: start, end: portion.end, db: portion.db,
-                                      name: portion.name, source: portion.source, isManual: portion.isManual))
+                                      name: portion.name, deviceID: portion.deviceID, source: portion.source,
+                                      isManual: portion.isManual, isGap: portion.isGap))
                 end = portion.end
             }
         }
         return result
     }
 
-    // 逐段插入估算空档，按设备汇总和年度统计无需为整段历史再分配临时数组。
+    // 逐段插入估算空档，按唯一设备标识 deviceID 匹配，避免同名不同设备错误补算暂停时长。
     private func withCountedGaps(_ timeline: ArraySlice<Portion>, maximum: Int) -> some Sequence<Portion> {
         sequence(state: (remaining: timeline, previous: Optional<Portion>.none)) { state -> Portion? in
             guard let next = state.remaining.first else { return nil }
-            if maximum > 0, let previous = state.previous, previous.name == next.name,
+            if maximum > 0, let previous = state.previous, !previous.isGap, !next.isGap,
+               previous.deviceID == next.deviceID,
                next.start > previous.end, next.start - previous.end <= Double(maximum) {
                 // 实测片段留到下次迭代，空档只计时长，不计音量和来源。
                 state.previous = nil
-                return Portion(start: previous.end, end: next.start, db: .nan, name: next.name, source: nil)
+                return Portion(start: previous.end, end: next.start, db: .nan, name: next.name,
+                               deviceID: next.deviceID, source: nil,
+                               isManual: previous.isManual && next.isManual, isGap: true)
             }
             state.previous = next
             return state.remaining.popFirst()
         }
     }
 
-    private func analyze(_ device: DeviceStats, timeline: [Portion]) -> DeviceStats {
+    private func analyze(_ device: DeviceStats, timeline: [Portion], insertGaps: Bool = true) -> DeviceStats {
         var result = device
         guard let first = timeline.first, let last = timeline.last else { return result }
         result.timeline = timeline
@@ -304,9 +348,11 @@ struct StatsEngine {
         var months: [String: Double] = [:]
         var sessions: [SessionInfo] = []
         var current = SessionInfo(start: result.first!, end: result.first!, duration: 0, deviceName: first.name)
-        for portion in withCountedGaps(timeline[...], maximum: result.countedGap) {
+        var currentDeviceID = first.deviceID
+        let effectiveGap = insertGaps ? result.countedGap : 0
+        for portion in withCountedGaps(timeline[...], maximum: effectiveGap) {
             let duration = portion.end - portion.start
-            let hasVolume = portion.db.isFinite && !portion.isManual
+            let hasVolume = portion.db.isFinite && !portion.isManual && !portion.isGap
             let weight = hasVolume ? pow(10, portion.db / 10) : 0
             result.totalSeconds += duration
             if let source = portion.source, !source.isEmpty { library.sourceTotals[source, default: 0] += duration }
@@ -315,10 +361,11 @@ struct StatsEngine {
                 energy += duration * weight
             }
             if hasVolume && portion.db >= 80 { result.ge80Seconds += duration }
-            if portion.start - current.end.timeIntervalSince1970 > 180 {
+            if portion.deviceID != currentDeviceID || portion.start - current.end.timeIntervalSince1970 > 180 {
                 sessions.append(current)
                 let start = Date(timeIntervalSince1970: portion.start)
                 current = SessionInfo(start: start, end: start, duration: 0, deviceName: portion.name)
+                currentDeviceID = portion.deviceID
             }
             current.end = Date(timeIntervalSince1970: portion.end)
             current.duration += duration

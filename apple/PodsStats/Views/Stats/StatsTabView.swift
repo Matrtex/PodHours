@@ -399,7 +399,16 @@ struct StatsTabView: View {
     @ViewBuilder
     private func statsSectionView(_ section: StatsSection, report: ReportSnapshot, range: Range<Date>, days: Int) -> some View {
         let current = report.current
-        let activeCount = devices.filter { $0.totalSeconds > 60 }.count
+        let isSingleDevice = !report.request.device.isEmpty
+        let scopedTotals: [Double] = isSingleDevice
+            ? [current.totalSeconds]
+            : devices.map { report.request.period == .all ? $0.totalSeconds : engine.seconds(for: $0, in: range) }
+        let overMinuteCount = scopedTotals.filter { $0 > 60 }.count
+        let activeCount = overMinuteCount > 0 ? overMinuteCount : scopedTotals.filter { $0 > 0 }.count
+        let topShare: Double? = isSingleDevice
+            ? (current.totalSeconds > 0 ? 1.0 : nil)
+            : scopedTotals.max().flatMap { ($0 > 0 && current.totalSeconds > 0) ? min(1.0, $0 / current.totalSeconds) : nil }
+        let resolvedPeriodDays: Int? = report.request.period == .all ? nil : days
         switch section {
         case .featured:
             FeaturedHeadphoneCard(devices: devices, anchor: anchor, engine: engine) { selected in
@@ -438,9 +447,20 @@ struct StatsTabView: View {
         case .volume:
             StatsVolumePanel(current: current)
         case .timeMachine:
-            ListeningTimeMachineCard(stats: current, anchor: anchor, deviceCount: activeCount).listeningPanel()
+            ListeningTimeMachineCard(
+                stats: current,
+                anchor: anchor,
+                deviceCount: activeCount,
+                topDeviceShare: topShare,
+                periodDays: resolvedPeriodDays
+            ).listeningPanel()
         case .achievements:
-            ListeningAchievementWallView(stats: current, deviceCount: activeCount).listeningPanel()
+            ListeningAchievementWallView(
+                stats: current,
+                deviceCount: activeCount,
+                topDeviceShare: topShare,
+                periodDays: resolvedPeriodDays
+            ).listeningPanel()
         case .sources:
             SourceBreakdown(values: current.library.sourceTotals)
         case .records:

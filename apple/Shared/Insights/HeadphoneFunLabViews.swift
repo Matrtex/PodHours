@@ -102,13 +102,23 @@ struct HearingLimitLabView: View {
         .onChange(of: scenePhase) { phase in
             if phase != .active { stopAll() }
         }
+        .onChange(of: audio.mode) { next in
+            if next != .hearingTone && sweeping {
+                sweepTask?.cancel()
+                sweepTask = nil
+                sweeping = false
+            }
+        }
     }
 
     private func startAutoSweep() {
         stopAll()
         lockedResult = nil
         frequency = 6000
-        guard audio.startTone(frequency: 6000), audio.mode == .hearingTone, audio.failure == nil else {
+        guard audio.startTone(frequency: 6000),
+              audio.mode == .hearingTone,
+              audio.isEngineRunning,
+              audio.failure == nil else {
             sweeping = false
             return
         }
@@ -117,7 +127,7 @@ struct HearingLimitLabView: View {
             let start = Date()
             let duration = 18.0
             while !Task.isCancelled {
-                guard audio.mode == .hearingTone, audio.failure == nil else {
+                guard audio.mode == .hearingTone, audio.isEngineRunning, audio.failure == nil else {
                     sweeping = false
                     sweepTask = nil
                     return
@@ -127,6 +137,10 @@ struct HearingLimitLabView: View {
                 frequency = (current / 50.0).rounded() * 50.0
                 audio.updateToneFrequency(current)
                 if progress >= 1.0 {
+                    guard audio.isEngineRunning, audio.failure == nil else {
+                        stopAll()
+                        return
+                    }
                     stopAll()
                     evaluateAge(freq: 20000)
                     return
@@ -137,7 +151,7 @@ struct HearingLimitLabView: View {
     }
 
     private func lockFrequency() {
-        guard audio.mode == .hearingTone, audio.failure == nil else {
+        guard audio.mode == .hearingTone, audio.isEngineRunning, audio.failure == nil else {
             stopAll()
             return
         }
@@ -197,6 +211,8 @@ struct SpatialBlindTestView: View {
     @State private var awaitingAnswer = false
     @State private var statusText = "戴好双耳耳机并关闭单声道音频，点击下方开始 5 轮盲测。"
     @State private var finalScore: String?
+    @State private var nextRoundTask: Task<Void, Never>?
+    @State private var gameSessionID = UUID()
 
     private let totalRounds = 5
     private func localized(_ key: String) -> String { L10n.text(key, language: locale.identifier) }
@@ -285,6 +301,12 @@ struct SpatialBlindTestView: View {
                     .frame(maxWidth: .infinity)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
+                if let failure = audio.failure {
+                    Label(localized(failure), systemImage: "exclamationmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding(20)
         }
@@ -292,9 +314,9 @@ struct SpatialBlindTestView: View {
         #if os(iOS)
         .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
         #endif
-        .onDisappear { audio.stop() }
+        .onDisappear { stopGame() }
         .onChange(of: scenePhase) { phase in
-            if phase != .active { audio.stop() }
+            if phase != .active { stopGame() }
         }
     }
 
@@ -314,10 +336,21 @@ struct SpatialBlindTestView: View {
     }
 
     private func startGame() {
+        nextRoundTask?.cancel()
+        nextRoundTask = nil
+        gameSessionID = UUID()
         round = 0
         hits = 0
         finalScore = nil
         nextRound()
+    }
+
+    private func stopGame() {
+        nextRoundTask?.cancel()
+        nextRoundTask = nil
+        gameSessionID = UUID()
+        awaitingAnswer = false
+        audio.stop()
     }
 
     private func nextRound() {
@@ -348,7 +381,11 @@ struct SpatialBlindTestView: View {
         } else {
             statusText = L10n.format("实际方向是：%@", localized(target.label))
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+        nextRoundTask?.cancel()
+        let session = gameSessionID
+        nextRoundTask = Task {
+            try? await Task.sleep(for: .milliseconds(950))
+            guard !Task.isCancelled, session == gameSessionID else { return }
             nextRound()
         }
     }
@@ -452,6 +489,13 @@ struct WinterSoundscapeView: View {
         .onDisappear { stopMixer() }
         .onChange(of: scenePhase) { phase in
             if phase == .background { stopMixer() }
+        }
+        .onChange(of: audio.mode) { next in
+            if next != .soundscape && remainSeconds > 0 {
+                countdownTask?.cancel()
+                countdownTask = nil
+                remainSeconds = 0
+            }
         }
     }
 

@@ -217,13 +217,15 @@ private struct ListeningAnalysisView: View {
                 case .qwen:
                     text = try await ListeningOfflineModel.shared.generate(summary.modelInput, locale: L10n.locale)
                 case .cloud:
+                    let usedConfig = cloudStore.config
                     let reply = try await CloudAIClient.generateInsight(
-                        config: cloudStore.config,
+                        config: usedConfig,
                         aggregates: summary.modelInput,
                         locale: L10n.locale
                     )
+                    cloudStore.markVerified(for: usedConfig)
                     text = reply.text
-                    resolvedProvider = .cloud("\(cloudStore.config.apiProtocol.title) · \(reply.model) · \(reply.elapsedMs) ms")
+                    resolvedProvider = .cloud("\(usedConfig.apiProtocol.title) · \(reply.model) · \(reply.elapsedMs) ms")
                 }
                 guard !Task.isCancelled, phase.attempt == id else { return }
                 phase = .finished(text, resolvedProvider)
@@ -325,7 +327,9 @@ private struct ListeningAnalysisView: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button(L10n.text(cloudStore.config.isReady ? "已连接云端" : "配置云端 AI")) {
+                Button(L10n.text(
+                    cloudStore.isConnectionVerified ? "已连接云端" : (cloudStore.config.isReady ? "已配置云端" : "配置云端 AI")
+                )) {
                     showingCloudSettings = true
                 }
                 .font(.caption.weight(.semibold))

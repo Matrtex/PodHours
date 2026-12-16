@@ -127,6 +127,9 @@ struct CloudAIConfig: Equatable, Sendable {
     var trimmedBaseURL: String { baseURL.trimmingCharacters(in: .whitespacesAndNewlines) }
     var trimmedModel: String { model.trimmingCharacters(in: .whitespacesAndNewlines) }
     var trimmedKey: String { apiKey.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var endpointHost: String { URL(string: trimmedBaseURL)?.host?.lowercased() ?? "" }
+    var providerScopeKey: String { "\(apiProtocol.rawValue)|\(endpointHost)|\(trimmedBaseURL.lowercased())" }
+    var connectionSignature: String { "\(apiProtocol.rawValue)|\(trimmedBaseURL)|\(trimmedModel)|\(trimmedKey)" }
 
     /// 仅允许 https，以及用于本地 Ollama/LM Studio/局域网网关的 http 地址。
     var isValidEndpointURL: Bool {
@@ -195,69 +198,115 @@ private enum CloudAIKeychain {
 final class CloudAISettingsStore: ObservableObject {
     static let shared = CloudAISettingsStore()
 
-    @Published var config: CloudAIConfig {
-        didSet { persist() }
-    }
+    @Published private(set) var config: CloudAIConfig
     @Published private(set) var keychainSaveFailed = false
+    @Published private(set) var verifiedConfigSignature: String?
 
     private var lastPersistedKey: String
+    private(set) var persistedKeyHost: String
+
+    var isConnectionVerified: Bool {
+        config.isReady && verifiedConfigSignature == config.connectionSignature
+    }
 
     private enum Keys {
         static let enabled = "cloudAI.enabled.v1"
         static let apiProtocol = "cloudAI.protocol.v1"
         static let baseURL = "cloudAI.baseURL.v1"
         static let model = "cloudAI.model.v1"
+        static let apiKeyHost = "cloudAI.apiKeyHost.v1"
     }
 
     private init() {
         let d = UserDefaults.standard
         let proto = CloudAIProtocol(rawValue: d.string(forKey: Keys.apiProtocol) ?? "") ?? .openAICompatible
-        let loadedKey = CloudAIKeychain.load()
-        lastPersistedKey = loadedKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let savedBaseURL = (d.string(forKey: Keys.baseURL) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let savedHost = URL(string: savedBaseURL)?.host?.lowercased() ?? ""
+        let rawKeyHost = (d.string(forKey: Keys.apiKeyHost) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var loadedKey = CloudAIKeychain.load().trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // 若历史上因异常写入导致钥匙串绑定主机与当前终结点主机不匹配，启动时保护性丢弃旧密钥。
+        if !loadedKey.isEmpty, !rawKeyHost.isEmpty, !savedHost.isEmpty, rawKeyHost != savedHost {
+            loadedKey = ""
+            if CloudAIKeychain.save("") {
+                d.removeObject(forKey: Keys.apiKeyHost)
+            }
+        } else if !loadedKey.isEmpty && rawKeyHost.isEmpty && !savedHost.isEmpty {
+            d.set(savedHost, forKey: Keys.apiKeyHost)
+        }
+
+        lastPersistedKey = loadedKey
+        persistedKeyHost = loadedKey.isEmpty ? "" : (rawKeyHost.isEmpty ? savedHost : rawKeyHost)
         config = CloudAIConfig(
             enabled: d.bool(forKey: Keys.enabled),
             apiProtocol: proto,
-            baseURL: d.string(forKey: Keys.baseURL) ?? "",
-            model: d.string(forKey: Keys.model) ?? "",
+            baseURL: savedBaseURL,
+            model: (d.string(forKey: Keys.model) ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
             apiKey: loadedKey
         )
     }
 
-    func applyPreset(_ preset: CloudAIPreset) {
-        // 切换至不同服务商主机时自动清空原有 API Key，防止凭据误发给其他第三方终结点。
-        let oldHost = URL(string: config.trimmedBaseURL)?.host?.lowercased()
-        let newHost = URL(string: preset.baseURL)?.host?.lowercased()
-        let keepKey = oldHost != nil && oldHost == newHost
-        config = CloudAIConfig(
-            enabled: true,
-            apiProtocol: preset.apiProtocol,
-            baseURL: preset.baseURL,
-            model: preset.defaultModel,
-            apiKey: keepKey ? config.apiKey : ""
+    /// 原子保存配置：先校验主机隔离并完成 Keychain 写入/删除，成功后再落盘 UserDefaults，避免新地址与旧密钥错配。
+    @discardableResult
+    func save(_ candidate: CloudAIConfig, verifiedSignature: String? = nil) -> Bool {
+        var sanitized = CloudAIConfig(
+            enabled: candidate.enabled,
+            apiProtocol: candidate.apiProtocol,
+            baseURL: candidate.trimmedBaseURL,
+            model: candidate.trimmedModel,
+            apiKey: candidate.trimmedKey
         )
-    }
-
-    func clearAll() {
-        config = CloudAIConfig(enabled: false, apiProtocol: .openAICompatible, baseURL: "", model: "", apiKey: "")
-    }
-
-    private func persist() {
-        let d = UserDefaults.standard
-        d.set(config.enabled, forKey: Keys.enabled)
-        d.set(config.apiProtocol.rawValue, forKey: Keys.apiProtocol)
-        d.set(config.trimmedBaseURL, forKey: Keys.baseURL)
-        d.set(config.trimmedModel, forKey: Keys.model)
-        let nextKey = config.trimmedKey
-        if nextKey == lastPersistedKey {
-            if keychainSaveFailed { keychainSaveFailed = false }
-            return
+        let nextHost = sanitized.endpointHost
+        // 未更换密钥却更换了终结点主机时，强制清空旧密钥防止凭据外泄至第三方主机。
+        if !sanitized.apiKey.isEmpty,
+           sanitized.apiKey == lastPersistedKey,
+           !persistedKeyHost.isEmpty,
+           nextHost != persistedKeyHost {
+            sanitized.apiKey = ""
         }
-        if CloudAIKeychain.save(nextKey) {
+
+        let nextKey = sanitized.apiKey
+        if nextKey != lastPersistedKey {
+            guard CloudAIKeychain.save(nextKey) else {
+                keychainSaveFailed = true
+                return false
+            }
             lastPersistedKey = nextKey
-            keychainSaveFailed = false
-        } else {
-            keychainSaveFailed = true
         }
+
+        let boundHost = nextKey.isEmpty ? "" : nextHost
+        persistedKeyHost = boundHost
+        keychainSaveFailed = false
+
+        let d = UserDefaults.standard
+        d.set(sanitized.enabled, forKey: Keys.enabled)
+        d.set(sanitized.apiProtocol.rawValue, forKey: Keys.apiProtocol)
+        d.set(sanitized.baseURL, forKey: Keys.baseURL)
+        d.set(sanitized.model, forKey: Keys.model)
+        if boundHost.isEmpty {
+            d.removeObject(forKey: Keys.apiKeyHost)
+        } else {
+            d.set(boundHost, forKey: Keys.apiKeyHost)
+        }
+
+        config = sanitized
+        if let verifiedSignature, verifiedSignature == sanitized.connectionSignature {
+            verifiedConfigSignature = verifiedSignature
+        } else if verifiedConfigSignature != sanitized.connectionSignature {
+            verifiedConfigSignature = nil
+        }
+        return true
+    }
+
+    func markVerified(for verifiedConfig: CloudAIConfig) {
+        if verifiedConfig.connectionSignature == config.connectionSignature {
+            verifiedConfigSignature = config.connectionSignature
+        }
+    }
+
+    @discardableResult
+    func clearAll() -> Bool {
+        save(CloudAIConfig(enabled: false, apiProtocol: .openAICompatible, baseURL: "", model: "", apiKey: ""))
     }
 }
 

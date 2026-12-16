@@ -33,7 +33,8 @@ struct ListeningFunBadge: Identifiable, Equatable {
     let detail: String
     let unlocked: Bool
 
-    static func compute(stats: DeviceStats, deviceCount: Int) -> [ListeningFunBadge] {
+    static func compute(stats: DeviceStats, deviceCount: Int,
+                        topDeviceShare: Double? = nil, periodDays: Int? = nil) -> [ListeningFunBadge] {
         guard stats.totalSeconds > 0 else { return [] }
         let totalHours = stats.totalSeconds / 3600.0
         let nightHours = [22, 23, 0, 1, 2, 3, 4, 5].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
@@ -48,15 +49,19 @@ struct ListeningFunBadge: Identifiable, Equatable {
         let longestHours = stats.longestSession / 3600.0
         let longestDayHours = (stats.library.longestDay?.seconds ?? 0) / 3600.0
         let loudHours = stats.ge80Seconds / 3600.0
-        let hasAvgDb = stats.measuredSeconds > 0
+        let hasAvgDb = stats.measuredSeconds > 0 && stats.avgDb.isFinite
         let quietGuard = hasAvgDb && stats.avgDb < 72.0 && stats.ge80Percent < 5.0 && totalHours >= 5.0
         let whisperZen = hasAvgDb && stats.avgDb < 65.0 && stats.measuredSeconds >= 5.0 * 3600.0
-        let weeklyBudgetHours = hasAvgDb ? 40.0 * pow(2.0, (80.0 - stats.avgDb) / 3.0) : 40.0
-        let weeklyActualHours = stats.dailyAvgSeconds * 7.0 / 3600.0
-        let whoLoadPct = hasAvgDb ? min(200, Int((weeklyActualHours / max(0.5, weeklyBudgetHours) * 100.0).rounded())) : 100
+        // 严格按 WHO 3 dB 减半律计算真实每周安全预算，移除错误下限并按所选周期精确折算等效周时长。
+        let weeklyBudgetHours = hasAvgDb ? max(1e-6, 40.0 * pow(2.0, (80.0 - stats.avgDb) / 3.0)) : 40.0
+        let dailyHours = (periodDays.flatMap { $0 > 0 ? totalHours / Double($0) : nil }) ?? (stats.dailyAvgSeconds / 3600.0)
+        let weeklyActualHours = dailyHours * 7.0
+        let whoLoadPct = hasAvgDb ? Int((weeklyActualHours / weeklyBudgetHours * 100.0).rounded()) : 0
         let whoSafe = hasAvgDb && totalHours >= 5.0 && whoLoadPct < 50
-        let topShare = deviceCount <= 1 ? 1.0 : max(0.0, min(1.0, 1.0 / Double(max(1, deviceCount)) * 1.35))
-        let loyalReady = (deviceCount == 1 || topShare >= 0.75) && totalHours >= 10.0
+        let whoDetail = hasAvgDb ? (whoLoadPct > 999 ? ">999%" : "\(whoLoadPct)%") : "—"
+        // 仅采信各耳机真实时长占比，不再按设备数量构造虚构比例。
+        let resolvedTopShare: Double? = topDeviceShare.map { max(0.0, min(1.0, $0)) } ?? (deviceCount == 1 ? 1.0 : nil)
+        let loyalReady = (resolvedTopShare ?? 0) >= 0.75 && totalHours >= 10.0
         let ultraReady = longestHours >= 5.0 || longestDayHours >= 8.0
 
         let defaults = UserDefaults.standard
@@ -114,7 +119,7 @@ struct ListeningFunBadge: Identifiable, Equatable {
             ListeningFunBadge(
                 id: "ear-guardian", category: .hearing, shape: .shield, palette: .emerald, symbol: "checkmark.shield.fill", stamp: "SAFE",
                 name: "护耳卫士", desc: "平均音量低于 72 dB 且 ≥80 dB 高音量占比不到 5%",
-                progress: quietGuard ? 1.0 : min(0.92, totalHours / 5.0 * 0.5 + (hasAvgDb && stats.avgDb < 75.0 ? 0.42 : 0.1)),
+                progress: quietGuard ? 1.0 : (hasAvgDb ? min(0.92, totalHours / 5.0 * 0.5 + (stats.avgDb < 75.0 ? 0.42 : 0.1)) : 0.0),
                 detail: hasAvgDb ? String(format: "%.1f dB", stats.avgDb) : "—", unlocked: quietGuard
             ),
             ListeningFunBadge(
@@ -126,8 +131,8 @@ struct ListeningFunBadge: Identifiable, Equatable {
             ListeningFunBadge(
                 id: "who-safe", category: .hearing, shape: .shield, palette: .glacier, symbol: "globe.asia.australia.fill", stamp: "WHO",
                 name: "WHO 安全模范", desc: "基于 WHO 80 dB / 40h 模型的平均周暴露负荷低于 50%",
-                progress: whoSafe ? 1.0 : (hasAvgDb ? max(0.15, min(0.92, Double(100 - whoLoadPct) / 60.0)) : 0.0),
-                detail: hasAvgDb ? "\(whoLoadPct)%" : "—", unlocked: whoSafe
+                progress: whoSafe ? 1.0 : (hasAvgDb ? max(0.05, min(0.92, Double(max(0, 100 - whoLoadPct)) / 60.0)) : 0.0),
+                detail: whoDetail, unlocked: whoSafe
             ),
             ListeningFunBadge(
                 id: "bass-thunder", category: .hearing, shape: .shield, palette: .crimson, symbol: "flame.fill", stamp: "80+dB",
@@ -159,8 +164,8 @@ struct ListeningFunBadge: Identifiable, Equatable {
             ListeningFunBadge(
                 id: "loyal-pair", category: .gear, shape: .octagon, palette: .obsidian, symbol: "headphones", stamp: "MAIN",
                 name: "本命主力机", desc: "单一主力耳机占总聆听时长 75% 以上且累计超过 10 小时",
-                progress: loyalReady ? 1.0 : min(0.92, (topShare / 0.75) * min(1.0, totalHours / 10.0)),
-                detail: "\(Int((topShare * 100).rounded()))%", unlocked: loyalReady
+                progress: loyalReady ? 1.0 : (resolvedTopShare.map { min(0.92, ($0 / 0.75) * min(1.0, totalHours / 10.0)) } ?? 0.0),
+                detail: resolvedTopShare.map { "\(Int(($0 * 100).rounded()))%" } ?? "—", unlocked: loyalReady
             ),
             ListeningFunBadge(
                 id: "multi-rig", category: .gear, shape: .octagon, palette: .glacier, symbol: "hifispeaker.2.fill", stamp: "3 RIG",
@@ -208,6 +213,8 @@ struct ListeningTimeMachineCard: View {
     let stats: DeviceStats
     let anchor: Date
     let deviceCount: Int
+    var topDeviceShare: Double? = nil
+    var periodDays: Int? = nil
     @Environment(\.locale) private var locale
 
     private struct MetricTile: Identifiable {
@@ -244,20 +251,32 @@ struct ListeningTimeMachineCard: View {
                        label: L10n.text("昼夜不眠连播天数"), sub: L10n.text("全天候沉浸折算")),
         ]
 
-        let unlockedCount = ListeningFunBadge.compute(stats: stats, deviceCount: deviceCount).filter(\.unlocked).count
+        let unlockedCount = ListeningFunBadge.compute(
+            stats: stats,
+            deviceCount: deviceCount,
+            topDeviceShare: topDeviceShare,
+            periodDays: periodDays
+        ).filter(\.unlocked).count
         let quote = hours >= 100
             ? L10n.format("累计听了 %@ 张专辑，相当于绕飞跨洋航线 %@ 趟", albums.formatted(.number.locale(locale)), String(format: "%.1f", flights))
             : L10n.format("已循环约 %@ 张黑胶专辑 · 解锁 %lld 枚聆听勋章", albums.formatted(.number.locale(locale)), Int64(unlockedCount))
 
-        let avgDb = stats.measuredSeconds > 0 ? stats.avgDb : 65.0
-        let weeklyBudgetHours = 40.0 * pow(2.0, (80.0 - avgDb) / 3.0)
-        let cal = StatsEngine().calendar
-        let spanStart = min(stats.first ?? anchor, anchor)
-        let spanEnd = max(anchor, spanStart.addingTimeInterval(86400))
-        let spanDays = max(1, (cal.dateComponents([.day], from: spanStart, to: spanEnd).day ?? 0) + 1)
-        let weeklyActualHours = hours / max(1.0, Double(spanDays) / 7.0)
-        let whoUsage = min(1.0, weeklyActualHours / max(0.5, weeklyBudgetHours))
-        let whoColor: Color = whoUsage >= 0.85 ? .red : (whoUsage >= 0.55 ? .orange : .green)
+        let hasMeasuredDb = stats.measuredSeconds > 0 && stats.avgDb.isFinite
+        // 使用当前所选日期跨度（全量时取报告自身跨度），绝不用遥远的文件导出日稀释历史周期的暴露负荷。
+        let dailyHours = (periodDays.flatMap { $0 > 0 ? hours / Double($0) : nil }) ?? (stats.dailyAvgSeconds / 3600.0)
+        let weeklyActualHours = dailyHours * 7.0
+        let weeklyBudgetHours = hasMeasuredDb ? max(1e-6, 40.0 * pow(2.0, (80.0 - stats.avgDb) / 3.0)) : 40.0
+        let whoRatio = hasMeasuredDb ? (weeklyActualHours / weeklyBudgetHours) : 0.0
+        let whoPctInt = Int((whoRatio * 100.0).rounded())
+        let whoPercentText = hasMeasuredDb ? (whoPctInt > 999 ? ">999%" : "\(whoPctInt)%") : "—"
+        let whoProgress = hasMeasuredDb ? min(1.0, max(0.04, whoRatio)) : 0.0
+        let whoColor: Color = !hasMeasuredDb ? .secondary : (whoRatio >= 0.85 ? .red : (whoRatio >= 0.55 ? .orange : .green))
+        let whoSummaryText: String = {
+            if !hasMeasuredDb { return "当前记录不含实测分贝数据，暂无法计算 WHO 声暴露负荷。" }
+            if whoRatio >= 1.0 { return "当前周期暴露负荷已超出 WHO 每周参考上限，建议立即调低音量并减少佩戴。" }
+            if whoRatio >= 0.85 { return "本周或当前周期暴露负荷偏高，建议适度降低音量。" }
+            return "基于 WHO 模型的平均声暴露负荷处于安全范围。"
+        }()
 
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -308,13 +327,13 @@ struct ListeningTimeMachineCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text(whoUsage, format: .percent.precision(.fractionLength(0)))
+                    Text(whoPercentText)
                         .font(.caption.weight(.bold).monospacedDigit())
                         .foregroundStyle(whoColor)
                 }
-                ProgressView(value: max(0.04, whoUsage))
+                ProgressView(value: whoProgress)
                     .tint(whoColor)
-                Text(L10n.text(whoUsage >= 0.85 ? "本周或当前周期暴露负荷偏高，建议适度降低音量。" : "基于 WHO 模型的平均声暴露负荷处于安全范围。"))
+                Text(L10n.text(whoSummaryText))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -338,12 +357,19 @@ struct ListeningAchievementWallView: View {
 
     let stats: DeviceStats
     let deviceCount: Int
+    var topDeviceShare: Double? = nil
+    var periodDays: Int? = nil
     @State private var filter: FilterMode = .all
     @State private var category: ListeningBadgeCategory = .all
     @State private var inspectedBadge: ListeningFunBadge?
 
     var body: some View {
-        let all = ListeningFunBadge.compute(stats: stats, deviceCount: deviceCount)
+        let all = ListeningFunBadge.compute(
+            stats: stats,
+            deviceCount: deviceCount,
+            topDeviceShare: topDeviceShare,
+            periodDays: periodDays
+        )
         let unlockedCount = all.filter(\.unlocked).count
         let visible = all.filter { badge in
             if filter == .unlocked && !badge.unlocked { return false }

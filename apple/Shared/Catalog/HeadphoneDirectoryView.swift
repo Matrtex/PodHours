@@ -327,7 +327,7 @@ struct HeadphoneProductSpecifications: View {
     let product: HeadphoneCatalog.Product
 
     private var useChinese: Bool {
-        L10n.text("产品介绍") == "产品介绍"
+        L10n.language.hasPrefix("zh")
     }
 
     var body: some View {

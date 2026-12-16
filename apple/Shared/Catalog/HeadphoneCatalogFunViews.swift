@@ -137,7 +137,24 @@ struct HeadphoneRouletteSheet: View {
     @State private var picked: HeadphoneCatalog.Product?
     @State private var spinTask: Task<Void, Never>?
 
+    private var filteredPool: [HeadphoneCatalog.Product] {
+        let all = HeadphoneCatalog.products
+        let personalSet = favorites.union(cabinet.archivedNames)
+        let scoped = (scope == .personal) ? all.filter { personalSet.contains($0.name) } : all
+        guard let allowed = scene.allowedFormRawValues else { return scoped }
+        return scoped.filter { allowed.contains($0.form.rawValue) }
+    }
+
+    private var emptyPoolMessage: String? {
+        guard filteredPool.isEmpty else { return nil }
+        if scope == .personal && favorites.union(cabinet.archivedNames).isEmpty {
+            return L10n.text("你的收藏与耳机柜目前为空，请先收藏设备或切换为「全部设备目录」。")
+        }
+        return L10n.format("当前范围与「%@」场景下暂无匹配设备，请调整筛选条件。", scene.title)
+    }
+
     var body: some View {
+        let pool = filteredPool
         NavigationStack {
             VStack(spacing: 18) {
                 VStack(spacing: 10) {
@@ -158,7 +175,18 @@ struct HeadphoneRouletteSheet: View {
 
                 // 翻牌抽签舞台
                 VStack(spacing: 12) {
-                    if let picked {
+                    if let emptyMessage = emptyPoolMessage {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                            .font(.system(size: 50))
+                            .foregroundStyle(.secondary)
+                            .frame(height: 124)
+                        Text(L10n.text("暂无可抽签设备"))
+                            .font(.title3.weight(.bold))
+                        Text(emptyMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    } else if let picked {
                         if let photo = picked.photo, let img = photo.image(maxPixelSize: 320) {
                             Image(decorative: img, scale: 1)
                                 .resizable()
@@ -199,15 +227,15 @@ struct HeadphoneRouletteSheet: View {
 
                 HStack(spacing: 12) {
                     Button {
-                        spin()
+                        spin(pool: pool)
                     } label: {
                         Label(L10n.text(spinning ? "抽签中…" : "转动轮盘"), systemImage: "dice")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(spinning)
+                    .disabled(spinning || pool.isEmpty)
 
-                    if let picked, !spinning {
+                    if let picked, !spinning, !pool.isEmpty {
                         Button {
                             dismiss()
                             onInspect(picked)
@@ -233,22 +261,28 @@ struct HeadphoneRouletteSheet: View {
                 }
             }
             .onDisappear { spinTask?.cancel() }
+            .onChange(of: scope) { _ in resetPickIfOutOfPool() }
+            .onChange(of: scene) { _ in resetPickIfOutOfPool() }
         }
         #if os(macOS)
         .frame(minWidth: 420, idealWidth: 480, minHeight: 460)
         #endif
     }
 
-    private func spin() {
-        let all = HeadphoneCatalog.products
-        guard !all.isEmpty else { return }
-        let personalSet = favorites.union(cabinet.archivedNames)
-        var pool = (scope == .personal) ? all.filter { personalSet.contains($0.name) } : all
-        if let allowed = scene.allowedFormRawValues {
-            let scoped = pool.filter { allowed.contains($0.form.rawValue) }
-            if !scoped.isEmpty { pool = scoped }
+    private func resetPickIfOutOfPool() {
+        spinTask?.cancel()
+        spinning = false
+        if let picked, !filteredPool.contains(where: { $0.id == picked.id }) {
+            self.picked = nil
         }
-        if pool.isEmpty { pool = all }
+    }
+
+    private func spin(pool: [HeadphoneCatalog.Product]) {
+        // 严格遵守用户所选范围与场景，池为空时不静默回退至全部设备。
+        guard !pool.isEmpty else {
+            picked = nil
+            return
+        }
 
         spinTask?.cancel()
         spinning = true
@@ -269,7 +303,7 @@ struct HeadphoneCompareSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var cabinet = HeadphoneCabinetStore.shared
 
-    private var useChinese: Bool { L10n.text("产品介绍") == "产品介绍" }
+    private var useChinese: Bool { L10n.language.hasPrefix("zh") }
 
     var body: some View {
         NavigationStack {

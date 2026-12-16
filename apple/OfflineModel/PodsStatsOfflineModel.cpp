@@ -1,6 +1,7 @@
 #include "PodsStatsOfflineModel.h"
 #include "llama.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstring>
 #include <memory>
@@ -31,10 +32,11 @@ static bool cancelled(void *job) {
 
 int32_t pods_stats_model_generate(PodsStatsModelJob *job, const char *model_path, const char *prompt,
                                  char *output, int32_t output_capacity) {
-    constexpr int32_t context_length = 1536;
+    constexpr int32_t context_length = 2048;
     constexpr int32_t response_tokens = 240;
+    constexpr int32_t max_prompt_tokens = context_length - response_tokens;
     const size_t prompt_size = std::strlen(prompt);
-    if (cancelled(job) || prompt_size == 0 || prompt_size > 8192 || output_capacity < 2) {
+    if (cancelled(job) || prompt_size == 0 || prompt_size > 16384 || output_capacity < 2) {
         return -1;
     }
 
@@ -69,10 +71,32 @@ int32_t pods_stats_model_generate(PodsStatsModelJob *job, const char *model_path
         }
 
         const llama_vocab *vocab = llama_model_get_vocab(model.get());
-        std::vector<llama_token> tokens(context_length - response_tokens);
-        // Qwen ChatML 的控制标记必须作为特殊 token 解析。
-        const int32_t prompt_tokens = llama_tokenize(vocab, prompt, static_cast<int32_t>(prompt_size),
+        std::vector<llama_token> tokens(max_prompt_tokens);
+        // Qwen ChatML 的控制标记必须作为特殊 token 解析；超长输入时按首尾保留策略截断，防止多轮对话失败。
+        int32_t prompt_tokens = llama_tokenize(vocab, prompt, static_cast<int32_t>(prompt_size),
             tokens.data(), static_cast<int32_t>(tokens.size()), false, true);
+        if (prompt_tokens < 0) {
+            const int32_t needed = -prompt_tokens;
+            if (needed <= 0 || needed > 32768) {
+                return -1;
+            }
+            std::vector<llama_token> full_tokens(static_cast<size_t>(needed));
+            const int32_t actual = llama_tokenize(vocab, prompt, static_cast<int32_t>(prompt_size),
+                full_tokens.data(), needed, false, true);
+            if (actual <= 0) {
+                return -1;
+            }
+            if (actual <= max_prompt_tokens) {
+                tokens.assign(full_tokens.begin(), full_tokens.begin() + actual);
+            } else {
+                const int32_t head_keep = std::min<int32_t>(256, max_prompt_tokens / 3);
+                const int32_t tail_keep = max_prompt_tokens - head_keep;
+                tokens.clear();
+                tokens.insert(tokens.end(), full_tokens.begin(), full_tokens.begin() + head_keep);
+                tokens.insert(tokens.end(), full_tokens.begin() + (actual - tail_keep), full_tokens.begin() + actual);
+            }
+            prompt_tokens = static_cast<int32_t>(tokens.size());
+        }
         if (prompt_tokens <= 0 || llama_decode(context.get(), llama_batch_get_one(tokens.data(), prompt_tokens)) != 0) {
             return -1;
         }

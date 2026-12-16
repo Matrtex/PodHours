@@ -71,29 +71,41 @@ struct AppRelease: Decodable, Identifiable {
     var version: String { tag.hasPrefix("v") || tag.hasPrefix("V") ? String(tag.dropFirst()) : tag }
     var page: URL { htmlURL ?? ReleaseHistoryDefaults.releasesPage.appendingPathComponent("tag").appendingPathComponent(tag) }
 
-    /// 按当前运行平台与芯片架构挑选最匹配的 GitHub 安装包资产链接，供直连下载探测使用。
+    /// 按当前运行平台与芯片架构精确挑选 GitHub 安装包资产链接，绝不跨架构误选（如 Intel 误选 arm64 DMG）。
     var preferredAssetURL: URL? {
         #if os(macOS)
             #if arch(arm64)
-                let suffixes = ["-macos-arm64-installer.dmg", "-macos-x86_64-installer.dmg", ".dmg"]
+                let suffixes = ["-macos-arm64-installer.dmg", "-macos-universal-installer.dmg"]
+                let forbiddenTokens = ["x86_64", "intel"]
                 let fallbackFile = "PodHours-\(version)-macos-arm64-installer.dmg"
             #else
-                let suffixes = ["-macos-x86_64-installer.dmg", ".dmg"]
+                let suffixes = ["-macos-x86_64-installer.dmg", "-macos-universal-installer.dmg"]
+                let forbiddenTokens = ["arm64", "apple-silicon"]
                 let fallbackFile = "PodHours-\(version)-macos-x86_64-installer.dmg"
             #endif
         #elseif os(iOS)
-            let suffixes = ["-ios-arm64-adhoc.ipa", ".ipa"]
+            let suffixes = ["-ios-arm64-adhoc.ipa"]
+            let forbiddenTokens = ["ipod-touch"]
             let fallbackFile = "PodHours-\(version)-ios-arm64-adhoc.ipa"
         #else
             let suffixes: [String] = []
+            let forbiddenTokens: [String] = []
             let fallbackFile = ""
         #endif
         guard !suffixes.isEmpty else { return nil }
-        let items = (assets ?? []).filter { AppReleaseHistory.isTrustedGitHubHost($0.browserDownloadURL.host) }
-        for suffix in suffixes {
-            if let hit = items.first(where: { $0.name.lowercased().hasSuffix(suffix) }) {
-                return hit.browserDownloadURL
+        if let assets {
+            let trusted = assets.filter { asset in
+                guard AppReleaseHistory.isTrustedGitHubHost(asset.browserDownloadURL.host) else { return false }
+                let lower = asset.name.lowercased()
+                return !forbiddenTokens.contains { lower.contains($0) }
             }
+            for suffix in suffixes {
+                if let hit = trusted.first(where: { $0.name.lowercased().hasSuffix(suffix) }) {
+                    return hit.browserDownloadURL
+                }
+            }
+            // 发布资产列表明确存在但缺少本机架构安装包时，返回 nil 回退 Release 页面，避免下载错误架构包。
+            return nil
         }
         guard !fallbackFile.isEmpty else { return nil }
         return ReleaseHistoryDefaults.releasesPage
@@ -133,6 +145,8 @@ final class AppReleaseHistory: ObservableObject {
     @Published private(set) var loading = false
     @Published private(set) var failed = false
     @Published private(set) var lastChecked: Date?
+    private var activeRefreshTask: Task<Void, Never>?
+    private var activeRefreshID: UUID?
 
     var installedVersion: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)?
@@ -191,10 +205,10 @@ final class AppReleaseHistory: ObservableObject {
         }
     }
 
-    /// 用户主动触发检查更新：强制联网校验并给出清晰结果摘要。
+    /// 用户主动触发检查更新：等待在途刷新或强制联网校验，绝不把未拉取的离线内置目录误报为“已是最新版”。
     func checkForUpdatesManually(language: String = L10n.language) async -> UpdateCheckOutcome {
         await refresh(force: true)
-        if failed && releases.isEmpty {
+        if failed || source == .bundled || releases.isEmpty {
             return .failed
         }
         if let latest = available {
@@ -211,15 +225,33 @@ final class AppReleaseHistory: ObservableObject {
                 source: source
             )
         }
-        if failed {
-            return .failed
-        }
         return .upToDate(version: installedVersion, source: source)
     }
 
     func refresh(force: Bool = false) async {
-        guard !loading else { return }
+        // 已有在途请求（如启动自动检查）时先等待其完成，避免手动检查被直接跳过而读取旧缓存。
+        if let existing = activeRefreshTask {
+            await existing.value
+            if !force || (!failed && source != .bundled && !releases.isEmpty) {
+                return
+            }
+        }
         if !force, let lastChecked, !releases.isEmpty, Date().timeIntervalSince(lastChecked) < 600 { return }
+        let runID = UUID()
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.performRefresh()
+        }
+        activeRefreshID = runID
+        activeRefreshTask = task
+        await task.value
+        if activeRefreshID == runID {
+            activeRefreshTask = nil
+            activeRefreshID = nil
+        }
+    }
+
+    private func performRefresh() async {
         loading = true
         failed = false
         defer { loading = false }

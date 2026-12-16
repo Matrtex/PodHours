@@ -7,7 +7,7 @@ struct PlatformReportView: View {
     let anchor: Date
     let modelOverride: String?
     let product: HeadphoneCatalog.Product?
-    var deviceCount: Int = 1
+    let allDevices: [DeviceStats]
     @State private var period = Period.month
     @State private var exporting = false
     @State private var exportDocument: ListeningCSV?
@@ -29,12 +29,12 @@ struct PlatformReportView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(device: DeviceStats, anchor: Date, modelOverride: String?, product: HeadphoneCatalog.Product?, deviceCount: Int = 1) {
+    init(device: DeviceStats, anchor: Date, modelOverride: String?, product: HeadphoneCatalog.Product?, allDevices: [DeviceStats] = []) {
         self.device = device
         self.anchor = anchor
         self.modelOverride = modelOverride
         self.product = product
-        self.deviceCount = deviceCount
+        self.allDevices = allDevices
         let calendar = StatsEngine().calendar
         let end = calendar.startOfDay(for: anchor)
         _customEnd = State(initialValue: end)
@@ -74,6 +74,8 @@ struct PlatformReportView: View {
         let device: DeviceStats
         let days: Int?
         let previousSeconds: Double?
+        let activeDeviceCount: Int
+        let topDeviceShare: Double?
         let trend: [TrendPoint]
         let milestones: ListeningMilestones
     }
@@ -141,9 +143,20 @@ struct PlatformReportView: View {
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true, snowVariant: .leftDrift))
                         ListeningRhythmHeatmap(library: report.library)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
-                        ListeningTimeMachineCard(stats: report, anchor: anchor, deviceCount: deviceCount)
+                        ListeningTimeMachineCard(
+                            stats: report,
+                            anchor: anchor,
+                            deviceCount: filtered.activeDeviceCount,
+                            topDeviceShare: filtered.topDeviceShare,
+                            periodDays: filtered.days
+                        )
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true, snowVariant: .rightDrift))
-                        ListeningAchievementWallView(stats: report, deviceCount: deviceCount)
+                        ListeningAchievementWallView(
+                            stats: report,
+                            deviceCount: filtered.activeDeviceCount,
+                            topDeviceShare: filtered.topDeviceShare,
+                            periodDays: filtered.days
+                        )
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme))
                         milestones(filtered.milestones)
                             .modifier(PlatformGlassCard(reduceTransparency: reduceTransparency, colorScheme: colorScheme, frosted: true, snowVariant: .splitPatches))
@@ -212,8 +225,8 @@ struct PlatformReportView: View {
         }
         .task(id: request) {
             guard filteredReport?.request != request else { return }
-            let result = await Task.detached(priority: .userInitiated) { [device] in
-                Self.makeReport(for: device, request: request)
+            let result = await Task.detached(priority: .userInitiated) { [device, allDevices] in
+                Self.makeReport(for: device, allDevices: allDevices, request: request)
             }.value
             guard !Task.isCancelled else { return }
             filteredReport = result
@@ -345,12 +358,12 @@ struct PlatformReportView: View {
     }
 
     // 周期统计、趋势日期解析与里程碑在同一个后台任务中完成，外观刷新直接复用。
-    nonisolated private static func makeReport(for device: DeviceStats, request: ReportRequest) -> FilteredReport {
+    nonisolated private static func makeReport(for device: DeviceStats, allDevices: [DeviceStats], request: ReportRequest) -> FilteredReport {
+        let engine = StatsEngine()
         let report: DeviceStats
         let days: Int?
         let previousSeconds: Double?
         if let range = request.range {
-            let engine = StatsEngine()
             let count = max(1, engine.calendar.dateComponents([.day], from: range.lowerBound, to: range.upperBound).day ?? 1)
             let start = engine.calendar.date(byAdding: .day, value: -count, to: range.lowerBound)
             report = engine.report(for: device, in: range)
@@ -361,7 +374,30 @@ struct PlatformReportView: View {
             days = nil
             previousSeconds = nil
         }
+
+        let activeDeviceCount: Int
+        let topDeviceShare: Double?
+        if !device.id.isEmpty {
+            activeDeviceCount = report.totalSeconds > 0 ? 1 : 0
+            topDeviceShare = report.totalSeconds > 0 ? 1.0 : nil
+        } else {
+            let scopedTotals: [Double] = allDevices.map { item in
+                if let range = request.range {
+                    return engine.seconds(for: item, in: range)
+                }
+                return item.totalSeconds
+            }
+            let overOneMinute = scopedTotals.filter { $0 > 60 }.count
+            activeDeviceCount = overOneMinute > 0 ? overOneMinute : scopedTotals.filter { $0 > 0 }.count
+            if let maxSeconds = scopedTotals.max(), maxSeconds > 0, report.totalSeconds > 0 {
+                topDeviceShare = min(1.0, maxSeconds / report.totalSeconds)
+            } else {
+                topDeviceShare = nil
+            }
+        }
+
         return FilteredReport(request: request, device: report, days: days, previousSeconds: previousSeconds,
+                              activeDeviceCount: activeDeviceCount, topDeviceShare: topDeviceShare,
                               trend: trendPoints(report, period: request.period),
                               milestones: ListeningMilestones(dailyTotals: report.library.dailyTotals))
     }

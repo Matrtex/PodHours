@@ -5,17 +5,37 @@ import SwiftUI
 struct CloudAISettingsView: View {
     @ObservedObject private var store = CloudAISettingsStore.shared
     @Environment(\.dismiss) private var dismiss
+    @State private var draft: CloudAIConfig
+    @State private var keyOriginHost: String
     @State private var testing = false
     @State private var testStatus: String?
     @State private var testSucceeded = false
+    @State private var verifiedDraftSignature: String?
+    @State private var noticeText: String?
     @State private var showKey = false
+
+    init() {
+        let current = CloudAISettingsStore.shared.config
+        _draft = State(initialValue: current)
+        _keyOriginHost = State(initialValue: CloudAISettingsStore.shared.persistedKeyHost)
+    }
+
+    private var hasUnsavedChanges: Bool {
+        CloudAIConfig(
+            enabled: draft.enabled,
+            apiProtocol: draft.apiProtocol,
+            baseURL: draft.trimmedBaseURL,
+            model: draft.trimmedModel,
+            apiKey: draft.trimmedKey
+        ) != store.config
+    }
 
     var body: some View {
         Form {
             Section {
-                Toggle(L10n.text("启用自定义云端 AI"), isOn: $store.config.enabled)
+                Toggle(L10n.text("启用自定义云端 AI"), isOn: $draft.enabled)
             } footer: {
-                Text(L10n.text("开启后，仅在你主动点击云端分析或发起对话时，才将脱敏后的统计汇总发送到你配置的终结点，绝不上传原始健康明细记录。"))
+                Text(L10n.text("开启后，仅在你主动点击云端分析或发起对话时，才将脱敏后的统计汇总，以及你输入的提问和当前服务商的近期对话记录发送到你配置的终结点，绝不上传原始健康明细记录。"))
             }
 
             Section(L10n.text("快捷服务商预设")) {
@@ -23,8 +43,7 @@ struct CloudAISettingsView: View {
                     HStack(spacing: 8) {
                         ForEach(CloudAIPreset.all) { preset in
                             Button(L10n.text(preset.name)) {
-                                store.applyPreset(preset)
-                                testStatus = nil
+                                applyPresetToDraft(preset)
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
@@ -35,7 +54,7 @@ struct CloudAISettingsView: View {
             }
 
             Section(L10n.text("自定义终结点参数")) {
-                Picker(L10n.text("接口协议"), selection: $store.config.apiProtocol) {
+                Picker(L10n.text("接口协议"), selection: $draft.apiProtocol) {
                     ForEach(CloudAIProtocol.allCases) { item in
                         Text(item.title).tag(item)
                     }
@@ -44,7 +63,7 @@ struct CloudAISettingsView: View {
                     Text(L10n.text("终结点 URL（Base URL 或完整路径）"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    TextField(store.config.apiProtocol.endpointPlaceholder, text: $store.config.baseURL)
+                    TextField(draft.apiProtocol.endpointPlaceholder, text: $draft.baseURL)
                         .textContentType(.URL)
                         #if os(iOS)
                         .keyboardType(.URL)
@@ -56,7 +75,7 @@ struct CloudAISettingsView: View {
                     Text(L10n.text("模型名称"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    TextField(store.config.apiProtocol.modelPlaceholder, text: $store.config.model)
+                    TextField(draft.apiProtocol.modelPlaceholder, text: $draft.model)
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
                         #endif
@@ -73,20 +92,25 @@ struct CloudAISettingsView: View {
                             .buttonStyle(.borderless)
                     }
                     if showKey {
-                        TextField("sk-...", text: $store.config.apiKey)
+                        TextField("sk-...", text: $draft.apiKey)
                             #if os(iOS)
                             .textInputAutocapitalization(.never)
                             #endif
                             .autocorrectionDisabled()
                     } else {
-                        SecureField("sk-...", text: $store.config.apiKey)
+                        SecureField("sk-...", text: $draft.apiKey)
                             #if os(iOS)
                             .textInputAutocapitalization(.never)
                             #endif
                             .autocorrectionDisabled()
                     }
+                    if let noticeText {
+                        Label(noticeText, systemImage: "info.circle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                     if store.keychainSaveFailed {
-                        Label(L10n.text("钥匙串写入失败，已保留原密钥"), systemImage: "exclamationmark.triangle.fill")
+                        Label(L10n.text("钥匙串写入失败，未保存终结点变更"), systemImage: "exclamationmark.triangle.fill")
                             .font(.caption2)
                             .foregroundStyle(.orange)
                     }
@@ -94,6 +118,13 @@ struct CloudAISettingsView: View {
             }
 
             Section {
+                Button {
+                    saveDraft()
+                } label: {
+                    Label(L10n.text(hasUnsavedChanges ? "保存终结点配置" : "配置已保存"), systemImage: "checkmark.shield")
+                }
+                .disabled(!hasUnsavedChanges)
+
                 Button {
                     Task { await runTest() }
                 } label: {
@@ -106,7 +137,7 @@ struct CloudAISettingsView: View {
                         Text(L10n.text(testing ? "正在测试连通性…" : "测试终结点连接"))
                     }
                 }
-                .disabled(testing || store.config.trimmedBaseURL.isEmpty || store.config.trimmedModel.isEmpty)
+                .disabled(testing || draft.trimmedBaseURL.isEmpty || draft.trimmedModel.isEmpty)
 
                 if let testStatus {
                     Label(testStatus, systemImage: testSucceeded ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
@@ -117,8 +148,13 @@ struct CloudAISettingsView: View {
 
             Section {
                 Button(L10n.text("清除终结点与密钥"), role: .destructive) {
-                    store.clearAll()
-                    testStatus = nil
+                    if store.clearAll() {
+                        draft = store.config
+                        keyOriginHost = ""
+                        verifiedDraftSignature = nil
+                        testStatus = nil
+                        noticeText = L10n.text("已清除云端终结点配置与密钥。")
+                    }
                 }
             }
         }
@@ -126,6 +162,67 @@ struct CloudAISettingsView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .onChange(of: draft.baseURL) { _ in
+            handleEndpointChange()
+        }
+        .onChange(of: draft.apiKey) { _ in
+            if !draft.trimmedKey.isEmpty {
+                keyOriginHost = draft.endpointHost
+            } else {
+                keyOriginHost = ""
+            }
+            if verifiedDraftSignature != draft.connectionSignature {
+                verifiedDraftSignature = nil
+            }
+        }
+        .onChange(of: draft.apiProtocol) { _ in
+            if verifiedDraftSignature != draft.connectionSignature { verifiedDraftSignature = nil }
+        }
+        .onChange(of: draft.model) { _ in
+            if verifiedDraftSignature != draft.connectionSignature { verifiedDraftSignature = nil }
+        }
+    }
+
+    private func handleEndpointChange() {
+        let newHost = draft.endpointHost
+        if verifiedDraftSignature != draft.connectionSignature {
+            verifiedDraftSignature = nil
+        }
+        // 手动修改 URL 到不同主机时自动清空原有 API Key，防止旧密钥发送至新终结点。
+        if !draft.trimmedKey.isEmpty, !keyOriginHost.isEmpty, !newHost.isEmpty, newHost != keyOriginHost {
+            draft.apiKey = ""
+            keyOriginHost = ""
+            testStatus = nil
+            noticeText = L10n.text("检测到终结点主机变更，已自动清空原 API Key，请重新填写并保存。")
+        }
+    }
+
+    private func applyPresetToDraft(_ preset: CloudAIPreset) {
+        let newHost = URL(string: preset.baseURL)?.host?.lowercased() ?? ""
+        let oldHost = keyOriginHost.isEmpty ? draft.endpointHost : keyOriginHost
+        let keepKey = !draft.trimmedKey.isEmpty && !oldHost.isEmpty && oldHost == newHost
+        draft = CloudAIConfig(
+            enabled: keepKey ? draft.enabled : false,
+            apiProtocol: preset.apiProtocol,
+            baseURL: preset.baseURL,
+            model: preset.defaultModel,
+            apiKey: keepKey ? draft.apiKey : ""
+        )
+        keyOriginHost = keepKey ? newHost : ""
+        verifiedDraftSignature = nil
+        testStatus = nil
+        noticeText = keepKey
+            ? L10n.format("已切换至 %@ 预设，点击保存后生效。", L10n.text(preset.name))
+            : L10n.format("已填入 %@ 预设并清空原 API Key，请填入新密钥并点击保存。", L10n.text(preset.name))
+    }
+
+    private func saveDraft() {
+        let sig = verifiedDraftSignature
+        if store.save(draft, verifiedSignature: sig) {
+            draft = store.config
+            keyOriginHost = store.persistedKeyHost
+            noticeText = L10n.text("终结点配置已保存。")
+        }
     }
 
     @MainActor
@@ -133,11 +230,18 @@ struct CloudAISettingsView: View {
         testing = true
         testStatus = nil
         defer { testing = false }
-        var probeConfig = store.config
+        var probeConfig = draft
         probeConfig.enabled = true
+        let probeSignature = probeConfig.connectionSignature
         do {
             let reply = try await CloudAIClient.testConnection(config: probeConfig)
+            guard draft.trimmedBaseURL == probeConfig.trimmedBaseURL,
+                  draft.trimmedModel == probeConfig.trimmedModel,
+                  draft.trimmedKey == probeConfig.trimmedKey,
+                  draft.apiProtocol == probeConfig.apiProtocol else { return }
             testSucceeded = true
+            verifiedDraftSignature = probeSignature
+            store.markVerified(for: probeConfig)
             testStatus = L10n.format("连接成功 · %@ · 耗时 %lld ms", reply.model, Int64(reply.elapsedMs))
         } catch {
             testSucceeded = false
@@ -154,8 +258,8 @@ struct ListeningChatSection: View {
     let onOpenCloudSettings: () -> Void
 
     @ObservedObject private var cloudStore = CloudAISettingsStore.shared
-    // 严格隔离云端与本机对话历史，避免切换到云端时将此前本机私密问答一并上传。
-    @State private var cloudMessages: [CloudAIChatMessage] = []
+    // 严格隔离本机对话与不同云端服务商的对话历史，防止跨服务商或本机隐私上下文外泄。
+    @State private var cloudMessagesByScope: [String: [CloudAIChatMessage]] = [:]
     @State private var localMessages: [CloudAIChatMessage] = []
     @State private var draft = ""
     @State private var sending = false
@@ -163,8 +267,10 @@ struct ListeningChatSection: View {
     @State private var preferCloud = true
     @State private var currentTask: Task<Void, Never>?
 
+    private var activeCloudScope: String { cloudStore.config.providerScopeKey }
+
     private var activeMessages: [CloudAIChatMessage] {
-        activeUsesCloud ? cloudMessages : localMessages
+        activeUsesCloud ? (cloudMessagesByScope[activeCloudScope] ?? []) : localMessages
     }
 
     private var quickQuestions: [String] {
@@ -196,7 +302,7 @@ struct ListeningChatSection: View {
                         currentTask?.cancel()
                         sending = false
                         if activeUsesCloud {
-                            cloudMessages.removeAll()
+                            cloudMessagesByScope[activeCloudScope] = []
                         } else {
                             localMessages.removeAll()
                         }
@@ -225,7 +331,7 @@ struct ListeningChatSection: View {
             }
 
             Text(activeUsesCloud
-                 ? L10n.format("当前由自定义终结点（%@）驱动多轮问答，仅发送上方脱敏统计摘要。", cloudStore.config.trimmedModel)
+                 ? L10n.format("当前由自定义终结点（%@）驱动多轮问答，发送内容包含脱敏统计摘要、你的提问与当前服务商的近期对话历史。", cloudStore.config.trimmedModel)
                  : L10n.text("支持围绕当前聆听报告连续提问。配置自定义云端 AI 终结点后可解锁完整大模型深度对话。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -309,6 +415,11 @@ struct ListeningChatSection: View {
             sending = false
             errorText = nil
         }
+        .onChange(of: activeCloudScope) { _ in
+            currentTask?.cancel()
+            sending = false
+            errorText = nil
+        }
     }
 
     private func messageBubble(_ message: CloudAIChatMessage) -> some View {
@@ -341,17 +452,18 @@ struct ListeningChatSection: View {
         draft = ""
         errorText = nil
         let useCloud = activeUsesCloud
+        let cloudConfig = cloudStore.config
+        let scopeKey = cloudConfig.providerScopeKey
         let userMessage = CloudAIChatMessage(role: .user, content: cleaned)
         if useCloud {
-            cloudMessages.append(userMessage)
+            cloudMessagesByScope[scopeKey, default: []].append(userMessage)
         } else {
             localMessages.append(userMessage)
         }
         sending = true
 
-        // 云端请求仅携带云端独立会话历史，本机对话记录绝不外发。
-        let snapshotHistory = useCloud ? cloudMessages : localMessages
-        let cloudConfig = cloudStore.config
+        // 云端请求仅携带当前服务商的独立会话历史，不混入其他服务商或本机对话记录。
+        let snapshotHistory = useCloud ? (cloudMessagesByScope[scopeKey] ?? []) : localMessages
         let locale = L10n.locale
 
         currentTask?.cancel()
@@ -369,6 +481,7 @@ struct ListeningChatSection: View {
                         history: snapshotHistory,
                         locale: locale
                     )
+                    cloudStore.markVerified(for: cloudConfig)
                     answer = reply.text
                     providerLabel = "\(cloudConfig.apiProtocol.title) · \(reply.model) · \(reply.elapsedMs) ms"
                 } else if canUseAppleAI {
@@ -383,7 +496,7 @@ struct ListeningChatSection: View {
                 guard !Task.isCancelled else { return }
                 let replyMessage = CloudAIChatMessage(role: .assistant, content: answer, providerLabel: providerLabel)
                 if useCloud {
-                    cloudMessages.append(replyMessage)
+                    cloudMessagesByScope[scopeKey, default: []].append(replyMessage)
                 } else {
                     localMessages.append(replyMessage)
                 }
@@ -396,10 +509,37 @@ struct ListeningChatSection: View {
         }
     }
 
+    /// 按 UTF-8 字节预算裁剪多轮历史，避免本地 Qwen 离线模型超出上下文长度而直接失败。
     private static func composeLocalPrompt(aggregates: String, history: [CloudAIChatMessage]) -> String {
-        let turns = history.suffix(4).map { msg in
-            "\(msg.role == .user ? "User" : "Assistant"): \(msg.content)"
-        }.joined(separator: "\n")
-        return "Summary stats:\n\(aggregates)\n\nConversation:\n\(turns)\n\nAnswer the user's latest question concisely."
+        let header = "Summary stats:\n\(truncateUTF8(aggregates, maxBytes: 900))\n\nConversation:\n"
+        let footer = "\n\nAnswer the user's latest question concisely."
+        let maxConversationBytes = 1800
+        var selectedLines: [String] = []
+        var usedBytes = 0
+        for (idx, msg) in history.suffix(6).reversed().enumerated() {
+            let role = msg.role == .user ? "User" : "Assistant"
+            let maxTurnBytes = idx == 0 ? 900 : 420
+            let line = "\(role): \(truncateUTF8(msg.content, maxBytes: maxTurnBytes))"
+            let lineBytes = line.utf8.count + (selectedLines.isEmpty ? 0 : 1)
+            if !selectedLines.isEmpty && usedBytes + lineBytes > maxConversationBytes { break }
+            selectedLines.append(line)
+            usedBytes += lineBytes
+        }
+        let turns = selectedLines.reversed().joined(separator: "\n")
+        return "\(header)\(turns)\(footer)"
+    }
+
+    private static func truncateUTF8(_ text: String, maxBytes: Int) -> String {
+        guard text.utf8.count > maxBytes, maxBytes > 12 else { return text }
+        var end = text.startIndex
+        var count = 0
+        for idx in text.indices {
+            let next = text.index(after: idx)
+            let charBytes = text[idx..<next].utf8.count
+            if count + charBytes > maxBytes - 3 { break }
+            count += charBytes
+            end = next
+        }
+        return String(text[..<end]) + "…"
     }
 }

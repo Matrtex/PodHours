@@ -107,10 +107,16 @@ final class ListeningAudioLabEngine: ObservableObject {
     private var engine: AVAudioEngine?
     private var sourceNode: AVAudioSourceNode?
     private var cueStopTask: Task<Void, Never>?
+    private var configObserver: NSObjectProtocol?
+
+    var isEngineRunning: Bool { engine?.isRunning == true }
 
     static let labUsedKey = "headphoneTools.labUsed"
 
     deinit {
+        if let observer = configObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
         engine?.stop()
     }
 
@@ -224,6 +230,10 @@ final class ListeningAudioLabEngine: ObservableObject {
     func stop() {
         cueStopTask?.cancel()
         cueStopTask = nil
+        if let observer = configObserver {
+            NotificationCenter.default.removeObserver(observer)
+            configObserver = nil
+        }
         stateLock.withLock { st in
             st.mode = .idle
         }
@@ -290,6 +300,18 @@ final class ListeningAudioLabEngine: ObservableObject {
             try audioEngine.start()
             self.engine = audioEngine
             self.sourceNode = node
+            // 监听输出设备切换/采样率变化，引擎因硬件配置变更自动停止时同步中止实验状态，防止无声空跑。
+            configObserver = NotificationCenter.default.addObserver(
+                forName: .AVAudioEngineConfigurationChange,
+                object: audioEngine,
+                queue: .main
+            ) { [weak self, weak audioEngine] _ in
+                Task { @MainActor [weak self, weak audioEngine] in
+                    guard let self, let audioEngine, self.engine === audioEngine else { return }
+                    self.stop()
+                    self.failure = "音频输出设备或采样率已变更，播放已自动暂停，请重新开始。"
+                }
+            }
             return true
         } catch {
             stop()

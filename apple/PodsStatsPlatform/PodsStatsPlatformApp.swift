@@ -42,9 +42,14 @@ private struct PlatformWorkspace: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(ReleaseHistoryDefaults.autoCheckUpdatesKey) private var autoCheckUpdates = true
     @AppStorage("preferences.dismissedRelease") private var dismissedRelease = ""
+    private struct RemovalRequest: Equatable {
+        let expectedID: UUID?
+        let removingCorruptedBackup: Bool
+    }
+
     @State private var selection: String? = ""
     @State private var isImporting = false
-    @State private var confirmRemoval = false
+    @State private var removalRequest: RemovalRequest?
     @State private var checkingUpdate = false
     @State private var updateOutcome: UpdateCheckOutcome?
     @State private var sheet: WorkspaceSheet?
@@ -95,7 +100,7 @@ private struct PlatformWorkspace: View {
                     let device = data.stats.devices.first { $0.id == selection } ?? data.stats.combined
                     PlatformReportView(device: device, anchor: data.anchor, modelOverride: models[device.id],
                                        product: product(for: device, override: models[device.id]),
-                                       deviceCount: data.stats.devices.filter { $0.totalSeconds > 60 }.count)
+                                       allDevices: data.stats.devices)
                         .id(data.id)
                 } else if library.busy {
                     ProgressView(L10n.text("正在读取健康数据…"))
@@ -103,10 +108,18 @@ private struct PlatformWorkspace: View {
                     ContentUnavailableView {
                         Label(L10n.text("暂无耳机聆听记录"), systemImage: "headphones")
                     } description: {
-                        EmptyView()
+                        if library.hasCorruptedBackup {
+                            Text(L10n.text("检测到已损坏的本地导入备份，可先清除后再重新导入。"))
+                        }
                     } actions: {
                         Button(L10n.text("导入健康 ZIP 或 XML")) { isImporting = true }
                             .buttonStyle(.borderedProminent)
+                        if library.hasCorruptedBackup {
+                            Button(L10n.text("清除损坏备份"), role: .destructive) {
+                                removalRequest = RemovalRequest(expectedID: nil, removingCorruptedBackup: true)
+                            }
+                            .buttonStyle(.bordered)
+                        }
                     }
                 }
             }
@@ -193,9 +206,14 @@ private struct PlatformWorkspace: View {
                     }
                     #endif
 
-                    if library.hasImport {
-                        Button(role: .destructive) { confirmRemoval = true } label: {
-                            Label(L10n.text("移除导入记录"), systemImage: "trash")
+                    if library.hasRemovableImport {
+                        Button(role: .destructive) {
+                            removalRequest = RemovalRequest(
+                                expectedID: library.importedID,
+                                removingCorruptedBackup: library.importedID == nil && library.hasCorruptedBackup
+                            )
+                        } label: {
+                            Label(L10n.text(library.hasImport ? "移除导入记录" : "清除损坏备份"), systemImage: "trash")
                         }
                         .disabled(library.busy)
                     }
@@ -250,6 +268,10 @@ private struct PlatformWorkspace: View {
             if let selection, !selection.isEmpty, library.data?.stats.devices.contains(where: { $0.id == selection }) != true {
                 self.selection = ""
             }
+            // 若另一窗口已导入新数据，自动撤销本窗口尚未确认的旧删除对话框。
+            if let pending = removalRequest, pending.expectedID != library.importedID {
+                removalRequest = nil
+            }
         }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.zip, .xml], allowsMultipleSelection: false) { result in
             switch result {
@@ -260,14 +282,37 @@ private struct PlatformWorkspace: View {
                 library.error = error.localizedDescription
             }
         }
-        .confirmationDialog(L10n.text("移除导入记录"), isPresented: $confirmRemoval, titleVisibility: .visible) {
-            Button(L10n.text("移除导入记录"), role: .destructive) { Task { await library.clearImport() } }
-            Button(L10n.text("取消"), role: .cancel) {}
+        .confirmationDialog(
+            L10n.text(removalRequest?.removingCorruptedBackup == true ? "清除损坏备份" : "移除导入记录"),
+            isPresented: Binding(
+                get: { removalRequest != nil },
+                set: { if !$0 { removalRequest = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let pending = removalRequest {
+                Button(L10n.text(pending.removingCorruptedBackup ? "清除损坏备份" : "移除导入记录"), role: .destructive) {
+                    removalRequest = nil
+                    Task {
+                        await library.clearImport(
+                            expectedID: pending.expectedID,
+                            removingCorruptedBackup: pending.removingCorruptedBackup
+                        )
+                    }
+                }
+            }
+            Button(L10n.text("取消"), role: .cancel) { removalRequest = nil }
         }
         .alert(L10n.text("健康数据读取失败"), isPresented: Binding(
             get: { library.error != nil },
             set: { if !$0 { library.error = nil } }
         )) {
+            if library.hasCorruptedBackup {
+                Button(L10n.text("清除损坏备份"), role: .destructive) {
+                    library.error = nil
+                    Task { await library.clearImport(expectedID: nil, removingCorruptedBackup: true) }
+                }
+            }
             Button(L10n.text("关闭")) { library.error = nil }
         } message: {
             Text(library.error ?? "")
