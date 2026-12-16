@@ -1501,3 +1501,9 @@
 "高清海报已复制到剪贴板，可直接粘贴到任意应用。" = "HD poster copied to clipboard. Paste it into any app.";
 "高清海报已复制到剪贴板，已在浏览器打开 %@。" = "HD poster copied to clipboard. Opened %@ in browser.";
 "高清海报已复制到剪贴板，正在打开 %@，可直接粘贴发送。" = "HD poster copied to clipboard. Opening %@ so you can paste and send.";
+"QQ" = "QQ";
+"当前健康历史授权自 %@ 起，日均仅统计已授权天数。" = "Health history access starts from %@; daily average counts authorized days only.";
+"最多 %lld 个字符" = "Up to %lld characters";
+"本机离线 AI 当前不可用，已暂停发送以保护隐私；如需改用云端分析请手动切换。" = "On-device AI is currently unavailable. Sending is paused to protect privacy; switch to Cloud AI manually if needed.";
+"解锁聆听工作台" = "Unlock Listening Workspace";
+"请将耳机设为当前音频输出后再进行实验。" = "Set headphones as the current audio output before starting the lab.";

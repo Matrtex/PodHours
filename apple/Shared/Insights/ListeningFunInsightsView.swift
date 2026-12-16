@@ -33,13 +33,29 @@ struct ListeningFunBadge: Identifiable, Equatable {
     let detail: String
     let unlocked: Bool
 
+    /// 按与实测平均分贝一致的实测时长口径折算等效每周暴露小时数，排除暂停空档与手动估算时长。
+    static func whoWeeklyMeasuredHours(stats: DeviceStats, periodDays: Int?) -> Double {
+        let measuredHours = stats.measuredSeconds / 3600.0
+        guard measuredHours > 0 else { return 0 }
+        let spanDays: Double
+        if let periodDays, periodDays > 0 {
+            spanDays = Double(periodDays)
+        } else if stats.dailyAvgSeconds > 0 && stats.totalSeconds > 0 {
+            spanDays = max(1.0, (stats.totalSeconds / stats.dailyAvgSeconds).rounded())
+        } else {
+            spanDays = Double(max(1, stats.activeDayCount))
+        }
+        return (measuredHours / spanDays) * 7.0
+    }
+
     static func compute(stats: DeviceStats, deviceCount: Int,
                         topDeviceShare: Double? = nil, periodDays: Int? = nil) -> [ListeningFunBadge] {
         guard stats.totalSeconds > 0 else { return [] }
         let totalHours = stats.totalSeconds / 3600.0
-        let nightHours = [22, 23, 0, 1, 2, 3, 4, 5].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
-        let morningHours = [6, 7, 8, 9].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
-        let commuteHours = [7, 8, 9, 17, 18, 19].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
+        // 严格采用左闭右开小时边界：22:00–05:00（22..23, 0..4）、06:00–09:00（6..8）、07:00–09:00 与 17:00–19:00（7..8, 17..18）。
+        let nightHours = [22, 23, 0, 1, 2, 3, 4].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
+        let morningHours = [6, 7, 8].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
+        let commuteHours = [7, 8, 17, 18].reduce(0.0) { $0 + stats.library.hourlyTotals[$1, default: 0] } / 3600.0
         let weekendSeconds = stats.library.weekdayTotals[1, default: 0] + stats.library.weekdayTotals[7, default: 0]
         let weekdaySeconds = max(1.0, stats.totalSeconds - weekendSeconds)
         let weekendBoost = (weekendSeconds / 2.0) > (weekdaySeconds / 5.0) * 1.15 && stats.activeDayCount >= 7
@@ -49,15 +65,15 @@ struct ListeningFunBadge: Identifiable, Equatable {
         let longestHours = stats.longestSession / 3600.0
         let longestDayHours = (stats.library.longestDay?.seconds ?? 0) / 3600.0
         let loudHours = stats.ge80Seconds / 3600.0
+        let measuredHours = stats.measuredSeconds / 3600.0
         let hasAvgDb = stats.measuredSeconds > 0 && stats.avgDb.isFinite
-        let quietGuard = hasAvgDb && stats.avgDb < 72.0 && stats.ge80Percent < 5.0 && totalHours >= 5.0
-        let whisperZen = hasAvgDb && stats.avgDb < 65.0 && stats.measuredSeconds >= 5.0 * 3600.0
-        // 严格按 WHO 3 dB 减半律计算真实每周安全预算，移除错误下限并按所选周期精确折算等效周时长。
+        let quietGuard = hasAvgDb && stats.avgDb < 72.0 && stats.ge80Percent < 5.0 && measuredHours >= 5.0
+        let whisperZen = hasAvgDb && stats.avgDb < 65.0 && measuredHours >= 5.0
+        // 严格按 WHO 3 dB 减半律计算真实每周安全预算，并采用与实测平均分贝同口径的实测暴露小时数。
         let weeklyBudgetHours = hasAvgDb ? max(1e-6, 40.0 * pow(2.0, (80.0 - stats.avgDb) / 3.0)) : 40.0
-        let dailyHours = (periodDays.flatMap { $0 > 0 ? totalHours / Double($0) : nil }) ?? (stats.dailyAvgSeconds / 3600.0)
-        let weeklyActualHours = dailyHours * 7.0
+        let weeklyActualHours = whoWeeklyMeasuredHours(stats: stats, periodDays: periodDays)
         let whoLoadPct = hasAvgDb ? Int((weeklyActualHours / weeklyBudgetHours * 100.0).rounded()) : 0
-        let whoSafe = hasAvgDb && totalHours >= 5.0 && whoLoadPct < 50
+        let whoSafe = hasAvgDb && measuredHours >= 5.0 && whoLoadPct < 50
         let whoDetail = hasAvgDb ? (whoLoadPct > 999 ? ">999%" : "\(whoLoadPct)%") : "—"
         // 仅采信各耳机真实时长占比，不再按设备数量构造虚构比例。
         let resolvedTopShare: Double? = topDeviceShare.map { max(0.0, min(1.0, $0)) } ?? (deviceCount == 1 ? 1.0 : nil)
@@ -262,9 +278,8 @@ struct ListeningTimeMachineCard: View {
             : L10n.format("已循环约 %@ 张黑胶专辑 · 解锁 %lld 枚聆听勋章", albums.formatted(.number.locale(locale)), Int64(unlockedCount))
 
         let hasMeasuredDb = stats.measuredSeconds > 0 && stats.avgDb.isFinite
-        // 使用当前所选日期跨度（全量时取报告自身跨度），绝不用遥远的文件导出日稀释历史周期的暴露负荷。
-        let dailyHours = (periodDays.flatMap { $0 > 0 ? hours / Double($0) : nil }) ?? (stats.dailyAvgSeconds / 3600.0)
-        let weeklyActualHours = dailyHours * 7.0
+        // 仅使用实测音频暴露时长与实测平均分贝计算 WHO 暴露负荷，排除估算暂停空档与手动补记时长。
+        let weeklyActualHours = ListeningFunBadge.whoWeeklyMeasuredHours(stats: stats, periodDays: periodDays)
         let weeklyBudgetHours = hasMeasuredDb ? max(1e-6, 40.0 * pow(2.0, (80.0 - stats.avgDb) / 3.0)) : 40.0
         let whoRatio = hasMeasuredDb ? (weeklyActualHours / weeklyBudgetHours) : 0.0
         let whoPctInt = Int((whoRatio * 100.0).rounded())

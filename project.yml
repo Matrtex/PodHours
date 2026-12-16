@@ -79,6 +79,7 @@ targets:
         NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
         NSMotionUsageDescription: "用于随设备倾斜移动雪景中的雪球，以及在你启动检测时读取兼容耳机的头部动作。"
         NSBluetoothAlwaysUsageDescription: "用于在您打开设备页或检测耳机时读取支持标准蓝牙电池协议的耳机实时电量，不会在后台扫描或上传位置。"
+        NSLocalNetworkUsageDescription: "仅在您手动配置局域网自定义 AI 网关（如 Ollama、LM Studio）时用于连接本机或局域网服务。"
         ITSAppUsesNonExemptEncryption: NO
         CADisableMinimumFrameDurationOnPhone: true
         UIRequiresFullScreen: true
@@ -333,6 +334,7 @@ targets:
         INFOPLIST_KEY_CFBundleIconFile: PodsStats.icns
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "仅在您手动配置局域网自定义 AI 网关（如 Ollama、LM Studio）时用于连接本机或局域网服务。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         MARKETING_VERSION: "3.4.2"
         CURRENT_PROJECT_VERSION: "22"
@@ -395,6 +397,7 @@ targets:
       - *devicePhotoFolder
       - *christmasTreeAsset
       - *localizedUI
+      - path: apple/Config/VisionAssets.xcassets
       - path: apple/PodsStats/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies: *desktopDependencies
@@ -410,12 +413,14 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: PodsStats
         INFOPLIST_KEY_NSHealthShareUsageDescription: "在本机读取耳机音频暴露记录，并生成聆听报告。"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "用于验证身份并解锁 PodsStats 的聆听记录。"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "仅在您手动配置局域网自定义 AI 网关（如 Ollama、LM Studio）时用于连接本机或局域网服务。"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         MARKETING_VERSION: "3.4.2"
         CURRENT_PROJECT_VERSION: "22"
         PRODUCT_BUNDLE_IDENTIFIER: com.erdong97.podsstats.vision
         CODE_SIGN_ENTITLEMENTS: apple/Config/PodsStatsVision.entitlements
         TARGETED_DEVICE_FAMILY: "7"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_OPTIMIZATION: space
         SWIFT_VERSION: "5.0"
       configs: *releaseAppSizeConfigs

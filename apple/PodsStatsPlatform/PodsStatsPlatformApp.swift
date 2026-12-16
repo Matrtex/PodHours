@@ -19,7 +19,7 @@ struct PodsStatsPlatformApp: App {
             let _ = autoHolidayTheme
             let activeTheme = (ThemeChoice(rawValue: themeRaw) ?? .system).resolvedEffective
             let resolvedLanguage = L10n.resolvedLanguage(language)
-            AppLockGate(lock: appLock) {
+            AppLockGate(lock: appLock, allowWorkspaceScopeLock: true) {
                 PlatformWorkspace(library: library, language: $language)
                     .environmentObject(releaseHistory)
                     .task {
@@ -39,7 +39,9 @@ private struct PlatformWorkspace: View {
     @ObservedObject var library: PlatformLibrary
     @Binding var language: String
     @EnvironmentObject private var releaseHistory: AppReleaseHistory
+    @EnvironmentObject private var appLock: AppLock
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(ReleaseHistoryDefaults.autoCheckUpdatesKey) private var autoCheckUpdates = true
     @AppStorage("preferences.dismissedRelease") private var dismissedRelease = ""
     private struct RemovalRequest: Equatable {
@@ -69,6 +71,10 @@ private struct PlatformWorkspace: View {
         return HeadphoneCatalog.product(for: device.model) ?? HeadphoneCatalog.product(for: device.displayName)
     }
 
+    private var isListeningLocked: Bool {
+        appLock.protectsWorkspace && appLock.scope == .listening
+    }
+
     var body: some View {
         let models = overrides
         NavigationSplitView {
@@ -76,7 +82,7 @@ private struct PlatformWorkspace: View {
                 NavigationLink(value: "") {
                     Label(L10n.text("全部耳机"), systemImage: "chart.bar.xaxis")
                 }
-                if let devices = library.data?.stats.devices, !devices.isEmpty {
+                if !isListeningLocked, let devices = library.data?.stats.devices, !devices.isEmpty {
                     Section(L10n.text("设备")) {
                         ForEach(devices) { device in
                             NavigationLink(value: device.id) {
@@ -96,9 +102,13 @@ private struct PlatformWorkspace: View {
             #endif
         } detail: {
             Group {
-                if let data = library.data {
+                if isListeningLocked {
+                    // 仅锁定聆听工作台：保留设备目录、耳机工具、音频输出与常规设置可用，敏感报告与数据操作需先解锁。
+                    AppUnlockView(customHeading: L10n.text("解锁聆听工作台"))
+                } else if let data = library.data {
                     let device = data.stats.devices.first { $0.id == selection } ?? data.stats.combined
-                    PlatformReportView(device: device, anchor: data.anchor, modelOverride: models[device.id],
+                    PlatformReportView(device: device, anchor: data.anchor, coverageStart: data.coverageStart,
+                                       modelOverride: models[device.id],
                                        product: product(for: device, override: models[device.id]),
                                        allDevices: data.stats.devices)
                         .id(data.id)
@@ -135,7 +145,7 @@ private struct PlatformWorkspace: View {
                         Button { sheet = .directory } label: {
                             Label(L10n.text("音频设备目录"), systemImage: "books.vertical")
                         }
-                        if let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
+                        if !isListeningLocked, let device = library.data?.stats.devices.first(where: { $0.id == selection }) {
                             Divider()
                             Button { editingDevice = device } label: {
                                 Label(L10n.text("校正型号"), systemImage: "slider.horizontal.3")
@@ -187,35 +197,37 @@ private struct PlatformWorkspace: View {
                         Label(L10n.text("设置"), systemImage: "gearshape")
                     }
                     .help(L10n.text("设置"))
-                    Button { isImporting = true } label: {
-                        Label(L10n.text("导入健康 ZIP 或 XML"), systemImage: "square.and.arrow.down")
-                    }
-                    .keyboardShortcut("o", modifiers: .command)
-                    .disabled(library.busy)
+                    if !isListeningLocked {
+                        Button { isImporting = true } label: {
+                            Label(L10n.text("导入健康 ZIP 或 XML"), systemImage: "square.and.arrow.down")
+                        }
+                        .keyboardShortcut("o", modifiers: .command)
+                        .disabled(library.busy)
 
-                    #if os(visionOS)
-                    Button { Task { await library.readHealth() } } label: {
-                        Label(L10n.text("Apple 健康"), systemImage: "heart.text.square")
-                    }
-                    .disabled(library.busy)
-                    if library.hasImport && !library.showsImport {
-                        Button { library.showsImport = true } label: {
-                            Label(L10n.text("已导入文件"), systemImage: "doc")
+                        #if os(visionOS)
+                        Button { Task { await library.readHealth() } } label: {
+                            Label(L10n.text("Apple 健康"), systemImage: "heart.text.square")
                         }
                         .disabled(library.busy)
-                    }
-                    #endif
-
-                    if library.hasRemovableImport {
-                        Button(role: .destructive) {
-                            removalRequest = RemovalRequest(
-                                expectedID: library.importedID,
-                                removingCorruptedBackup: library.importedID == nil && library.hasCorruptedBackup
-                            )
-                        } label: {
-                            Label(L10n.text(library.hasImport ? "移除导入记录" : "清除损坏备份"), systemImage: "trash")
+                        if library.hasImport && !library.showsImport {
+                            Button { library.showsImport = true } label: {
+                                Label(L10n.text("已导入文件"), systemImage: "doc")
+                            }
+                            .disabled(library.busy)
                         }
-                        .disabled(library.busy)
+                        #endif
+
+                        if library.hasRemovableImport {
+                            Button(role: .destructive) {
+                                removalRequest = RemovalRequest(
+                                    expectedID: library.importedID,
+                                    removingCorruptedBackup: library.importedID == nil && library.hasCorruptedBackup
+                                )
+                            } label: {
+                                Label(L10n.text(library.hasImport ? "移除导入记录" : "清除损坏备份"), systemImage: "trash")
+                            }
+                            .disabled(library.busy)
+                        }
                     }
                 }
             }
@@ -273,6 +285,32 @@ private struct PlatformWorkspace: View {
                 removalRequest = nil
             }
         }
+        .onChange(of: appLock.protectsWorkspace) { _, locked in
+            if locked {
+                isImporting = false
+                removalRequest = nil
+                editingDevice = nil
+                #if os(visionOS)
+                library.cancelHealthRead()
+                #endif
+            } else if scenePhase == .active {
+                #if os(visionOS)
+                Task { await library.refreshHealthIfStale() }
+                #endif
+            }
+        }
+        #if os(visionOS)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                if !appLock.protectsWorkspace {
+                    Task { await library.refreshHealthIfStale() }
+                }
+            } else {
+                library.cancelHealthRead()
+            }
+        }
+        .onDisappear { library.cancelHealthRead() }
+        #endif
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.zip, .xml], allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls):

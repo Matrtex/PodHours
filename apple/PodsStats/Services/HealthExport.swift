@@ -9,7 +9,8 @@ struct HealthExport: Codable {
 
     private static let maxUncompressedXMLBytes: UInt64 = 2 * 1024 * 1024 * 1024
     private static let requiredDiskHeadroomBytes: UInt64 = 128 * 1024 * 1024
-    fileprivate static let maxSampleCount = 2_000_000
+    // 控制单次导入上限，避免大型健康包在移动/头显端同时保留样本、时间轴与备份 JSON 时触发内存不足退出。
+    fileprivate static let maxSampleCount = 600_000
 
     enum ImportError: LocalizedError {
         case missingXML, malformed, empty, corruptedArchive, tooLarge
@@ -49,10 +50,23 @@ struct HealthExport: Codable {
         try FileManager.default.fileExists(atPath: backupURL.path)
     }
 
+    /// 仅将 JSON 解码失败或明确的数据格式错误视为备份损坏，排除锁屏数据保护或临时 I/O 故障导致的误判。
+    static func isCorruptedBackupError(_ error: Error) -> Bool {
+        if error is DecodingError { return true }
+        if let importError = error as? ImportError {
+            return importError == .malformed || importError == .corruptedArchive
+        }
+        return false
+    }
+
     static func restore() throws -> HealthExport? {
         let url = try backupURL
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try JSONDecoder().decode(HealthExport.self, from: Data(contentsOf: url))
+        return try autoreleasepool {
+            let data = try Data(contentsOf: url)
+            guard !data.isEmpty else { throw ImportError.malformed }
+            return try JSONDecoder().decode(HealthExport.self, from: data)
+        }
     }
 
     func save() throws {
@@ -63,11 +77,14 @@ struct HealthExport: Codable {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try directory.setResourceValues(values)
-        #if os(macOS)
-        try JSONEncoder().encode(self).write(to: url, options: .atomic)
-        #else
-        try JSONEncoder().encode(self).write(to: url, options: [.atomic, .completeFileProtection])
-        #endif
+        try autoreleasepool {
+            let payload = try JSONEncoder().encode(self)
+            #if os(macOS)
+            try payload.write(to: url, options: .atomic)
+            #else
+            try payload.write(to: url, options: [.atomic, .completeFileProtection])
+            #endif
+        }
     }
 
     static func remove() throws {
@@ -151,9 +168,11 @@ struct HealthExport: Codable {
         let parsed = parser.parse()
         if collector.exceededSampleLimit { throw ImportError.tooLarge }
         guard parsed, collector.isHealthData else { throw ImportError.malformed }
-        guard let latest = collector.rows.lazy.map(\.end).max() else { throw ImportError.empty }
-        return HealthExport(samples: collector.rows, date: max(collector.exportDate ?? .distantPast,
-                                                               Date(timeIntervalSince1970: latest)))
+        let rows = collector.rows
+        collector.rows = []
+        guard let latest = rows.lazy.map(\.end).max() else { throw ImportError.empty }
+        return HealthExport(samples: rows, date: max(collector.exportDate ?? .distantPast,
+                                                     Date(timeIntervalSince1970: latest)))
     }
 }
 

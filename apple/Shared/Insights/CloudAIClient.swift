@@ -1,5 +1,6 @@
 // 自定义云端 AI 终结点配置、Keychain 安全密钥存储与 6 协议多轮对话分析客户端（兼容 iOS/macOS/visionOS）。
 
+import CryptoKit
 import Foundation
 import Security
 
@@ -128,7 +129,14 @@ struct CloudAIConfig: Equatable, Sendable {
     var trimmedModel: String { model.trimmingCharacters(in: .whitespacesAndNewlines) }
     var trimmedKey: String { apiKey.trimmingCharacters(in: .whitespacesAndNewlines) }
     var endpointHost: String { URL(string: trimmedBaseURL)?.host?.lowercased() ?? "" }
-    var providerScopeKey: String { "\(apiProtocol.rawValue)|\(endpointHost)|\(trimmedBaseURL.lowercased())" }
+    var apiKeyFingerprint: String {
+        guard !trimmedKey.isEmpty else { return "nokey" }
+        let digest = SHA256.hash(data: Data(trimmedKey.utf8))
+        return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+    var providerScopeKey: String {
+        "\(apiProtocol.rawValue)|\(endpointHost)|\(trimmedBaseURL.lowercased())|\(trimmedModel.lowercased())|\(apiKeyFingerprint)"
+    }
     var connectionSignature: String { "\(apiProtocol.rawValue)|\(trimmedBaseURL)|\(trimmedModel)|\(trimmedKey)" }
 
     /// 仅允许 https，以及用于本地 Ollama/LM Studio/局域网网关的 http 地址。

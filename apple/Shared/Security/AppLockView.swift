@@ -9,11 +9,14 @@ import AppKit
 struct AppLockGate<Content: View>: View {
     @ObservedObject var lock: AppLock
     var allowPerTabLock: Bool = false
+    var allowWorkspaceScopeLock: Bool = false
     @Environment(\.scenePhase) private var phase
     @ViewBuilder let content: () -> Content
 
     private var blocksFullScreen: Bool {
-        allowPerTabLock ? lock.requiresFullScreenLock : lock.protectsWorkspace
+        if allowPerTabLock { return lock.requiresFullScreenLock }
+        if allowWorkspaceScopeLock { return !lock.ready || (lock.protectsWorkspace && lock.scope == .app) }
+        return lock.protectsWorkspace
     }
 
     var body: some View {
@@ -210,7 +213,7 @@ struct AppLockSettings: View {
                 #else
                 Section {
                     Picker(L10n.text("保护范围"), selection: Binding(
-                        get: { lock.scope }, set: lock.setScope
+                        get: { lock.scope }, set: { lock.setScope($0) }
                     )) {
                         ForEach(AppLock.Scope.allCases) { scope in
                             Text(L10n.text(scope.rawValue)).tag(scope)
@@ -220,14 +223,14 @@ struct AppLockSettings: View {
                 #endif
                 Section {
                     Picker(L10n.text("后台重新上锁"), selection: Binding(
-                        get: { lock.relock }, set: lock.setRelock
+                        get: { lock.relock }, set: { lock.setRelock($0) }
                     )) {
                         ForEach(AppLock.Relock.allCases) { relock in
                             Text(relock.title).tag(relock)
                         }
                     }
                     Picker(L10n.text("单次解锁时长"), selection: Binding(
-                        get: { lock.sessionSeconds }, set: lock.setSessionSeconds
+                        get: { lock.sessionSeconds }, set: { lock.setSessionSeconds($0) }
                     )) {
                         ForEach(AppLock.sessionChoices, id: \.self) { seconds in
                             Text(seconds == 0 ? L10n.text("不限") : AppLock.Relock.duration(seconds)).tag(seconds)

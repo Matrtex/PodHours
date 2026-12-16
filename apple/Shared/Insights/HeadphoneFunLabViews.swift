@@ -276,8 +276,8 @@ struct SpatialBlindTestView: View {
                     .buttonStyle(.borderedProminent)
 
                     Button {
-                        if let target, awaitingAnswer {
-                            audio.playSpatialCue(angleDegrees: target.angle)
+                        if let target, awaitingAnswer, !audio.playSpatialCue(angleDegrees: target.angle) {
+                            awaitingAnswer = false
                         }
                     } label: {
                         Label(localized("重听方位音"), systemImage: "arrow.counterclockwise")
@@ -355,8 +355,7 @@ struct SpatialBlindTestView: View {
 
     private func nextRound() {
         guessed = nil
-        round += 1
-        if round > totalRounds {
+        if round >= totalRounds {
             awaitingAnswer = false
             target = nil
             let pct = Int((Double(hits) / Double(totalRounds) * 100.0).rounded())
@@ -365,14 +364,20 @@ struct SpatialBlindTestView: View {
             return
         }
         let next = directions.randomElement() ?? directions[0]
+        // 先确认空间方位音播放成功再开放答题计分，避免未戴耳机或音频失败时产生虚假成绩。
+        guard audio.playSpatialCue(angleDegrees: next.angle), audio.mode == .spatialCue, audio.isEngineRunning, audio.failure == nil else {
+            awaitingAnswer = false
+            target = nil
+            return
+        }
+        round += 1
         target = next
         awaitingAnswer = true
         statusText = L10n.format("第 %lld/%lld 轮：请聆听提示音并点击对应方位", Int64(round), Int64(totalRounds))
-        audio.playSpatialCue(angleDegrees: next.angle)
     }
 
     private func submitGuess(_ dir: Direction) {
-        guard awaitingAnswer, let target else { return }
+        guard awaitingAnswer, audio.failure == nil, let target else { return }
         awaitingAnswer = false
         guessed = dir
         if dir == target {
@@ -408,8 +413,11 @@ struct WinterSoundscapeView: View {
                 HStack(spacing: 8) {
                     ForEach(ListeningAudioLabEngine.SoundPreset.allCases) { preset in
                         Button(localized(preset.title)) {
-                            audio.applyPreset(preset)
-                            startTimerIfNeeded()
+                            if audio.applyPreset(preset), audio.mode == .soundscape, audio.isEngineRunning {
+                                startTimerIfNeeded()
+                            } else {
+                                clearCountdown()
+                            }
                         }
                         .buttonStyle(.bordered)
                         .frame(maxWidth: .infinity)
@@ -467,18 +475,21 @@ struct WinterSoundscapeView: View {
                 Button {
                     if audio.mode == .soundscape {
                         stopMixer()
-                    } else {
-                        audio.startSoundscape()
+                    } else if audio.startSoundscape(), audio.mode == .soundscape, audio.isEngineRunning {
                         startTimerIfNeeded()
+                    } else {
+                        clearCountdown()
                     }
                 } label: {
-                    Label(
-                        localized(audio.mode == .soundscape ? "停止音景播放" : "播放冬日音景"),
-                        systemImage: audio.mode == .soundscape ? "stop.fill" : "play.fill"
-                    )
-                    .frame(maxWidth: .infinity)
+                    Label(localized(audio.mode == .soundscape ? "停止音景播放" : "播放冬日音景"),
+                          systemImage: audio.mode == .soundscape ? "stop.fill" : "play.fill").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+            }
+            if let failure = audio.failure {
+                Section {
+                    Label(localized(failure), systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
         .navigationTitle(localized("冬日音景混音器"))
@@ -487,47 +498,35 @@ struct WinterSoundscapeView: View {
         .background { ThemeChoice.current.adaptiveBackground.ignoresSafeArea() }
         #endif
         .onDisappear { stopMixer() }
-        .onChange(of: scenePhase) { phase in
-            if phase == .background { stopMixer() }
-        }
-        .onChange(of: audio.mode) { next in
-            if next != .soundscape && remainSeconds > 0 {
-                countdownTask?.cancel()
-                countdownTask = nil
-                remainSeconds = 0
-            }
-        }
+        .onChange(of: scenePhase) { if $0 == .background { stopMixer() } }
+        .onChange(of: audio.mode) { if $0 != .soundscape && remainSeconds > 0 { clearCountdown() } }
+    }
+
+    private func clearCountdown() {
+        countdownTask?.cancel()
+        countdownTask = nil
+        remainSeconds = 0
     }
 
     private func startTimerIfNeeded() {
-        countdownTask?.cancel()
-        countdownTask = nil
+        clearCountdown()
+        guard audio.mode == .soundscape, audio.isEngineRunning else { return }
         audio.setMasterFade(1.0)
-        guard timerMinutes > 0 else {
-            remainSeconds = 0
-            return
-        }
+        guard timerMinutes > 0 else { return }
         remainSeconds = timerMinutes * 60
         countdownTask = Task {
             while !Task.isCancelled && remainSeconds > 0 {
                 try? await Task.sleep(for: .seconds(1))
                 guard !Task.isCancelled else { return }
                 remainSeconds -= 1
-                if remainSeconds <= 6 && remainSeconds > 0 {
-                    audio.setMasterFade(Double(remainSeconds) / 6.0)
-                }
-                if remainSeconds <= 0 {
-                    stopMixer()
-                    return
-                }
+                if remainSeconds <= 6 && remainSeconds > 0 { audio.setMasterFade(Double(remainSeconds) / 6.0) }
+                if remainSeconds <= 0 { stopMixer(); return }
             }
         }
     }
 
     private func stopMixer() {
-        countdownTask?.cancel()
-        countdownTask = nil
-        remainSeconds = 0
+        clearCountdown()
         audio.stop()
     }
 }

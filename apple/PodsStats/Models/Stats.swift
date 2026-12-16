@@ -190,32 +190,56 @@ struct StatsEngine {
             if !row.lid.isEmpty, let existing = metadata[row.lid] { return existing }
             return Identity(row)
         }
-        let groups = Dictionary(grouping: samples) { resolveIdentity($0) }
-        let devices = groups.map { identity, rows in
+        // 采用整型索引分组并流式归并时间轴，避免在内存中同时复制多份完整 RawSample 与 Portion 数组。
+        var groupedIndices: [Identity: [Int]] = [:]
+        for index in samples.indices {
+            groupedIndices[resolveIdentity(samples[index]), default: []].append(index)
+        }
+        var devices: [DeviceStats] = []
+        devices.reserveCapacity(groupedIndices.count)
+        for (identity, indices) in groupedIndices {
             let subtitle = [identity.manufacturer, identity.model].filter { !$0.isEmpty }.joined(separator: " · ")
             var device = DeviceStats(id: identity.id, displayName: identity.title, subtitle: subtitle, model: identity.model)
             device.countedGap = countedGap
-            return analyze(device, timeline: union(rows.map { portion($0, identity: identity) }))
-        }.sorted {
+            let deviceTimeline = unionStreaming(indices: indices, in: samples) { _ in identity }
+            devices.append(analyze(device, timeline: deviceTimeline))
+        }
+        groupedIndices.removeAll(keepingCapacity: false)
+        devices.sort {
             if $0.totalSeconds != $1.totalSeconds { return $0.totalSeconds > $1.totalSeconds }
             return $0.id < $1.id
         }
 
-        // 全部耳机共用一条时间轴，重叠样本只计一次。
-        let all = samples.map { row in
-            portion(row, identity: resolveIdentity(row))
-        }
+        // 全部耳机共用一条时间轴，直接流式归并重叠样本且仅计一次，消除中间全量数组峰值内存。
+        let combinedTimeline = unionStreaming(indices: samples.indices, in: samples) { resolveIdentity($0) }
         var allDevices = DeviceStats(id: "", displayName: "全部耳机", subtitle: "")
         allDevices.countedGap = countedGap
-        let combined = analyze(allDevices, timeline: union(all))
+        let combined = analyze(allDevices, timeline: combinedTimeline)
         return Computed(devices: devices, combined: combined)
     }
 
-    private func portion(_ row: RawSample, identity: Identity) -> Portion {
-        let manual = row.isManual == true
-        // 手动补记的分贝为估算值，剥离实测音量属性以免污染能量均量与高音量健康评估。
-        return Portion(start: row.start, end: row.end, db: manual ? .nan : row.db,
-                       name: identity.title, deviceID: identity.id, source: row.sourceName, isManual: manual)
+    private func unionStreaming<Indices: Collection>(
+        indices: Indices,
+        in samples: [RawSample],
+        resolve: (RawSample) -> Identity
+    ) -> [Portion] where Indices.Element == Int {
+        var end = -Double.infinity
+        var result: [Portion] = []
+        result.reserveCapacity(indices.count)
+        for index in indices {
+            let row = samples[index]
+            let start = max(end, row.start)
+            if row.end > start {
+                let identity = resolve(row)
+                let manual = row.isManual == true
+                // 手动补记的分贝为估算值，剥离实测音量属性以免污染能量均量与高音量健康评估。
+                result.append(Portion(start: start, end: row.end, db: manual ? .nan : row.db,
+                                      name: identity.title, deviceID: identity.id, source: row.sourceName,
+                                      isManual: manual))
+                end = row.end
+            }
+        }
+        return result
     }
 
     func merged(_ primary: DeviceStats, with others: [DeviceStats]) -> DeviceStats {

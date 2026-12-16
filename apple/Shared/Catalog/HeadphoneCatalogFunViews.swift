@@ -37,6 +37,7 @@ struct HeadphoneCabinetEntry: Codable, Equatable {
 @MainActor
 final class HeadphoneCabinetStore: ObservableObject {
     static let shared = HeadphoneCabinetStore()
+    static let maxNoteLength = 120
     private static let storageKey = "preferences.headphoneCabinet"
 
     @Published private(set) var entries: [String: HeadphoneCabinetEntry] = [:]
@@ -60,7 +61,7 @@ final class HeadphoneCabinetStore: ObservableObject {
     func update(name: String, tag: HeadphoneCabinetTag? = nil, note: String? = nil) {
         var current = entry(for: name)
         if let tag { current.tag = tag }
-        if let note { current.note = String(note.prefix(120)) }
+        if let note { current.note = String(note.prefix(Self.maxNoteLength)) }
         if current.tag == .none && current.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             entries.removeValue(forKey: name)
         } else {
@@ -426,10 +427,21 @@ struct HeadphoneCabinetEditorSection: View {
                 }
             }
             TextField(L10n.text("记录入手日期、耳套尺寸或个人听感备注…"), text: $noteDraft)
-                .onAppear { noteDraft = entry.note }
+                .onAppear { noteDraft = String(entry.note.prefix(HeadphoneCabinetStore.maxNoteLength)) }
                 .onChange(of: noteDraft) { next in
-                    cabinet.update(name: product.name, note: next)
+                    let clamped = String(next.prefix(HeadphoneCabinetStore.maxNoteLength))
+                    if clamped != next { noteDraft = clamped }
+                    cabinet.update(name: product.name, note: clamped)
                 }
+            HStack {
+                Text(L10n.format("最多 %lld 个字符", Int64(HeadphoneCabinetStore.maxNoteLength)))
+                    .font(.caption2)
+                    .foregroundStyle(noteDraft.count >= HeadphoneCabinetStore.maxNoteLength ? .orange : .secondary)
+                Spacer()
+                Text("\(noteDraft.count)/\(HeadphoneCabinetStore.maxNoteLength)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(noteDraft.count >= HeadphoneCabinetStore.maxNoteLength ? .orange : .secondary)
+            }
             Button {
                 cabinet.toggleCompare(product)
             } label: {

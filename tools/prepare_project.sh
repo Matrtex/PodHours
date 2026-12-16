@@ -41,6 +41,7 @@ python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcass
 python3 tools/make_icon.py --profile ipad apple/PodsStats/Resources/Assets.xcassets/AppIconPlumPad.appiconset/icon-1024.png plum
 python3 tools/make_icon.py --variants apple/PodsStats/Resources/Assets.xcassets
 python3 tools/make_icon.py apple/PodsStatsWatch/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+python3 tools/make_icon.py --vision-stack apple/Config/VisionAssets.xcassets
 mac_icon="apple/PodsStats/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 mkdir -p "$scratch/PodsStats.iconset" build/icons
 for size in 16 32 128 256 512; do

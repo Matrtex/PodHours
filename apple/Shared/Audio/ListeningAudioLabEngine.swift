@@ -108,13 +108,22 @@ final class ListeningAudioLabEngine: ObservableObject {
     private var sourceNode: AVAudioSourceNode?
     private var cueStopTask: Task<Void, Never>?
     private var configObserver: NSObjectProtocol?
+    private var routeObserver: NSObjectProtocol?
+    private var engineSessionToken = UUID()
+    #if !os(macOS)
+    private var previousSession: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
+    private var sessionActive = false
+    #endif
 
     var isEngineRunning: Bool { engine?.isRunning == true }
 
-    static let labUsedKey = "headphoneTools.labUsed"
+    nonisolated static let labUsedKey = "headphoneTools.labUsed"
 
     deinit {
         if let observer = configObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        if let observer = routeObserver {
             NotificationCenter.default.removeObserver(observer)
         }
         engine?.stop()
@@ -144,7 +153,7 @@ final class ListeningAudioLabEngine: ObservableObject {
             st.toneFreq = clamped
             st.toneGain = 0.028
         }
-        guard startAudioGraph(targetMode: .hearingTone) else { return false }
+        guard startAudioGraph(targetMode: .hearingTone, requireExternalHeadphones: true) else { return false }
         mode = .hearingTone
         return true
     }
@@ -157,7 +166,8 @@ final class ListeningAudioLabEngine: ObservableObject {
     }
 
     /// 播放 360° 空间声场 8 方位提示双铃音（angleDeg: 0=正前, 90=正右, 180=正后, 270=正左）。
-    func playSpatialCue(angleDegrees: Double) {
+    @discardableResult
+    func playSpatialCue(angleDegrees: Double) -> Bool {
         stop()
         markLabUsed()
         let rad = angleDegrees * Double.pi / 180.0
@@ -182,16 +192,18 @@ final class ListeningAudioLabEngine: ObservableObject {
             st.cueLpStateL = 0
             st.cueLpStateR = 0
         }
-        guard startAudioGraph(targetMode: .spatialCue) else { return }
+        guard startAudioGraph(targetMode: .spatialCue, requireExternalHeadphones: true) else { return false }
         mode = .spatialCue
         cueStopTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(720))
             guard !Task.isCancelled, let self, self.mode == .spatialCue else { return }
             self.stop()
         }
+        return true
     }
 
-    func startSoundscape() {
+    @discardableResult
+    func startSoundscape() -> Bool {
         stop()
         markLabUsed()
         syncTrackLevelsToAudio(fade: 1.0)
@@ -199,9 +211,9 @@ final class ListeningAudioLabEngine: ObservableObject {
             st.mode = .soundscape
             st.masterFade = 1.0
         }
-        if startAudioGraph(targetMode: .soundscape) {
-            mode = .soundscape
-        }
+        guard startAudioGraph(targetMode: .soundscape, requireExternalHeadphones: false) else { return false }
+        mode = .soundscape
+        return true
     }
 
     func setTrackLevel(_ track: SoundTrack, value: Double) {
@@ -210,14 +222,16 @@ final class ListeningAudioLabEngine: ObservableObject {
         syncTrackLevelsToAudio()
     }
 
-    func applyPreset(_ preset: SoundPreset) {
+    @discardableResult
+    func applyPreset(_ preset: SoundPreset) -> Bool {
         for (track, val) in preset.levels {
             trackLevels[track] = val
         }
         syncTrackLevelsToAudio()
         if mode != .soundscape {
-            startSoundscape()
+            return startSoundscape()
         }
+        return isEngineRunning && failure == nil
     }
 
     func setMasterFade(_ factor: Double) {
@@ -230,9 +244,14 @@ final class ListeningAudioLabEngine: ObservableObject {
     func stop() {
         cueStopTask?.cancel()
         cueStopTask = nil
+        engineSessionToken = UUID()
         if let observer = configObserver {
             NotificationCenter.default.removeObserver(observer)
             configObserver = nil
+        }
+        if let observer = routeObserver {
+            NotificationCenter.default.removeObserver(observer)
+            routeObserver = nil
         }
         stateLock.withLock { st in
             st.mode = .idle
@@ -245,7 +264,34 @@ final class ListeningAudioLabEngine: ObservableObject {
         engine = nil
         mode = .idle
         #if !os(macOS)
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        restoreAudioSession()
+        #endif
+    }
+
+    #if !os(macOS)
+    private func restoreAudioSession() {
+        let session = AVAudioSession.sharedInstance()
+        if sessionActive {
+            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
+            sessionActive = false
+        }
+        if let previousSession {
+            try? session.setCategory(previousSession.0, mode: previousSession.1, options: previousSession.2)
+            self.previousSession = nil
+        }
+    }
+    #endif
+
+    private static func externalHeadphoneRouteID() -> [String]? {
+        #if os(macOS)
+        guard case .outputs(let outputs) = AudioOutputReader.read(), !outputs.isEmpty,
+              outputs.allSatisfy({ [.headphones, .bluetooth, .usb].contains($0.connection) }) else { return nil }
+        return outputs.map(\.id)
+        #else
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+        let external: [AVAudioSession.Port] = [.headphones, .bluetoothA2DP, .bluetoothLE, .bluetoothHFP, .usbAudio]
+        guard !outputs.isEmpty, outputs.allSatisfy({ external.contains($0.portType) }) else { return nil }
+        return outputs.map(\.uid)
         #endif
     }
 
@@ -261,14 +307,23 @@ final class ListeningAudioLabEngine: ObservableObject {
         }
     }
 
-    private func startAudioGraph(targetMode: Mode) -> Bool {
+    private func startAudioGraph(targetMode: Mode, requireExternalHeadphones: Bool) -> Bool {
         failure = nil
         do {
             #if !os(macOS)
             let session = AVAudioSession.sharedInstance()
+            let previous = (session.category, session.mode, session.categoryOptions)
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            previousSession = previous
             try session.setActive(true)
+            sessionActive = true
             #endif
+
+            if requireExternalHeadphones, Self.externalHeadphoneRouteID() == nil {
+                stop()
+                failure = "请将耳机设为当前音频输出后再进行实验。"
+                return false
+            }
 
             let audioEngine = AVAudioEngine()
             let sampleRate = 44100.0
@@ -298,20 +353,39 @@ final class ListeningAudioLabEngine: ObservableObject {
             audioEngine.connect(node, to: audioEngine.mainMixerNode, format: format)
             audioEngine.prepare()
             try audioEngine.start()
+            let sessionToken = UUID()
+            self.engineSessionToken = sessionToken
             self.engine = audioEngine
             self.sourceNode = node
-            // 监听输出设备切换/采样率变化，引擎因硬件配置变更自动停止时同步中止实验状态，防止无声空跑。
+            // 监听输出设备切换/采样率变化，使用可并发传输的会话令牌比对避免捕获非 Sendable 引擎实例。
             configObserver = NotificationCenter.default.addObserver(
                 forName: .AVAudioEngineConfigurationChange,
                 object: audioEngine,
                 queue: .main
-            ) { [weak self, weak audioEngine] _ in
-                Task { @MainActor [weak self, weak audioEngine] in
-                    guard let self, let audioEngine, self.engine === audioEngine else { return }
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self, self.engineSessionToken == sessionToken else { return }
                     self.stop()
                     self.failure = "音频输出设备或采样率已变更，播放已自动暂停，请重新开始。"
                 }
             }
+            #if !os(macOS)
+            if requireExternalHeadphones {
+                routeObserver = NotificationCenter.default.addObserver(
+                    forName: AVAudioSession.routeChangeNotification,
+                    object: AVAudioSession.sharedInstance(),
+                    queue: .main
+                ) { [weak self] _ in
+                    Task { @MainActor [weak self] in
+                        guard let self, self.engineSessionToken == sessionToken else { return }
+                        if Self.externalHeadphoneRouteID() == nil {
+                            self.stop()
+                            self.failure = "请将耳机设为当前音频输出后再进行实验。"
+                        }
+                    }
+                }
+            }
+            #endif
             return true
         } catch {
             stop()

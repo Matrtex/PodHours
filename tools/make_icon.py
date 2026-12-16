@@ -52,6 +52,21 @@ PROFILES = {
         "gloss": 0.25,
         "rim_tint": 0.06,
     },
+    # visionOS 圆形空间图标安全区：适度收拢前景耳机轮廓并拉高顶部空间光晕，增强 3D 视差悬浮立体感。
+    "vision": {
+        "band": (512.0, 520.0, 186.0, 228.0),
+        "cups": (
+            (268.0, 484.0, 368.0, 712.0, 50.0),
+            (656.0, 484.0, 756.0, 712.0, 50.0),
+        ),
+        "waves": (
+            (438.0, 550.0, 466.0, 646.0, 14.0),
+            (498.0, 516.0, 526.0, 680.0, 14.0),
+            (558.0, 550.0, 586.0, 646.0, 14.0),
+        ),
+        "gloss": 0.28,
+        "rim_tint": 0.09,
+    },
 }
 
 
@@ -311,10 +326,96 @@ def variants(root):
     print("Generated 129 iOS + 129 iPad quantized alternate app icons.")
 
 
+def _write_png(out_path, size, color_type, raw_bytes):
+    def chunk(tag, data):
+        c = struct.pack(">I", len(data)) + tag + data
+        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    png = bytearray(b"\x89PNG\r\n\x1a\n")
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, color_type, 0, 0, 0))
+    png += chunk(b"IDAT", zlib.compress(raw_bytes, 9))
+    png += chunk(b"IEND", b"")
+    Path(out_path).write_bytes(png)
+
+
+def render_vision_stack(assets_dir, colors=None, size=SIZE):
+    """生成 visionOS 专用 AppIcon.solidimagestack（不透明渐变 Back 层 + 透明底浮雕 Front 层）。"""
+    palette = colors or PALETTES["ocean"]
+    cfg = PROFILES["vision"]
+    assets_root = Path(assets_dir)
+    stack_dir = assets_root / "AppIcon.solidimagestack"
+    front_imageset = stack_dir / "Front.solidimagestacklayer" / "Content.imageset"
+    back_imageset = stack_dir / "Back.solidimagestacklayer" / "Content.imageset"
+    front_imageset.mkdir(parents=True, exist_ok=True)
+    back_imageset.mkdir(parents=True, exist_ok=True)
+
+    meta_info = {"author": "xcode", "version": 1}
+    (assets_root / "Contents.json").write_text(json.dumps({"info": meta_info}, indent=2) + "\n", encoding="utf-8")
+    (stack_dir / "Contents.json").write_text(
+        json.dumps(
+            {
+                "info": meta_info,
+                "layers": [
+                    {"filename": "Front.solidimagestacklayer"},
+                    {"filename": "Back.solidimagestacklayer"},
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    for layer_dir, filename in (
+        (stack_dir / "Front.solidimagestacklayer", "Front.png"),
+        (stack_dir / "Back.solidimagestacklayer", "Back.png"),
+    ):
+        (layer_dir / "Contents.json").write_text(json.dumps({"info": meta_info}, indent=2) + "\n", encoding="utf-8")
+        (layer_dir / "Content.imageset" / "Contents.json").write_text(
+            json.dumps(
+                {
+                    "images": [{"filename": filename, "idiom": "vision", "scale": "2x"}],
+                    "info": meta_info,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+    # 1. Back 层：纯 24-bit RGB（无 Alpha 通道），严格符合 visionOS 底层不透明要求。
+    back_raw = bytearray()
+    for y in range(size):
+        back_raw.append(0)
+        bg, _, _ = _row_colors(y / size, palette, cfg, False)
+        back_raw.extend(bytes(bg) * size)
+    _write_png(back_imageset / "Back.png", size, 2, back_raw)
+
+    # 2. Front 层：32-bit RGBA 透明前景，仅绘制耳机与中央声波，形成空间视差浮雕。
+    rows = shape_rows(size, "vision")
+    front_raw = bytearray()
+    transparent = b"\x00\x00\x00\x00"
+    for y, spans in enumerate(rows):
+        front_raw.append(0)
+        _, ref, wav = _row_colors(y / size, palette, cfg, False)
+        for left, right, code in spans:
+            width = right - left
+            if code == 0:
+                front_raw.extend(transparent * width)
+            elif code > 100:
+                alpha = round(((code - 100) / AA_STEPS) * 255)
+                front_raw.extend(bytes((wav[0], wav[1], wav[2], alpha)) * width)
+            else:
+                alpha = round((code / AA_STEPS) * 255)
+                front_raw.extend(bytes((ref[0], ref[1], ref[2], alpha)) * width)
+    _write_png(front_imageset / "Front.png", size, 6, front_raw)
+    print(f"Generated visionOS 3D AppIcon.solidimagestack at: {stack_dir}")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="生成 PodsStats iOS / iPad / Watch 应用图标")
+    parser = argparse.ArgumentParser(description="生成 PodsStats iOS / iPad / Watch / visionOS 应用图标")
     parser.add_argument("--variants", metavar="ASSETS_DIR", help="批量生成全部 129 款 iOS 与 iPad 备用图标")
-    parser.add_argument("--profile", choices=tuple(PROFILES.keys()), default="ios", help="图标构图规格（ios 或 ipad）")
+    parser.add_argument("--vision-stack", metavar="ASSETS_DIR", help="生成 visionOS 专用 AppIcon.solidimagestack")
+    parser.add_argument("--profile", choices=tuple(PROFILES.keys()), default="ios", help="图标构图规格（ios / ipad / vision）")
     parser.add_argument("output", nargs="?", help="输出 PNG 文件路径")
     parser.add_argument("palette", nargs="?", default="ocean", help="内置配色名称")
     args = parser.parse_args()
@@ -322,8 +423,11 @@ def main():
     if args.variants:
         variants(Path(args.variants))
         return
+    if args.vision_stack:
+        render_vision_stack(Path(args.vision_stack), PALETTES[args.palette])
+        return
     if not args.output:
-        parser.error("必须指定输出文件路径或使用 --variants")
+        parser.error("必须指定输出文件路径或使用 --variants / --vision-stack")
     render(args.output, PALETTES[args.palette], profile=args.profile)
     print(f"Icon written ({args.profile}): {args.output}")
 

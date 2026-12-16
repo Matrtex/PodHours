@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct PlatformReportView: View {
     let device: DeviceStats
     let anchor: Date
+    let coverageStart: Date?
     let modelOverride: String?
     let product: HeadphoneCatalog.Product?
     let allDevices: [DeviceStats]
@@ -29,9 +30,10 @@ struct PlatformReportView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(device: DeviceStats, anchor: Date, modelOverride: String?, product: HeadphoneCatalog.Product?, allDevices: [DeviceStats] = []) {
+    init(device: DeviceStats, anchor: Date, coverageStart: Date? = nil, modelOverride: String?, product: HeadphoneCatalog.Product?, allDevices: [DeviceStats] = []) {
         self.device = device
         self.anchor = anchor
+        self.coverageStart = coverageStart
         self.modelOverride = modelOverride
         self.product = product
         self.allDevices = allDevices
@@ -67,11 +69,14 @@ struct PlatformReportView: View {
         let deviceID: String
         let period: Period
         let range: Range<Date>?
+        let coverageStart: Date?
     }
 
     private struct FilteredReport {
         let request: ReportRequest
         let device: DeviceStats
+        let effectiveRange: Range<Date>?
+        let clippedByCoverage: Bool
         let days: Int?
         let previousSeconds: Double?
         let activeDeviceCount: Int
@@ -81,7 +86,7 @@ struct PlatformReportView: View {
     }
 
     var body: some View {
-        let request = ReportRequest(deviceID: device.id, period: period, range: selectedRange)
+        let request = ReportRequest(deviceID: device.id, period: period, range: selectedRange, coverageStart: coverageStart)
         let filtered = filteredReport.flatMap { $0.request == request ? $0 : nil }
         let report = filtered?.device
         ScrollView {
@@ -132,9 +137,17 @@ struct PlatformReportView: View {
                 }
 
                 if let report, let filtered {
+                    if filtered.clippedByCoverage, let coverageStart {
+                        Label(
+                            L10n.format("当前健康历史授权自 %@ 起，日均仅统计已授权天数。", displayDate(coverageStart)),
+                            systemImage: "info.circle"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
                     if report.totalSeconds > 0 {
                         summary(report, selectedDays: filtered.days)
-                        ListeningAnalysisButton(report: report, history: device, range: request.range,
+                        ListeningAnalysisButton(report: report, history: device, range: filtered.effectiveRange,
                                                 previousSeconds: filtered.previousSeconds)
                             .buttonStyle(.borderedProminent)
                             .tint(.teal)
@@ -202,7 +215,7 @@ struct PlatformReportView: View {
                     RadialGradient(colors: [midGlow.opacity(0.16), .clear],
                                    center: UnitPoint(x: 0.45, y: 0.18), startRadius: 10, endRadius: 400)
                 }
-                if winterSnowfall || isFest {
+                if winterSnowfall {
                     WinterSnowfallCanvas(horizonBottomOffset: 54)
                 }
             }
@@ -361,16 +374,31 @@ struct PlatformReportView: View {
     nonisolated private static func makeReport(for device: DeviceStats, allDevices: [DeviceStats], request: ReportRequest) -> FilteredReport {
         let engine = StatsEngine()
         let report: DeviceStats
+        let effectiveRange: Range<Date>?
+        let clippedByCoverage: Bool
         let days: Int?
         let previousSeconds: Double?
         if let range = request.range {
-            let count = max(1, engine.calendar.dateComponents([.day], from: range.lowerBound, to: range.upperBound).day ?? 1)
-            let start = engine.calendar.date(byAdding: .day, value: -count, to: range.lowerBound)
-            report = engine.report(for: device, in: range)
+            let coverageDay = request.coverageStart.map { engine.calendar.startOfDay(for: $0) }
+            let clipped = coverageDay.map { $0 > range.lowerBound } ?? false
+            let lower = clipped ? min(range.upperBound, coverageDay!) : range.lowerBound
+            let activeRange = lower..<range.upperBound
+            let count = max(1, engine.calendar.dateComponents([.day], from: activeRange.lowerBound, to: activeRange.upperBound).day ?? 1)
+            let prevStart = engine.calendar.date(byAdding: .day, value: -count, to: activeRange.lowerBound)
+            report = engine.report(for: device, in: activeRange)
+            effectiveRange = activeRange
+            clippedByCoverage = clipped
             days = count
-            previousSeconds = start.map { engine.seconds(for: device, in: $0..<range.lowerBound) }
+            // 若上一对比周期落在有限健康授权范围之前，则省略同比避免误报偏低结果。
+            if let prevStart, coverageDay.map({ prevStart >= $0 }) ?? true {
+                previousSeconds = engine.seconds(for: device, in: prevStart..<activeRange.lowerBound)
+            } else {
+                previousSeconds = nil
+            }
         } else {
             report = device
+            effectiveRange = nil
+            clippedByCoverage = false
             days = nil
             previousSeconds = nil
         }
@@ -382,7 +410,7 @@ struct PlatformReportView: View {
             topDeviceShare = report.totalSeconds > 0 ? 1.0 : nil
         } else {
             let scopedTotals: [Double] = allDevices.map { item in
-                if let range = request.range {
+                if let range = effectiveRange {
                     return engine.seconds(for: item, in: range)
                 }
                 return item.totalSeconds
@@ -396,7 +424,8 @@ struct PlatformReportView: View {
             }
         }
 
-        return FilteredReport(request: request, device: report, days: days, previousSeconds: previousSeconds,
+        return FilteredReport(request: request, device: report, effectiveRange: effectiveRange,
+                              clippedByCoverage: clippedByCoverage, days: days, previousSeconds: previousSeconds,
                               activeDeviceCount: activeDeviceCount, topDeviceShare: topDeviceShare,
                               trend: trendPoints(report, period: request.period),
                               milestones: ListeningMilestones(dailyTotals: report.library.dailyTotals))

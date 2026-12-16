@@ -191,7 +191,7 @@ struct ListeningBackdrop: View {
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped().opacity(colorScheme == .dark ? 0.28 : 0.22)
                 }
-                if (winterSnowfall || ThemeChoice.current.isFestival) && !minimalEffects { WinterBackdrop() }
+                if winterSnowfall && !minimalEffects { WinterBackdrop() }
             }
         }
         .task(id: imageData) {

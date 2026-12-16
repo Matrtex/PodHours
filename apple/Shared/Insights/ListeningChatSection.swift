@@ -264,8 +264,15 @@ struct ListeningChatSection: View {
     @State private var draft = ""
     @State private var sending = false
     @State private var errorText: String?
-    @State private var preferCloud = true
+    // 显式记录用户手动选择的对话模式：一旦锁定本机离线 AI，即使本机引擎失效也绝不自动切回云端。
+    @State private var pinnedEngine: PinnedEngine?
     @State private var currentTask: Task<Void, Never>?
+
+    private enum PinnedEngine: Hashable {
+        case cloud, local
+    }
+
+    private var hasLocalEngine: Bool { canUseAppleAI || hasOfflineQwen }
 
     private var activeCloudScope: String { cloudStore.config.providerScopeKey }
 
@@ -283,11 +290,35 @@ struct ListeningChatSection: View {
     }
 
     private var activeUsesCloud: Bool {
-        cloudStore.config.isReady && (preferCloud || (!canUseAppleAI && !hasOfflineQwen))
+        switch pinnedEngine {
+        case .local:
+            return false
+        case .cloud:
+            return cloudStore.config.isReady
+        case nil:
+            return cloudStore.config.isReady
+        }
+    }
+
+    private var isLocalPinnedUnavailable: Bool {
+        pinnedEngine == .local && !hasLocalEngine
+    }
+
+    private var canSendWithActiveEngine: Bool {
+        activeUsesCloud ? cloudStore.config.isReady : hasLocalEngine
     }
 
     private var hasAnyEngine: Bool {
-        cloudStore.config.isReady || canUseAppleAI || hasOfflineQwen
+        cloudStore.config.isReady || hasLocalEngine
+    }
+
+    private var enginePickerBinding: Binding<Bool> {
+        Binding(
+            get: { activeUsesCloud },
+            set: { chooseCloud in
+                pinnedEngine = chooseCloud ? .cloud : .local
+            }
+        )
     }
 
     var body: some View {
@@ -322,8 +353,8 @@ struct ListeningChatSection: View {
                 .buttonBorderShape(.capsule)
             }
 
-            if cloudStore.config.isReady && (canUseAppleAI || hasOfflineQwen) {
-                Picker(L10n.text("对话引擎"), selection: $preferCloud) {
+            if cloudStore.config.isReady && (hasLocalEngine || pinnedEngine == .local) {
+                Picker(L10n.text("对话引擎"), selection: enginePickerBinding) {
                     Text(L10n.format("云端 · %@", cloudStore.config.trimmedModel)).tag(true)
                     Text(L10n.text("本机离线 AI")).tag(false)
                 }
@@ -332,9 +363,11 @@ struct ListeningChatSection: View {
 
             Text(activeUsesCloud
                  ? L10n.format("当前由自定义终结点（%@）驱动多轮问答，发送内容包含脱敏统计摘要、你的提问与当前服务商的近期对话历史。", cloudStore.config.trimmedModel)
-                 : L10n.text("支持围绕当前聆听报告连续提问。配置自定义云端 AI 终结点后可解锁完整大模型深度对话。"))
+                 : (isLocalPinnedUnavailable
+                    ? L10n.text("本机离线 AI 当前不可用，已暂停发送以保护隐私；如需改用云端分析请手动切换。")
+                    : L10n.text("支持围绕当前聆听报告连续提问。配置自定义云端 AI 终结点后可解锁完整大模型深度对话。")))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(isLocalPinnedUnavailable ? .orange : .secondary)
 
             // 快捷提问胶囊
             ScrollView(.horizontal, showsIndicators: false) {
@@ -347,7 +380,7 @@ struct ListeningChatSection: View {
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                         .buttonBorderShape(.capsule)
-                        .disabled(sending || !hasAnyEngine)
+                        .disabled(sending || !canSendWithActiveEngine)
                     }
                 }
                 .padding(.vertical, 2)
@@ -396,7 +429,7 @@ struct ListeningChatSection: View {
                         Image(systemName: "arrow.up.circle.fill")
                             .font(.title2)
                     }
-                    .disabled(sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(sending || !canSendWithActiveEngine || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityLabel(L10n.text("发送问题"))
                 }
             } else {
@@ -410,10 +443,12 @@ struct ListeningChatSection: View {
             }
         }
         .onDisappear { currentTask?.cancel() }
-        .onChange(of: activeUsesCloud) { _ in
+        .onChange(of: activeUsesCloud) { nowCloud in
             currentTask?.cancel()
             sending = false
             errorText = nil
+            // 切向云端时清空未发送草稿，避免先前为本机输入的内容误发至云端。
+            if nowCloud { draft = "" }
         }
         .onChange(of: activeCloudScope) { _ in
             currentTask?.cancel()
@@ -448,7 +483,7 @@ struct ListeningChatSection: View {
 
     private func send(question raw: String) {
         let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleaned.isEmpty, !sending, hasAnyEngine else { return }
+        guard !cleaned.isEmpty, !sending, canSendWithActiveEngine else { return }
         draft = ""
         errorText = nil
         let useCloud = activeUsesCloud
