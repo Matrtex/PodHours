@@ -1,8 +1,8 @@
 {
   "package": "dev.daipai.podhours.quickapp",
   "name": "PodHours",
-  "versionName": "3.4.2",
-  "versionCode": 342,
+  "versionName": "3.4.3",
+  "versionCode": 343,
   "minPlatformVersion": 1100,
   "icon": "/common/logo.png",
   "features": [

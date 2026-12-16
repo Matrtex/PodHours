@@ -19,7 +19,7 @@ const REPO_URL = 'https://github.com/Matrtex/PodHours-PodsStats';
 const RELEASES_URL = `${REPO_URL}/releases`;
 
 function formatShortDate(entry) {
-  if (!entry) return '3.4.2';
+  if (!entry) return '3.4.3';
   if (entry.stage && /^\d{4}-\d{2}/.test(entry.stage)) return entry.stage.slice(2);
   return entry.stage || `v${entry.version}`;
 }
@@ -50,7 +50,7 @@ export function installHomePlatformBar() {
     dlBtn.disabled = true;
     try {
       const ov = await getReleaseOverview(false);
-      const fallbackVer = ov.installed || '3.4.2';
+      const fallbackVer = ov.installed || '3.4.3';
       const entry = ov.latest || {
         version: fallbackVer,
         tagName: `v${fallbackVer}`,
@@ -90,7 +90,7 @@ export function installDownloads() {
   const queryPlatform = new URLSearchParams(location.search).get('platform');
   const validPlatforms = new Set(platformButtons.map((b) => b.dataset.dlPlatform).filter(Boolean));
   let activePlatform = queryPlatform && validPlatforms.has(queryPlatform) ? queryPlatform : detectedEnv.platformId;
-  const initialVer = badgeEl?.textContent?.trim().replace(/^v/i, '') || '3.4.2';
+  const initialVer = badgeEl?.textContent?.trim().replace(/^v/i, '') || '3.4.3';
   let overview = { installed: initialVer, latest: null, recent: [] };
 
   function syncDetectedOrdering() {

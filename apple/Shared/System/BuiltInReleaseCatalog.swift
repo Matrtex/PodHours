@@ -31,6 +31,13 @@ enum BuiltInReleaseCatalog {
     static func entries(for lang: String) -> [Seed] {
         [
             Seed(
+                version: "3.4.3",
+                stage: "2026-12",
+                isMajor: false,
+                title: title343[lang] ?? title343["en"]!,
+                bullets: bullets343[lang] ?? bullets343["en"]!
+            ),
+            Seed(
                 version: "3.4.2",
                 stage: "2026-12",
                 isMajor: false,
@@ -130,6 +137,38 @@ enum BuiltInReleaseCatalog {
             ),
         ]
     }
+
+    private static let title343: [String: String] = [
+        "zh-Hans": "Apple 全生态深度加固：macOS 网络权限、visionOS 3D 图标与 33 语全覆盖、watchOS 精准去重引擎",
+        "zh-Hant": "Apple 全生態深度加固：macOS 網路權限、visionOS 3D 圖示與 33 語全覆蓋、watchOS 精準去重引擎",
+        "en": "Apple Ecosystem Hardening: macOS Networking, visionOS 3D Icon & 33-Language Coverage, watchOS Engine Rebuild",
+        "ja": "Apple 全製品強化：macOS ネットワーク権限、visionOS 3D アイコン＆33言語完全対応、watchOS 集計刷新",
+        "ko": "Apple 생태계 전면 강화: macOS 네트워크 권한, visionOS 3D 아이콘·33개 언어 완비, watchOS 엔진 개편",
+        "fr": "Renforcement Apple : réseau macOS, icône 3D visionOS & 33 langues complètes, moteur watchOS refondu",
+        "de": "Apple-Ökosystem-Update: macOS-Netzwerk, visionOS 3D-Icon & 33 Sprachen komplett, watchOS-Engine erneuert",
+        "es": "Refuerzo Apple: red en macOS, icono 3D visionOS y 33 idiomas completos, motor watchOS renovado",
+        "pt-BR": "Reforço Apple: rede no macOS, ícone 3D visionOS e 33 idiomas completos, motor watchOS renovado",
+        "ru": "Укрепление экосистемы Apple: сеть macOS, 3D-иконка visionOS и 33 языка, обновлённый движок watchOS",
+        "ar": "تعزيز منظومة Apple: شبكة macOS وأيقونة visionOS ثلاثية الأبعاد و33 لغة كاملة ومحرك watchOS المحدّث",
+    ]
+
+    private static let bullets343: [String: [String]] = [
+        "zh-Hans": [
+            "macOS 原生端（23 项）：补齐沙盒网络权限恢复云端 AI/本机 Ollama 与在线检查更新，强化凭据隔离、多窗口防误删、ZIP CRC32 安全上限、本地 AI 上下文裁剪与 Intel 安装包识别。",
+            "visionOS 原生端（22 项）：新增 3D 分层图标 AppIcon.solidimagestack，支持有限健康历史授权探测、可取消分页与跨天刷新、流式归并降内存、仅工作台应用锁、耳机路由强校验、33 语 1,509 条词条全覆盖与 Swift 6 零警告。",
+            "watchOS 与表盘（23 项）：重构 WatchHealthReader 分页去重与跨午夜切分，智能合并手机与手表最新摘要，修正当日/7 天加权分贝、滚动 30 天、自选耳机表盘、全应用锁表盘隐私遮罩与全页 Always-On 隐私保护。",
+        ],
+        "zh-Hant": [
+            "macOS 原生端（23 項）：補齊沙盒網路權限恢復雲端 AI／本機 Ollama 與線上檢查更新，強化憑證隔離、多視窗防誤刪與 ZIP CRC32 安全上限。",
+            "visionOS 原生端（22 項）：新增 3D 分層圖示、有限健康歷史授權偵測、串流歸併降記憶體、耳機路由強校驗、33 語全覆蓋與 Swift 6 零告警。",
+            "watchOS 與錶面（23 項）：重構手錶健康分頁去重與跨午夜切分，智慧合併最新摘要，修正加權分貝、捲動 30 天、自選耳機錶面與全應用鎖錶面遮罩。",
+        ],
+        "en": [
+            "macOS Native (23 fixes): added App Sandbox outbound networking for Cloud AI, Ollama & updates, plus credential isolation, cross-window safety, ZIP CRC32 checks, local AI prompt budgeting, and Intel DMG matching.",
+            "visionOS Native (22 fixes): added 3D AppIcon.solidimagestack, limited HealthKit history detection, cancellable queries, streaming union memory reduction, headphone-verified labs, full 33-language coverage, and zero Swift 6 warnings.",
+            "watchOS & Complications (23 fixes): rebuilt WatchHealthReader with paging, deduplication & midnight splitting, freshness-based sync merging, weighted daily/7d dB, rolling 30d, featured watch face sync, and App Lock / Always-On privacy redaction.",
+        ],
+    ]
 
     private static let title342: [String: String] = [
         "zh-Hans": "全端三轮代码审查安全加固：AI 密钥隔离、统计与解析精度修正及跨端稳定性提升",

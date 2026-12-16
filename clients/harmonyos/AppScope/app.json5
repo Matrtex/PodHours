@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "dev.daipai.podhours",
     "vendor": "daipai",
-    "versionCode": 3040200,
-    "versionName": "3.4.2",
+    "versionCode": 3040300,
+    "versionName": "3.4.3",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

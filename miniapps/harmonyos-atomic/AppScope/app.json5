@@ -3,8 +3,8 @@
     "bundleName": "dev.daipai.podhours.atomic",
     "bundleType": "atomicService",
     "vendor": "daipai",
-    "versionCode": 3040200,
-    "versionName": "3.4.2",
+    "versionCode": 3040300,
+    "versionName": "3.4.3",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

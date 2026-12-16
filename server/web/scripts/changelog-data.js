@@ -1,6 +1,41 @@
 // 各版本更新日志静态数据（与 changelog.js 视图渲染解耦）
 export const changelogData = [
   {
+    version: '3.4.3',
+    major: false,
+    stage: '2026-12',
+    titles: {
+      'zh-CN': 'Apple 全生态深度加固：macOS 网络权限、visionOS 3D 图标与 33 语全覆盖、watchOS 精准去重引擎',
+      'zh-TW': 'Apple 全生態深度加固：macOS 網路權限、visionOS 3D 圖示與 33 語全覆蓋、watchOS 精準去重引擎',
+      en: 'Apple Ecosystem Hardening: macOS Networking, visionOS 3D Icon & 33-Language Coverage, watchOS Rebuild',
+      ja: 'Apple 全製品強化：macOS ネットワーク権限、visionOS 3D アイコン＆33言語完全対応、watchOS 刷新',
+      ko: 'Apple 생태계 강화: macOS 네트워크 권한, visionOS 3D 아이콘·33개 언어 완비 및 watchOS 개편',
+      fr: 'Renforcement Apple : réseau macOS, icône 3D visionOS & 33 langues, moteur watchOS refondu',
+      de: 'Apple-Ökosystem-Update: macOS-Netzwerk, visionOS 3D-Icon & 33 Sprachen, watchOS-Engine erneuert',
+      es: 'Refuerzo Apple: red en macOS, icono 3D visionOS, 33 idiomas completos y motor watchOS renovado',
+      'pt-BR': 'Reforço Apple: rede no macOS, ícone 3D visionOS, 33 idiomas completos e motor watchOS renovado',
+      ru: 'Укрепление экосистемы Apple: сеть macOS, 3D-иконка visionOS, 33 языка и обновлённый watchOS',
+      ar: 'تعزيز منظومة Apple: شبكة macOS وأيقونة visionOS ثلاثية الأبعاد و33 لغة ومحرك watchOS المحدّث',
+    },
+    items: {
+      'zh-CN': [
+        'macOS 原生端（23 项）：补齐 App Sandbox 出站网络权限恢复云端 AI / Ollama 与检查更新；强化手改 URL 凭据隔离、多窗口防误删、历史周期 WHO 负荷与主力占比、ZIP CRC32 安全校验及 Intel 更新包匹配。',
+        'visionOS 原生端（22 项）：新增独立 3D 分层图标 AppIcon.solidimagestack；支持有限健康历史授权探测、可取消 HealthKit 分页与跨天自动刷新、大包流式索引降内存、仅工作台局部应用锁、听音实验耳机路由校验与会话恢复、隐私清单磁盘码（E174.1）、全 33 语 1,509 词条零缺失与 Swift 6 零警告。',
+        'watchOS 与表盘（23 项）：重构 WatchHealthReader 连续分页、时间轴重叠去重、跨午夜/小时切分与 30 天窗口淘汰；按日期鲜活度择优合并手机与手表摘要；修正当日/7 天能量加权分贝、滚动 30 天、自选耳机表盘、App Group 隐私码（1C8F.1）、全应用锁表盘隐私遮罩与全页 Always-On 隐私保护。',
+      ],
+      'zh-TW': [
+        'macOS 原生端（23 項）：補齊沙盒網路權限恢復雲端 AI／Ollama 與線上更新，強化憑證隔離、多視窗防誤刪與 ZIP CRC32 校驗。',
+        'visionOS 原生端（22 項）：新增 3D 分層圖示、有限健康授權偵測、串流去重降記憶體、耳機路由強校驗、33 語 1,509 詞條全覆蓋與 Swift 6 零告警。',
+        'watchOS 與錶面（23 項）：重構手錶健康分頁去重與跨午夜切分，智慧合併最新摘要，修正加權分貝、捲動 30 天、自選耳機錶面與全應用鎖錶面遮罩。',
+      ],
+      en: [
+        'macOS Native (23 fixes): added App Sandbox outbound networking for Cloud AI, Ollama, and update checks; strengthened URL/Keychain isolation, multi-window safety, historical WHO load, ZIP CRC32/size guards, and Intel update matching.',
+        'visionOS Native (22 fixes): shipped dedicated 3D parallax AppIcon.solidimagestack, limited HealthKit history detection, cancellable queries, streaming memory optimization, workspace-scoped App Lock, headphone-verified audio labs, disk-space privacy reason (E174.1), 100% 33-language coverage, and zero Swift 6 warnings.',
+        'watchOS & Complications (23 fixes): rebuilt WatchHealthReader with full paging, timeline deduplication, midnight/hour splitting & 30-day eviction; freshness-based phone/watch merging; true weighted daily/7-day dB & rolling 30-day totals; featured headphone watch face sync; App Group reason (1C8F.1) & App Lock / Always-On privacy redaction.',
+      ],
+    },
+  },
+  {
     version: '3.4.2',
     major: false,
     stage: '2026-12',

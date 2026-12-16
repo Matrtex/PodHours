@@ -1,3 +1,19 @@
+## PodsStats 3.4.3
+
+### 简体中文
+- **Apple 全生态三轮深度审查全面加固（macOS 23 项 + visionOS 22 项 + watchOS 23 项，累计 68 项修复与强化）**：
+  - **macOS 原生端（23 项）**：补齐 App Sandbox 出站网络权限（`com.apple.security.network.client`），恢复云端 AI、本机 Ollama/LM Studio 与在线检查更新；手工编辑终结点地址与密钥保存改为原子校验隔离，按服务商隔离对话历史；修复多窗口并发删除误伤新导入数据、历史周期 WHO 暴露负荷口径与真实主力设备占比、ZIP CRC32 与体积/记录安全上限、损坏本地备份清理入口、本地 AI UTF-8 字节预算裁剪、跨午夜暂停时长一致性、音频配置变更监听、空间盲测异步竞态与 Intel 更新包架构匹配。
+  - **visionOS 原生端（22 项）**：新增独立 3D 双层视差应用图标（`AppIcon.solidimagestack`）与构建流水线集成；运行时兼容探测 visionOS 27+ 有限健康历史授权起点以修正日均分母，支持可取消 HealthKit 分页查询与跨天回前台自动刷新；健康授权变化或空样本立即失效旧报告，精准区分备份损坏与锁屏数据保护故障；优化 `StatsEngine` 流式索引归并大幅压低大健康包内存峰值；「仅聆听工作台」应用锁放行设备目录/耳机工具/常规设置；听力测试与空间盲测强制校验外部耳机输出并完整恢复原 `AVAudioSession`；统一 WHO 负荷至实测口径并修正勋章左闭右开小时边界；补齐隐私清单磁盘容量声明（`E174.1`）与局域网 AI 说明；全 33 种语言 1,509 条词条 100% 补齐并清零 Swift 6 并发告警。
+  - **watchOS 伴侣端与表盘（20 项缺陷 + 3 项隐私与路由加固）**：重构 `WatchHealthReader` 支持连续分页拉取、时间轴重叠去重、跨午夜/小时精确切分、30 天滑动窗口缓存淘汰、完整设备身份识别与真实今日佩戴会话次数；手表本地与手机同步快照独立持久化并按日期与鲜活度择优合并，杜绝首次读取僵死与过期手机摘要压制；补齐当日/近 7 天能量加权分贝、滚动 30 天与自然月区分、覆盖天数提示与设备截断提示；修复自选耳机表盘同步、节日主题跟随与全界面多语言一致（含 33 语系统健康权限弹窗）；补齐 App Group 隐私码（`1C8F.1`）、全应用锁表盘隐私遮罩、Always-On 全页敏感隐藏及全场景音频路由切换重置扫频确认。
+
+### English
+- **Apple Ecosystem Three-Round Audit Hardening (68 Fixes across macOS, visionOS, and watchOS)**:
+  - **macOS Native (23 fixes)**: Added missing App Sandbox outbound network entitlement (`com.apple.security.network.client`) restoring Cloud AI, local Ollama/LM Studio, and update checks; enforced atomic endpoint/Keychain isolation and per-provider chat history; prevented cross-window deletion of newly imported reports; fixed historical WHO exposure load, real top-device share, ZIP CRC32/size guards, corrupted backup cleanup, local AI UTF-8 prompt budgeting, midnight pause consistency, audio reconfiguration handling, spatial blind-test races, and Intel DMG selection.
+  - **visionOS Native (22 fixes)**: Added dedicated 3D parallax `AppIcon.solidimagestack` asset pipeline; added runtime-safe detection of limited HealthKit history authorization (`getEarliestAuthorizedSampleDate`), cancellable HealthKit paging, and foreground/midnight auto-refresh; cleared stale reports on revoked/empty HealthKit reads and distinguished true backup corruption from file-protection errors; refactored `StatsEngine` with index-grouped streaming union to cut peak memory; scoped Listening-Only App Lock properly; enforced external headphone verification and full `AVAudioSession` restoration in audio labs; aligned WHO load to measured duration and fixed badge hour boundaries; declared `NSPrivacyAccessedAPICategoryDiskSpace` (`E174.1`) and `NSLocalNetworkUsageDescription`; achieved 100% coverage across all 33 localizations (1,509 strings) with zero Swift 6 concurrency warnings.
+  - **watchOS & Complications (20 fixes + 3 privacy/audio hardenings)**: Rebuilt `WatchHealthReader` with full pagination, timeline overlap deduplication, midnight/hour splitting, 30-day cache eviction, full device identity, and accurate today session counts; separated watch-local and phone-synced snapshots with freshness-based merging; added true energy-weighted daily/7-day dB, rolling 30-day vs calendar month, coverage notices, and truncation indicators; fixed featured headphone watch face sync, holiday opt-out sync, unified lock/home language plus 33-language HealthKit InfoPlist strings, App Group privacy reason (`1C8F.1`), full-lock complication redaction, Always-On privacy tagging across all pages, and route-change sweep confirmation reset.
+
+---
+
 ## PodsStats 3.4.2
 
 ### 简体中文
