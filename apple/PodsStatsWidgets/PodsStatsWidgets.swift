@@ -9,13 +9,17 @@ import UIKit
 private struct ListeningEntry: TimelineEntry {
     let date: Date
     let summary: ListeningSnapshot?
+    let privacyLocked: Bool
 }
 
 private struct ListeningProvider: TimelineProvider {
-    func placeholder(in context: Context) -> ListeningEntry { ListeningEntry(date: .now, summary: nil) }
+    func placeholder(in context: Context) -> ListeningEntry {
+        ListeningEntry(date: .now, summary: nil, privacyLocked: false)
+    }
 
     func getSnapshot(in context: Context, completion: @escaping (ListeningEntry) -> Void) {
-        completion(ListeningEntry(date: .now, summary: ListeningSnapshot.load()))
+        let locked = ListeningSnapshot.isWidgetPrivacyLocked()
+        completion(ListeningEntry(date: .now, summary: locked ? nil : ListeningSnapshot.load(), privacyLocked: locked))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ListeningEntry>) -> Void) {
@@ -27,10 +31,11 @@ private struct ListeningProvider: TimelineProvider {
         #else
         let refreshAt = nextDay.addingTimeInterval(300)
         #endif
-        let summary = ListeningSnapshot.load()
+        let locked = ListeningSnapshot.isWidgetPrivacyLocked()
+        let summary = locked ? nil : ListeningSnapshot.load()
         completion(Timeline(entries: [
-            ListeningEntry(date: now, summary: summary),
-            ListeningEntry(date: nextDay, summary: summary)
+            ListeningEntry(date: now, summary: summary, privacyLocked: locked),
+            ListeningEntry(date: nextDay, summary: summary, privacyLocked: locked)
         ], policy: .after(refreshAt)))
     }
 }
@@ -40,7 +45,66 @@ private struct ListeningWidgetView: View {
     let metric: WidgetMetric
     @Environment(\.widgetFamily) private var family
 
+    @ViewBuilder
+    private var lockedPlaceholder: some View {
+        let lang = L10n.resolvedLanguage(ListeningSnapshot.load()?.language ?? L10n.language)
+        let lockedTitle = L10n.text("应用已锁定", language: lang)
+        let content = Group {
+            if family == .accessoryInline {
+                Label(lockedTitle, systemImage: "lock.fill")
+            } else if family == .accessoryCircular {
+                Image(systemName: "lock.fill")
+                    .font(.title3)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background { AccessoryWidgetBackground() }
+            } else {
+                #if os(watchOS)
+                if family == .accessoryCorner {
+                    Image(systemName: "lock.fill")
+                        .font(.headline)
+                        .widgetLabel { Text(lockedTitle) }
+                } else {
+                    Label(lockedTitle, systemImage: "lock.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                #else
+                VStack(spacing: 6) {
+                    Image(systemName: "lock.shield.fill")
+                        .font(.title2)
+                        .foregroundStyle(.teal)
+                    Text(lockedTitle)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                #endif
+            }
+        }
+        .privacySensitive()
+
+        #if os(watchOS)
+        content.containerBackground(.background, for: .widget)
+        #else
+        if #available(iOSApplicationExtension 17, *) {
+            content.containerBackground(.background, for: .widget)
+        } else {
+            content.padding(8)
+        }
+        #endif
+    }
+
     var body: some View {
+        if entry.privacyLocked {
+            lockedPlaceholder
+        } else {
+            unlockedBody
+        }
+    }
+
+    @ViewBuilder
+    private var unlockedBody: some View {
         let style = ListeningSnapshot.loadWidgetStyle()
         let appTheme = entry.summary?.themeRaw ?? ListeningSnapshot.loadAppTheme()
         let isChristmas = style == "christmas" || (style == "followApp" && appTheme == "christmas")

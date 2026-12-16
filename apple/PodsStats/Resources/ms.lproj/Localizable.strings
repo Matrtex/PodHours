@@ -1498,3 +1498,12 @@
 "驻留内存" = "Memori pemastautin";
 "黑胶专辑折算" = "Setara album vinil";
 "黑胶唱片" = "Rekod Vinil";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Memaparkan %lld teratas daripada %lld peranti";
+"已读取记录，但共享表盘容器不可用" = "Rekod dibaca, tetapi storan kongsi muka jam tidak tersedia";
+"应用已锁定" = "Aplikasi Dikunci";
+"无法访问共享数据容器，摘要保存失败。" = "Tidak dapat mengakses bekas data kongsi; gagal menyimpan ringkasan.";
+"未读取到手表健康记录，请确认健康授权" = "Tiada rekod Kesihatan jam ditemui; semak kebenaran Kesihatan";
+"近 %lld 天累计" = "Jumlah %lld Hari Lepas";
+"统计截至 %@（非实时近 7 天）" = "Statistik sehingga %@ (bukan 7 hari semasa)";
+"统计截至 %@" = "Statistik sehingga %@";
+"当前数据覆盖范围：近 %lld 天" = "Liputan semasa: %lld hari lepas";

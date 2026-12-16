@@ -1498,3 +1498,12 @@
 "驻留内存" = "Actief geheugen";
 "黑胶专辑折算" = "Equivalent in vinylalbums";
 "黑胶唱片" = "Vinylplaat";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Toont top %lld van %lld apparaten";
+"已读取记录，但共享表盘容器不可用" = "Gegevens gelezen, maar gedeelde wijzerplaatopslag is niet beschikbaar";
+"应用已锁定" = "App vergrendeld";
+"无法访问共享数据容器，摘要保存失败。" = "Geen toegang tot gedeelde gegevenscontainer; opslaan mislukt.";
+"未读取到手表健康记录，请确认健康授权" = "Geen Watch-gezondheidsgegevens gevonden; controleer machtigingen";
+"近 %lld 天累计" = "Totaal laatste %lld dagen";
+"统计截至 %@（非实时近 7 天）" = "Gegevens t/m %@ (geen actuele 7 dagen)";
+"统计截至 %@" = "Gegevens t/m %@";
+"当前数据覆盖范围：近 %lld 天" = "Huidig bereik: laatste %lld dagen";

@@ -1503,3 +1503,12 @@
 "WHO 安全聆听预算" = "WHO-Hörschutzbudget";
 "WHO 安全预算参考" = "WHO-Schutzbudget-Referenz";
 "ZIP 归档校验失败，健康导出文件可能已损坏。" = "Prüfsumme des ZIP-Archivs ungültig. Die exportierte Gesundheitsdatei ist möglicherweise beschädigt.";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Zeige Top %lld von %lld Geräten";
+"已读取记录，但共享表盘容器不可用" = "Daten gelesen, aber geteilter Zifferblattspeicher nicht verfügbar";
+"应用已锁定" = "App gesperrt";
+"无法访问共享数据容器，摘要保存失败。" = "Kein Zugriff auf den geteilten Datencontainer; Speichern fehlgeschlagen.";
+"未读取到手表健康记录，请确认健康授权" = "Keine Watch-Gesundheitsdaten gefunden; Berechtigungen prüfen";
+"近 %lld 天累计" = "Letzte %lld Tage gesamt";
+"统计截至 %@（非实时近 7 天）" = "Stand: %@ (nicht aktuelle 7 Tage)";
+"统计截至 %@" = "Stand: %@";
+"当前数据覆盖范围：近 %lld 天" = "Aktueller Zeitraum: letzte %lld Tage";

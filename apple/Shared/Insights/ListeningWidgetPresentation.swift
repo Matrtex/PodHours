@@ -70,8 +70,10 @@ struct ListeningWidgetPresentation: View {
         case .monthOverview: return summary.monthSeconds ?? 0
         case .featuredDevice:
             let list = summary.headphones ?? []
-            let preferredID = ListeningSnapshot.loadFeaturedHeadphoneID()
-            let dev = list.first { $0.id == preferredID } ?? list.max { $0.totalSeconds < $1.totalSeconds }
+            let localPreferred = ListeningSnapshot.loadFeaturedHeadphoneID()
+            let preferredID = !localPreferred.isEmpty ? localPreferred : (summary.featuredHeadphoneID ?? "")
+            let dev = (!preferredID.isEmpty ? list.first { $0.id == preferredID } : nil)
+                ?? list.max { $0.totalSeconds < $1.totalSeconds }
             return dev?.totalSeconds ?? 0
         case .avgVolume: return summary.avgDb
         }

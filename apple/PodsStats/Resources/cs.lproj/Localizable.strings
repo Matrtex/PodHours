@@ -1498,3 +1498,12 @@
 "驻留内存" = "Rezidentní paměť";
 "黑胶专辑折算" = "Ekvivalent vinylových alb";
 "黑胶唱片" = "Vinylová deska";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Zobrazeno prvních %lld z %lld zařízení";
+"已读取记录，但共享表盘容器不可用" = "Záznamy načteny, ale sdílené úložiště ciferníku není dostupné";
+"应用已锁定" = "Aplikace uzamčena";
+"无法访问共享数据容器，摘要保存失败。" = "Nelze získat přístup ke sdílenému kontejneru; uložení selhalo.";
+"未读取到手表健康记录，请确认健康授权" = "Na hodinkách nebyly nalezeny záznamy Zdraví; zkontrolujte oprávnění";
+"近 %lld 天累计" = "Celkem za posl. %lld dní";
+"统计截至 %@（非实时近 7 天）" = "Statistiky k %@ (ne aktuálních 7 dní)";
+"统计截至 %@" = "Statistiky k %@";
+"当前数据覆盖范围：近 %lld 天" = "Aktuální rozsah: posledních %lld dní";

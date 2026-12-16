@@ -10,7 +10,13 @@ final class WatchSummarySync: NSObject, ObservableObject, WCSessionDelegate {
     private static let snapshotKey = "listeningSnapshot"
     private static let revisionKey = "listeningSnapshotRevision"
     private static let requestKey = "requestListeningSnapshot"
+    #if os(watchOS)
+    private static let phoneSnapshotFilename = "PhoneSummarySnapshot.json"
+    @Published private(set) var summary: ListeningSnapshot? = WatchSummarySync.loadInitialPhoneSummary()
+    var localSnapshotProvider: (@MainActor () -> ListeningSnapshot?)?
+    #else
     @Published private(set) var summary = ListeningSnapshot.load()
+    #endif
 
     #if os(iOS)
     private var hasPublished = false
@@ -20,6 +26,17 @@ final class WatchSummarySync: NSObject, ObservableObject, WCSessionDelegate {
     private static let lastRevisionKey = "watch.listeningSnapshotRevision"
     @Published private(set) var requestStatus = RequestStatus.idle
     private var requestingAfterActivation = false
+
+    private static func loadInitialPhoneSummary() -> ListeningSnapshot? {
+        if let saved = ListeningSnapshot.load(filename: phoneSnapshotFilename) {
+            return saved
+        }
+        // 向下兼容旧版文件，但仅迁移非手表本地生成的摘要，防止旧手表缓存冒充手机摘要。
+        if let legacy = ListeningSnapshot.load(), legacy.source != .watchLocal {
+            return legacy
+        }
+        return nil
+    }
     #endif
 
     private override init() {
@@ -125,6 +142,24 @@ final class WatchSummarySync: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     @MainActor
+    @discardableResult
+    func syncActiveWidgetSnapshot(watchLocal: ListeningSnapshot?, now: Date = Date()) -> Bool {
+        let preferred = ListeningSnapshot.selectPreferred(phone: summary, watchLocal: watchLocal, now: now)
+        do {
+            if let preferred {
+                try preferred.save()
+            } else {
+                try ListeningSnapshot.clear()
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+            return true
+        } catch {
+            print("Listening Watch widget snapshot: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    @MainActor
     private func apply(_ context: [String: Any]) -> Bool {
         guard let data = context[Self.snapshotKey] as? Data else { return false }
         let revision = context[Self.revisionKey] as? Date
@@ -135,16 +170,21 @@ final class WatchSummarySync: NSObject, ObservableObject, WCSessionDelegate {
             return true
         }
         do {
+            let nextPhoneSummary: ListeningSnapshot?
             if data.isEmpty {
-                try ListeningSnapshot.clear()
-                summary = nil
+                try ListeningSnapshot.clear(filename: Self.phoneSnapshotFilename)
+                nextPhoneSummary = nil
             } else {
-                let snapshot = try JSONDecoder().decode(ListeningSnapshot.self, from: data)
-                try snapshot.save()
-                summary = snapshot
+                var snapshot = try JSONDecoder().decode(ListeningSnapshot.self, from: data)
+                if snapshot.source == nil { snapshot.source = .phone }
+                try snapshot.save(filename: Self.phoneSnapshotFilename)
+                nextPhoneSummary = snapshot
             }
+            summary = nextPhoneSummary
+            let watchLocal = localSnapshotProvider?()
+            // 仅当共享表盘容器写入成功后才推进版本标记并回报同步成功，防止静默丢数据。
+            guard syncActiveWidgetSnapshot(watchLocal: watchLocal) else { return false }
             defaults.set(revision, forKey: Self.lastRevisionKey)
-            WidgetCenter.shared.reloadAllTimelines()
             return true
         } catch {
             print("Listening Watch snapshot: \(error.localizedDescription)")

@@ -1498,3 +1498,12 @@
 "驻留内存" = "Käyttömuisti";
 "黑胶专辑折算" = "Vinyylialbumia vastaavasti";
 "黑胶唱片" = "Vinyylilevy";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Näytetään %lld parasta / %lld laitetta";
+"已读取记录，但共享表盘容器不可用" = "Tiedot luettu, mutta jaettu kellotaulutallennustila ei ole käytettävissä";
+"应用已锁定" = "Sovellus lukittu";
+"无法访问共享数据容器，摘要保存失败。" = "Jaettuun säilöön ei saatu yhteyttä; yhteenvedon tallennus epäonnistui.";
+"未读取到手表健康记录，请确认健康授权" = "Kellon terveystietoja ei löytynyt; tarkista käyttöoikeudet";
+"近 %lld 天累计" = "Viimeisten %lld päivän summa";
+"统计截至 %@（非实时近 7 天）" = "Tilastot %@ saakka (ei reaaliaikainen 7 pv)";
+"统计截至 %@" = "Tilastot %@ saakka";
+"当前数据覆盖范围：近 %lld 天" = "Nykyinen kattavuus: viimeiset %lld päivää";

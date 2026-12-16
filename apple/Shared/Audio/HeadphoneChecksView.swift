@@ -115,10 +115,16 @@ private struct HeadphoneCheckView: View {
         #if !os(macOS)
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
             .receive(on: RunLoop.main)) { notification in
-                let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
-                if reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue {
+                guard let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                      let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else { return }
+                // 任意音频输出设备切换（新设备接入、旧设备断开、手动切输出等）均停止扫频并要求重新确认耳机已取下。
+                switch reason {
+                case .oldDeviceUnavailable, .newDeviceAvailable, .override,
+                     .routeConfigurationChange, .wakeFromSleep, .noSuitableRouteForCategory:
                     audio.stop()
                     removedHeadphones = false
+                default:
+                    break
                 }
             }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)

@@ -12,17 +12,30 @@ struct PodsStatsWatchApp: App {
     @StateObject private var appLock = AppLock()
     @StateObject private var releaseHistory = AppReleaseHistory()
 
+    init() {
+        WatchSummarySync.shared.localSnapshotProvider = { WatchHealthReader.shared.localSnapshot }
+    }
+
     var body: some Scene {
         WindowGroup {
+            let activeLanguage = L10n.resolvedLanguage(
+                ListeningSnapshot.selectPreferred(phone: sync.summary, watchLocal: watchHealth.localSnapshot)?.language ?? L10n.language
+            )
             AppLockGate(lock: appLock) {
                 TimelineView(.everyMinute) { context in
-                    let merged = sync.summary ?? watchHealth.localSnapshot
+                    let merged = ListeningSnapshot.selectPreferred(
+                        phone: sync.summary,
+                        watchLocal: watchHealth.localSnapshot,
+                        now: context.date
+                    )
                     WatchListeningView(snapshot: merged, now: context.date, requestStatus: sync.requestStatus,
                                        onRequest: { sync.requestSummary() },
                                        watchHealth: watchHealth,
                                        releaseHistory: releaseHistory)
                 }
             }
+            .environment(\.locale, Locale(identifier: activeLanguage))
+            .environment(\.layoutDirection, L10n.isRightToLeft(activeLanguage) ? .rightToLeft : .leftToRight)
         }
     }
 }
@@ -94,17 +107,12 @@ private struct WatchHolidayStyle {
         if month == 12 && (24...26).contains(day) { return "christmas" }
         if (month == 12 && day == 31) || (month == 1 && (1...2).contains(day)) { return "newyear" }
         if month == 1 && (6...7).contains(day) { return "orthodox" }
-        if month == 2 && day == 14 { return "valentine" }
-        if month == 3 && day == 17 { return "stpatrick" }
-        if (month == 3 && day >= 25) || (month == 4 && day <= 8) { return "sakurafest" }
+        if (month == 10 && day == 31) || (month == 11 && day == 1) { return "halloween" }
         if month == 6 && day == 21 { return "musicday" }
-        if month == 10 && day == 31 { return "halloween" }
-        if month == 11 {
-            let weekday = cal.component(.weekday, from: date)
-            let ordinal = cal.component(.weekdayOrdinal, from: date)
-            if weekday == 5 && ordinal == 4 { return "thanksgiving" }
-        }
-        // 复活节（公历算法计算）
+        if month == 3 && day == 17 { return "stpatrick" }
+        if month == 2 && day == 14 { return "valentine" }
+
+        // 与 ThemePalettes.automaticFestival 保持逐日一致的复活节/地球日、感恩节、农历与樱花季规则。
         let a = year % 19, b = year / 100, c = year % 100
         let d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3
         let h = (19 * a + b - d - g + 15) % 30
@@ -113,22 +121,30 @@ private struct WatchHolidayStyle {
         let m = (a + 11 * h + 22 * l) / 451
         let eMonth = (h + l - 7 * m + 114) / 31
         let eDay = ((h + l - 7 * m + 114) % 31) + 1
-        if month == eMonth && abs(day - eDay) <= 1 { return "easter" }
+        if (month == eMonth && (day == eDay || day == eDay + 1)) || (month == 4 && day == 22) {
+            return "easter"
+        }
+        let weekday = cal.component(.weekday, from: date)
+        if month == 11 && weekday == 5 && (22...28).contains(day) {
+            return "thanksgiving"
+        }
 
         // 农历节日
         let cnCal = Calendar(identifier: .chinese)
         if let cur = chineseMonthDay(cnCal, on: date), !cur.isLeap {
+            if cur.month == 1 && cur.day == 15 { return "lantern" }
+            if cur.month == 1 && (1...7).contains(cur.day) { return "spring" }
             if let tomorrow = cal.date(byAdding: .day, value: 1, to: date),
                let next = chineseMonthDay(cnCal, on: tomorrow),
                !next.isLeap && next.month == 1 && next.day == 1 {
                 return "spring"
             }
-            if cur.month == 1 && (1...7).contains(cur.day) { return "spring" }
-            if cur.month == 1 && cur.day == 15 { return "lantern" }
             if cur.month == 5 && cur.day == 5 { return "duanwu" }
             if cur.month == 7 && cur.day == 7 { return "valentine" }
             if cur.month == 8 && cur.day == 15 { return "midautumn" }
         }
+
+        if (month == 3 && day >= 28) || (month == 4 && day <= 5) { return "sakurafest" }
 
         // 伊斯兰乌姆库拉历开斋节 / 古尔邦节
         let islCal = Calendar(identifier: .islamicUmmAlQura)
@@ -202,13 +218,17 @@ private struct WatchListeningView: View {
         return min(12, max(autoInsets ? 3 : 0, extra.leading * 0.35))
     }
 
-    private var language: String { snapshot?.language ?? L10n.language }
+    private var language: String { L10n.resolvedLanguage(snapshot?.language ?? L10n.language) }
     private var locale: Locale { Locale(identifier: language) }
     private var activeHoliday: WatchHolidayStyle? {
         if watchThemeMode == "christmas" { return WatchHolidayStyle.all["christmas"] }
         if watchThemeMode == "default" { return nil }
         if let raw = snapshot?.themeRaw, let fest = WatchHolidayStyle.all[raw] {
             return fest
+        }
+        // 严格遵循 iPhone 同步的自动节日开关；关闭后即便主题为 system 也不擅自启用节日配色。
+        if snapshot?.autoHolidayEnabled == false {
+            return nil
         }
         if snapshot?.themeRaw == nil || snapshot?.themeRaw == "system",
            let detected = WatchHolidayStyle.detect(on: now) {
@@ -263,7 +283,7 @@ private struct WatchListeningView: View {
                         Label(localized("近 7 天（4 视图）"), systemImage: "chart.bar.xaxis")
                     }
                     NavigationLink {
-                        WatchDevicesPage(snapshot: snapshot, language: language, highlight: highlightTint)
+                        WatchDevicesPage(snapshot: snapshot, now: now, language: language, highlight: highlightTint)
                     } label: {
                         Label(localized("耳机（7/30/全部）"), systemImage: "headphones")
                     }
@@ -283,7 +303,14 @@ private struct WatchListeningView: View {
                         ForEach(headphones) { device in
                             deviceLink(device, snapshot: snapshot)
                         }
+                        if let totalCount = snapshot.totalHeadphoneCount, totalCount > headphones.count {
+                            Text(String(format: localized("仅显示前 %lld 台设备（共 %lld 台）"),
+                                        locale: locale, Int64(headphones.count), Int64(totalCount)))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
+                    .privacySensitive()
                 }
                 Section {
                     Button {
@@ -433,11 +460,14 @@ private struct WatchListeningView: View {
 
     private func deviceLink(_ device: ListeningSnapshot.Headphone, snapshot: ListeningSnapshot) -> some View {
         NavigationLink {
+            let totalTitle = snapshot.coverageDays.map {
+                String(format: localized("近 %lld 天累计"), locale: locale, Int64($0))
+            } ?? text.total
             List {
                 summary(text.today, snapshot.includesToday(now) ? device.todaySeconds : nil)
                     .privacySensitive()
                 weekSummary(device.dailySeconds ?? [], snapshot: snapshot)
-                summary(text.total, device.totalSeconds)
+                summary(totalTitle, device.totalSeconds)
                     .privacySensitive()
             }
             .navigationTitle(device.name)

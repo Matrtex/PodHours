@@ -6,6 +6,9 @@ import LocalAuthentication
 #endif
 import Security
 import SwiftUI
+#if os(iOS) || os(watchOS)
+import WidgetKit
+#endif
 
 /// 每台设备独立保存应用锁，尝试次数也随钥匙串记录持久化。
 @MainActor
@@ -139,6 +142,7 @@ final class AppLock: ObservableObject {
         // 未开启应用锁时，若无钥匙串记录或未签名调试环境缺少钥匙串权限，直接放行避免锁死主界面。
         if (status == errSecItemNotFound || status == errSecMissingEntitlement) && !UserDefaults.standard.bool(forKey: Self.key) {
             ready = true
+            syncWidgetPrivacyLock()
             return
         }
         guard status == errSecSuccess, let data = value as? Data,
@@ -149,6 +153,7 @@ final class AppLock: ObservableObject {
         configuration = saved
         message = nil
         ready = true
+        syncWidgetPrivacyLock()
     }
 
     @discardableResult
@@ -170,8 +175,20 @@ final class AppLock: ObservableObject {
         configuration = updated
         UserDefaults.standard.set(updated.enabled, forKey: Self.key)
         message = nil
+        syncWidgetPrivacyLock()
         objectWillChange.send()
         return true
+    }
+
+    /// 启用整个应用锁并处于锁定状态时，同步通知表盘与小组件隐藏健康明文数值。
+    private func syncWidgetPrivacyLock() {
+        #if os(iOS) || os(watchOS)
+        let shouldHide = ready && enabled && requiresFullScreenLock
+        if ListeningSnapshot.isWidgetPrivacyLocked() != shouldHide {
+            ListeningSnapshot.saveWidgetPrivacyLocked(shouldHide)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        #endif
     }
 
     func lock() {
@@ -184,6 +201,7 @@ final class AppLock: ObservableObject {
         unlockedAt = nil
         sessionDeadline = nil
         message = nil
+        syncWidgetPrivacyLock()
     }
 
     func background() {
@@ -210,6 +228,7 @@ final class AppLock: ObservableObject {
         unlockedAt = ContinuousClock.now
         unlocked = true
         updateDeadline()
+        syncWidgetPrivacyLock()
     }
 
     private func updateDeadline() {

@@ -1498,3 +1498,12 @@
 "%lld 分钟" = "%lld min";
 "%lld 秒后可重试" = "Încercați din nou în %lld s";
 "不限" = "Nelimitat";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Se afișează primele %lld din %lld dispozitive";
+"已读取记录，但共享表盘容器不可用" = "Înregistrările au fost citite, dar stocarea partajată este indisponibilă";
+"应用已锁定" = "Aplicație blocată";
+"无法访问共享数据容器，摘要保存失败。" = "Nu se poate accesa containerul partajat; salvarea a eșuat.";
+"未读取到手表健康记录，请确认健康授权" = "Nu s-au găsit date Sănătate pe ceas; verifică permisiunile";
+"近 %lld 天累计" = "Total ultimele %lld zile";
+"统计截至 %@（非实时近 7 天）" = "Statistici până la %@ (nu ultimele 7 zile)";
+"统计截至 %@" = "Statistici până la %@";
+"当前数据覆盖范围：近 %lld 天" = "Acoperire curentă: ultimele %lld zile";

@@ -1498,3 +1498,12 @@
 "驻留内存" = "Aktivt minne";
 "黑胶专辑折算" = "Tilsvarende vinylalbum";
 "黑胶唱片" = "Vinylplate";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Viser topp %lld av %lld enheter";
+"已读取记录，但共享表盘容器不可用" = "Poster lest, men delt urskivelagring er utilgjengelig";
+"应用已锁定" = "Appen er låst";
+"无法访问共享数据容器，摘要保存失败。" = "Fikk ikke tilgang til delt beholder; kunne ikke lagre sammendrag.";
+"未读取到手表健康记录，请确认健康授权" = "Fant ingen helsedata på klokken; sjekk tillatelser";
+"近 %lld 天累计" = "Totalt siste %lld dager";
+"统计截至 %@（非实时近 7 天）" = "Statistikk til %@ (ikke siste 7 dager)";
+"统计截至 %@" = "Statistikk til %@";
+"当前数据覆盖范围：近 %lld 天" = "Gjeldende dekning: siste %lld dager";

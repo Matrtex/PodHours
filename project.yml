@@ -192,6 +192,8 @@ targets:
       - path: apple/PodsStatsWatch
       - path: apple/PodsStats/App/L10n.swift
       - *localizedUI
+      - path: apple/PodsStats/Resources
+        includes: ["*.lproj/InfoPlist.strings"]
       - path: apple/Shared/Audio/HeadphoneChecksView.swift
       - path: apple/Shared/Audio/HeadphoneSamplePlayer.swift
       - path: apple/Shared/Insights/ListeningActivityAttributes.swift
@@ -216,6 +218,8 @@ targets:
       path: apple/PodsStatsWatch/Info.plist
       properties:
         CFBundleDisplayName: PodsStats
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans, zh-Hant, en, ja, ko, de, fr, es, pt-BR, it, ru, ar, id, vi, th, tr, nl, pl, uk, hi, he, ms, sv, da, fi, nb, cs, el, ro, hu, bn, fa, ur, pt-PT]
         CFBundleShortVersionString: "3.4.2"
         CFBundleVersion: "22"
         ITSAppUsesNonExemptEncryption: NO

@@ -1498,3 +1498,12 @@
 "驻留内存" = "Pamięć rezydentna";
 "黑胶专辑折算" = "Ekwiwalent płyt winylowych";
 "黑胶唱片" = "Płyta winylowa";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Wyświetlanie %lld z %lld urządzeń";
+"已读取记录，但共享表盘容器不可用" = "Odczytano dane, ale współdzielona pamięć tarczy jest niedostępna";
+"应用已锁定" = "Aplikacja zablokowana";
+"无法访问共享数据容器，摘要保存失败。" = "Brak dostępu do współdzielonego kontenera; zapis nie powiódł się.";
+"未读取到手表健康记录，请确认健康授权" = "Brak danych Zdrowia na zegarku; sprawdź uprawnienia";
+"近 %lld 天累计" = "Łącznie z %lld dni";
+"统计截至 %@（非实时近 7 天）" = "Dane na dzień %@ (nie bieżące 7 dni)";
+"统计截至 %@" = "Dane na dzień %@";
+"当前数据覆盖范围：近 %lld 天" = "Bieżący zakres: ostatnie %lld dni";

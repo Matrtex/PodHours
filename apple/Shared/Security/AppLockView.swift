@@ -54,15 +54,18 @@ struct AppLockGate<Content: View>: View {
 struct AppUnlockView: View {
     var protectedTab: AppLock.ProtectedTab? = nil
     var customHeading: String? = nil
+    @Environment(\.locale) private var locale
     @EnvironmentObject private var lock: AppLock
     @State private var pin = ""
     @State private var showsTools = false
     @FocusState private var enteringPIN: Bool
 
+    private func t(_ key: String) -> String { L10n.text(key, language: locale.identifier) }
+
     private var headingText: String {
         if let customHeading { return customHeading }
-        if let protectedTab { return L10n.format("解锁「%@」", protectedTab.title) }
-        return L10n.text("解锁 PodsStats")
+        if let protectedTab { return L10n.format("解锁「%@」", language: locale.identifier, protectedTab.title) }
+        return t("解锁 PodsStats")
     }
 
     var body: some View {
@@ -79,7 +82,7 @@ struct AppUnlockView: View {
                         enteringPIN = false
                         Task { await lock.verifyDevice() }
                     } label: {
-                        Label(L10n.text("系统身份验证"), systemImage: "person.badge.key")
+                        Label(t("系统身份验证"), systemImage: "person.badge.key")
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
@@ -89,13 +92,14 @@ struct AppUnlockView: View {
                 if lock.hasPIN {
                     TimelineView(.periodic(from: .now, by: 1)) { time in
                         if let retry = lock.retryAt, retry > time.date {
-                            Text(L10n.format("%lld 秒后可重试", Int64(ceil(retry.timeIntervalSince(time.date)))))
+                            Text(L10n.format("%lld 秒后可重试", language: locale.identifier,
+                                             Int64(ceil(retry.timeIntervalSince(time.date)))))
                                 .font(.footnote)
                         } else {
                             AppPINField(title: "四位数字 PIN", value: $pin)
                                 .focused($enteringPIN)
                                 .onSubmit(unlock)
-                            Button(L10n.text("解锁"), action: unlock)
+                            Button(t("解锁"), action: unlock)
                                 .buttonStyle(.bordered)
                                 .buttonBorderShape(.capsule)
                                 .disabled(!AppLock.isPIN(pin))
@@ -104,7 +108,7 @@ struct AppUnlockView: View {
                     .disabled(lock.authenticating)
                 }
                 if !lock.ready {
-                    Button(L10n.text("重试")) { lock.read() }
+                    Button(t("重试")) { lock.read() }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
                 }
@@ -113,7 +117,7 @@ struct AppUnlockView: View {
                     Button {
                         showsTools = true
                     } label: {
-                        Label(L10n.text("耳机工具"), systemImage: "headphones")
+                        Label(t("耳机工具"), systemImage: "headphones")
                     }
                     .buttonStyle(.borderless)
                 }
@@ -130,7 +134,7 @@ struct AppUnlockView: View {
                 HeadphoneChecksView()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.text("关闭")) { showsTools = false }
+                            Button(t("关闭")) { showsTools = false }
                         }
                     }
             }
@@ -146,21 +150,24 @@ struct AppUnlockView: View {
 
 @MainActor
 struct AppLockSettings: View {
+    @Environment(\.locale) private var locale
     @EnvironmentObject private var lock: AppLock
     @State private var editingPIN = false
     @State private var pin = ""
     @State private var confirmation = ""
 
+    private func t(_ key: String) -> String { L10n.text(key, language: locale.identifier) }
+
     var body: some View {
         Group {
             // 若「个人」标签页未上锁，进入应用锁设置前仍须验证身份，防止绕过关闭应用锁。
             if lock.protectsWorkspace {
-                AppUnlockView(customHeading: L10n.text("解锁以管理应用锁"))
+                AppUnlockView(customHeading: t("解锁以管理应用锁"))
             } else {
                 settingsForm
             }
         }
-        .navigationTitle(L10n.text("应用锁"))
+        .navigationTitle(t("应用锁"))
         .onDisappear(perform: finishEditing)
     }
 
@@ -168,7 +175,7 @@ struct AppLockSettings: View {
         Form {
             #if !os(watchOS)
             Section {
-                Toggle(L10n.text("系统身份验证"), isOn: Binding(
+                Toggle(t("系统身份验证"), isOn: Binding(
                     get: { lock.deviceEnabled },
                     set: { enabled in
                         if enabled { Task { await lock.verifyDevice(enabling: true) } }
@@ -182,15 +189,15 @@ struct AppLockSettings: View {
                 if editingPIN {
                     AppPINField(title: "四位数字 PIN", value: $pin)
                     AppPINField(title: "确认 PIN", value: $confirmation)
-                    Button(L10n.text("保存 PIN")) {
+                    Button(t("保存 PIN")) {
                         if lock.setPIN(pin) { finishEditing() }
                     }
                     .disabled(!AppLock.isPIN(pin) || pin != confirmation)
-                    Button(L10n.text("取消"), role: .cancel, action: finishEditing)
+                    Button(t("取消"), role: .cancel, action: finishEditing)
                 } else {
-                    Button(L10n.text(lock.hasPIN ? "更改 PIN" : "设置 PIN")) { editingPIN = true }
+                    Button(t(lock.hasPIN ? "更改 PIN" : "设置 PIN")) { editingPIN = true }
                     if lock.hasPIN {
-                        Button(L10n.text("移除 PIN"), role: .destructive) { lock.removePIN() }
+                        Button(t("移除 PIN"), role: .destructive) { lock.removePIN() }
                     }
                 }
             }
@@ -206,38 +213,38 @@ struct AppLockSettings: View {
                         }
                     }
                 } header: {
-                    Text(L10n.text("保护范围"))
+                    Text(t("保护范围"))
                 } footer: {
-                    Text(L10n.text("可按底部标签页自由勾选；全部开启时将锁定整个应用，且至少保留一项。"))
+                    Text(t("可按底部标签页自由勾选；全部开启时将锁定整个应用，且至少保留一项。"))
                 }
                 #else
                 Section {
-                    Picker(L10n.text("保护范围"), selection: Binding(
+                    Picker(t("保护范围"), selection: Binding(
                         get: { lock.scope }, set: { lock.setScope($0) }
                     )) {
                         ForEach(AppLock.Scope.allCases) { scope in
-                            Text(L10n.text(scope.rawValue)).tag(scope)
+                            Text(t(scope.rawValue)).tag(scope)
                         }
                     }
                 }
                 #endif
                 Section {
-                    Picker(L10n.text("后台重新上锁"), selection: Binding(
+                    Picker(t("后台重新上锁"), selection: Binding(
                         get: { lock.relock }, set: { lock.setRelock($0) }
                     )) {
                         ForEach(AppLock.Relock.allCases) { relock in
                             Text(relock.title).tag(relock)
                         }
                     }
-                    Picker(L10n.text("单次解锁时长"), selection: Binding(
+                    Picker(t("单次解锁时长"), selection: Binding(
                         get: { lock.sessionSeconds }, set: { lock.setSessionSeconds($0) }
                     )) {
                         ForEach(AppLock.sessionChoices, id: \.self) { seconds in
-                            Text(seconds == 0 ? L10n.text("不限") : AppLock.Relock.duration(seconds)).tag(seconds)
+                            Text(seconds == 0 ? t("不限") : AppLock.Relock.duration(seconds)).tag(seconds)
                         }
                     }
                 }
-                Button(L10n.text("立即锁定")) { lock.lock() }
+                Button(t("立即锁定")) { lock.lock() }
             }
             AppLockMessage()
         }
@@ -253,9 +260,10 @@ struct AppLockSettings: View {
 private struct AppPINField: View {
     let title: String
     @Binding var value: String
+    @Environment(\.locale) private var locale
 
     var body: some View {
-        SecureField(L10n.text(title), text: $value)
+        SecureField(L10n.text(title, language: locale.identifier), text: $value)
             #if os(iOS) || os(visionOS)
             .keyboardType(.asciiCapableNumberPad)
             #endif
@@ -268,11 +276,12 @@ private struct AppPINField: View {
 }
 
 private struct AppLockMessage: View {
+    @Environment(\.locale) private var locale
     @EnvironmentObject private var lock: AppLock
 
     var body: some View {
         if let message = lock.message {
-            Text(L10n.text(message)).font(.footnote).foregroundStyle(.secondary)
+            Text(L10n.text(message, language: locale.identifier)).font(.footnote).foregroundStyle(.secondary)
         }
     }
 }

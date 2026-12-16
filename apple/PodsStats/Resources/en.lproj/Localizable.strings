@@ -1507,3 +1507,12 @@
 "本机离线 AI 当前不可用，已暂停发送以保护隐私；如需改用云端分析请手动切换。" = "On-device AI is currently unavailable. Sending is paused to protect privacy; switch to Cloud AI manually if needed.";
 "解锁聆听工作台" = "Unlock Listening Workspace";
 "请将耳机设为当前音频输出后再进行实验。" = "Set headphones as the current audio output before starting the lab.";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Showing top %lld of %lld devices";
+"已读取记录，但共享表盘容器不可用" = "Records read, but shared complication storage is unavailable";
+"应用已锁定" = "App Locked";
+"无法访问共享数据容器，摘要保存失败。" = "Unable to access shared container; failed to save summary.";
+"未读取到手表健康记录，请确认健康授权" = "No watch health records found; check Health permissions";
+"近 %lld 天累计" = "Last %lld-Day Total";
+"统计截至 %@（非实时近 7 天）" = "Stats through %@ (not live 7 days)";
+"统计截至 %@" = "Stats through %@";
+"当前数据覆盖范围：近 %lld 天" = "Current coverage: last %lld days";

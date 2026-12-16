@@ -1498,3 +1498,12 @@
 "%lld 分钟" = "%lld min";
 "%lld 秒后可重试" = "Försök igen om %lld s";
 "不限" = "Obegränsad";
+"仅显示前 %lld 台设备（共 %lld 台）" = "Visar topp %lld av %lld enheter";
+"已读取记录，但共享表盘容器不可用" = "Poster lästes, men delad urtavelagring är inte tillgänglig";
+"应用已锁定" = "Appen är låst";
+"无法访问共享数据容器，摘要保存失败。" = "Kunde inte komma åt delad behållare; misslyckades spara sammanfattning.";
+"未读取到手表健康记录，请确认健康授权" = "Inga hälsoanteckningar på klockan; kontrollera behörigheter";
+"近 %lld 天累计" = "Totalt senaste %lld dagar";
+"统计截至 %@（非实时近 7 天）" = "Statistik t.o.m. %@ (ej senaste 7 dagar)";
+"统计截至 %@" = "Statistik t.o.m. %@";
+"当前数据覆盖范围：近 %lld 天" = "Aktuell täckning: senaste %lld dagar";
