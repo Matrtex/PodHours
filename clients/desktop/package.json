@@ -16,7 +16,7 @@
     "package:linux:archive": "electron-builder --linux tar.gz --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "43.9.2",
+    "electron": "45.7.0",
     "electron-builder": "26.18.0"
   },
   "overrides": {
